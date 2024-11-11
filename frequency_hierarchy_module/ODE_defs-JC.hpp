@@ -64,6 +64,7 @@ struct bg_quantities
     double del_rho_r2;
     double psi, dpsi;
     double xc;
+    double imu;
     double aT, amu;
 };
 

@@ -80,7 +80,8 @@ void yn_system::algebraic_update(double z, double* state)
     background.dysc_deta = background.dtau_deta*background.theta_cmb;
     background.deta_dz = cosm->deta_dz(z);
 
-    background.xc   = get_x_crit(z, background.theta_cmb, xc_treatment);
+    background.imu  = get_Imu(z, background.theta_cmb, background.dtau_deta/background.deta_dz);
+    background.xc   = get_x_crit(z, background.theta_cmb, background.imu, xc_treatment);
     background.aT   = background.dysc_deta*background.xc*FH_constants::gamma_T;
     background.amu  = background.dysc_deta*background.xc*FH_constants::gamma_N;
 }
@@ -896,7 +897,8 @@ void yn_aniso_system::background_update(double z, double* state)
 
     background.TCMB = cosm->TCMB(z);
     background.NH   = cosm->NH(z);
-    background.xc   = get_x_crit(z, background.theta_cmb, xc_treatment);
+    background.imu = get_Imu(z, background.theta_cmb, background.dtau_deta/background.deta_dz);
+    background.xc   = get_x_crit(z, background.theta_cmb,background.imu, xc_treatment);
     background.aT   = background.dysc_deta*background.xc*FH_constants::gamma_T;
     background.amu  = background.dysc_deta*background.xc*FH_constants::gamma_N;
 }

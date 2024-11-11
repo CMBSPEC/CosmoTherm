@@ -20,8 +20,12 @@
 #include "routines.h"
 #include "Integration_routines.h"
 
+
 vector<int> Imu_spline;
+vector<int> lnJnum_spline;
 bool splines_loaded=0;  //variable used to import the Imu correction only once and create one global spline
+bool mode = 1;
+
 
 //============================================================================//
 // Helper functions
@@ -35,26 +39,133 @@ void load_Imu_correction()
     return;
 }
 
-//============================================================================//
-double compute_Imu(double theta_cmb, double z)
+void load_lnJnum_correction()
 {
+    string fname = "./frequency_hierarchy_module/ln_Jbb.dat";   // it reads the Imu values
+
+    load_data_from_file_loglin(fname, 2, lnJnum_spline);
+    cout<<"uploaded Jnum"<<endl;
+    return;
+}
+//============================================================================//
+// print a file with z and Imu in order to plot the correction
+//============================================================================//
+/*double compute_x_crit(string xc_case, double theta_cmb, double z,double Imu);
+void check_Imu_correction(double theta_cmb, double dtau_dz)
+{
+    vector<double> zarr;
+    int nz=500;
+    init_xarr(1.0e+3, 1.0e+8, zarr, nz, 1, 0);
+
+    string fname= "./outputs/Imu_corrections.dat";
+    ofstream ofile(fname.c_str());
+    if(!ofile) throw_error(fname, "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    if(mode==0)
+    {
+
+        double lzmax=Get_xmax_spline(Imu_spline[0], "compute_x_crit")*0.99;
+        double lzmin=Get_xmin_spline(Imu_spline[0], "compute_x_crit")*1.01;
+            
+        
+        for(int i=0; i<nz; i++) //print in the file z xc Imu
+        {
+            double Imuz = 1.0;
+            
+            if(log(zarr[i])>=lzmax) Imuz = calc_spline_JC(lzmax, Imu_spline[0]);
+            else if(log(zarr[i])<=lzmin) Imuz= 0; //(pow(pow(x_dc, 2.0)+pow(x_br, 2.0), 0.5))/x_dc_0;
+            else Imuz = calc_spline_JC(log(zarr[i]), Imu_spline[0]);
+
+            double xc_dc=compute_x_crit("xc_dc", theta_cmb, zarr[i],Imuz);
+            double xc_dcbr=compute_x_crit("xc_dc+xc_br", theta_cmb, zarr[i],Imuz);
+            double xc_corr=compute_x_crit("Imu_correction", theta_cmb, zarr[i],Imuz);
+            
+            ofile << zarr[i] << " " << Imuz << " " << xc_dc << " " << xc_dcbr << " " << xc_corr << endl;
+        }
+    } else if (mode ==1)
+    {
+
+        double lzmax=Get_xmax_spline(lnJnum_spline[0], "compute_x_crit")*0.99;
+        double lzmin=Get_xmin_spline(lnJnum_spline[0], "compute_x_crit")*1.01;
+            
+        
+        for(int i=0; i<nz; i++) //print in the file z xc Imu
+        {
+            double Imuz = 1.0;
+            double lz= log(zarr[i]);
+
+            if(lz>=lzmax) Imuz = -  1/dtau_dz*calc_spline_JC(lzmax, lnJnum_spline[0])/(x_dc_0*FH_constants::gamma_N*theta_cmb);
+            else if(lz<=lzmin) Imuz= 0; //(pow(pow(x_dc, 2.0)+pow(x_br, 2.0), 0.5))/x_dc_0;
+            else Imuz = - 1/dtau_dz* calc_spline_JC(lz, lnJnum_spline[0])/(x_dc_0*FH_constants::gamma_N*theta_cmb);
+
+
+            double xc_dc=compute_x_crit("xc_dc", theta_cmb, zarr[i],Imuz);
+            double xc_dcbr=compute_x_crit("xc_dc+xc_br", theta_cmb, zarr[i],Imuz);
+            double xc_corr=compute_x_crit("Imu_correction", theta_cmb, zarr[i],Imuz);
+            
+            ofile << zarr[i] << " " << Imuz << " " << xc_dc << " " << xc_dcbr << " " << xc_corr << endl;
+
+        }
+    }
+    ofile.close();
+
+    return;
+}
+*/
+//============================================================================//
+
+double get_Imu(double z, double theta_cmb, double dtau_dz)
+{  
     double x_dc_0 = 8.6e-3*pow((1.0+z)/2.0e+6, 0.5);
     double x_dc = x_dc_0*pow((1.0+0.5*x_dc_0)/(1.0+14.16*theta_cmb), 0.5);
     double x_br = 1.23e-3*pow((1.0+z)/2.0e+6, -0.672);
 
-    double lzmax=Get_xmax_spline(Imu_spline[0], "compute_x_crit")*0.99;
-    double lzmin=Get_xmin_spline(Imu_spline[0], "compute_x_crit")*1.01;
     double lz=log(z), Imuz=1.0;
 
-    if(lz>=lzmax) Imuz = calc_spline_JC(lzmax, Imu_spline[0]);
-    else if(lz<=lzmin) Imuz=(pow(pow(x_dc, 2.0)+pow(x_br, 2.0), 0.5))/x_dc_0;
-    else Imuz = calc_spline_JC(lz, Imu_spline[0]);
+    if( mode==0)
+    {
+        if(splines_loaded==0)
+        {
+            load_Imu_correction();
+            //check_Imu_correction(theta_cmb, dtau_dz);
+            splines_loaded=1;
+        }
+        
 
+        double lzmax=Get_xmax_spline(Imu_spline[0], "compute_x_crit")*0.99;
+        double lzmin=Get_xmin_spline(Imu_spline[0], "compute_x_crit")*1.01;
+        
+        
+
+        if(lz>=lzmax) Imuz = calc_spline_JC(lzmax, Imu_spline[0]);
+        else if(lz<=lzmin) Imuz= 0; //(pow(pow(x_dc, 2.0)+pow(x_br, 2.0), 0.5))/x_dc_0;
+        else Imuz = calc_spline_JC(lz, Imu_spline[0]);
+
+
+    } else if (mode==1)
+    {
+        if(splines_loaded==0)
+        {
+            load_lnJnum_correction();
+            //check_Imu_correction(theta_cmb, double dtau_dz);
+            splines_loaded=1;
+        }
+
+        double lzmax=Get_xmax_spline(lnJnum_spline[0], "compute_x_crit")*0.99;
+        double lzmin=Get_xmin_spline(lnJnum_spline[0], "compute_x_crit")*1.01;
+
+        if(lz>=lzmax) Imuz = -  1/dtau_dz*calc_spline_JC(lzmax, lnJnum_spline[0])/(x_dc_0*FH_constants::gamma_N*theta_cmb);
+        else if(lz<=lzmin) Imuz= 0; //(pow(pow(x_dc, 2.0)+pow(x_br, 2.0), 0.5))/x_dc_0;
+        else Imuz = - 1/dtau_dz* calc_spline_JC(lz, lnJnum_spline[0])/(x_dc_0*FH_constants::gamma_N*theta_cmb);
+
+    }
+ 
     return Imuz;
 }
 
 //============================================================================//
-double compute_x_crit(string xc_case, double theta_cmb, double z)
+double compute_x_crit(string xc_case, double theta_cmb, double z,double Imu)
 {
     double x_dc_0 = 8.6e-3*pow((1.0+z)/2.0e+6, 0.5);
     double x_dc = x_dc_0*pow((1.0+0.5*x_dc_0)/(1.0+14.16*theta_cmb), 0.5);
@@ -68,7 +179,7 @@ double compute_x_crit(string xc_case, double theta_cmb, double z)
     // DC + BR
     else if(xc_case=="xc_dc+xc_br") xc=pow(pow(x_dc, 2.0)+pow(x_br, 2.0), 0.5);
     // DC*Imu at high redshift, DC+BR at low redshift
-    else if(xc_case=="Imu_correction") xc=x_dc_0*compute_Imu(theta_cmb, z);
+    else if(xc_case=="Imu_correction") xc=x_dc_0*Imu;
     //
     else throw_error("compute_x_crit", "xc mode unknown", 2);
     
@@ -76,45 +187,10 @@ double compute_x_crit(string xc_case, double theta_cmb, double z)
 }
 
 //============================================================================//
-// print a file with z and Imu in order to plot the correction
-//============================================================================//
-void check_Imu_correction(double theta_cmb, double z)
+double get_x_crit(double z, double theta_cmb, double Imu, string xc_case )
 {
-    vector<double> zarr;
-    int nz=500;
-    init_xarr(1.0e+3, 1.0e+8, zarr, nz, 1, 0);
-
-    string fname= "./outputs/Imu_corrections.dat";
-    ofstream ofile(fname.c_str());
-    if(!ofile) throw_error(fname, "Unable to open output file " + fname, 1);
-    ofile.precision(16);
-
-    for(int i=0; i<nz; i++) //print in the file z xc Imu
-    {
-        double Imuz=compute_Imu(theta_cmb, z);
-        double xc_dc=compute_x_crit("xc_dc", theta_cmb, z);
-        double xc_dcbr=compute_x_crit("xc_dc+xc_br", theta_cmb, z);
-        double xc_corr=compute_x_crit("Imu_correction", theta_cmb, z);
-        
-        ofile << zarr[i] << " " << Imuz << " " << xc_dc << " " << xc_dcbr << " " << xc_corr << endl;
-    }
-
-    ofile.close();
-
-    return;
-}
-
-//============================================================================//
-double get_x_crit(double z, double theta_cmb, string xc_case)
-{
-    if(splines_loaded==0 && xc_case=="Imu_correction")
-    {
-        load_Imu_correction();
-        check_Imu_correction(theta_cmb, z);
-        splines_loaded=1;
-    }
     
-    return compute_x_crit(xc_case, theta_cmb, z);
+    return compute_x_crit(xc_case, theta_cmb, z, Imu);
 }
 
 double kD_Mpc_from_z(double z)

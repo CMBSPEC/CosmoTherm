@@ -173,7 +173,8 @@ double FH_j_ell_20(int, double);
 //============================================================================//
 // Forward declarations
 //============================================================================//
-double get_x_crit(double z, double theta_cmb, string xc_case="Imu_correction");
+double get_Imu(double z, double theta_cmb, double dtau_dz);
+double get_x_crit(double z, double theta_cmb, double Imu, string xc_case="Imu_correction");
 double kD_Mpc_from_z(double z);
 double z_from_kD_Mpc(double kD_Mpc);
 pair<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr);
@@ -216,7 +217,7 @@ struct bg_quantities
     double del_rho_r0;
     double del_rho_r2;
     double psi, dpsi;
-    double xc;
+    double xc,imu;
     double aT, amu;
 };
 
