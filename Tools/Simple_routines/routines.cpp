@@ -334,7 +334,14 @@ double hyper_geom_2F1(double a, double b, double c, double x)
 {
     return gsl_sf_hyperg_2F1(a, b, c, x);
 }
+//======================================================================================
+// Derivative routine by SE
+//=======================================================================================
 
+double derivative_spline_CD(double spline, double xd, double h) //central difference
+{
+    return (calc_spline_JC(xd+h, spline)-(calc_spline_JC(xd-h, spline))/(2.*h));
+}
 
 //======================================================================================
 double one_minus_exp_mx(double x)
@@ -461,15 +468,7 @@ void update_spline_coeffies_JC(int memindex, int nxi,
     return;
 }
 
-//===================================================================================
-double Get_xmin_spline(int memindex, string mess)
-{ return splinevec[memindex]->interp->xmin; }
 
-double Get_xmax_spline(int memindex, string mess)
-{ return splinevec[memindex]->interp->xmax; }
-
-vector<double> Get_xmin_max_spline(int memindex, string mess)
-{ return {splinevec[memindex]->interp->xmin, splinevec[memindex]->interp->xmax}; }
 
 //===================================================================================
 double calc_spline_JC(double x, int memindex, string mess)

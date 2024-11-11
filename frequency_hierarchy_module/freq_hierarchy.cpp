@@ -20,13 +20,6 @@
 #include "routines.h"
 #include "Integration_routines.h"
 
-
-vector<int> Imu_spline;
-vector<int> lnJnum_spline;
-bool splines_loaded=0;  //variable used to import the Imu correction only once and create one global spline
-bool mode = 1;
-
-
 //============================================================================//
 // class for treating xc, Imu and Jbb treatment
 //============================================================================//
@@ -53,13 +46,14 @@ void xc_Imu_Jbb_treatment::init(Cosmos &cosm, string selection)
 
     double x_dc_0 = 0.001;
     vector <double> Imuz(nz);
-    double dtau_dz = cosm.dtau_C_dz;
+    double dtau_dz = cosm.dtau_C_dz(0);
     for(int i=0; i<nz; i++) //compute Imu only down to 2e4, below it is set to 0
     {
+        dtau_dz = cosm.dtau_C_dz(exp(zarr[i]));
         x_dc_0=get_x_dc(exp(zarr[i]));
-        if(lz>=lzmax) Imuz = -  1/dtau_dz*calc_spline_JC(lzmax, spline_mem_Jbb)/(x_dc_0*FH_constants::gamma_N*Theta_CMB_0*(1+exp(zarr[i])));
-        else if(lz<=20000) Imuz= 0; 
-        else Imuz = - 1/dtau_dz* calc_spline_JC(zarr[i], spline_mem_Jbb)/(x_dc_0*FH_constants::gamma_N*Theta_CMB_0*(1+exp(zarr[i])));
+        if(zarr[i]>=lzmax) Imuz[i] = -  1/dtau_dz*derivative_spline_CD(lzmax, spline_mem_Jbb)/(x_dc_0*FH_constants::gamma_N*Theta_CMB_0*(1+exp(zarr[i])));
+        else if(zarr[i]<=20000) Imuz[i]= 0; 
+        else Imuz[i] = - 1/dtau_dz* derivative_spline_CD(zarr[i], spline_mem_Jbb)/(x_dc_0*FH_constants::gamma_N*Theta_CMB_0*(1+exp(zarr[i])));
     }
     spline_mem_Imu=calc_spline_coeffies_JC((int)nz,&zarr[0], &Imuz[0]," imu-spline "); //imu spline
     splines_setup=1;
@@ -103,7 +97,7 @@ double xc_Imu_Jbb_treatment::get_Jbb(double z)
     double lzmin=Get_xmin_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::get_Jbb")*1.01;
 
     double Jbbz=0;
-    if(lz<=lzmax && lz>=lzmin) Jbbz = calc_spline_JC(log(z), spline_mem_Jbb);
+    if(log(z)<=lzmax && log(z)>=lzmin) Jbbz = calc_spline_JC(log(z), spline_mem_Jbb);
     else throw_error("xc_Imu_Jbb_treatment::get_Jbb", "Jbb evaluated outside of range", 1);
     
     return Jbbz;
@@ -118,7 +112,7 @@ double xc_Imu_Jbb_treatment::get_Imu(double z)
     double lzmin=Get_xmin_spline(spline_mem_Imu, "xc_Imu_Jbb_treatment::get_Imu")*1.01;
 
     double Imuz=0;
-    if(lz<=lzmax && lz>=lzmin) Imuz = calc_spline_JC(log(z), spline_mem_Imu);
+    if(log(z)<=lzmax && log(z)>=lzmin) Imuz = calc_spline_JC(log(z), spline_mem_Imu);
     else throw_error("xc_Imu_Jbb_treatment::get_Imu", "Imu evaluated outside of range", 1);
     
     return Imuz;
@@ -201,10 +195,10 @@ void xc_Imu_Jbb_treatment::output_all_info(string all_info_filename)
     for(int i=0; i<nz; i++) //print in the file z xc Imu
     {
        
-        double Imuz = get_Imu(z);
-        double xc_dc= get_x_dc_rel(z);
-        double xc_dcbr= get_x_dcbr(z,1);
-        double xc_corr=get_x_crit(z,"x_corrected");
+        double Imuz = get_Imu(zarr[i]);
+        double xc_dc= get_x_dc_rel(zarr[i]);
+        double xc_dcbr= get_x_dcbr(zarr[i],1);
+        double xc_corr=get_x_crit(zarr[i],"x_corrected");
         
         ofile << zarr[i] << " " << Imuz << " " << xc_dc << " " << xc_dcbr << " " << xc_corr << endl;
 

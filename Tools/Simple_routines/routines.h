@@ -58,6 +58,8 @@ double log10factorial(int n);
 double log10factorial_full(int n);
 double factorial_corrfac(int n);
 
+double derivative_spline_CD(double spline, double xd, double h= 0.001);
+
 double one_minus_exp_mx(double x);                   // == 1-exp(-x)
 double nbb_func(double x);                           // == 1/(exp(x)-1)
 double nbbp1_func(double x);                         // == 1+nbb(x)
