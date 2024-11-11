@@ -57,8 +57,7 @@ void xc_Imu_Jbb_treatment::init(Cosmos &cosm, string selection)
     spline_mem_Imu=calc_spline_coeffies_JC((int)nz,&zarr[0], &Imuz[0]," imu-spline "); //imu spline
     splines_setup=1;
     
-    // TODO: SARA
-    output_all_info("./all_info_xc_Imu_Jbb_treatment.dat");
+    output_all_info("./outputs/all_info_xc_Imu_Jbb_treatment.dat");
 }
 
 //============================================================================//
@@ -159,7 +158,7 @@ double xc_Imu_Jbb_treatment::get_x_crit(double z, string selection)
     // DC + BR relativistic
     else if(selection=="xc_dc+xc_br") xc=get_x_dcbr(z,1);
     // DC*Imu at high redshift, DC+BR at low redshift
-    else if(selection=="Imu_correction") xc=get_x_dc(z)*get_Imu(z);
+    else if(selection=="x_corrected") xc=get_x_dc(z)*get_Imu(z);
     //
     else throw_error("compute_x_crit", "xc mode unknown", 2);
     
@@ -179,7 +178,31 @@ double xc_Imu_Jbb_treatment::get_x_crit(double z)
 //void output_Imu(string dlnJbb_dz_filename);
 void xc_Imu_Jbb_treatment::output_all_info(string all_info_filename)
 {
-    // TODO: SARA
+    double lzmax=Get_xmax_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::init")*0.99;
+    double lzmin=Get_xmin_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::init")*1.01;
+
+    vector<double> zarr; 
+    int nz=500;
+    init_xarr(lzmin, lzmax, zarr, nz, 1, 0);
+
+
+    string fname= all_info_filename;
+    ofstream ofile(fname.c_str());
+    if(!ofile) throw_error(fname, "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+
+    for(int i=0; i<nz; i++) //print in the file z xc Imu
+    {
+       
+        double Imuz = get_Imu(z);
+        double xc_dc= get_x_dc_rel(z);
+        double xc_dcbr= get_x_dcbr(z,1);
+        double xc_corr=get_x_crit(z,"x_corrected");
+        
+        ofile << zarr[i] << " " << Imuz << " " << xc_dc << " " << xc_dcbr << " " << xc_corr << endl;
+
+    }
+    ofile.close();
     return;
 }
 
