@@ -25,18 +25,25 @@
 //============================================================================//
 void xc_Imu_Jbb_treatment::init(Cosmos &cosm, string selection)
 {
-    // TODO: SARA
-    string Jbb_filename="";
+    string Jbb_filename="./frequency_hierarchy_module/Jbb.dat";
 
     // save Theta_CMB_0
-    Theta_CMB_0=cosm.ThetaCMB(0);
-    pre_selection=selection;
+    Theta_CMB_0=cosm.ThetaCMB(0); //take the initial value from class Cosmos and then evolve analitically
+    pre_selection=selection; 
     
-    // TODO: SARA
-    // load J_bb file
-    // setup J_bb spline
-    // convert to Imu
-    // setup Imu spline
+    //import data e initialise the Jbb spline
+    vector<int> spline_temp;
+    load_data_from_file_loglin(Jbb_filename, 2,spline_temp ); 
+    spline_temp[0]=spline_mem_Jbb; //because the routine requires a vector
+
+    //convert into Imu over all the range?
+    double lzmax=Get_xmax_spline(spline_mem_Jbb, "compute_x_crit")*0.99;
+    double lzmin=Get_xmin_spline(spline_mem_Jbb, "compute_x_crit")*1.01;
+    double lz=log(z), Imuz=1.0;
+
+    
+   
+
     
     splines_setup=1;
     
