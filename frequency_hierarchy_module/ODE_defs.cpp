@@ -60,6 +60,9 @@ FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heater{heat}, n_max{n_in}
     if (!splines->check_initialised())
         splines->initialise(*cosm);
 
+    string pre_selection="xc_dc"; // TODO: add selection communication
+    xc_functions.init(*cosm_ptr, pre_selection);
+
     set_indices();
 }
 
@@ -73,7 +76,7 @@ void yn_system::algebraic_update(double z, double* state)
 
     background.theta_cmb = cosm->ThetaCMB(z);
     background.dtau_deta = cosm->dtau_deta(z);
-    background.xc = get_x_crit(z, background.theta_cmb);
+    background.xc = xc_functions.get_x_crit(z);
     background.dysc_deta = background.dtau_deta*background.theta_cmb;
     background.deta_dz = cosm->deta_dz(z);
 }
@@ -765,6 +768,9 @@ perturbed_heating{perturbed_heating}
     if (!splines->check_initialised())
         splines->initialise(*cosm);
 
+    string pre_selection="xc_dc"; // TODO: add selection communication
+    xc_functions.init(*cosm_ptr, pre_selection);
+
     set_indices();
 
     homogeneous_matrix = FH_read_matrix(Komp_data+"Y" + to_string(yn_max) + "/MkF.dat");
@@ -922,7 +928,7 @@ void yn_aniso_system::algebraic_update(double z, double* state, int dum)
 
     background.TCMB = cosm->TCMB(z);
     background.NH   = cosm->NH(z);
-    background.xc   = get_x_crit(z, background.theta_cmb);
+    background.xc   = xc_functions.get_x_crit(z);
 
     double phi      = state[index_phi];
     double delta_dm = state[index_delta_dm];

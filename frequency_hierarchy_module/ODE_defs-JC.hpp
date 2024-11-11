@@ -213,6 +213,7 @@ private:
     bg_quantities background;
     Heating_function* heater;
     spline_cache* splines;
+    xc_Imu_Jbb_treatment xc_functions;
 
     int n_max;
     vector<vector<double>> mixing_matrix;
@@ -287,6 +288,7 @@ private:
     Heating_function* heater{ new No_heating{} };
     rdistortion_converter r_converter{};
     spline_cache* splines;
+    xc_Imu_Jbb_treatment xc_functions;
 
     // n basis function indices
     int yn_max;

@@ -173,7 +173,6 @@ double FH_j_ell_20(int, double);
 //============================================================================//
 // Forward declarations
 //============================================================================//
-double get_x_crit(double z, double theta_cmb);
 double kD_Mpc_from_z(double z);
 double z_from_kD_Mpc(double kD_Mpc);
 pair<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr);
@@ -195,6 +194,41 @@ ostream& operator<<(ostream& os, const vector<T>& vec)
     }
     return os;
 }
+
+//============================================================================//
+// class for treating xc, Imu and Jbb treatment
+//============================================================================//
+class xc_Imu_Jbb_treatment
+{
+private:
+    int spline_mem_Jbb, spline_mem_Imu;
+    bool splines_setup;
+    double Theta_CMB_0;
+    string pre_selection;
+    
+public:
+    
+    void init(Cosmos &cosm, string selection="xc_dc");
+    xc_Imu_Jbb_treatment();
+    xc_Imu_Jbb_treatment(Cosmos &cosm, string selection="xc_dc");
+    ~xc_Imu_Jbb_treatment();
+
+    double get_x_dc(double z);
+    double get_x_dc_rel(double z);
+    double get_x_br(double z);
+    double get_x_dcbr(double z, bool relativistic=0);
+    double get_x_crit(double z, string selection);
+    double get_x_crit(double z);
+
+    double get_Jbb(double z);
+    double get_Imu(double z);
+    
+    // TODO: SARA
+    void output_Jbb(string Jbb_filename);
+    void output_dlnJbb_dz(string dlnJbb_dz_filename);
+    void output_Imu(string dlnJbb_dz_filename);
+    void output_all_info(string all_info_filename);
+};
 
 //============================================================================//
 // Helper structure for Aniso solvers
@@ -365,6 +399,7 @@ private:
     bg_quantities background;
     Heating_function* heater;
     spline_cache* splines;
+    xc_Imu_Jbb_treatment xc_functions;
 
     int n_max;
     vector<vector<double>> mixing_matrix;
@@ -439,6 +474,7 @@ private:
     Heating_function* heater{ new No_heating{} };
     rdistortion_converter r_converter{};
     spline_cache* splines;
+    xc_Imu_Jbb_treatment xc_functions;
 
     // n basis function indices
     int yn_max;

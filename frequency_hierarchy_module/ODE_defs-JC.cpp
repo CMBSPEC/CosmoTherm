@@ -64,6 +64,9 @@ FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heater{heat}, n_max{n_in}
     if (!splines->check_initialised())
         splines->initialise(*cosm);
 
+    string pre_selection="xc_dc"; // TODO: add selection communication
+    xc_functions.init(*cosm_ptr, pre_selection);
+
     set_indices();
 }
 
@@ -80,7 +83,7 @@ void yn_system::algebraic_update(double z, double* state)
     background.dysc_deta = background.dtau_deta*background.theta_cmb;
     background.deta_dz = cosm->deta_dz(z);
 
-    background.xc   = get_x_crit(z, background.theta_cmb);
+    background.xc   = xc_functions.get_x_crit(z);
     background.aT   = background.dysc_deta*background.xc*FH_constants::gamma_T;
     background.amu  = background.dysc_deta*background.xc*FH_constants::gamma_N;
 }
@@ -694,6 +697,9 @@ Potential_driving{Potential_driving}, Doppler_driving{Doppler_driving}
     if (!splines->check_initialised())
         splines->initialise(*cosm);
 
+    string pre_selection="xc_dc"; // TODO: add selection communication
+    xc_functions.init(*cosm_ptr, pre_selection);
+
     set_indices();
 
     // add distortion corrections to temperature equation [TODO: needs fixing]
@@ -895,7 +901,7 @@ void yn_aniso_system::background_update(double z, double* state)
 
     background.TCMB = cosm->TCMB(z);
     background.NH   = cosm->NH(z);
-    background.xc   = get_x_crit(z, background.theta_cmb);
+    background.xc   = xc_functions.get_x_crit(z);
     background.aT   = background.dysc_deta*background.xc*FH_constants::gamma_T;
     background.amu  = background.dysc_deta*background.xc*FH_constants::gamma_N;
 }
