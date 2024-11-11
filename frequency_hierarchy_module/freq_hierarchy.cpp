@@ -33,18 +33,28 @@ void xc_Imu_Jbb_treatment::init(Cosmos &cosm, string selection)
     
     //import data e initialise the Jbb spline
     vector<int> spline_temp;
-    load_data_from_file_loglin(Jbb_filename, 2,spline_temp ); 
+    load_data_from_file_loglog(Jbb_filename, 2,spline_temp ); 
     spline_temp[0]=spline_mem_Jbb; //because the routine requires a vector
 
     //convert into Imu over all the range?
-    double lzmax=Get_xmax_spline(spline_mem_Jbb, "compute_x_crit")*0.99;
-    double lzmin=Get_xmin_spline(spline_mem_Jbb, "compute_x_crit")*1.01;
-    double lz=log(z), Imuz=1.0;
+    double lzmax=Get_xmax_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::init")*0.99;
+    double lzmin=Get_xmin_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::init")*1.01;
 
-    
-   
+    vector<double> zarr;  //create a vector of redshift over which compute Imu
+    int nz=500;
+    init_xarr(lzmin, lzmax, zarr, nz, 1, 0);
 
-    
+    double x_dc_0 = 0.001;
+    vector <double> Imuz(nz);
+    double dtau_dz = cosm.dtau_C_dz;
+    for(int i=0; i<nz; i++) //compute Imu only down to 2e4, below it is set to 0
+    {
+        x_dc_0=get_x_dc(exp(zarr[i]));
+        if(lz>=lzmax) Imuz = -  1/dtau_dz*calc_spline_JC(lzmax, spline_mem_Jbb)/(x_dc_0*FH_constants::gamma_N*Theta_CMB_0*(1+exp(zarr[i])));
+        else if(lz<=20000) Imuz= 0; 
+        else Imuz = - 1/dtau_dz* calc_spline_JC(zarr[i], spline_mem_Jbb)/(x_dc_0*FH_constants::gamma_N*Theta_CMB_0*(1+exp(zarr[i])));
+    }
+    spline_mem_Imu=calc_spline_coeffies_JC((int)nz,&zarr[0], &Imuz[0]," imu-spline "); //imu spline
     splines_setup=1;
     
     // TODO: SARA
@@ -83,21 +93,30 @@ double xc_Imu_Jbb_treatment::get_Jbb(double z)
     if(!spline_mem_Jbb)
         throw_error("xc_Imu_Jbb_treatment::get_Jbb", "spline not loaded", 1);
  
-    // TODO: SARA
-    // also check range in z
+    double lzmax=Get_xmax_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::get_Jbb")*0.99;
+    double lzmin=Get_xmin_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::get_Jbb")*1.01;
 
-    return 0.0;
+    double Jbbz=0;
+    if(lz<=lzmax && lz>=lzmin) Jbbz = calc_spline_JC(log(z), spline_mem_Jbb);
+    else throw_error("xc_Imu_Jbb_treatment::get_Jbb", "Jbb evaluated outside of range", 1);
+    
+    return Jbbz;
 }
 
 double xc_Imu_Jbb_treatment::get_Imu(double z)
 {
-    if(!spline_mem_Jbb)
+    if(!spline_mem_Imu)
         throw_error("xc_Imu_Jbb_treatment::get_Imu", "spline not loaded", 1);
  
-    // TODO: SARA
-    // also check range in z
+    double lzmax=Get_xmax_spline(spline_mem_Imu, "xc_Imu_Jbb_treatment::get_Imu")*0.99;
+    double lzmin=Get_xmin_spline(spline_mem_Imu, "xc_Imu_Jbb_treatment::get_Imu")*1.01;
+
+    double Imuz=0;
+    if(lz<=lzmax && lz>=lzmin) Imuz = calc_spline_JC(log(z), spline_mem_Imu);
+    else throw_error("xc_Imu_Jbb_treatment::get_Imu", "Imu evaluated outside of range", 1);
     
-    return 0.0;
+    return Imuz;
+    
 }
 
 //============================================================================//
@@ -131,12 +150,20 @@ double xc_Imu_Jbb_treatment::get_x_dcbr(double z, bool relativistic)
 //============================================================================//
 double xc_Imu_Jbb_treatment::get_x_crit(double z, string selection)
 {
-    double xc=1.0e-3, Imu=1.0;
-    // TODO: SARA
+    double xc=1.0e-3;
+
+    // DC only relativistic
+    if(selection=="xc_dc") xc= get_x_dc_rel(z);
+    // BR only
+    else if(selection=="xc_br") xc= get_x_br(z);
+    // DC + BR relativistic
+    else if(selection=="xc_dc+xc_br") xc=get_x_dcbr(z,1);
+    // DC*Imu at high redshift, DC+BR at low redshift
+    else if(selection=="Imu_correction") xc=get_x_dc(z)*get_Imu(z);
+    //
+    else throw_error("compute_x_crit", "xc mode unknown", 2);
     
-    if(selection=="xc_corr") Imu=get_Imu(z);
-    
-    return Imu*xc;
+    return xc;
 }
 
 //============================================================================//
