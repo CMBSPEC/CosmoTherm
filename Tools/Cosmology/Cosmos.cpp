@@ -60,6 +60,7 @@
 
 #include "Cosmos.h"
 #include "Recfast++.h"
+#include "Atom.h"
 #include "cosmology.Recfast.h"
 #include "physical_consts.h"
 #include "routines.h"
@@ -1696,27 +1697,112 @@ void Cosmos :: output_json(string name)
 }
 
 //========================================================================================
+//
 // plasma frequency and effective photon mass
+//
 //========================================================================================
+Gas_of_Atoms cosmos_HI (20, 1, 1.0, 1, 0, -2);
+
+double kappa_HI_func(double E_m)
+{
+    double kappa_H=0.0;
+    for(int n=2; n<=cosmos_HI.Get_nShells(); n++)
+    {
+        double fij=3.0*cosmos_HI.Level(n, 1).Get_f21(1, 0);
+        double nuij=cosmos_HI.Level(n, 1).Get_nu21(1, 0);
+        double Aij=cosmos_HI.Level(n, 1).Get_A21(1, 0);
+        
+        double E_eV=nuij*const_h_mec2*const_me*1.0e+3;
+        double E_gamma=Aij*const_h_mec2*const_me*1.0e+3;
+        
+        kappa_H+=fij*(pow(E_eV, 2)-pow(E_m, 2))
+                    /(pow(pow(E_eV, 2)-pow(E_m, 2), 2) + pow(E_m*E_gamma, 2));
+    }
+    
+    return kappa_H;
+}
+
 double Cosmos :: omega_Plasma_eV(double z)
-{ return 7.3e-17*const_me*1.0e+3*sqrt(Ne(z)); }
-//BC: alternative form: 
+{ return 3.712e-11*sqrt(Ne(z)); }
+//{ return 7.3e-17*const_me*1.0e+3*sqrt(Ne(z)); }
+//BC: alternative form:
 //{ return sqrt(Ne(z)*7.676e-15*4.0*const_alpha*PI/(const_me*1.0e+3)); }
 
 double Cosmos :: x_Plasma(double z){ return omega_Plasma_eV(z)/Get_T_CMB_eV(z); }
 
+double Cosmos :: x_gamma(double z){ return m_gamma_eV(z)/Get_T_CMB_eV(z); }
+
+//========================================================================================
 double Cosmos :: m_gamma_eV(double z) // evaluates at the plasma frequency
 { return m_gamma_eV(z, omega_Plasma_eV(z)); }
 
-double Cosmos :: m_gamma_eV(double z, double omega_phot_eV)
+double Cosmos :: m2_gamma_eV(double z, double omega_phot_eV)
 {
     // Neglects He, from 1911.07885 eq B9. For this, need NH, Ne in cm^-3
-    //double ref_ind_H=1.32e-4;
-    //double ref_ind_He=0.36e-4;
-    double mg2=1.4e-21*(Ne(z)-7.7e-3*pow(omega_phot_eV, 2)*N1s(z)); // BC: fixed bug: NH --> N1s
+    //double mg2=1.4e-21*(Ne(z)-7.7e-3*pow(omega_phot_eV, 2)*N1s(z)); // BC: fixed bug: NH --> N1s
 
-    if(mg2<0.0) throw_error("Cosmos :: m_gamma_eV", "mg^2 < 0", 5);
-    return (mg2>0.0 ? sqrt(mg2) : 0.0);
+    // more complete expression
+    double kappa_HI  =4.95e-3;
+    //double kappa_HI  =kappa_HI_func(omega_phot_eV);
+    double kappa_HeI =2.1e-3;
+    double kappa_HeII=3.1e-4;
+    double kappa_tot=kappa_HI*N1s(z)+kappa_HeI*NHeI1s(z)+kappa_HeII*NHeII1s(z);
+    double omega2_c=Ne(z)/kappa_tot; // critical frequency
+
+    return 1.3779e-21*Ne(z)*(1.0-pow(omega_phot_eV, 2)/omega2_c);
+}
+
+double Cosmos :: m_gamma_eV(double z, double omega_phot_eV)
+{
+    double mg2=m2_gamma_eV(z, omega_phot_eV);
+    
+    //if(mg2<0.0) throw_error("Cosmos :: m_gamma_eV", "mg^2 < 0", 5);
+    return (mg2>0.0 ? sqrt(mg2) : -1.0);
+}
+
+//========================================================================================
+double Cosmos :: x_gamma_crit_H(double z)
+{
+    // above this frequency one has no conversion
+    return sqrt( Ne(z)/(4.95e-3*N1s(z)) ) / Get_T_CMB_eV(z);
+}
+
+double Cosmos :: x_gamma_crit(double z)
+{
+    // above this frequency one has no conversion
+    return sqrt( Ne(z)/((4.95e-3*N1s(z)+2.1e-3*NHeI1s(z)+3.1e-4*NHeII1s(z))) ) / Get_T_CMB_eV(z);
+}
+
+//========================================================================================
+// general xcrit with resonance structure
+//========================================================================================
+struct Search_Data_x_gamma_crit{ double T_eV, N1s, NHeI1s, NHeII1s, Ne; };
+
+double func_x_gamma_crit_res_H(double *lx, void *p)
+{
+    Search_Data_x_gamma_crit d=(*(Search_Data_x_gamma_crit *)p);
+    double omega_phot_eV=exp(*lx)*d.T_eV;
+    
+    double kappa_HI  =kappa_HI_func(min(omega_phot_eV, 10.0));
+    //double kappa_HI  =kappa_HI_func(omega_phot_eV);
+    double kappa_HeI =2.1e-3;
+    double kappa_HeII=3.1e-4;
+
+    return 1.0-(kappa_HI*d.N1s+kappa_HeI*d.NHeI1s+kappa_HeII*d.NHeII1s)*pow(omega_phot_eV, 2)/d.Ne;
+}
+
+double Cosmos :: x_gamma_crit_res(double z, string selection)
+{
+    // above this frequency one has no conversion
+    Search_Data_x_gamma_crit d={ Get_T_CMB_eV(z), N1s(z), NHeI1s(z), NHeII1s(z), Ne(z) };
+    
+    double lx1=log(1.0e-6), lx2=log(2.0e+8), lxacc=1.0e-5;
+
+    double (*func)(double *lx, void *p)=func_x_gamma_crit_res_H;
+    
+    if(func(&lx1, &d)*func(&lx2, &d)>0) return exp(lx2);
+    
+    return exp(find_root_brent(func, &d, lx1, lx2, lxacc, "x_gamma_crit_res"));
 }
 
 //========================================================================================
@@ -1731,25 +1817,121 @@ double Cosmos :: dln_m_gamma_eV_2_dz(double z, double omega_phot_eV)
     return 2.0/m_gamma_eV(z, omega_phot_eV) * (m_gamma_eV(z+dz, omega_phot_eV)-m_gamma_eV(z-dz, omega_phot_eV))/(2.0*dz);
 }
 
-double Cosmos :: x_gamma(double z){ return m_gamma_eV(z)/Get_T_CMB_eV(z); }
+double Cosmos :: dm2_gamma_eV_dz(double z)
+{ return dm2_gamma_eV_dz(z, omega_Plasma_eV(z)); }
+
+double Cosmos :: dm2_gamma_eV_dz(double z, double omega_phot_eV)
+{
+    double dz=z*1.0e-7;
+    return (m2_gamma_eV(z+dz, omega_phot_eV)-m2_gamma_eV(z-dz, omega_phot_eV))/(2.0*dz);
+}
 
 //========================================================================================
 // Finding z_con given a dark photon mass
 //========================================================================================
-struct Search_Dark_Phot_Conv_z{ double m_dp; double omega_phot_eV; Cosmos *c; };
+struct Search_Dark_Phot_Conv_z{ double m2_dp; double val; Cosmos *c; };
 
-double func_m_dp_to_zcon(double *l1z, void *p)
+double func_m_X_to_zcon(double *lz, void *p)
 {
     Search_Dark_Phot_Conv_z *d=((Search_Dark_Phot_Conv_z *)p);
-    double z1=exp(*l1z);
-    return d->c->m_gamma_eV(z1-1.0, d->omega_phot_eV)/d->m_dp-1.0;
+    double z=exp(*lz);
+    return d->c->m2_gamma_eV(z, d->val)/d->m2_dp-1.0;
 }
 
-double Cosmos :: m_dp_to_zcon(double m_dp, double omega_phot_eV)
+vector<double> Cosmos :: m_X_to_zcon(double m_X, double omega_phot_eV)
 {
-    Search_Dark_Phot_Conv_z d={m_dp, omega_phot_eV, this};
-    double lz1=log(20.0), lz2=log(1.0+1.0e+15), lzacc=1.0e-8;
-    return exp(find_root_brent(func_m_dp_to_zcon, &d, lz1, lz2, lzacc, "m_dp_to_zcon"))-1.0;
+    Search_Dark_Phot_Conv_z d={m_X*m_X, 0.0, this};
+    double lz1=log(1.0e-2), lz2=log(1.0e+15), lzacc=1.0e-8;
+    double zcon_low;
+    double zsing=1.0e+4;
+    
+    // at lower mass one can have conversions only at high frequencies
+    if(m_X>=1.0e-12)
+        zcon_low=exp(find_root_brent(func_m_X_to_zcon, &d, lz1, lz2, lzacc, "m_X_to_zcon"));
+    else zcon_low=zsing/2.0;
+    
+    // this domain only has simple solutions when no resonances are present...
+    if(omega_phot_eV==0.0 || zcon_low>zsing) return {zcon_low};
+    
+    vector<double> zcons;
+    double zmin=1.0e+0, dz_z=1.0e-2, z1=zmin, z2, r;
+    d.val=omega_phot_eV;
+    
+    do
+    {
+        z2=min(zsing, z1*(1.0+dz_z));
+        lz1=log(z1); lz2=log(z2);
+        
+        if(func_m_X_to_zcon(&lz1, &d)*func_m_X_to_zcon(&lz2, &d)<0.0)
+        {
+            r=exp(find_root_brent(func_m_X_to_zcon, &d, lz1, lz2, lzacc, "m_X_to_zcon"));
+            zcons.push_back(r);
+        }
+        
+        z1=z2;
+    }
+    while (z1<zsing);
+    
+    // if no solution found at low frequencies even, alert calling program
+    if(zcons.size()==0) zcons.push_back(-1.0);
+    
+    return zcons;
+}
+
+//========================================================================================
+double Cosmos :: m_X_to_zcon(double m_X)
+{
+    vector<double> sol=m_X_to_zcon(m_X, 0.0);
+    
+    return sol[0];
+}
+
+//========================================================================================
+double func_m_X_to_zcon_x(double *lz, void *p)
+{
+    Search_Dark_Phot_Conv_z *d=((Search_Dark_Phot_Conv_z *)p);
+    double z=exp(*lz), T_eV=d->c->Get_T_CMB_eV(z);
+    return d->c->m2_gamma_eV(z, d->val*T_eV)/d->m2_dp-1.0;
+}
+
+vector<double> Cosmos :: m_X_to_zcon_x(double m_X, double x)
+{
+    Search_Dark_Phot_Conv_z d={m_X*m_X, 0.0, this};
+    double lz1=log(1.0e-2), lz2=log(1.0e+15), lzacc=1.0e-8;
+    double zcon_low;
+    double zsing=1.0e+4;
+    
+    // at lower mass one can have conversions only at high frequencies
+    if(m_X>=1.0e-12)
+        zcon_low=exp(find_root_brent(func_m_X_to_zcon_x, &d, lz1, lz2, lzacc, "m_X_to_zcon_x"));
+    else zcon_low=zsing/2.0;
+    
+    // this domain only has simple solutions when no resonances are present...
+    if(zcon_low>zsing) return {zcon_low};
+    
+    vector<double> zcons;
+    double zmin=1.0e+0, dz_z=1.0e-2, z1=zmin, z2, r;
+    d.val=x;
+    
+    do
+    {
+        z2=min(zsing, z1*(1.0+dz_z));
+        lz1=log(z1); lz2=log(z2);
+        
+        if(func_m_X_to_zcon_x(&lz1, &d)*func_m_X_to_zcon_x(&lz2, &d)<0.0)
+        {
+            r=exp(find_root_brent(func_m_X_to_zcon_x, &d, lz1, lz2, lzacc, "m_X_to_zcon_x"));
+            zcons.push_back(r);
+        }
+        
+        z1=z2;
+    }
+    while (z1<zsing);
+    
+    // if no solution found at low frequencies even, alert calling program
+    if(zcons.size()==0) zcons.push_back(-1.0);
+
+    return zcons;
 }
 
 //========================================================================================

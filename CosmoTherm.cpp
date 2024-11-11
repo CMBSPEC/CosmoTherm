@@ -81,6 +81,7 @@ using namespace std;
 #include "./CosmoTherm_Plugins/functions_Aniso_runmodes.cpp"
 #include "./CosmoTherm_Plugins/Cooling_and_absorption_regimes.cpp"
 #include "./CosmoTherm_Plugins/Cosmic_String_functions.cpp"
+#include "./CosmoTherm_Plugins/Photon_conversion_functions.cpp"
 
 //==================================================================================================
 //
@@ -850,6 +851,8 @@ int main(int narg, char *args[])
     //output_Regimes_Fig_z(parameters.path+"Regimes_x"+parameters.addname, 1.0e-8, 1.0e+10, cosmos);
     //output_Regimes_Fig_cool(parameters.path+"Regimes_cool"+parameters.addname, 0.0009, 2.0e+6, cosmos);
     //output_cosmic_string_analytics(parameters.path+"./Cosmic_Strings/", cosmos);
+    //output_approximate_limits(parameters.path, 2.7255, "axion", cosmos);
+    //output_approximate_limits(parameters.path, 2.7255, "dark-photon", cosmos);
     //exit(0);
 
     //=======================================================================================

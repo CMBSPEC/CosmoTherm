@@ -257,7 +257,8 @@ Sourcetermlib:
 			    ./CosmoTherm_Plugins/global_functions.cpp \
 			    ./CosmoTherm_Plugins/global_variables.cpp \
 			    ./CosmoTherm_Plugins/initial_setup.cpp \
-                ./CosmoTherm_Plugins/Cosmic_String_functions.cpp
+                ./CosmoTherm_Plugins/Cosmic_String_functions.cpp \
+                ./CosmoTherm_Plugins/Photon_conversion_functions.cpp
 
 ./Thermalization_Module/Solve_PDE.o: ./Thermalization_Module/Solve_PDE.cpp \
 			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_Grace.cpp \

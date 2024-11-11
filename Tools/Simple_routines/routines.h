@@ -21,6 +21,7 @@
 #include <complex>
 #include <tuple>
 #include <functional>
+#include <algorithm>
 
 #include <gsl/gsl_spline.h>
 
@@ -86,6 +87,10 @@ int set_trivial_spline(string variable="");
 void update_spline_coeffies_JC(int memindex, int nxi,
                                const double *za, const double *ya,
                                string variable="");
+
+double Get_xmin_spline(int memindex, string mess="");
+double Get_xmax_spline(int memindex, string mess="");
+vector<double> Get_xmin_max_spline(int memindex, string mess="");
 
 double calc_spline_JC(double x, int memindex, string mess="");
 
@@ -366,6 +371,15 @@ public:
 int get_thread_num();
 int get_max_threads();
 void set_num_threads(int numthreads);
+
+//======================================================================================
+// searches of vectors etc
+//======================================================================================
+vector<double> sort_vector_ascending(vector<double> vec);
+int get_index_of_min(vector<double> &vec);
+int get_index_of_max(vector<double> &vec);
+double get_min_value(vector<double> &vec);
+double get_max_value(vector<double> &vec);
 
 #endif
 //======================================================================================

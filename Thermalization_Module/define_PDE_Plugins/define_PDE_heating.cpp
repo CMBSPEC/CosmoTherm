@@ -17,8 +17,16 @@ double compute_rho_g(double Tg, double G31)
 // functions for energy injection rates [usually dE/dt / (me c^2) ]
 //
 //====================================================================================================================
-double g_heat(double Xp, double ZHe, double fHe) // ZHe==ZHeII + ZHeIII
-{ return (1.0+2.0*(Xp+fHe*ZHe)/(1.0+fHe) )/3.0; }
+double g_heat(double Xp, double ZHe, double fHe, string treatment) // ZHe==ZHeII + ZHeIII
+{
+    double gh=0.0;
+    
+    if(treatment=="CK4") gh=(1.0+2.0*(Xp+fHe*ZHe)/(1.0+fHe) )/3.0;
+    else if(treatment=="heating") gh=1.0;
+    else throw_error("g_heat", "unknown treatment", 1);
+    
+    return gh;
+}
 
 //====================================================================================================================
 double q_dot_annihilation(double z, double NH, double f_ann)
@@ -119,7 +127,7 @@ double dDrho_rho_dlnz_int(double logzp1, void *p)
     double ZHe=1.0-DEF.cosm->NHeI(z)/DEF.cosm->NHe(z);
     double Q_dot=0.0, rg=compute_rho_g(Tz);
     double fHe=DEF.cosm->fHe();
-    double gh=g_heat(Xp, ZHe, fHe);
+    double gh=g_heat(Xp, ZHe, fHe, inpI.branching_ratios);
 
     if(inpI.include_Hubble) Q_dot+=-1.5*const_kb_mec2*Tz*NH*(1.0+fHe+DEF.cosm->Ne(z)/NH)*Hz;
 
@@ -264,7 +272,7 @@ double compute_heating_term(double z, vars_PDE_def &DEF, double CV, double Th_g)
     //===========================================================================================================
     double Q_dot=0.0, rg=compute_rho_g(DEF.Tz);
     double fHe=DEF.cosm->fHe();
-    double gh=g_heat(DEF.Xp, 1.0-DEF.NHeI/DEF.NHe, fHe);
+    double gh=g_heat(DEF.Xp, 1.0-DEF.NHeI/DEF.NHe, fHe, inpI.branching_ratios);
 
     //===========================================================================================================
     if(inpI.heating_mode==1)

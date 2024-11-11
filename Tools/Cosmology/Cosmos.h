@@ -557,15 +557,29 @@ public:
     double Drho_rho_dec_int(double Gamma_dec, double zs, double ze);
     double Drho_rho_dec_int(double Gamma_dec, double ze);
 
+    //====================================================================================
     // plasma frequency and effective photon mass
+    //====================================================================================
     double omega_Plasma_eV(double z);
     double x_Plasma(double z);
+    double x_gamma(double z);
+
     double m_gamma_eV(double z);
     double m_gamma_eV(double z, double omega_phot_eV);
+    double m2_gamma_eV(double z, double omega_phot_eV);
+    
+    double x_gamma_crit_H(double z);
+    double x_gamma_crit(double z);
+    double x_gamma_crit_res(double z, string selection="");
+    
+    double dm2_gamma_eV_dz(double z);
+    double dm2_gamma_eV_dz(double z, double omega_phot_eV);
     double dln_m_gamma_eV_2_dz(double z);
     double dln_m_gamma_eV_2_dz(double z, double omega_phot_eV);
-    double x_gamma(double z);
-    double m_dp_to_zcon(double m_dp, double omega_phot_eV=0.0);
+
+    vector<double> m_X_to_zcon  (double m_X, double omega_phot_eV);
+    vector<double> m_X_to_zcon_x(double m_X, double x);
+    double m_X_to_zcon(double m_X);
 
     //====================================================================================
     // Output function for ease of plotting

@@ -604,7 +604,7 @@ void def_drho_dz(double z,
     //==============================================================================================
     // add reionization heating terms [no terms added if Recfast++ solution was not including them]
     //==============================================================================================
-    double f_Te; //JDMOD: Added Te
+    double f_Te=0.0; //JDMOD: Added Te
     evaluate_reionization_Te_terms(z, DEF.Hz, DEF.Xe, DEF.XHI, DEF.XHeI, DEF.XHeII, DEF.Te, f_Te);
     DEF.drhodz_reion=f_Te/DEF.Tg;
 

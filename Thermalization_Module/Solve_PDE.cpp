@@ -605,7 +605,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     else if(hmode==7) exten+=".nu_inj";
     else if(hmode==8){ exten+=".soft_heat"; }
     else if(hmode==9){ exten+=".cosmic_string"; }
-    else if(hmode==10){ exten+=".photon_conversion."+inp_dPDE.PCpars.con_case+"."+inp_dPDE.PCpars.model; }
+    else if(hmode==10){ exten+=".photon_conversion."+inp_dPDE.PCpars_m.con_case; }
     else throw_error("Solve_Thermalization_Problem", "this runmode does not exist. Exiting.");
 
     if(inp_dPDE.include_photon_injection_decay) exten+=".photon_inj";
@@ -656,7 +656,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     string print_sel=inp_SPDE.Grace_print_sel;
     bool T_shift=(hmode!=7 && hmode!=8 && hmode!=9 ? 1 : 0);
     if(inp_dPDE.include_photon_injection_decay) T_shift=0;
-    if(hmode==10 && !inp_dPDE.PCpars.shift_G2) T_shift=0;
+    if(hmode==10 && !inp_dPDE.PCpars_m.shift_G2) T_shift=0;
 
     vector<All_Runtime_Data> ARD;
 
@@ -817,7 +817,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         //--------------------------------------------------------------------------------
         // control overshooting [no overshooting for zcrit == zout]
         //--------------------------------------------------------------------------------
-        if(ASD0.V.Get_ye()<=1.0e-5 && SSD.zout>=2.0e+6) SSD.zcrit=SSD.zout;
+        if(ASD0.V.Get_ye()<=1.0e-5 && SSD.zout>=1.0e+6) SSD.zcrit=SSD.zout;
         else SSD.Set_zcrit_ODE(ASD0.V, RP);
 
         if(RP.show_messages>=2) SSD.show();

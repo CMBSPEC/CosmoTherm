@@ -186,7 +186,21 @@ struct Step_Size_Data
             dz_z_curr=(xfac-1.0)/xfac*(1.0+zin)/zin;
         }
 
+        //================================================================================
+        // sample finely when using time-dependent photon conversion
+        //================================================================================
+        if(heating_mode==10 && inp_def_PDE.initial.PCpars_m.zcon.size()>0)
+        {
+            double zcon_start=inp_def_PDE.initial.PCpars_m.zcon_max*(1.0+inp_def_PDE.initial.PCpars_m.sig*5.0);
+            double zcon_end=inp_def_PDE.initial.PCpars_m.zcon_min/(1.0+inp_def_PDE.initial.PCpars_m.sig*5.0);
+
+            if(zcon_end<zin && zin<=zcon_start) dz_z_curr=inp_def_PDE.initial.PCpars_m.sig/2.0;
+            //if(zcon_end<zin && zin<=zcon_start) dz_z_curr=inp_def_PDE.initial.PCpars_m.sig;
+        }
+
+        //================================================================================
         // to slow things down for movies...
+        //================================================================================
         //dz_z_curr=min(dz_z_curr, 0.05);
 
         return;
@@ -268,7 +282,7 @@ struct Step_Size_Data
     {
         if(!RP.overshoot){ zcrit=zout; return; }
 
-        zcrit=ze; // zout; //
+        zcrit=max(ze, zout/1.0e+1); // ze; // zout; //
 
         if(DEF.inputs.initial.include_Lyc_absorption && zin<=1.5e+4) zcrit=zout;
         if(DEF.inputs.initial.include_photon_injection_decay && zin<=1.5e+4) zcrit=zout;
@@ -278,6 +292,9 @@ struct Step_Size_Data
         double z_h=DEF.inputs.initial.z_h, dz_h=DEF.inputs.derived.dz_h;
         if(dz_h!=0.0) if(fabs(zout-z_h)<=50.0*dz_h) zcrit=zout;
 
+        if(DEF.inputs.initial.PCpars_m.zcon.size()!=0 &&
+           DEF.inputs.initial.PCpars_m.zcon_max*1.1>zout) zcrit=zout;
+            
         return;
     }
 

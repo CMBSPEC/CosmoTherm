@@ -76,6 +76,9 @@ struct initial_def_PDE_vars
                                  // [comment: not active if evolve_Xe=0]
     bool solve_Idc_integral;     // to explicitly solve int x^4 n(1+n) dx for DC
                                  //
+    string branching_ratios;     // 'CK4' for Chen & Kamionkowski treatment;
+                                 // 'full' for 100% heating
+                                 //
     double zlate;                // switch to late treatment of electron scattering
     //==================================================================================
 
@@ -132,7 +135,9 @@ struct initial_def_PDE_vars
     Cosmic_String_pars CSpars;
 
     // photon conversion
+    double zcon_max, zcon_min;
     Photon_Conversion_pars PCpars;
+    Photon_Conversion_pars_multiple PCpars_m;
 
     //==================================================================================
     // default values set through constructor. This will do adiabatic heating case
@@ -148,6 +153,7 @@ struct initial_def_PDE_vars
         include_collisions=0;
         solve_Idc_integral=0;
         include_hubble_change=0;
+        branching_ratios="CK4";
         zlate=-1.0;
         //
         DN_N=Drho_rho=0.0;
@@ -170,6 +176,9 @@ struct initial_def_PDE_vars
         include_photon_injection_decay=0;
         HFdens=100;
         pi_energy_norm = 0;
+        // maximal conversion redshift
+        zcon_max=0.0;
+        zcon_min=0.0;
     }
 
     //==================================================================================
@@ -187,6 +196,7 @@ struct initial_def_PDE_vars
         str << " evolve Xe = " << evolve_Xe << endl;
         str << " include collisions = " << include_collisions << endl;
         str << " solve Idc integral = " << solve_Idc_integral << endl;
+        str << " branching_ratios = " << branching_ratios << endl;
         str << " zlate = " << zlate << endl;
         //==============================================================================
         str << " f_h= " << f_h << " z_h= " << z_h << endl;
@@ -211,6 +221,9 @@ struct initial_def_PDE_vars
         str << " include photon injection from decay = " << include_photon_injection_decay << endl;
         str << " photon injection HFdens = " << HFdens << endl;
         str << " pi_energy_norm = " << pi_energy_norm << endl;
+        //==============================================================================
+        str << " maximal photon conversion redshift = " << zcon_max << endl;
+        str << " minimal photon conversion redshift = " << zcon_min << endl;
         //==============================================================================
         PIpars.create_sstring_input(str);
         SEpars.create_sstring_input(str);

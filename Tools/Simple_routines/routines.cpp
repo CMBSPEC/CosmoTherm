@@ -23,6 +23,7 @@
 #include <sys/types.h>
 #include <dirent.h>
 #include <functional>
+#include <algorithm>
 
 #include "routines.h"
 #include "Integration_routines.h"
@@ -459,6 +460,16 @@ void update_spline_coeffies_JC(int memindex, int nxi,
 
     return;
 }
+
+//===================================================================================
+double Get_xmin_spline(int memindex, string mess)
+{ return splinevec[memindex]->interp->xmin; }
+
+double Get_xmax_spline(int memindex, string mess)
+{ return splinevec[memindex]->interp->xmax; }
+
+vector<double> Get_xmin_max_spline(int memindex, string mess)
+{ return {splinevec[memindex]->interp->xmin, splinevec[memindex]->interp->xmax}; }
 
 //===================================================================================
 double calc_spline_JC(double x, int memindex, string mess)
@@ -2003,6 +2014,27 @@ void set_num_threads(int numthreads)
     return;
 #endif
 }
+
+//======================================================================================
+// searches of vectors etc
+//======================================================================================
+vector<double> sort_vector_ascending(vector<double> vec)
+{
+    sort(vec.begin(), vec.end());
+    return vec;
+}
+
+int get_index_of_min(vector<double> &vec)
+{ return min_element(vec.begin(), vec.end())-vec.begin(); }
+
+int get_index_of_max(vector<double> &vec)
+{ return max_element(vec.begin(), vec.end())-vec.begin(); }
+
+double get_min_value(vector<double> &vec)
+{ return vec[get_index_of_min(vec)]; }
+
+double get_max_value(vector<double> &vec)
+{ return vec[get_index_of_max(vec)]; }
 
 //======================================================================================
 //======================================================================================
