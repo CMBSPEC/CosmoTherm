@@ -23,6 +23,7 @@
 //============================================================================//
 // class for treating xc, Imu and Jbb treatment
 //============================================================================//
+
 void xc_Imu_Jbb_treatment::init(Cosmos &cosm, string selection)
 {
     string Jbb_filename="./frequency_hierarchy_module/Jbb.dat";
@@ -52,7 +53,7 @@ void xc_Imu_Jbb_treatment::init(Cosmos &cosm, string selection)
         double x_dc_0=get_x_dc(z);
         double fac=dtau_dz * FH_constants::gamma_N * x_dc_0 * Theta_CMB(z);
         
-        dlnJ_dz[i]=-log( get_Jbb(z*(1.0+eps)) / get_Jbb(z*(1.0-eps)) )/(2.0*z*eps);
+        dlnJ_dz[i]=-log( get_lnJbb(z*(1.0+eps)) / get_lnJbb(z*(1.0-eps)) )/(2.0*z*eps);
         Imuz[i]   = dlnJ_dz[i]/fac;
     }
 
@@ -89,9 +90,9 @@ xc_Imu_Jbb_treatment::~xc_Imu_Jbb_treatment()
 //============================================================================//
 // get Jbb and Imu
 //============================================================================//
-double xc_Imu_Jbb_treatment::get_Jbb(double z)
+double xc_Imu_Jbb_treatment::get_lnJbb(double z)
 {
-    if(spline_mem_Jbb!=-99)
+    if(spline_mem_Jbb==-99)
         throw_error("xc_Imu_Jbb_treatment::get_Jbb", "spline not loaded", 1);
  
     double lzmax=Get_xmax_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::get_Jbb")*0.99;
@@ -106,7 +107,7 @@ double xc_Imu_Jbb_treatment::get_Jbb(double z)
 
 double xc_Imu_Jbb_treatment::get_dlnJbb_dz(double z)
 {
-    if(spline_mem_dlnJbb_dz!=-99)
+    if(spline_mem_dlnJbb_dz==-99)
         throw_error("xc_Imu_Jbb_treatment::get_dlnJbb_dz", "spline not loaded", 1);
  
     double lzmax=Get_xmax_spline(spline_mem_dlnJbb_dz, "xc_Imu_Jbb_treatment::get_Jbb")*0.99;
@@ -121,7 +122,7 @@ double xc_Imu_Jbb_treatment::get_dlnJbb_dz(double z)
 
 double xc_Imu_Jbb_treatment::get_Imu(double z)
 {
-    if(spline_mem_Imu!=-99)
+    if(spline_mem_Imu==-99)
         throw_error("xc_Imu_Jbb_treatment::get_Imu", "spline not loaded", 1);
  
     double lzmax=Get_xmax_spline(spline_mem_Imu, "xc_Imu_Jbb_treatment::get_Imu")*0.99;
@@ -199,7 +200,7 @@ void xc_Imu_Jbb_treatment::output_Jbb(string filename)
 
     int nz=500;
     vector<double> zarr;
-    init_xarr(exp(lzmin), exp(lzmax), zarr, nz, 1, 0);
+    init_xarr(exp(lzmin), exp(lzmax), zarr, nz, 0, 0);
 
     ofstream ofile(filename.c_str());
     if(!ofile) throw_error(filename, "Unable to open output file " + filename, 1);
@@ -209,7 +210,7 @@ void xc_Imu_Jbb_treatment::output_Jbb(string filename)
     ofile << "# z             Jbb" << endl;
 
     for(int i=0; i<nz; i++) // print in the file z xc Imu
-        ofile << zarr[i] << " " << get_Jbb(zarr[i]) << endl;
+        ofile << zarr[i] << " " << get_lnJbb(zarr[i]) << endl;
 
     ofile.close();
     return;
@@ -218,8 +219,8 @@ void xc_Imu_Jbb_treatment::output_Jbb(string filename)
 //============================================================================//
 void xc_Imu_Jbb_treatment::output_dlnJbb_dz(string filename)
 {
-    double lzmax=Get_xmax_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::output_dlnJbb_dz")*0.90;
-    double lzmin=Get_xmin_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::output_dlnJbb_dz")*1.10;
+    double lzmax=Get_xmax_spline(spline_mem_dlnJbb_dz, "xc_Imu_Jbb_treatment::output_dlnJbb_dz")*0.90;
+    double lzmin=Get_xmin_spline(spline_mem_dlnJbb_dz, "xc_Imu_Jbb_treatment::output_dlnJbb_dz")*1.10;
 
     int nz=500;
     vector<double> zarr;
@@ -233,11 +234,13 @@ void xc_Imu_Jbb_treatment::output_dlnJbb_dz(string filename)
     ofile << "# z             dlnJbb/dlnz" << endl;
 
     for(int i=0; i<nz; i++) //print in the file z xc Imu
+    {
        ofile << zarr[i] << " " << get_dlnJbb_dz(zarr[i]) << endl;
 
     ofile.close();
     return;
-}
+    }  
+} 
 
 //============================================================================//
 void xc_Imu_Jbb_treatment::output_all_info(string filename)
@@ -247,7 +250,7 @@ void xc_Imu_Jbb_treatment::output_all_info(string filename)
 
     int nz=500;
     vector<double> zarr;
-    init_xarr(exp(lzmin), exp(lzmax), zarr, nz, 1, 0);
+    init_xarr(exp(lzmin), exp(lzmax), zarr, nz, 0, 0);
 
     ofstream ofile(filename.c_str());
     if(!ofile) throw_error(filename, "Unable to open output file " + filename, 1);

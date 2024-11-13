@@ -337,14 +337,7 @@ double hyper_geom_2F1(double a, double b, double c, double x)
 //======================================================================================
 // Derivative routine by SE
 //=======================================================================================
-
-double derivative_spline_CD(int spline, double xd, double ratio) //central difference
-{
-    double h = ratio * xd;
-    return (calc_spline_JC(xd + h, spline) - calc_spline_JC(xd - h, spline)) / (2. * h);
-}
-
-//======================================================================================
+//======================================================================
 double one_minus_exp_mx(double x)
 {
     //==================================================================================

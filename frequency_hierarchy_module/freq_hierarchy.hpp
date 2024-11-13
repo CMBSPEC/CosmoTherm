@@ -222,7 +222,7 @@ public:
     double get_x_crit(double z, string selection);
     double get_x_crit(double z);
 
-    double get_Jbb(double z);
+    double get_lnJbb(double z);
     double get_dlnJbb_dz(double z);
     double get_Imu(double z);
     
