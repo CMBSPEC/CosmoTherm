@@ -201,7 +201,7 @@ ostream& operator<<(ostream& os, const vector<T>& vec)
 class xc_Imu_Jbb_treatment
 {
 private:
-    int spline_mem_Jbb, spline_mem_dlnJbb_dz, spline_mem_Imu;
+    int spline_mem_lnJbb, spline_mem_dlnJbb_dz, spline_mem_Imu;
 
     string pre_selection;
 
@@ -215,6 +215,7 @@ public:
     xc_Imu_Jbb_treatment(Cosmos &cosm, string selection="xc_dc");
     ~xc_Imu_Jbb_treatment();
 
+    // critical frequencies
     double get_x_dc(double z);
     double get_x_dc_rel(double z);
     double get_x_br(double z);
@@ -222,10 +223,13 @@ public:
     double get_x_crit(double z, string selection);
     double get_x_crit(double z);
 
+    // functions provided by class
     double get_lnJbb(double z);
     double get_dlnJbb_dz(double z);
+    double get_Jbb(double z);
     double get_Imu(double z);
     
+    // output functions
     void output_Jbb(string filename);
     void output_dlnJbb_dz(string filename);
     void output_all_info(string filename);

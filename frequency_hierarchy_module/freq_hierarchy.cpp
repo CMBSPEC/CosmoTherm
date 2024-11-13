@@ -35,11 +35,11 @@ void xc_Imu_Jbb_treatment::init(Cosmos &cosm, string selection)
     // import data and initialise the Jbb spline
     vector<int> spline_temp;
     load_data_from_file_loglog(Jbb_filename, 2, spline_temp);
-    spline_mem_Jbb=spline_temp[0]; //because the routine requires a vector
+    spline_mem_lnJbb=spline_temp[0]; //because the routine requires a vector
 
     // convert into Imu over given range
-    double lzmax=Get_xmax_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::init")*0.90;
-    double lzmin=log(20000);
+    double lzmax=Get_xmax_spline(spline_mem_lnJbb, "xc_Imu_Jbb_treatment::init")*0.90;
+    double lzmin=log(2.0e+4);
 
     int nz=500;
     vector<double> lzarr;         //create a vector of redshift over which compute Imu
@@ -53,7 +53,7 @@ void xc_Imu_Jbb_treatment::init(Cosmos &cosm, string selection)
         double x_dc_0=get_x_dc(z);
         double fac=dtau_dz * FH_constants::gamma_N * x_dc_0 * Theta_CMB(z);
         
-        dlnJ_dz[i]=-log( get_lnJbb(z*(1.0+eps)) / get_lnJbb(z*(1.0-eps)) )/(2.0*z*eps);
+        dlnJ_dz[i]=-( get_lnJbb(z*(1.0+eps)) - get_lnJbb(z*(1.0-eps)) )/(2.0*z*eps);
         Imuz[i]   = dlnJ_dz[i]/fac;
     }
 
@@ -68,7 +68,7 @@ void xc_Imu_Jbb_treatment::init(Cosmos &cosm, string selection)
 //============================================================================//
 xc_Imu_Jbb_treatment::xc_Imu_Jbb_treatment()
 {
-    spline_mem_Jbb=spline_mem_dlnJbb_dz=spline_mem_Imu=-99;
+    spline_mem_lnJbb=spline_mem_dlnJbb_dz=spline_mem_Imu=-99;
     Theta_CMB_0=4.55e-10;
 }
 
@@ -82,7 +82,7 @@ xc_Imu_Jbb_treatment::xc_Imu_Jbb_treatment(Cosmos &cosm, string selection)
 
 xc_Imu_Jbb_treatment::~xc_Imu_Jbb_treatment()
 {
-    if(spline_mem_Jbb!=-99) free_spline_JC(spline_mem_Jbb, "xc_Imu_Jbb_treatment::~xc_Imu_Jbb_treatment");
+    if(spline_mem_lnJbb!=-99) free_spline_JC(spline_mem_lnJbb, "xc_Imu_Jbb_treatment::~xc_Imu_Jbb_treatment");
     if(spline_mem_dlnJbb_dz!=-99) free_spline_JC(spline_mem_dlnJbb_dz, "xc_Imu_Jbb_treatment::~xc_Imu_Jbb_treatment");
     if(spline_mem_Imu!=-99) free_spline_JC(spline_mem_Imu, "xc_Imu_Jbb_treatment::~xc_Imu_Jbb_treatment");
 }
@@ -92,18 +92,21 @@ xc_Imu_Jbb_treatment::~xc_Imu_Jbb_treatment()
 //============================================================================//
 double xc_Imu_Jbb_treatment::get_lnJbb(double z)
 {
-    if(spline_mem_Jbb==-99)
-        throw_error("xc_Imu_Jbb_treatment::get_Jbb", "spline not loaded", 1);
+    if(spline_mem_lnJbb==-99)
+        throw_error("xc_Imu_Jbb_treatment::get_lnJbb", "spline not loaded", 1);
  
-    double lzmax=Get_xmax_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::get_Jbb")*0.99;
-    double lzmin=Get_xmin_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::get_Jbb")*1.01;
+    double lzmax=Get_xmax_spline(spline_mem_lnJbb, "xc_Imu_Jbb_treatment::get_lnJbb")*0.99;
+    double lzmin=Get_xmin_spline(spline_mem_lnJbb, "xc_Imu_Jbb_treatment::get_lnJbb")*1.01;
 
-    double Jbbz=0;
-    if(log(z)<=lzmax && log(z)>=lzmin) Jbbz = calc_spline_JC(log(z), spline_mem_Jbb);
-    else throw_error("xc_Imu_Jbb_treatment::get_Jbb", "Jbb evaluated out of range", 1);
+    double lnJbbz=0;
+    if(log(z)<=lzmax && log(z)>=lzmin) lnJbbz = calc_spline_JC(log(z), spline_mem_lnJbb);
+    else throw_error("xc_Imu_Jbb_treatment::get_lnJbb", "lnJbb evaluated out of range", 1);
     
-    return Jbbz;
+    return lnJbbz;
 }
+
+double xc_Imu_Jbb_treatment::get_Jbb(double z)
+{ return exp(get_lnJbb(z)); }
 
 double xc_Imu_Jbb_treatment::get_dlnJbb_dz(double z)
 {
@@ -195,8 +198,8 @@ double xc_Imu_Jbb_treatment::get_x_crit(double z)
 //============================================================================//
 void xc_Imu_Jbb_treatment::output_Jbb(string filename)
 {
-    double lzmax=Get_xmax_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::output_Jbb")*0.90;
-    double lzmin=Get_xmin_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::output_Jbb")*1.10;
+    double lzmax=Get_xmax_spline(spline_mem_lnJbb, "xc_Imu_Jbb_treatment::output_Jbb")*0.90;
+    double lzmin=Get_xmin_spline(spline_mem_lnJbb, "xc_Imu_Jbb_treatment::output_Jbb")*1.10;
 
     int nz=500;
     vector<double> zarr;
@@ -207,10 +210,10 @@ void xc_Imu_Jbb_treatment::output_Jbb(string filename)
     ofile.precision(16);
     
     ofile << "#####################################################################" << endl;
-    ofile << "# z             Jbb" << endl;
+    ofile << "# z | lnJbb | Jbb" << endl;
 
     for(int i=0; i<nz; i++) // print in the file z xc Imu
-        ofile << zarr[i] << " " << get_lnJbb(zarr[i]) << endl;
+        ofile << zarr[i] << " " << get_lnJbb(zarr[i]) << " " << get_Jbb(zarr[i]) << endl;
 
     ofile.close();
     return;
@@ -231,22 +234,20 @@ void xc_Imu_Jbb_treatment::output_dlnJbb_dz(string filename)
     ofile.precision(16);
     
     ofile << "#####################################################################" << endl;
-    ofile << "# z             dlnJbb/dlnz" << endl;
+    ofile << "# z | dlnJbb/dz" << endl;
 
     for(int i=0; i<nz; i++) //print in the file z xc Imu
-    {
-       ofile << zarr[i] << " " << get_dlnJbb_dz(zarr[i]) << endl;
+        ofile << zarr[i] << " " << get_dlnJbb_dz(zarr[i]) << endl;
 
     ofile.close();
     return;
-    }  
-} 
+}
 
 //============================================================================//
 void xc_Imu_Jbb_treatment::output_all_info(string filename)
 {
-    double lzmax=Get_xmax_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::output_all_info")*0.99;
-    double lzmin=Get_xmin_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::output_all_info")*1.01;
+    double lzmax=Get_xmax_spline(spline_mem_lnJbb, "xc_Imu_Jbb_treatment::output_all_info")*0.99;
+    double lzmin=Get_xmin_spline(spline_mem_lnJbb, "xc_Imu_Jbb_treatment::output_all_info")*1.01;
 
     int nz=500;
     vector<double> zarr;

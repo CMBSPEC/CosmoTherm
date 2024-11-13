@@ -60,8 +60,7 @@ FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heater{heat}, xc_treatment{xc_treatment}, n_
     if (!splines->check_initialised())
         splines->initialise(*cosm);
 
-    string pre_selection="xc_dc"; // TODO: add selection communication
-    xc_functions.init(*cosm_ptr, pre_selection);
+    xc_functions.init(*cosm_ptr, xc_treatment);
 
     set_indices();
 }
@@ -769,8 +768,7 @@ perturbed_heating{perturbed_heating}, xc_treatment{xc_treatment}
     if (!splines->check_initialised())
         splines->initialise(*cosm);
 
-    string pre_selection="xc_dc"; // TODO: add selection communication
-    xc_functions.init(*cosm_ptr, pre_selection);
+    xc_functions.init(*cosm_ptr, xc_treatment);
 
     set_indices();
 

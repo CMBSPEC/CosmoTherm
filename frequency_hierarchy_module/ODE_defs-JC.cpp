@@ -697,8 +697,7 @@ Potential_driving{Potential_driving}, Doppler_driving{Doppler_driving}, xc_treat
     if (!splines->check_initialised())
         splines->initialise(*cosm);
 
-    string pre_selection="xc_dc"; // TODO: add selection communication
-    xc_functions.init(*cosm_ptr, pre_selection);
+    xc_functions.init(*cosm_ptr, xc_treatment);
 
     set_indices();
 
