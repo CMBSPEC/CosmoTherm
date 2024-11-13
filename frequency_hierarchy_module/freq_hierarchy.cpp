@@ -34,31 +34,32 @@ void xc_Imu_Jbb_treatment::init(Cosmos &cosm, string selection)
     //import data e initialise the Jbb spline
     vector<int> spline_temp;
     load_data_from_file_loglog(Jbb_filename, 2,spline_temp ); 
-    spline_temp[0]=spline_mem_Jbb; //because the routine requires a vector
+    spline_mem_Jbb=spline_temp[0]; //because the routine requires a vector
 
     //convert into Imu over all the range?
-    double lzmax=Get_xmax_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::init")*0.99;
-    double lzmin=Get_xmin_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::init")*1.01;
+    double lzmax=Get_xmax_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::init")*0.90;
+    double lzmin=log(20000); //Get_xmin_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::init")*1.01;
 
     vector<double> zarr;  //create a vector of redshift over which compute Imu
     int nz=500;
-    init_xarr(lzmin, lzmax, zarr, nz, 1, 0);
+    init_xarr(lzmin, lzmax, zarr, nz, 1, 0); //evaluate on this range
 
     double x_dc_0 = 0.001;
     vector <double> Imuz(nz);
     double dtau_dz = cosm.dtau_C_dz(0);
-    for(int i=0; i<nz; i++) //compute Imu only down to 2e4, below it is set to 0
-    {
+    for(int i=0; i<nz; i++) //compute Imu only down to 2e4, below it is set to 0  
+    {                       
         dtau_dz = cosm.dtau_C_dz(exp(zarr[i]));
         x_dc_0=get_x_dc(exp(zarr[i]));
-        if(zarr[i]>=lzmax) Imuz[i] = -  1/dtau_dz*derivative_spline_CD(lzmax, spline_mem_Jbb)/(x_dc_0*FH_constants::gamma_N*Theta_CMB_0*(1+exp(zarr[i])));
-        else if(zarr[i]<=20000) Imuz[i]= 0; 
-        else Imuz[i] = - 1/dtau_dz* derivative_spline_CD(zarr[i], spline_mem_Jbb)/(x_dc_0*FH_constants::gamma_N*Theta_CMB_0*(1+exp(zarr[i])));
+        Imuz[i] = - 1/dtau_dz*derivative_spline_CD(spline_mem_Jbb,zarr[i],0.01)/(x_dc_0*FH_constants::gamma_N*Theta_CMB_0*(1+exp(zarr[i])));
+
     }
     spline_mem_Imu=calc_spline_coeffies_JC((int)nz,&zarr[0], &Imuz[0]," imu-spline "); //imu spline
     splines_setup=1;
     
     output_all_info("./outputs/all_info_xc_Imu_Jbb_treatment.dat");
+    output_dlnJbb_dz("./outputs/dlnJbb_dlnz.dat");
+    output_Jbb("./outputs/Jbb.dat");
 }
 
 //============================================================================//
@@ -98,7 +99,7 @@ double xc_Imu_Jbb_treatment::get_Jbb(double z)
 
     double Jbbz=0;
     if(log(z)<=lzmax && log(z)>=lzmin) Jbbz = calc_spline_JC(log(z), spline_mem_Jbb);
-    else throw_error("xc_Imu_Jbb_treatment::get_Jbb", "Jbb evaluated outside of range", 1);
+    else throw_error("xc_Imu_Jbb_treatment::get_Jbb", "Jbb evaluated out of range", 1);
     
     return Jbbz;
 }
@@ -113,7 +114,8 @@ double xc_Imu_Jbb_treatment::get_Imu(double z)
 
     double Imuz=0;
     if(log(z)<=lzmax && log(z)>=lzmin) Imuz = calc_spline_JC(log(z), spline_mem_Imu);
-    else throw_error("xc_Imu_Jbb_treatment::get_Imu", "Imu evaluated outside of range", 1);
+    else if(log(z)<=lzmin) Imuz = 0;
+    else if(log(z)>= lzmax) Imuz = calc_spline_JC(lzmax, spline_mem_Imu);
     
     return Imuz;
     
@@ -160,7 +162,7 @@ double xc_Imu_Jbb_treatment::get_x_crit(double z, string selection)
     else if(selection=="xc_dc+xc_br") xc=get_x_dcbr(z,1);
     // DC*Imu at high redshift, DC+BR at low redshift
     else if(selection=="x_corrected") xc=get_x_dc(z)*get_Imu(z);
-    //
+    
     else throw_error("compute_x_crit", "xc mode unknown", 2);
     
     return xc;
@@ -174,8 +176,65 @@ double xc_Imu_Jbb_treatment::get_x_crit(double z)
 // various outputs for checking and enjoying
 //============================================================================//
 // TODO: SARA
-//void output_Jbb(string Jbb_filename);
-//void output_dlnJbb_dz(string dlnJbb_dz_filename);
+void xc_Imu_Jbb_treatment::output_Jbb(string Jbb_filename)
+{
+    double lzmax=Get_xmax_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::init")*0.90;
+    double lzmin=Get_xmin_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::init")*1.10;
+
+    vector<double> zarr; 
+    int nz=500;
+    init_xarr(lzmin, lzmax, zarr, nz, 1, 0);
+
+    string fname= Jbb_filename;
+    ofstream ofile(fname.c_str());
+    if(!ofile) throw_error(fname, "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+    ofile<<"#####################################################################"<<endl;
+    ofile<<" z             Jbb"<<endl;
+    double Jbb;
+
+    for(int i=0; i<nz; i++) //print in the file z xc Imu
+    {
+       
+        Jbb = get_Jbb(exp(zarr[i]));
+        ofile << zarr[i]<<" "<<Jbb << endl;
+
+    }
+    ofile.close();
+    return;
+
+
+
+
+}
+void xc_Imu_Jbb_treatment::output_dlnJbb_dz(string dlnJbb_dz_filename)
+{
+    double lzmax=Get_xmax_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::init")*0.90;
+    double lzmin=Get_xmin_spline(spline_mem_Jbb, "xc_Imu_Jbb_treatment::init")*1.10;
+
+    vector<double> zarr; 
+    int nz=500;
+    init_xarr(lzmin, lzmax, zarr, nz, 1, 0);
+
+
+    string fname= dlnJbb_dz_filename;
+    ofstream ofile(fname.c_str());
+    if(!ofile) throw_error(fname, "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+    ofile<<"#####################################################################"<<endl;
+    ofile<<" z                dlnJbb/dlnz"<<endl;
+    double der;
+
+    for(int i=0; i<nz; i++) //print in the file z xc Imu
+    {
+       
+        der= derivative_spline_CD(spline_mem_Jbb,zarr[i],0.01);
+        ofile << zarr[i]<<" "<<der << endl;
+
+    }
+    ofile.close();
+    return;
+}
 //void output_Imu(string dlnJbb_dz_filename);
 void xc_Imu_Jbb_treatment::output_all_info(string all_info_filename)
 {
@@ -191,16 +250,18 @@ void xc_Imu_Jbb_treatment::output_all_info(string all_info_filename)
     ofstream ofile(fname.c_str());
     if(!ofile) throw_error(fname, "Unable to open output file " + fname, 1);
     ofile.precision(16);
+    ofile<<"#####################################################################"<<endl;
+    ofile<<" z       Imu       x_dc        x_dcbr         X_corr"<<endl;
 
     for(int i=0; i<nz; i++) //print in the file z xc Imu
     {
        
-        double Imuz = get_Imu(zarr[i]);
-        double xc_dc= get_x_dc_rel(zarr[i]);
-        double xc_dcbr= get_x_dcbr(zarr[i],1);
-        double xc_corr=get_x_crit(zarr[i],"x_corrected");
+        double Imuz = get_Imu(exp(zarr[i]));
+        double xc_dc= get_x_dc_rel(exp(zarr[i]));
+        double xc_dcbr= get_x_dcbr(exp(zarr[i]),1);
+        double xc_corr=get_x_crit(exp(zarr[i]),"x_corrected");
         
-        ofile << zarr[i] << " " << Imuz << " " << xc_dc << " " << xc_dcbr << " " << xc_corr << endl;
+        ofile << exp(zarr[i]) << " " << Imuz << " " << xc_dc << " " << xc_dcbr << " " << xc_corr << endl;
 
     }
     ofile.close();
