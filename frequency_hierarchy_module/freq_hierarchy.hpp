@@ -201,10 +201,12 @@ ostream& operator<<(ostream& os, const vector<T>& vec)
 class xc_Imu_Jbb_treatment
 {
 private:
-    int spline_mem_Jbb, spline_mem_Imu;
-    bool splines_setup;
-    double Theta_CMB_0;
+    int spline_mem_Jbb, spline_mem_dlnJbb_dz, spline_mem_Imu;
+
     string pre_selection;
+
+    double Theta_CMB_0;
+    double Theta_CMB(double z);
     
 public:
     
@@ -221,13 +223,12 @@ public:
     double get_x_crit(double z);
 
     double get_Jbb(double z);
+    double get_dlnJbb_dz(double z);
     double get_Imu(double z);
     
-    // TODO: SARA
-    void output_Jbb(string Jbb_filename);
-    void output_dlnJbb_dz(string dlnJbb_dz_filename);
-    void output_Imu(string dlnJbb_dz_filename);
-    void output_all_info(string all_info_filename);
+    void output_Jbb(string filename);
+    void output_dlnJbb_dz(string filename);
+    void output_all_info(string filename);
 };
 
 //============================================================================//
