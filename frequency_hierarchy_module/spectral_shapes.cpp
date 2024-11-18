@@ -168,7 +168,7 @@ vector<double> yspectrum_builder::calc_spectrum(const vector<double> &yi, bool a
         if(add_G) rval[i] += yi[0]*Gx[i];
 
         for (int j=0; j<=ymax; ++j)
-            rval[i] += yi[1+j]*Ykx[j][i];
+           rval[i] += yi[1+j]*Ykx[j][i];
 
         rval[i] += yi.back()*Mx[i];
     }

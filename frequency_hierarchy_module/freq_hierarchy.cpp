@@ -39,7 +39,7 @@ void xc_Imu_Jbb_treatment::init(Cosmos &cosm, string selection)
 
     // convert into Imu over given range
     double lzmax=Get_xmax_spline(spline_mem_lnJbb, "xc_Imu_Jbb_treatment::init")*0.999;
-    double lzmin=log(2.0e+4);
+    double lzmin=log(4.5e+4);
 
     int nz=1000;
     vector<double> lzarr;         //create a vector of redshift over which compute Imu
