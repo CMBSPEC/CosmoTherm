@@ -335,7 +335,6 @@ double hyper_geom_2F1(double a, double b, double c, double x)
     return gsl_sf_hyperg_2F1(a, b, c, x);
 }
 
-
 //======================================================================================
 double one_minus_exp_mx(double x)
 {

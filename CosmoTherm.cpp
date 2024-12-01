@@ -259,7 +259,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         throw_error("run_CosmoTherm_default_loop", "check PDE setting", 1);
     
     pref.SPDE_pars.def_PDE_vars.heating_mode=0;
-    pref.SPDE_pars.Grace_video=0;
+    //pref.SPDE_pars.Grace_video=0;
     //pref.SPDE_pars.write_outputs=0;
     pref.verbosity=-1;
     
@@ -350,7 +350,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         // this uses pfc to reset the parameters as if it was a new file
         pfc.lines.back()=parameter_str.str(); // set modified run parameter
         convert_entries(pfc, pvar, 0);
-        pvar.SPDE_pars.Grace_video=0;
+        //pvar.SPDE_pars.Grace_video=0;
         pvar.SPDE_pars.addname=add;
         //pvar.SPDE_pars.write_outputs=0;
         pvar.verbosity=-1;

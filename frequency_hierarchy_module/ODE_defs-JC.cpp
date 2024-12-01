@@ -31,8 +31,8 @@ vector<string> FH_ODE_def::get_state_header()
 //============================================================================//
 // yn setups
 //============================================================================//
-yn_system::yn_system(Cosmos* cosm_ptr, int n_in):
-yn_system{cosm_ptr, n_in, new No_heating{}} {}
+yn_system::yn_system(Cosmos* cosm_ptr, int n_in, string xc_treatment):
+yn_system{cosm_ptr, n_in, xc_treatment, new No_heating{}} {}
 
 void yn_system::set_indices()
 {
@@ -47,8 +47,8 @@ void yn_system::set_indices()
     index_mu = index_map["mu_bg"];
 }
 
-yn_system::yn_system(Cosmos* cosm_ptr, int n_in, Heating_function* heat):
-FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heater{heat}, n_max{n_in}
+yn_system::yn_system(Cosmos* cosm_ptr, int n_in, string xc_treatment, Heating_function* heat):
+FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heater{heat}, xc_treatment{xc_treatment}, n_max{n_in}
 {
     num_jac = 0;
     
@@ -63,6 +63,8 @@ FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heater{heat}, n_max{n_in}
     splines = &(spline_cache::get_instance());
     if (!splines->check_initialised())
         splines->initialise(*cosm);
+
+    xc_functions.init(*cosm_ptr, xc_treatment);
 
     set_indices();
 }
@@ -80,7 +82,7 @@ void yn_system::algebraic_update(double z, double* state)
     background.dysc_deta = background.dtau_deta*background.theta_cmb;
     background.deta_dz = cosm->deta_dz(z);
 
-    background.xc   = get_x_crit(z, background.theta_cmb);
+    background.xc   = xc_functions.get_x_crit(z);
     background.aT   = background.dysc_deta*background.xc*FH_constants::gamma_T;
     background.amu  = background.dysc_deta*background.xc*FH_constants::gamma_N;
 }
@@ -681,18 +683,21 @@ yn_aniso_system::yn_aniso_system(Cosmos* cosm_ptr, double k_in,
                                  bool perturbed_therm_em,
                                  bool perturbed_therm_sc,
                                  bool Potential_driving,
-                                 bool Doppler_driving):
+                                 bool Doppler_driving,
+                                 string xc_treatment):
 FH_ODE_def{}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc},
 yn_max{yn_max_in}, n_neutrino{max(n_nu_in, 4)},
 n_yn{max(n_yn_in, 4)}, n_mu{max(n_yn_in, 4)}, n_theta{max(n_th_in, 4)},
 perturbed_heating{perturbed_heating},
 perturbed_therm_em{perturbed_therm_em}, perturbed_therm_sc{perturbed_therm_sc},
-Potential_driving{Potential_driving}, Doppler_driving{Doppler_driving}
+Potential_driving{Potential_driving}, Doppler_driving{Doppler_driving}, xc_treatment{xc_treatment}
 {
     splines = &(spline_cache::get_instance());
 
     if (!splines->check_initialised())
         splines->initialise(*cosm);
+
+    xc_functions.init(*cosm_ptr, xc_treatment);
 
     set_indices();
 
@@ -895,7 +900,7 @@ void yn_aniso_system::background_update(double z, double* state)
 
     background.TCMB = cosm->TCMB(z);
     background.NH   = cosm->NH(z);
-    background.xc   = get_x_crit(z, background.theta_cmb);
+    background.xc   = xc_functions.get_x_crit(z);
     background.aT   = background.dysc_deta*background.xc*FH_constants::gamma_T;
     background.amu  = background.dysc_deta*background.xc*FH_constants::gamma_N;
 }

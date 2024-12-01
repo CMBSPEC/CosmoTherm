@@ -173,7 +173,6 @@ double FH_j_ell_20(int, double);
 //============================================================================//
 // Forward declarations
 //============================================================================//
-double get_x_crit(double z, double theta_cmb);
 double kD_Mpc_from_z(double z);
 double z_from_kD_Mpc(double kD_Mpc);
 pair<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr);
@@ -195,6 +194,46 @@ ostream& operator<<(ostream& os, const vector<T>& vec)
     }
     return os;
 }
+
+//============================================================================//
+// class for treating xc, Imu and Jbb treatment
+//============================================================================//
+class xc_Imu_Jbb_treatment
+{
+private:
+    int spline_mem_lnJbb, spline_mem_dlnJbb_dz, spline_mem_Imu;
+
+    string pre_selection;
+
+    double Theta_CMB_0;
+    double Theta_CMB(double z);
+
+public:
+
+    void init(Cosmos &cosm, string selection="xc_dc");
+    xc_Imu_Jbb_treatment();
+    xc_Imu_Jbb_treatment(Cosmos &cosm, string selection="xc_dc");
+    ~xc_Imu_Jbb_treatment();
+
+    // critical frequencies
+    double get_x_dc(double z);
+    double get_x_dc_rel(double z);
+    double get_x_br(double z);
+    double get_x_dcbr(double z, bool relativistic=0);
+    double get_x_crit(double z, string selection);
+    double get_x_crit(double z);
+
+    // functions provided by class
+    double get_lnJbb(double z);
+    double get_dlnJbb_dz(double z);
+    double get_Jbb(double z);
+    double get_Imu(double z);
+
+    // output functions
+    void output_Jbb(string filename);
+    void output_dlnJbb_dz(string filename);
+    void output_all_info(string filename);
+};
 
 //============================================================================//
 // Helper structure for Aniso solvers
@@ -365,6 +404,8 @@ private:
     bg_quantities background;
     Heating_function* heater;
     spline_cache* splines;
+    xc_Imu_Jbb_treatment xc_functions;
+    string xc_treatment;
 
     int n_max;
     vector<vector<double>> mixing_matrix;
@@ -376,8 +417,8 @@ private:
     void algebraic_update(double, double*);
 
 public:
-    yn_system(Cosmos*, int);
-    yn_system(Cosmos*, int, Heating_function*);
+    yn_system(Cosmos*, int, string);
+    yn_system(Cosmos*, int, string, Heating_function*);
     ~yn_system() { delete heater; }
 
     void def_ODE(int, double, double*, double*, int);
@@ -439,6 +480,7 @@ private:
     Heating_function* heater{ new No_heating{} };
     rdistortion_converter r_converter{};
     spline_cache* splines;
+    xc_Imu_Jbb_treatment xc_functions;
 
     // n basis function indices
     int yn_max;
@@ -457,6 +499,7 @@ private:
     bool perturbed_therm_sc;
     bool Potential_driving;
     bool Doppler_driving;
+    string xc_treatment;
     bool corr_Theta;
 
     double SD_update_z{-1.0};
@@ -506,7 +549,7 @@ private:
     double get_j_22_source(PS_request);
 
 public:
-    yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool, bool, bool);
+    yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool, bool, bool, string);
     ~yn_aniso_system() { delete heater; clear_all_vectors(); }
 
     void set_adiabatic(double z);

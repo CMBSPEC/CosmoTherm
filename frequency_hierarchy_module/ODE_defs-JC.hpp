@@ -213,6 +213,8 @@ private:
     bg_quantities background;
     Heating_function* heater;
     spline_cache* splines;
+    xc_Imu_Jbb_treatment xc_functions;
+    string xc_treatment;
 
     int n_max;
     vector<vector<double>> mixing_matrix;
@@ -224,8 +226,8 @@ private:
     void algebraic_update(double, double*);
 
 public:
-    yn_system(Cosmos*, int);
-    yn_system(Cosmos*, int, Heating_function*);
+    yn_system(Cosmos*, int, string);
+    yn_system(Cosmos*, int, string, Heating_function*);
     ~yn_system() { delete heater; }
 
     void def_ODE(int, double, double*, double*, int);
@@ -287,6 +289,7 @@ private:
     Heating_function* heater{ new No_heating{} };
     rdistortion_converter r_converter{};
     spline_cache* splines;
+    xc_Imu_Jbb_treatment xc_functions;
 
     // n basis function indices
     int yn_max;
@@ -305,6 +308,7 @@ private:
     bool perturbed_therm_sc;
     bool Potential_driving;
     bool Doppler_driving;
+    string xc_treatment;
     bool corr_Theta;
 
     double SD_update_z{-1.0};
@@ -352,8 +356,8 @@ private:
     double get_j_22_source(PS_request);
 
 public:
-    yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool);
-    yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool, bool, bool);
+    yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool, string);
+    yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool, bool, bool, string);
     ~yn_aniso_system() { delete heater; }
 
     void set_adiabatic(double z);

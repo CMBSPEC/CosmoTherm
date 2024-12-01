@@ -57,6 +57,7 @@ FH_info::FH_info()
 {
     ode_def = "None";
     heating_mode = "No heating";
+    xc_treatment = "Imu_correction";
 
     yn_max = 0;
 
@@ -86,6 +87,7 @@ void FH_info::show() const
     cout << " perturbed therm sc: " << perturbed_therm_sc << endl;
     cout << " Potential driving : " << Potential_driving << endl;
     cout << " Doppler driving   : " << Doppler_driving << endl;
+    cout << " xc treatment      : " << xc_treatment << endl;
 
     cout << " Drho_rho: " << Drho_rho << "\t"
          << "z_heat: " << z_heat << "\t"
