@@ -192,7 +192,7 @@ void output_temperature_solution(ofstream &ofile,
 {
     double zout=SI.z, Te=SI.Te, Tg=SI.Tg, Tz=SI.Tz;
     double Tg_rho=DEF.Get_Tg_eff_rho();
-    double Tg_N=DEF.Get_Tg_eff_rho();
+    double Tg_N=DEF.Get_Tg_eff_N();
 
     if(write_header) {
         ofile << "########################################################################" << endl;
