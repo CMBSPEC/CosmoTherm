@@ -657,6 +657,7 @@ private:
     ofstream ofile;
 
     void write_file();
+    
 public:
     FH_custom_output(FH_solver* fs, const string& fname);
     ~FH_custom_output();
@@ -679,6 +680,7 @@ private:
     vector<double> extract_data(const vector<double>&);
 
     void write_files();
+    
 public:
     FH_transfer_dump(const string& fname);
     ~FH_transfer_dump();
@@ -718,6 +720,7 @@ private:
     vector<vector<double>> data;
 
     void write_file();
+    
 public:
     FH_full_state_observer(FH_solver*, const string&);
     ~FH_full_state_observer();
@@ -739,6 +742,7 @@ private:
     vector<string> file_header{};
 
     void write_file();
+    
 public:
     FH_final_state_observer(const string& fname);
     ~FH_final_state_observer();
