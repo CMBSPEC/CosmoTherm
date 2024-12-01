@@ -729,11 +729,11 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
         observers.push_back(new FH_screen_update{solver});
 
     if (params->FH.state_file)
-        observers.push_back(new FH_full_state_observer{solver, path + params->addname + label});
+        observers.push_back(new FH_full_state_observer{solver, path + "full_state" + params->addname + label});
 
     if (params->FH.spectrum_file)
-        observers.push_back(new FH_full_spectrum_observer{solver, path + params->addname + label});
-        //observers.push_back(new FH_final_spectrum_observer{path + params->addname + label});
+        observers.push_back(new FH_full_spectrum_observer{solver, path + "full_spectrum" + params->addname + label});
+        //observers.push_back(new FH_final_spectrum_observer{path + "final_spectrum" + params->addname + label});
 
     //observers.push_back(new FH_LOS_mediator(cosm, params->FH.ksing, solver));
 
@@ -765,7 +765,7 @@ void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
         if (params->FH.state_file)
         {
-            string fname=path + "custom_" + int_to_string(i, 4) + params->addname;
+            string fname=path + "custom_output_" + int_to_string(i, 4) + params->addname;
             observers.push_back(new FH_custom_output{solvers[i], fname});
         }
     }
@@ -830,10 +830,10 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
         solvers.push_back(new FH_solver{create_ode_def(params, cosm, kvec[i])});
 
         if (params->FH.state_file)
-            observers.push_back(new FH_full_state_observer{solvers[i], path + params->addname + to_string(i)});
+            observers.push_back(new FH_full_state_observer{solvers[i], path + "full_state_" + params->addname + to_string(i)});
 
         if (params->FH.spectrum_file)
-            observers.push_back(new FH_full_spectrum_observer{solvers[i], path + params->addname + to_string(i)});
+            observers.push_back(new FH_full_spectrum_observer{solvers[i], path + "full_spectrum" + params->addname + to_string(i)});
 
         transfer_dump.add_subject(solvers[i], kvec[i]);
     }
@@ -865,8 +865,8 @@ void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm)
     string path=params->path+"./FH-outputs/";
     create_directory_if_it_does_not_exist(path, 1);
 
-    FH_final_state_observer* final_state_recorder = (params->FH.state_file) ? new FH_final_state_observer{path + params->addname} : nullptr;
-    FH_final_spectrum_observer* final_state_freq_recorder = (params->FH.spectrum_file) ? new FH_final_spectrum_observer{path + params->addname} : nullptr;
+    FH_final_state_observer* final_state_recorder = (params->FH.state_file) ? new FH_final_state_observer{path + "final_state" + params->addname} : nullptr;
+    FH_final_spectrum_observer* final_state_freq_recorder = (params->FH.spectrum_file) ? new FH_final_spectrum_observer{path + "final_spectrum" + params->addname} : nullptr;
 
     size_t pts { 256 };
     vector<double> gauss_means(pts);
@@ -1122,7 +1122,7 @@ void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
     string path=params->path+"./FH-outputs/";
     create_directory_if_it_does_not_exist(path, 1);
 
-    string fname{ path + "power_spectra/" + params->addname + ".cl" };
+    string fname{ path + "power_spectra" + params->addname + ".cl" };
     ofstream ofile{ fname.c_str() };
     if(!ofile) throw_error("FH_power_spectrum_macro", "Unable to open output file " + fname, 1);
     ofile.precision(16);
@@ -1181,7 +1181,6 @@ void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
             ofile << left << setw(14) << setprecision(5) << val << " ";
         ofile << endl;
     }
-
 
     ofile.close();
     cout << "Done!" << endl << endl;
