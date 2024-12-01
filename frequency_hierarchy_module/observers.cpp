@@ -72,10 +72,9 @@ void output_spec_file(string fname,
         ofile << val << " ";
     ofile << endl;
 
-    // Write out data
-    //double T0=2.726;
-    //double I0=2.70216413*pow(T0/2.726, 3.0)*1.0e+8; // Jy/sr
-    double I0=1.0;
+    // Write out data //TODO: communicate parameters for runfile
+    double T0=2.726, I0=2.70216413*pow(T0/2.726, 3.0)*1.0e+8; // Jy/sr
+    //double I0=1.0;
     
     for (int ix=0; ix<(int)xs.size(); ix++)
     {
