@@ -487,7 +487,7 @@ void output_solution(ofstream &ofile, string info,
         double npl_x=nbb_func(x);
         double Dnpl_x=temperature_shift(x, DT_T);         // == npl[x*(1+DT_T)]-npl[(x)]
         double Dnpl_x_N=temperature_shift_pre(x, DT_T_N); // == npl[x/(1+DT_T)]-npl[(x)]
-        double Dnpl_x_G=G_func(x)*DT_T_N;                 // == G(x) * DT_T
+        double Dnpl_x_G=nG_func(x)*DT_T_N;                // == nG(x) * DT_T
 
         ofile << x
               // colums 2-4 are code unit outputs
@@ -600,7 +600,7 @@ void output_Greens(string path, string endname, double zs,
         double x=V.x[i], nuGHz=x/(const_h_kb/Tg0)/1.0e+9;
         double y=V.Dnx[i];
         double Dnpl_x_N   =temperature_shift_pre(x, DT_T_N);  // == npl[x/(1+DT_T)]-npl[(x)]
-        double Dnpl_x_G   =G_func(x)*DT_T_N;                  // == G(x) * DT_T
+        double Dnpl_x_G   =nG_func(x)*DT_T_N;                 // == nG(x) * DT_T
         double Dnpl_x_in  =temperature_shift_pre(x, DT_T_in); // == npl[x/(1+DT_T_in)]-npl[(x)]
         double Dnpl_x_CMB =temperature_shift(x, DT_T);        // == npl[x*(1+DT_T)]-npl[(x)]
 
