@@ -757,7 +757,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         if(outputs.save_final_spec)
         {
             string info=create_parameter_info(settings, cosm.Get_T_CMB0());
-            output_solution(all_outputs[k].Dn_file_0, info, ARD[k].SI, ARD[k].ASD.V);
+            output_solution(all_outputs[k].Dn_file_i, info, ARD[k].SI, ARD[k].ASD.V);
         }
     }
 
@@ -911,7 +911,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         if(outputs.save_final_spec)
         {
             string info=create_parameter_info(settings, cosm.Get_T_CMB0());
-            output_solution(all_outputs[k].Dn_file, info, ARD[k].SI, ARD[k].ASD.V);
+            output_solution(all_outputs[k].Dn_file_f, info, ARD[k].SI, ARD[k].ASD.V);
         }
     }
 

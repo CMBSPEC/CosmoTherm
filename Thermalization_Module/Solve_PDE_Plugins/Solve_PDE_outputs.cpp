@@ -17,8 +17,8 @@ struct File_outputs
     bool save_spectrum_21cm;
     bool save_CS_etc;
 
-    ofstream Dn_file;    // distortion output
-    ofstream Dn_file_0;  // initial distortion output
+    ofstream Dn_file_f;  // final distortion output
+    ofstream Dn_file_i;  // initial distortion output
     ofstream Te_file;    // temperatures
     ofstream ye_file;    // solution for y(z)
     ofstream drhodz_file;// output heating rates
@@ -71,8 +71,8 @@ void File_outputs::open_files()
 
     if(outs.save_final_spec)
     {
-        open_file(outs.Dn_file, outs.path+"Dn"+outs.exten, 16);
-        open_file(outs.Dn_file_0, outs.path+"Dn_0"+outs.exten, 16);
+        open_file(outs.Dn_file_f, outs.path+"Dn_final"+outs.exten, 16);
+        open_file(outs.Dn_file_i, outs.path+"Dn_initial"+outs.exten, 16);
     }
     
     if(outs.save_temp_sol)
@@ -116,8 +116,8 @@ void File_outputs::close_files()
 {
     File_outputs &outs=*this;
 
-    outs.Dn_file.close();
-    outs.Dn_file_0.close();
+    outs.Dn_file_f.close();
+    outs.Dn_file_i.close();
     outs.Te_file.close();
     outs.ye_file.close();
     outs.drhodz_file.close();
