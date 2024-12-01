@@ -474,8 +474,7 @@ void output_solution(ofstream &ofile, string info,
     double Tg_Tz=V.Get_Tg_Tz(); // factor between Tref and TCMB
     double T0=SI.T0;
     double Tz0=T0*Tg_Tz;
-    double Tg=SI.Tg;
-    double Te=SI.Te;
+    //double Tg=SI.Tg, Te=SI.Te;
     double DT_T=Tg_Tz-1.0;
     double DT_T_N=V.Get_DTg_Tg_eff_N();
 
