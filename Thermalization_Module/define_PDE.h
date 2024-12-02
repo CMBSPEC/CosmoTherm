@@ -632,21 +632,11 @@ struct vars_PDE_def : Solution_Data
 
     // fractional energy density in current distortion part relative to final CMB
     double Get_Drho_rho_d() const
-    {
-        double r=0.0;
-        if(fabs(Get_DG21_G21())<1.0e-8) r=pow(Get_Tg_Tz(), 4)*(Get_DG31_G31()-4.0/3.0*Get_DG21_G21());
-        else r=pow(Get_Tg_Tz(), 4)*(Get_DG31_G31()+1.0-pow(1.0+Get_DG21_G21(), 4.0/3.0));
-        return r;
-    }
+    { return pow(Get_Tg_Tz(), 4)*( Get_DG31_G31()-special_func_photon_integrals(Get_DG21_G21(), 4.0/3.0) ); }
 
     // fractional energy density in current temperature part relative to final CMB
     double Get_Drho_rho_T() const
-    {
-        double r=0.0;
-        if(fabs(Get_DG21_G21())<1.0e-8) r=pow(Get_Tg_Tz(), 4)*4.0/3.0*Get_DG21_G21();
-        else r=pow(Get_Tg_Tz(), 4)*(pow(1.0+Get_DG21_G21(), 4.0/3.0)-1.0);
-        return r;
-    }
+    { return pow(Get_Tg_Tz(), 4)*special_func_photon_integrals(Get_DG21_G21(), 4.0/3.0); }
 
     // effective chemical potential mu=(3 DE_E-4DN_N)/kappa^c
     double Get_mueff() const { return (3.0*Get_DG31_G31()-4.0*Get_DG21_G21())/kappa_Int_pl; }
@@ -657,14 +647,7 @@ struct vars_PDE_def : Solution_Data
     double Get_Tg_eff_rho() const { return Get_Tg()*pow(1.0+Get_DG31_G31(), 0.25); }
 
     double Get_DTg_Tg_eff_rho() const
-    {
-        double del=Get_DG31_G31();
-
-        if(fabs(del) < 1.0e-4)
-            return del/4.0*( 1.0-3.0/8.0*del*(1.0-7.0/12.0*del*(1.0-11.0/16.0*del)) );
-
-        return pow(1.0+del, 0.25)-1.0;
-    }
+    { return special_func_photon_integrals(Get_DG31_G31(), 1.0/4.0); }
 
     double Get_DTg_eff_rho() const // JC mod May, 2015
     { return Get_Tg()*Get_DTg_Tg_eff_rho(); }
@@ -675,14 +658,7 @@ struct vars_PDE_def : Solution_Data
     double Get_Tg_eff_N() const { return Get_Tg()*pow(1.0+Get_DG21_G21(), 1.0/3.0); }
 
     double Get_DTg_Tg_eff_N() const // JC mod May, 2015
-    {
-        double del=Get_DG21_G21();
-
-        if(fabs(del) < 1.0e-4)
-            return del/3.0*( 1.0-del/3.0*(1.0-5.0/9.0*del*(1.0-2.0/3.0*del)) );
-
-        return pow(1.0+del, 1.0/3.0)-1.0;
-    }
+    { return special_func_photon_integrals(Get_DG21_G21(), 1.0/3.0); }
 
     double Get_DTg_eff_N() const // JC mod May, 2015
     { return Get_Tg()*Get_DTg_Tg_eff_N(); }

@@ -350,6 +350,19 @@ double nbb_func(double x){ return exp(-x)/one_minus_exp_mx(x); }      // == 1/[e
 double nbbp1_func(double x){ return 1.0/one_minus_exp_mx(x); }        // == 1+nbb(x)
 
 //======================================================================================
+// approximations for (1+del, alpha)-1 for alpha>0
+//======================================================================================
+double special_func_photon_integrals(double del, double alpha)
+{
+    if(fabs(del)>=1.0e-4) return pow(1.0+del, alpha)-1.0;
+    
+    return del*alpha*(1.0+del/2.0*(alpha-1.0)*(
+                      1.0+del/3.0*(alpha-2.0)*(
+                      1.0+del/4.0*(alpha-3.0)*(
+                      1.0+del/5.0*(alpha-4.0) ))));
+}
+
+//======================================================================================
 // checking for nan
 //======================================================================================
 bool isnan_JC(double a)
