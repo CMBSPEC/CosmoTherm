@@ -722,7 +722,7 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
     vector<FH_Observer*> observers;
 
     string label="_ymax"+int_to_string(params->FH.yn_max);
-    string path=params->path+"./FH-outputs/";
+    string path=params->path+"./FH/";
     create_directory_if_it_does_not_exist(path, 1);
     
     if (params->FH.screen_print)
@@ -758,7 +758,7 @@ void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
     vector<FH_solver*> solvers;
     vector<FH_custom_output*> observers;
 
-    string path=params->path+"./FH-outputs/";
+    string path=params->path+"./FH/";
     create_directory_if_it_does_not_exist(path, 1);
 
     for (int i=0; i<params->FH.kpts; ++i)
@@ -823,7 +823,7 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
     vector<FH_solver*> solvers;
     vector<FH_Observer*> observers;
 
-    string path=params->path+"./FH-outputs/";
+    string path=params->path+"./FH/";
     create_directory_if_it_does_not_exist(path, 1);
     FH_transfer_dump transfer_dump(path + params->addname);
 
@@ -864,7 +864,7 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
 void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm)
 {
-    string path=params->path+"./FH-outputs/";
+    string path=params->path+"./FH/";
     create_directory_if_it_does_not_exist(path, 1);
 
     FH_final_state_observer* final_state_recorder = (params->FH.state_file) ? new FH_final_state_observer{path + "final_state" + params->addname} : nullptr;
@@ -1121,7 +1121,7 @@ void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
     //========================================================================//
     cout << "Performing k integral" << endl;
 
-    string path=params->path+"./FH-outputs/";
+    string path=params->path+"./FH/";
     create_directory_if_it_does_not_exist(path, 1);
 
     string fname{ path + "power_spectra" + params->addname + ".cl" };
