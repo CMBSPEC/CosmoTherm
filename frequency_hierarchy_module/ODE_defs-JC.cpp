@@ -64,7 +64,7 @@ FH_ODE_def{n_in+3}, cosm{cosm_ptr}, heater{heat}, xc_treatment{xc_treatment}, n_
     if (!splines->check_initialised())
         splines->initialise(*cosm);
 
-    xc_functions.init(*cosm_ptr, xc_treatment); //TO DO, check if correct
+    xc_functions.init(*cosm_ptr, xc_treatment);
 
     set_indices();
 }

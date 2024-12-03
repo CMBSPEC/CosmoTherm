@@ -26,7 +26,7 @@
 
 void xc_Imu_Jbb_treatment::init(Cosmos &cosm, string selection)
 {
-    string Jbb_filename="./frequency_hierarchy_module/Jbb.dat";
+    string Jbb_filename="./frequency_hierarchy_module/Jbb-data/Jbb.dat";
 
     // save Theta_CMB_0
     Theta_CMB_0=cosm.ThetaCMB(0); //take the initial value from class Cosmos and then evolve analitically
@@ -95,13 +95,13 @@ double xc_Imu_Jbb_treatment::get_lnJbb(double z)
 {
     if(spline_mem_lnJbb==-99)
         throw_error("xc_Imu_Jbb_treatment::get_lnJbb", "spline not loaded", 1);
- 
+
     double lzmax=Get_xmax_spline(spline_mem_lnJbb, "xc_Imu_Jbb_treatment::get_lnJbb");
     double lzmin=Get_xmin_spline(spline_mem_lnJbb, "xc_Imu_Jbb_treatment::get_lnJbb");
 
     double lnJbbz=0;
     if(log(z)<lzmax && log(z)>lzmin) lnJbbz = calc_spline_JC(log(z), spline_mem_lnJbb);
-    
+
     return lnJbbz;
 }
 
@@ -113,13 +113,13 @@ double xc_Imu_Jbb_treatment::get_dlnJbb_dz(double z)
 {
     if(spline_mem_dlnJbb_dz==-99)
         throw_error("xc_Imu_Jbb_treatment::get_dlnJbb_dz", "spline not loaded", 1);
- 
+
     double lzmax=Get_xmax_spline(spline_mem_dlnJbb_dz, "xc_Imu_Jbb_treatment::get_Jbb");
     double lzmin=Get_xmin_spline(spline_mem_dlnJbb_dz, "xc_Imu_Jbb_treatment::get_Jbb");
 
     double dlnJbb_dz=0;
     if(log(z)<lzmax && log(z)>lzmin) dlnJbb_dz = calc_spline_JC(log(z), spline_mem_dlnJbb_dz);
-    
+
     return dlnJbb_dz;
 }
 
@@ -128,7 +128,7 @@ double xc_Imu_Jbb_treatment::get_Imu(double z)
 {
     if(spline_mem_Imu==-99)
         throw_error("xc_Imu_Jbb_treatment::get_Imu", "spline not loaded", 1);
- 
+
     double lzmax=Get_xmax_spline(spline_mem_Imu, "xc_Imu_Jbb_treatment::get_Imu");
     double lzmin=Get_xmin_spline(spline_mem_Imu, "xc_Imu_Jbb_treatment::get_Imu");
 
@@ -136,7 +136,7 @@ double xc_Imu_Jbb_treatment::get_Imu(double z)
     if(log(z)<lzmax && log(z)>lzmin) Imuz = calc_spline_JC(log(z), spline_mem_Imu);
     else if(log(z)<=lzmin) Imuz = 0;
     else if(log(z)>=lzmax) Imuz = calc_spline_JC(lzmax, spline_mem_Imu);
-    
+
     return Imuz;
 }
 
@@ -165,7 +165,7 @@ double xc_Imu_Jbb_treatment::get_x_dcbr(double z, bool relativistic)
 {
     double x_dc=(relativistic ? get_x_dc_rel(z) : get_x_dc(z));
     double x_br=get_x_br(z);
-    
+
     return pow(pow(x_dc, 2.0)+pow(x_br, 2.0), 0.5);
 }
 
@@ -186,7 +186,7 @@ double xc_Imu_Jbb_treatment::get_x_crit(double z, string selection)
     else if(selection=="x_corrected") xc=get_x_dc(z)*get_Imu(z);
     // unknown case...
     else throw_error("compute_x_crit", "xc mode unknown", 2);
-    
+
     return xc;
 }
 
@@ -209,7 +209,7 @@ void xc_Imu_Jbb_treatment::output_Jbb(string filename)
     ofstream ofile(filename.c_str());
     if(!ofile) throw_error(filename, "Unable to open output file " + filename, 1);
     ofile.precision(16);
-    
+
     ofile << "#####################################################################" << endl;
     ofile << "# z | -lnJbb | Jbb" << endl;
 
@@ -233,7 +233,7 @@ void xc_Imu_Jbb_treatment::output_dlnJbb_dz(string filename)
     ofstream ofile(filename.c_str());
     if(!ofile) throw_error(filename, "Unable to open output file " + filename, 1);
     ofile.precision(16);
-    
+
     ofile << "#####################################################################" << endl;
     ofile << "# z | dlnJbb/dz" << endl;
 
@@ -257,7 +257,7 @@ void xc_Imu_Jbb_treatment::output_all_info(string filename)
     ofstream ofile(filename.c_str());
     if(!ofile) throw_error(filename, "Unable to open output file " + filename, 1);
     ofile.precision(16);
-    
+
     ofile << "#####################################################################" << endl;
     ofile << "# z       Imu       x_dc        x_dcbr         X_corr" << endl;
 
@@ -268,10 +268,10 @@ void xc_Imu_Jbb_treatment::output_all_info(string filename)
         double xc_dc= get_x_dc(z);
         double xc_dcbr= get_x_dcbr(z, 1);
         double xc_corr=get_x_crit(z, "x_corrected");
-        
+
         ofile << z << " " << Imuz << " " << xc_dc << " " << xc_dcbr << " " << xc_corr << endl;
     }
-    
+
     ofile.close();
     return;
 }
@@ -673,7 +673,10 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm)
 FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, double k_in)
 {
     if (params->FH.ode_def == "yn_system")
-        return new yn_system{cosm, params->FH.yn_max, params->FH.xc_treatment, create_heating_function(params, cosm)};
+        return new yn_system{cosm,
+                             params->FH.yn_max,
+                             params->FH.xc_treatment,
+                             create_heating_function(params, cosm)};
 
     if (params->FH.ode_def == "aniso_system")
     {
@@ -719,16 +722,20 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
     vector<FH_Observer*> observers;
 
     string label="_ymax"+int_to_string(params->FH.yn_max);
+    string path=params->path+"./FH/";
+    create_directory_if_it_does_not_exist(path, 1);
     
     if (params->FH.screen_print)
         observers.push_back(new FH_screen_update{solver});
 
     if (params->FH.state_file)
-        observers.push_back(new FH_full_state_observer{solver, params->path + params->addname + label});
+        observers.push_back(new FH_full_state_observer{solver, path + "full_state" + params->addname + label});
 
     if (params->FH.spectrum_file)
-        observers.push_back(new FH_full_spectrum_observer{solver, params->path + params->addname + label});
-        //observers.push_back(new FH_final_spectrum_observer{params->path + params->addname + label});
+    {
+        observers.push_back(new FH_full_spectrum_observer{solver, path + "full_spectrum" + params->addname + label});
+        //observers.push_back(new FH_final_spectrum_observer{path + "final_spectrum" + params->addname + label});
+    }
 
     //observers.push_back(new FH_LOS_mediator(cosm, params->FH.ksing, solver));
 
@@ -751,13 +758,16 @@ void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
     vector<FH_solver*> solvers;
     vector<FH_custom_output*> observers;
 
+    string path=params->path+"./FH/";
+    create_directory_if_it_does_not_exist(path, 1);
+
     for (int i=0; i<params->FH.kpts; ++i)
     {
         solvers.push_back(new FH_solver{create_ode_def(params, cosm, kvec[i])});
 
         if (params->FH.state_file)
         {
-            string fname=params->path + "custom_" + int_to_string(i, 4) + params->addname;
+            string fname=path + "custom_output_" + int_to_string(i, 4) + params->addname;
             observers.push_back(new FH_custom_output{solvers[i], fname});
         }
     }
@@ -775,7 +785,7 @@ void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
 #pragma omp barrier
 #endif
 
-    string fname=params->path + "custom_all_final" + params->addname;
+    string fname=path + "custom_all_final" + params->addname;
     ofstream ofile(fname.c_str());
     ofile.precision(6);
 
@@ -812,17 +822,20 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
     vector<FH_solver*> solvers;
     vector<FH_Observer*> observers;
-    FH_transfer_dump transfer_dump(params->path + params->addname);
+
+    string path=params->path+"./FH/";
+    create_directory_if_it_does_not_exist(path, 1);
+    FH_transfer_dump transfer_dump(path + params->addname);
 
     for (int i=0; i<params->FH.kpts; ++i)
     {
         solvers.push_back(new FH_solver{create_ode_def(params, cosm, kvec[i])});
 
         if (params->FH.state_file)
-            observers.push_back(new FH_full_state_observer{solvers[i], params->path + params->addname + to_string(i)});
+            observers.push_back(new FH_full_state_observer{solvers[i], path + "full_state_" + params->addname + to_string(i)});
 
         if (params->FH.spectrum_file)
-            observers.push_back(new FH_full_spectrum_observer{solvers[i], params->path + params->addname + to_string(i)});
+            observers.push_back(new FH_full_spectrum_observer{solvers[i], path + "full_spectrum" + params->addname + to_string(i)});
 
         transfer_dump.add_subject(solvers[i], kvec[i]);
     }
@@ -851,8 +864,11 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
 void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm)
 {
-    FH_final_state_observer* final_state_recorder = (params->FH.state_file) ? new FH_final_state_observer{params->path + params->addname} : nullptr;
-    FH_final_spectrum_observer* final_state_freq_recorder = (params->FH.spectrum_file) ? new FH_final_spectrum_observer{params->path + params->addname} : nullptr;
+    string path=params->path+"./FH/";
+    create_directory_if_it_does_not_exist(path, 1);
+
+    FH_final_state_observer* final_state_recorder = (params->FH.state_file) ? new FH_final_state_observer{path + "final_state" + params->addname} : nullptr;
+    FH_final_spectrum_observer* final_state_freq_recorder = (params->FH.spectrum_file) ? new FH_final_spectrum_observer{path + "final_spectrum" + params->addname} : nullptr;
 
     size_t pts { 256 };
     vector<double> gauss_means(pts);
@@ -1105,7 +1121,10 @@ void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
     //========================================================================//
     cout << "Performing k integral" << endl;
 
-    string fname{ params->path + "power_spectra/" + params->addname + ".cl" };
+    string path=params->path+"./FH/";
+    create_directory_if_it_does_not_exist(path, 1);
+
+    string fname{ path + "power_spectra" + params->addname + ".cl" };
     ofstream ofile{ fname.c_str() };
     if(!ofile) throw_error("FH_power_spectrum_macro", "Unable to open output file " + fname, 1);
     ofile.precision(16);
@@ -1164,7 +1183,6 @@ void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
             ofile << left << setw(14) << setprecision(5) << val << " ";
         ofile << endl;
     }
-
 
     ofile.close();
     cout << "Done!" << endl << endl;

@@ -75,9 +75,9 @@ public:
 class yspectrum_builder: public spectrum_builder
 {
 private:
-    double xmin = 0.01;
+    double xmin = 0.001;
     double xmax = 50.0;
-    int npts = 250;
+    int npts = 500;
 
     vector<double> xvals;
     vector<double> Gx, Mx;
