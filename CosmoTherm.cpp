@@ -1302,29 +1302,24 @@ int main(int narg, char *args[])
     else if(parameters.runmode=="Freq_hierarchy_final_state")
     {
         parameters.FH.show();
-
         FH_finalstate_macro(&parameters, &cosmos);
     }
 
     else if(parameters.runmode=="Freq_hierarchy_sing")
     {
         parameters.FH.show();
-
         FH_sing_macro(&parameters, &cosmos);
     }
 
     else if(parameters.runmode=="Freq_hierarchy_batch_k")
     {
-        parameters.path+="FH.";
         parameters.FH.show();
-
         FH_final_k_macro(&parameters, &cosmos);
     }
 
     else if(parameters.runmode=="Freq_hierarchy_batch")
     {
         parameters.FH.show();
-
         FH_batch_macro(&parameters, &cosmos);
     }
 
@@ -1368,7 +1363,6 @@ int main(int narg, char *args[])
         }
 
         ofile.close();
-
     }
 
     else if(parameters.runmode=="Freq_hierarchy_power_spectrum")
