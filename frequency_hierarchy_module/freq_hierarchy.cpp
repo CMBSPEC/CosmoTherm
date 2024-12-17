@@ -676,7 +676,6 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         return new yn_system{cosm,
                              params->FH.yn_max,
                              params->FH.xc_treatment,
-                             params->FH.M_treatment,
                              create_heating_function(params, cosm)};
 
     if (params->FH.ode_def == "aniso_system")
@@ -876,7 +875,7 @@ void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm)
     create_directory_if_it_does_not_exist(path, 1);
 
     FH_final_state_observer* final_state_recorder = (params->FH.state_file) ? new FH_final_state_observer{path + "final_state" + params->addname} : nullptr;
-    FH_final_spectrum_observer* final_state_freq_recorder = (params->FH.spectrum_file) ? new FH_final_spectrum_observer{path + "final_spectrum" + params->addname} : nullptr;
+    FH_final_spectrum_observer* final_state_freq_recorder = (params->FH.spectrum_file) ? new FH_final_spectrum_observer{path + "final_spectrum" + params->addname, params->FH.M_treatment} : nullptr;
 
     size_t pts { 256 };
     vector<double> gauss_means(pts);

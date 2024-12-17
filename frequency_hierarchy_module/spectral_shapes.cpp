@@ -131,7 +131,7 @@ double spectra::OM(double x)
 //============================================================================//
 yspectrum_builder::yspectrum_builder(string M_treatment)
 {
-    M_basis= M_treatment;
+
     string M_filename="./frequency_hierarchy_module/matrices-v2.0/newM.dat";
 
  // import data and initialise the M spline
@@ -150,8 +150,8 @@ yspectrum_builder::yspectrum_builder(string M_treatment)
         
         Gx[ix]=x3*spectra::G(xvals[ix]);
 
-        if(M_basis=="analytical"){ Mx[ix]=x3*spectra::M(xvals[ix]); }
-        else if(M_basis=="numerical"){Mx[ix]=x3*calc_spline_JC(xvals[ix], spline_mem_M);}
+        if(M_treatment=="analytical"){ Mx[ix]=x3*spectra::M(xvals[ix]);}
+        if(M_treatment=="numerical"){Mx[ix]=x3*calc_spline_JC(xvals[ix], spline_mem_M);}
         
         for(int ik=0; ik<=15; ik++)
             Ykx[ik][ix]=x3*spectra::Yn(xvals[ix], ik);

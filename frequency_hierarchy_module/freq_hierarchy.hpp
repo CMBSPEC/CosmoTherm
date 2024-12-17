@@ -738,13 +738,13 @@ private:
     unordered_map<size_t, double> solver_vals;
     unordered_map<size_t, vector<double>> final_states;
     unordered_map<string, int> index_map;
-    string fname, M_treatment;
+    string fname;
     vector<string> file_header{};
 
     void write_file();
     
 public:
-    FH_final_state_observer(const string& fname, const string&);
+    FH_final_state_observer(const string& fname);
     ~FH_final_state_observer();
 
     void add_subject(FH_solver*, const double&);

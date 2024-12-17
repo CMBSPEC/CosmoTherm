@@ -79,7 +79,7 @@ private:
     double xmax = 50.0;
     int npts = 500;
     int spline_mem_M;
-    string M_basis; //choose which M use for the spectral basis. analytical = pure M shape, numerical = M shape computed from CosoTherm solution
+    
 
     vector<double> xvals;
     vector<double> Gx, Mx;

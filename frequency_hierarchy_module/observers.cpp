@@ -389,11 +389,9 @@ void FH_screen_update::update(size_t, const FH_events& event)
 // FH_full_state_observer class
 //============================================================================//
 FH_full_state_observer::FH_full_state_observer(FH_solver* fs,
-                                               const string& fname,
-                                               const string& M_treatment):
+                                               const string& fname):
 subject{fs}, connected{true}, fname{fname}
 {
-    this->M_treatment=M_treatment;
     
     subject->add_observer(this);
     header = subject->get_state_header();
@@ -459,9 +457,8 @@ void FH_full_state_observer::write_file()
 //============================================================================//
 // FH_final_state_observer class
 //============================================================================//
-FH_final_state_observer::FH_final_state_observer(const string& fname,
-                                                 const string& M_treatment):
-fname{fname}, M_treatment{M_treatment}
+FH_final_state_observer::FH_final_state_observer(const string& fname):
+fname{fname}
 {}
 
 FH_final_state_observer::~FH_final_state_observer()
@@ -551,8 +548,9 @@ void FH_final_state_observer::write_file()
 //============================================================================//
 // FH_full_spectrum_observer class
 //============================================================================//
-FH_full_spectrum_observer::FH_full_spectrum_observer(FH_solver* fs, const string& fname):
-subject{fs}, connected{true}, fname{fname}
+FH_full_spectrum_observer::FH_full_spectrum_observer(FH_solver* fs, const string& fname,
+                                                    const string& M_treatment):
+subject{fs}, connected{true}, fname{fname}, M_treatment{M_treatment}
 {
     subject->add_observer(this);
     index_map = subject->get_index_map();
@@ -588,7 +586,7 @@ void FH_full_spectrum_observer::write_files()
     
     vector<double> zvals(data.back()[0]); // only save last observation
 
-    yspectrum_builder y_builder("analytical");
+    yspectrum_builder y_builder(M_treatment);
     //rspectrum_builder r0_builder(0);
     //rspectrum_builder r1_builder(1);
     //rspectrum_builder r2_builder(2);
@@ -652,8 +650,9 @@ void FH_full_spectrum_observer::write_files()
 //============================================================================//
 // FH_final_spectrum_observer class
 //============================================================================//
-FH_final_spectrum_observer::FH_final_spectrum_observer(const string& fname):
-fname{fname}
+FH_final_spectrum_observer::FH_final_spectrum_observer(const string& fname,
+                                                        const string& M_treatment):
+fname{fname}, M_treatment{M_treatment}
 {}
 
 FH_final_spectrum_observer::~FH_final_spectrum_observer()
@@ -712,7 +711,7 @@ void FH_final_spectrum_observer::write_files()
     rspectrum_builder r3_builder(3);
     rspectrum_builder r4_builder(4);
     rspectrum_builder r5_builder(5);
-    yspectrum_builder y_builder("analytical");
+    yspectrum_builder y_builder(M_treatment);
     vector<spectrum_builder*> builders = {&r1_builder, &r2_builder,
                                           &r3_builder, &r4_builder,
                                           &r5_builder, &y_builder};
