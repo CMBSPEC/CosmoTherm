@@ -676,6 +676,7 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         return new yn_system{cosm,
                              params->FH.yn_max,
                              params->FH.xc_treatment,
+                             params->FH.M_treatment,
                              create_heating_function(params, cosm)};
 
     if (params->FH.ode_def == "aniso_system")
@@ -729,12 +730,16 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
         observers.push_back(new FH_screen_update{solver});
 
     if (params->FH.state_file)
-        observers.push_back(new FH_full_state_observer{solver, path + "full_state" + params->addname + label});
+        observers.push_back(new FH_full_state_observer{solver,
+                                                       path + "full_state" + params->addname + label});
 
     if (params->FH.spectrum_file)
     {
-        observers.push_back(new FH_full_spectrum_observer{solver, path + "full_spectrum" + params->addname + label});
-        //observers.push_back(new FH_final_spectrum_observer{path + "final_spectrum" + params->addname + label});
+        observers.push_back(new FH_full_spectrum_observer{solver,
+                                                          path + "full_spectrum" + params->addname + label,
+                                                          params->FH.M_treatment});
+        //observers.push_back(new FH_final_spectrum_observer{path + "final_spectrum" + params->addname + label,
+        //                                                     params->FH.M_treatment});
     }
 
     //observers.push_back(new FH_LOS_mediator(cosm, params->FH.ksing, solver));
@@ -832,10 +837,13 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
         solvers.push_back(new FH_solver{create_ode_def(params, cosm, kvec[i])});
 
         if (params->FH.state_file)
-            observers.push_back(new FH_full_state_observer{solvers[i], path + "full_state_" + params->addname + to_string(i)});
+            observers.push_back(new FH_full_state_observer{solvers[i],
+                                                           path + "full_state_" + params->addname + to_string(i)});
 
         if (params->FH.spectrum_file)
-            observers.push_back(new FH_full_spectrum_observer{solvers[i], path + "full_spectrum" + params->addname + to_string(i)});
+            observers.push_back(new FH_full_spectrum_observer{solvers[i],
+                                                              path + "full_spectrum" + params->addname + to_string(i),
+                                                              params->FH.M_treatment});
 
         transfer_dump.add_subject(solvers[i], kvec[i]);
     }

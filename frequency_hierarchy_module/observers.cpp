@@ -388,9 +388,13 @@ void FH_screen_update::update(size_t, const FH_events& event)
 //============================================================================//
 // FH_full_state_observer class
 //============================================================================//
-FH_full_state_observer::FH_full_state_observer(FH_solver* fs, const string& fname):
+FH_full_state_observer::FH_full_state_observer(FH_solver* fs,
+                                               const string& fname,
+                                               const string& M_treatment):
 subject{fs}, connected{true}, fname{fname}
 {
+    this->M_treatment=M_treatment;
+    
     subject->add_observer(this);
     header = subject->get_state_header();
     index_map = subject->get_index_map();
@@ -455,8 +459,9 @@ void FH_full_state_observer::write_file()
 //============================================================================//
 // FH_final_state_observer class
 //============================================================================//
-FH_final_state_observer::FH_final_state_observer(const string& fname):
-fname{fname}
+FH_final_state_observer::FH_final_state_observer(const string& fname,
+                                                 const string& M_treatment):
+fname{fname}, M_treatment{M_treatment}
 {}
 
 FH_final_state_observer::~FH_final_state_observer()
@@ -546,8 +551,8 @@ void FH_final_state_observer::write_file()
 //============================================================================//
 // FH_full_spectrum_observer class
 //============================================================================//
-FH_full_spectrum_observer::FH_full_spectrum_observer(FH_solver* fs, const string& fname_in):
-subject{fs}, connected{true}, fname{fname_in}
+FH_full_spectrum_observer::FH_full_spectrum_observer(FH_solver* fs, const string& fname):
+subject{fs}, connected{true}, fname{fname}
 {
     subject->add_observer(this);
     index_map = subject->get_index_map();

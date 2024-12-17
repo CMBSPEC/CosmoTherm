@@ -414,8 +414,8 @@ void convert_entries(const struct file_content &pfc,
         parser_read(pfc, "FH: xc treatment", sval, found, show_params);
         if(found) inp.FH.xc_treatment=sval;
 
-        parser_read(pfc, "FH: M basis", sval, found, show_params);
-        if(found) inp.FH.M_basis=sval;
+        parser_read(pfc, "FH: M treatment", sval, found, show_params);
+        if(found) inp.FH.M_treatment=sval;
     }
 
     if(inp.FH.heating_mode=="Gaussian_heating")

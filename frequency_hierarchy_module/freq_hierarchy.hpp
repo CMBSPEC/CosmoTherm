@@ -738,13 +738,13 @@ private:
     unordered_map<size_t, double> solver_vals;
     unordered_map<size_t, vector<double>> final_states;
     unordered_map<string, int> index_map;
-    string fname;
+    string fname, M_treatment;
     vector<string> file_header{};
 
     void write_file();
     
 public:
-    FH_final_state_observer(const string& fname);
+    FH_final_state_observer(const string& fname, const string&);
     ~FH_final_state_observer();
 
     void add_subject(FH_solver*, const double&);
@@ -762,15 +762,13 @@ private:
     bool connected;
     unordered_map<string, int> index_map;
     vector<vector<double>> data;
-    string M_treatment;
-
-    string fname;
+    string fname, M_treatment;
 
     // Function for writing all files
     void write_files();
     
 public:
-    FH_full_spectrum_observer(FH_solver* fs, const string& fname);
+    FH_full_spectrum_observer(FH_solver* fs, const string& fname, const string& M_treatment);
     ~FH_full_spectrum_observer();
 
     void update(size_t, const FH_events&);
@@ -783,13 +781,13 @@ private:
     unordered_map<size_t, double> solver_vals;
     unordered_map<size_t, vector<double>> final_states;
     unordered_map<string, int> index_map;
-    string fname;
+    string fname, M_treatment;
 
     // Function for writing all files
     void write_files();
     
 public:
-    FH_final_spectrum_observer(const string& fname);
+    FH_final_spectrum_observer(const string& fname, const string& M_treatment);
     ~FH_final_spectrum_observer();
 
     void add_subject(FH_solver*, const double&);

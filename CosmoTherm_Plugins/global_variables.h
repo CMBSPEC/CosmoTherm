@@ -63,7 +63,7 @@ struct FH_info
     bool perturbed_heating;
     bool perturbed_therm_em, perturbed_therm_sc;
     bool Potential_driving, Doppler_driving;
-    string xc_treatment, M_basis;
+    string xc_treatment, M_treatment;
 
     double Drho_rho, z_heat, relative_width_heat;
     double fdm, Gamma_X;
