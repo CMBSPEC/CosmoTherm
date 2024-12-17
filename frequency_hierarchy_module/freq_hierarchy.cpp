@@ -26,7 +26,7 @@
 
 void xc_Imu_Jbb_treatment::init(Cosmos &cosm, string selection)
 {
-    string Jbb_filename="./frequency_hierarchy_module/Jbb-data/Jbb.dat";
+    string Jbb_filename="./frequency_hierarchy_module/Jbb-data/Jbb_heat.dat";
 
     // save Theta_CMB_0
     Theta_CMB_0=cosm.ThetaCMB(0); //take the initial value from class Cosmos and then evolve analitically

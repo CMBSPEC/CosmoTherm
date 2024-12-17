@@ -583,7 +583,7 @@ void FH_full_spectrum_observer::write_files()
     
     vector<double> zvals(data.back()[0]); // only save last observation
 
-    yspectrum_builder y_builder;
+    yspectrum_builder y_builder("analytical");
     //rspectrum_builder r0_builder(0);
     //rspectrum_builder r1_builder(1);
     //rspectrum_builder r2_builder(2);
@@ -707,7 +707,7 @@ void FH_final_spectrum_observer::write_files()
     rspectrum_builder r3_builder(3);
     rspectrum_builder r4_builder(4);
     rspectrum_builder r5_builder(5);
-    yspectrum_builder y_builder;
+    yspectrum_builder y_builder("analytical");
     vector<spectrum_builder*> builders = {&r1_builder, &r2_builder,
                                           &r3_builder, &r4_builder,
                                           &r5_builder, &y_builder};

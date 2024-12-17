@@ -456,7 +456,7 @@ vector<double> decompose_GMY(const vector<double> &x, const vector<double> &Dn)
     double Dnx6G=0.0, Gx6G=0.0;
     double Dnx6M=0.0, Gx6M=0.0, Mx6M=0.0;
     double Dnx6Y=0.0, Gx6Y=0.0, Mx6Y=0.0, Yx6Y=0.0;
-
+    
     for(int i=0; i<(int)x.size(); i++)
     {
         double x6=pow(x[i], 6);

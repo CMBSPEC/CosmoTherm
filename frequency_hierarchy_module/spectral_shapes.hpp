@@ -78,6 +78,8 @@ private:
     double xmin = 0.001;
     double xmax = 50.0;
     int npts = 500;
+    int spline_mem_M;
+    string M_basis; //choose which M use for the spectral basis. analytical = pure M shape, numerical = M shape computed from CosoTherm solution
 
     vector<double> xvals;
     vector<double> Gx, Mx;
@@ -86,7 +88,7 @@ private:
     vector<double> calc_spectrum(const vector<double> &yi, bool add_G=1);
 
 public:
-    yspectrum_builder();
+    yspectrum_builder(string M_treatment);
     ~yspectrum_builder();
 
     vector<double> get_xvals(){ return xvals; }

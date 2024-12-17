@@ -762,6 +762,7 @@ private:
     bool connected;
     unordered_map<string, int> index_map;
     vector<vector<double>> data;
+    string M_treatment;
 
     string fname;
 

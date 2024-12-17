@@ -88,6 +88,8 @@ void FH_info::show() const
     cout << " Potential driving : " << Potential_driving << endl;
     cout << " Doppler driving   : " << Doppler_driving << endl;
     cout << " xc treatment      : " << xc_treatment << endl;
+    cout << " M basis      : " << M_basis << endl;
+
 
     cout << " Drho_rho: " << Drho_rho << "\t"
          << "z_heat: " << z_heat << "\t"
