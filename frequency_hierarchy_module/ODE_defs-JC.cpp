@@ -4,6 +4,17 @@
 // University of Manchester
 // All rights reserved.
 //============================================================================//
+// 
+// variables relative to Ma and Bertschinger:
+//
+// psi --> psi
+// phi --> - phi
+// Theta_l = F_l/4
+// Theta_0 = delta/4
+// Theta_1 = theta/3/k
+// Theta_2 = sigma/2
+//
+//============================================================================//
 
 #include <unordered_map>
 #include <algorithm>
