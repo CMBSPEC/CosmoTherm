@@ -166,28 +166,28 @@ void bind_input_classes(py::module_ &m)
     // Cosmology parameters
     //###############################################################
 
-    py::class_<Cosmos::parameters>(m, "CosmologyParameters", "Class to store cosmology parameters")
-        .def_readwrite("T0", &Cosmos::parameters::T0, "Present day CMB temperature in K")
-        .def_readwrite("Omega_m", &Cosmos::parameters::Omega_m, "Total matter density")
-        .def_readwrite("Omega_b", &Cosmos::parameters::Omega_b, "Baryon density")
-        .def_readwrite("Omega_k", &Cosmos::parameters::Omega_k, "Curvature density")
-        .def_readwrite("Omega_L", &Cosmos::parameters::Omega_L, "Dark energy density")
-        .def_readwrite("h100", &Cosmos::parameters::h100, "Hubble constant in units of 100 km/s/Mpc")
-        .def_readwrite("Yp", &Cosmos::parameters::Yp, "Primordial helium mass fraction")
-        .def_readwrite("Nnu", &Cosmos::parameters::Nnu, "Effective number of relativistic species")
+    py::class_<Cosmos_parameters>(m, "CosmologyParameters", "Class to store cosmology parameters")
+        .def_readwrite("T0", &Cosmos_parameters::T0, "Present day CMB temperature in K")
+        .def_readwrite("Omega_m", &Cosmos_parameters::Omega_m, "Total matter density")
+        .def_readwrite("Omega_b", &Cosmos_parameters::Omega_b, "Baryon density")
+        .def_readwrite("Omega_k", &Cosmos_parameters::Omega_k, "Curvature density")
+        .def_readwrite("Omega_L", &Cosmos_parameters::Omega_L, "Dark energy density")
+        .def_readwrite("h100", &Cosmos_parameters::h100, "Hubble constant in units of 100 km/s/Mpc")
+        .def_readwrite("Yp", &Cosmos_parameters::Yp, "Primordial helium mass fraction")
+        .def_readwrite("Nnu", &Cosmos_parameters::Nnu, "Effective number of relativistic species")
         .def_property("reion_model",
-            [](Cosmos::parameters& self) -> const int& 
+            [](Cosmos_parameters& self) -> const int& 
             {
                 return self.Rec.reion_model;
             },
-            [](Cosmos::parameters& self, const int& value)
+            [](Cosmos_parameters& self, const int& value)
             {
                 self.Rec.reion_model = value;
             },
              "Reionization model (0 to 2)")
 
         .def(py::init([](const py::kwargs& kwargs) {
-            Cosmos::parameters* self = new Cosmos::parameters();
+            Cosmos_parameters* self = new Cosmos_parameters();
             //DEFAULT VALUES
             self->T0 = 2.726; //double
             self->Omega_m = 0.31; //double
@@ -227,19 +227,19 @@ void bind_input_classes(py::module_ &m)
             }))
             
         .def(py::init(
-            [](const Cosmos::parameters &self) {
-                return new Cosmos::parameters(self);
+            [](const Cosmos_parameters &self) {
+                return new Cosmos_parameters(self);
             }))
 
         .def("__repr__",
-            [](const Cosmos::parameters &self) {
+            [](const Cosmos_parameters &self) {
                 ostringstream str;
                 str << "<cosmotherm.CosmologyParameters object at " << &self << ">";
                 return str.str();
             })
 
         .def("__str__",
-            [](const Cosmos::parameters &self) {
+            [](const Cosmos_parameters &self) {
                 ostringstream str;
                 str << "<cosmotherm.CosmologyParameters object at " << &self << ">: ";
                 str << "{'T0' = " << self.T0 << ", ";
@@ -513,7 +513,7 @@ py::dict py_read_parameter_file(string filename)
 
     initial_def_PDE_vars HeatingPars;
     inputs_Solve_PDE SolverPars;
-    Cosmos::parameters CosmoPars;
+    Cosmos_parameters CosmoPars;
 
     //###############################################################
     // Local variables

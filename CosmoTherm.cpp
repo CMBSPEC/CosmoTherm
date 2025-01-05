@@ -104,6 +104,8 @@ using namespace std;
 //==================================================================================================
 Results_Data run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
 {
+    output_Ne_visibility(pars.path, pars.addname, cosm); exit(0);
+    
     if(pars.verbosity>=0) print_message(" Starting thermalization computation");
 
     Results_Data results;
@@ -860,6 +862,7 @@ int main(int narg, char *args[])
     //output_cosmic_string_analytics(parameters.path+"./Cosmic_Strings/", cosmos);
     //output_approximate_limits(parameters.path, 2.7255, "axion", cosmos);
     //output_approximate_limits(parameters.path, 2.7255, "dark-photon", cosmos);
+    //output_Ne_visibility(parameters.path, parameters.addname, cosmos);
     //exit(0);
 
     //=======================================================================================

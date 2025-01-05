@@ -177,13 +177,14 @@ void evaluate_Recfast_System(double z, double y[], double fvec[], int n)
     //====================================================================================
     // H recombination coefficient (including fugde-factor F~1.14)
     //====================================================================================
-    alphaHI   = alphaH_func(TMeval);
+    double b2=pow(Get_Cosmology().sigma_b, 2);
+    alphaHI   = alphaH_func(TMeval) * (1.0+b2);
 
     //====================================================================================
     // He recombination coefficient
     //====================================================================================
-    alphaHeI  = alphaHe_func(TMeval);
-    alphaHeII = 2.0*pow(muH_muHe, 2) * alphaH_func(TMeval*muH_muHe/4.0);
+    alphaHeI  = alphaHe_func(TMeval) * (1.0+b2);
+    alphaHeII = 2.0*pow(muH_muHe, 2) * alphaH_func(TMeval*muH_muHe/4.0) * (1.0+b2);
 
     //====================================================================================
     // photo-ionization rates and Boltzmann factors

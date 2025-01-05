@@ -56,4 +56,50 @@ void write_info(const Parameters_from_initfile &p, Cosmos &cosmos,
 }
 
 //==================================================================================================
+// average visibility effects
+//==================================================================================================
+void output_Ne_visibility(string path, string addname, Cosmos &cosm)
+{
+    string fname=path+"./visibility_Ne_variations"+addname;
+    ofstream ofile(fname.c_str());
+    ofile.precision(8);
+
+    int np=500;
+    vector<double> zarr(np);
+    init_xarr(100.0, 3.0e+3, &zarr[0], np, 1, 0);
+
+    cout << "\n Computing visibility function " << endl;
+
+    ofile << "# Fb = " << cosm.Get_CosmoRF().Fb << endl;
+    
+    for(int k=0; k<np; k++)
+    {
+        double z=zarr[k];
+        double g_ref=cosm.g_visi(z);
+        
+        ofile << z << " "
+              << cosm.Ne(z) << " " << cosm.Xe(z) << " "
+              << g_ref << " "
+              //<< cosm.g_visi_e(z, 1100.0, 1.0e+0, 3.0) << " "
+              //<< cosm.g_visi_e(z, 1100.0, 1.0e+1, 3.0) << " "
+              //<< cosm.g_visi_e(z, 1100.0, 1.0e+2, 3.0) << " "
+              //<< cosm.g_visi_e(z, 1100.0, 1.0e+2, 5.0) << " "
+              << endl;
+
+        //cout << zarr[k] << " "
+        //     << cosm.Get_Lc_rs_sigma2(1100.0, 1.0e+1, 3.0) << " "
+        //     << cosm.Get_Lc_rs_sigma2(1100.0, 1.0e+2, 3.0) << " "
+        //     << cosm.Get_Lc_rs_sigma2(1100.0, 1.0e+2, 5.0) << " "
+        //     << cosm.r_s(1100.0)/const_Mpc << endl;
+    }
+
+    zarr.clear();
+    ofile.close();
+
+    cout << " Done. " << endl << endl;
+
+    return;
+}
+
+//==================================================================================================
 //==================================================================================================

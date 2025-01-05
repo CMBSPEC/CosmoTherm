@@ -35,7 +35,7 @@ namespace py = pybind11;
 //====================================================================================================================
 
 void py_check_parameters(const inputs_Solve_PDE& SolverPars, 
-                         const Cosmos::parameters& CosmoPars, 
+                         const Cosmos_parameters& CosmoPars, 
                          const initial_def_PDE_vars& HeatingPars)
 {
      if(HeatingPars.heating_mode<0 || HeatingPars.heating_mode>7)
@@ -54,7 +54,7 @@ void py_check_parameters(const inputs_Solve_PDE& SolverPars,
 }
 
 void py_print_parameters(const inputs_Solve_PDE& SolverPars, 
-                         Cosmos::parameters& CosmoPars, 
+                         Cosmos_parameters& CosmoPars,
                          const initial_def_PDE_vars& HeatingPars,
                          int verbosity) {
 
@@ -158,7 +158,7 @@ Verbosity levels as follow:
 */
 
 py_Results py_solve_thermalization_problem(inputs_Solve_PDE& SolverPars, 
-                                         Cosmos::parameters& CosmoPars, 
+                                         Cosmos_parameters& CosmoPars, 
                                          const initial_def_PDE_vars& HeatingPars,
                                          int verbosity) {
 

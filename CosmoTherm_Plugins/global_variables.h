@@ -117,7 +117,7 @@ struct Parameters_from_initfile {
     //==============================================================================================
     // cosmological parameter structure as defined in Cosmos.h --> Class Cosmos
     //==============================================================================================
-    Cosmos::parameters cosm_pars;    // defaults initially according to Cosmos-object settings
+    Cosmos_parameters cosm_pars;    // defaults initially according to Cosmos-object settings
 
     //==============================================================================================
     // These are defined in Solve_PDE.h and provide the interface to the PDE problem setup.
