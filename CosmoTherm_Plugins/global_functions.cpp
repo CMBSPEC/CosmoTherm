@@ -70,7 +70,7 @@ void output_Ne_visibility(string path, string addname, Cosmos &cosm)
 
     cout << "\n Computing visibility function " << endl;
 
-    ofile << "# Fb = " << cosm.Get_CosmoRF().Fb << endl;
+    ofile << "# Fb = " << cosm.Get_CosmoRF().Fb << " b = " << pow(cosm.Get_CosmoRF().sigma_b, 2) << endl;
     
     for(int k=0; k<np; k++)
     {

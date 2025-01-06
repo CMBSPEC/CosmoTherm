@@ -173,9 +173,13 @@ void run_CosmoTherm_batch(Parameters_from_initfile &parameters)
         call_file << "cd .." << endl;
         call_file << "export OMP_NUM_THREADS=1" << endl;
         
+        int zeros_name=3;
+        if(b.np>999) zeros_name=4;
+        if(b.np>9999) zeros_name=5;
+
         for(int r=s_index[s]; r<s_index[s+1]; r++)
         {
-            string add=b.pname + "_" +int_to_string(r+1, 3)+parameters.addname;
+            string add=b.pname + "_" +int_to_string(r+1, zeros_name)+parameters.addname;
             string npfile=path+"parameters."+add;
             ofstream pfile(npfile.c_str());
             
