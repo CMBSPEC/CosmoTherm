@@ -732,7 +732,7 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
         observers.push_back(new FH_full_state_observer{solver,
                                                        path + "full_state" + params->addname + label});
 
-    if (params->FH.spectrum_file)
+    if (params->FH.spectrum_file && params->FH.ode_def!="aniso_system") // JC no spectrum output for anisotropy only
     {
         observers.push_back(new FH_full_spectrum_observer{solver,
                                                           path + "full_spectrum" + params->addname + label,
@@ -839,7 +839,7 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
             observers.push_back(new FH_full_state_observer{solvers[i],
                                                            path + "full_state_" + params->addname + to_string(i)});
 
-        if (params->FH.spectrum_file)
+        if (params->FH.spectrum_file && params->FH.ode_def!="aniso_system")
             observers.push_back(new FH_full_spectrum_observer{solvers[i],
                                                               path + "full_spectrum" + params->addname + to_string(i),
                                                               params->FH.M_treatment});
