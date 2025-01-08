@@ -57,7 +57,7 @@ FH_info::FH_info()
 {
     ode_def = "None";
     heating_mode = "No heating";
-    xc_treatment = "Imu_correction";
+    xc_treatment = "xc_dc+xc_br";
     M_treatment = "analytical";
 
     yn_max = 0;

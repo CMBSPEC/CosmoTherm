@@ -134,10 +134,13 @@ yspectrum_builder::yspectrum_builder(string M_treatment)
 
     string M_filename="./frequency_hierarchy_module/matrices-v2.0/newM.dat";
 
- // import data and initialise the M spline
-    vector<int> spline_temp;
-    load_data_from_file(M_filename, 2, spline_temp,0,0);
-    spline_mem_M=spline_temp[0]; //because the routine requires a vector
+    // import data and initialise the M spline if requested
+    if(M_treatment=="numerical")
+    {
+        vector<int> spline_temp;
+        load_data_from_file(M_filename, 2, spline_temp,0,0);
+        spline_mem_M=spline_temp[0]; //because the routine requires a vector
+    }
 
     init_xarr(xmin, xmax, xvals, npts, 1, 0);
     
@@ -150,8 +153,8 @@ yspectrum_builder::yspectrum_builder(string M_treatment)
         
         Gx[ix]=x3*spectra::G(xvals[ix]);
 
-        if(M_treatment=="analytical"){ Mx[ix]=x3*spectra::M(xvals[ix]);}
-        if(M_treatment=="numerical"){Mx[ix]=x3*calc_spline_JC(xvals[ix], spline_mem_M);}
+        if(M_treatment=="analytical") Mx[ix]=x3*spectra::M(xvals[ix]);
+        if(M_treatment=="numerical") Mx[ix]=x3*calc_spline_JC(xvals[ix], spline_mem_M);
         
         for(int ik=0; ik<=15; ik++)
             Ykx[ik][ix]=x3*spectra::Yn(xvals[ix], ik);
