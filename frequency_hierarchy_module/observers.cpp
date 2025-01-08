@@ -19,10 +19,14 @@ vector<double> get_y_vec(const vector<double>& vec,
     vector<double> rval;
 
     int n{-1};
-    rval.push_back( vec[index_map.at("theta"s + addon) + z_offset] );
+    if(is_in("theta"s + addon, index_map))
+        rval.push_back( vec[index_map.at("theta"s + addon) + z_offset] );
+    
     while (is_in("y_"s + to_string(++n) + addon, index_map))
         rval.push_back( vec[index_map.at("y_"s + to_string(n) + addon) + z_offset] );
-    rval.push_back( vec[index_map.at("mu"s + addon) + z_offset] );
+    
+    if(is_in("mu"s + addon, index_map))
+        rval.push_back( vec[index_map.at("mu"s + addon) + z_offset] );
 
     return rval;
 }
@@ -431,8 +435,7 @@ void FH_full_state_observer::write_file()
     rdistortion_converter converter;
     for (string addon : {"_bg", "_0", "_1", "_2", "_3", "_4", "_5"})
     {
-        if (!is_in("theta"s + addon, index_map))
-        continue;
+        if (!is_in("theta"s + addon, index_map)) continue;
 
         vector<vector<double>> y_vecs;
         vector<vector<double>> r_vecs;
@@ -440,13 +443,15 @@ void FH_full_state_observer::write_file()
         for (vector<double>& row : data)
         {
             y_vecs.push_back(get_y_vec(row, index_map, addon, 1));
-            r_vecs.push_back(converter.convert(y_vecs.back()));
+            
+            if (is_in("mu"s + addon, index_map))
+                r_vecs.push_back(converter.convert(y_vecs.back()));
         }
 
         vector<string> y_header = {"z", "theta", "y"};
-        for (size_t i=2; i<y_vecs[0].size()-1; ++i)
-            y_header.push_back("y"s + to_string(i-1));
+        for (size_t i=2; i<y_vecs[0].size()-1; ++i) y_header.push_back("y"s + to_string(i-1));
         y_header.push_back("mu"s);
+
         vector<string> r_header = {"z", "theta"s, "y"s, "r1"s, "r2"s, "r3"s, "r4"s, "r5"s, "mu"s};
 
         output_state_file(fname + "_y"s + addon + ".state"s, y_header, y_vecs, zvals);
@@ -522,8 +527,7 @@ void FH_final_state_observer::write_file()
     rdistortion_converter converter;
     for (string addon : {"_bg", "_0", "_1", "_2", "_3", "_4", "_5"})
     {
-        if (!is_in("theta"s + addon, index_map))
-        continue;
+        if (!is_in("theta"s + addon, index_map)) continue;
 
         vector<vector<double>> y_vecs;
         vector<vector<double>> r_vecs;
@@ -535,9 +539,9 @@ void FH_final_state_observer::write_file()
         }
 
         vector<string> y_header = {"zh", "theta", "y"};
-        for (size_t i=2; i<y_vecs[0].size()-1; ++i)
-            y_header.push_back("y"s + to_string(i-1));
+        for (size_t i=2; i<y_vecs[0].size()-1; ++i) y_header.push_back("y"s + to_string(i-1));
         y_header.push_back("mu"s);
+        
         vector<string> r_header = {"zh", "theta"s, "y"s, "r1"s, "r2"s, "r3"s, "r4"s, "r5"s, "mu"s};
 
         output_state_file(fname + "_y"s + addon + ".state"s, y_header, y_vecs, vals);
