@@ -502,6 +502,9 @@ public:
     double Get_Lc_rs_sigma2(double zr, double Lc_kpc, double sigmae);
 
     double tau_e_C(double z);
+    double zeta_e(double z, double zr, double Lc_kpc, double sigmae);
+    double Gammab_zeta_e(double z, double zr, double Lc_kpc, double sigmae);
+    double dtau_e_dz(double z, double zr, double Lc_kpc, double sigmae);
     double g_visi_e(double z, double zr, double Lc_kpc, double sigmae);
 
     //====================================================================================

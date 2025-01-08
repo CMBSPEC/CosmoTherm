@@ -68,7 +68,7 @@ void output_Ne_visibility(string path, string addname, Cosmos &cosm)
     vector<double> zarr(np);
     init_xarr(100.0, 3.0e+3, &zarr[0], np, 1, 0);
 
-    cout << "\n Computing visibility function " << endl;
+    cout << "\n Computing visibility function with density fluctuations" << endl;
 
     ofile << "# Fb = " << cosm.Get_CosmoRF().Fb << " b = " << pow(cosm.Get_CosmoRF().sigma_b, 2) << endl;
     
@@ -84,6 +84,10 @@ void output_Ne_visibility(string path, string addname, Cosmos &cosm)
               //<< cosm.g_visi_e(z, 1100.0, 1.0e+1, 3.0) << " "
               //<< cosm.g_visi_e(z, 1100.0, 1.0e+2, 3.0) << " "
               //<< cosm.g_visi_e(z, 1100.0, 1.0e+2, 5.0) << " "
+              << cosm.zeta_e(z, 1100.0, cosm.r_s(1100.0), 1.0) << " "
+              << cosm.dtau_e_dz(z, 1100.0, cosm.r_s(1100.0), 0.0) << " "
+              << cosm.Gammab_zeta_e(z, 1100.0, 1.0e+2, 3.0) << " "
+              << cosm.dtau_e_dz(z, 1100.0, 1.0e+2, 3.0) << " "
               << endl;
 
         //cout << zarr[k] << " "

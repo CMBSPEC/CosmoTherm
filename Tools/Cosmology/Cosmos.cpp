@@ -1465,6 +1465,33 @@ double dtau_e_dlnz_GSL(double logz, void *p)
     return -z1*Gammab*(1.0-zetae);
 }
 
+double Cosmos::zeta_e(double z, double zr, double Lc_kpc, double sigmae)
+{
+    Set_Dzc_pars(zr, Lc_kpc, sigmae);
+    double Gammab=dtau_C_dz(z);
+    double zetae=Gammab*Dzc_sigma(z)/2.0;
+
+    return zetae;
+}
+
+double Cosmos::Gammab_zeta_e(double z, double zr, double Lc_kpc, double sigmae)
+{
+    Set_Dzc_pars(zr, Lc_kpc, sigmae);
+    double Gammab=dtau_C_dz(z);
+    double zetae=Gammab*Dzc_sigma(z)/2.0;
+
+    return -Gammab*zetae;
+}
+
+double Cosmos::dtau_e_dz(double z, double zr, double Lc_kpc, double sigmae)
+{
+    Set_Dzc_pars(zr, Lc_kpc, sigmae);
+    double Gammab=dtau_C_dz(z);
+    double zetae=Gammab*Dzc_sigma(z)/2.0;
+    
+    return -Gammab*(1.0-zetae);
+}
+
 double Cosmos :: tau_e_C(double z)
 {
     double epsInt=1.0e-5, epsabs=0.0, i=log(1.0), f=log(1.0+z);
