@@ -151,7 +151,7 @@ yspectrum_builder::yspectrum_builder(string M_treatment)
         Gx[ix]=x3*spectra::G(xvals[ix]);
 
         if(M_treatment=="analytical"){ Mx[ix]=x3*spectra::M(xvals[ix]);}
-        if(M_treatment=="numerical"){Mx[ix]=x3*calc_spline_JC(xvals[ix], spline_mem_M);}
+        if(M_treatment=="numerical"){Mx[ix]=x3*calc_spline_JC(xvals[ix], spline_mem_M)*0.9959;}
         
         for(int ik=0; ik<=15; ik++)
             Ykx[ik][ix]=x3*spectra::Yn(xvals[ix], ik);
