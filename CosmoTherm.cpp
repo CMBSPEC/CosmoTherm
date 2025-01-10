@@ -132,7 +132,7 @@ Results_Data run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos
 //==================================================================================================
 // To create batch scripts for runs over parameters [13.03.2023 JC]
 //==================================================================================================
-void run_CosmoTherm_default_batch(Parameters_from_initfile &parameters)
+void run_CosmoTherm_batch(Parameters_from_initfile &parameters)
 {
     // this is the basic parameter file as it is present
     file_content pfc;
@@ -140,7 +140,7 @@ void run_CosmoTherm_default_batch(Parameters_from_initfile &parameters)
     
     batch_info b=parameters.batch;
     if(b.pcallid=="" || b.pname=="")
-        throw_error("run_CosmoTherm_default_batch", "no batch info set", 1);
+        throw_error("run_CosmoTherm_batch", "no batch info set", 1);
 
     // setup computation for various values of p
     vector<double> pv;
@@ -186,8 +186,15 @@ void run_CosmoTherm_default_batch(Parameters_from_initfile &parameters)
             pfile << "\n# added batch mode settings [this overwrites above settings]\n\n";
             
             // run setups for single value of p
-            if(single_loop) pfile << endl << "runmode = default" << endl;
-            else pfile << "runmode = default-loop" << endl;
+            string runmode=parameters.runmode;
+            runmode.erase(runmode.end()-6, runmode.end()); // remove 'batch' part
+            if(single_loop) pfile << endl << "runmode = " + runmode << endl;
+            else
+            {
+                // do the loop setup only for 'default mode'
+                if(runmode=="default") pfile << "runmode = default-loop" << endl;
+                else throw_error("run_CosmoTherm_batch", "no loop mode for runmode = " + runmode, 3);
+            }
             
             std::ostringstream str;
             str.clear();
@@ -865,9 +872,11 @@ int main(int narg, char *args[])
 
         run_CosmoTherm_default(parameters, cosmos);
 
-    else if(parameters.runmode=="default-batch")
+    else if(parameters.runmode=="default-batch" ||
+            parameters.runmode=="default-Analysis-batch" ||
+            parameters.runmode=="Freq_hierarchy_sing-batch")
 
-        run_CosmoTherm_default_batch(parameters);
+        run_CosmoTherm_batch(parameters);
 
     else if(parameters.runmode=="default-loop")
 
@@ -1302,29 +1311,24 @@ int main(int narg, char *args[])
     else if(parameters.runmode=="Freq_hierarchy_final_state")
     {
         parameters.FH.show();
-
         FH_finalstate_macro(&parameters, &cosmos);
     }
 
     else if(parameters.runmode=="Freq_hierarchy_sing")
     {
         parameters.FH.show();
-
         FH_sing_macro(&parameters, &cosmos);
     }
 
     else if(parameters.runmode=="Freq_hierarchy_batch_k")
     {
-        parameters.path+="FH.";
         parameters.FH.show();
-
         FH_final_k_macro(&parameters, &cosmos);
     }
 
     else if(parameters.runmode=="Freq_hierarchy_batch")
     {
         parameters.FH.show();
-
         FH_batch_macro(&parameters, &cosmos);
     }
 
@@ -1368,7 +1372,6 @@ int main(int narg, char *args[])
         }
 
         ofile.close();
-
     }
 
     else if(parameters.runmode=="Freq_hierarchy_power_spectrum")
