@@ -76,9 +76,11 @@ void output_Ne_visibility(string path, string addname, Cosmos &cosm)
     {
         double z=zarr[k];
         double g_ref=cosm.g_visi(z);
+        double Dz_rs=cosm.r_s(z)/cosm.deta_dz(z)*1.0e-2;
         
         ofile << z << " "
               << cosm.Ne(z) << " " << cosm.Xe(z) << " "
+              << cosm.r_s(z) << " " << cosm.eta(z) << " "
               << g_ref << " "
               //<< cosm.g_visi_e(z, 1100.0, 1.0e+0, 3.0) << " "
               //<< cosm.g_visi_e(z, 1100.0, 1.0e+1, 3.0) << " "
@@ -88,6 +90,8 @@ void output_Ne_visibility(string path, string addname, Cosmos &cosm)
               << cosm.dtau_e_dz(z, 1100.0, cosm.r_s(1100.0), 0.0) << " "
               << cosm.Gammab_zeta_e(z, 1100.0, 1.0e+2, 3.0) << " "
               << cosm.dtau_e_dz(z, 1100.0, 1.0e+2, 3.0) << " "
+              //
+              << fabs(pow(cosm.dtau_C_dz(z), 2)*Dz_rs)/2.0 << " "
               << endl;
 
         //cout << zarr[k] << " "
