@@ -195,7 +195,7 @@ void add_Thomson_terms(const bg_quantities &bg, double vt_b,
     double R        =bg.R;
     double zetae    =bg.zetae;
 
-    double fac_Th1_v=1.0-zetae/(1.0-zetae)/R;
+    double fac_Th1_v=1.0-min(zetae/(1.0-zetae)/R, 0.2);
     double fac_Th2  =1.0+0.1 * zetae/(1.0-zetae);
 
     // baryon velocity equation
@@ -238,7 +238,7 @@ void add_Thomson_jac_terms(const bg_quantities &bg, double *f, bool include_pol,
     double R        =bg.R;
     double zetae    =bg.zetae;
 
-    double fac_Th1_v=1.0-zetae/(1.0-zetae)/R;
+    double fac_Th1_v=1.0-min(zetae/(1.0-zetae)/R, 0.2);
     double fac_Th2  =1.0+0.1 * zetae/(1.0-zetae);
 
     if(col==index_v_b)
@@ -443,7 +443,8 @@ void aniso_system::background_update(double z, double* state)
     double Gamma=cosm->dtau_deta(z);
     //background.zetae=fabs(Gamma)/2.0*min(cosm->r_s(z)*1.0e-2, 10.0);
     //background.zetae=Gamma/2.0*splines->eta(z)*const_Mpc*1.0e-2;
-    background.zetae=fabs(Gamma)/2.0*cosm->r_s(z)*1.0e-1;
+    background.zetae=min(fabs(Gamma)/2.0*cosm->r_s(z)*1.0e-1, 0.2);
+    background.Dtauc=Gamma*cosm->r_s(z);
     //cout << zetae << endl;
     //zetae=0.5;
     

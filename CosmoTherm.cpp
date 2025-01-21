@@ -104,7 +104,7 @@ using namespace std;
 //==================================================================================================
 Results_Data run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
 {
-    //output_Ne_visibility(pars.path, pars.addname, cosm); exit(0);
+    output_Ne_visibility(pars.path, pars.addname, cosm); exit(0);
     
     if(pars.verbosity>=0) print_message(" Starting thermalization computation");
 

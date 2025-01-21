@@ -240,8 +240,6 @@ private:
     //====================================================================================
     double ascale, mscale, pval;
 
-    struct Dzc_data{ double zr, Lc_rs, sigmae; } Dzc_pars{0, 0, 0};
-    
 public:
 
     //====================================================================================
@@ -496,16 +494,19 @@ public:
     //-----------------------------------------------------------------------------------
     // visibility with electron density fluctuations [05.01.2025: JC]
     //-----------------------------------------------------------------------------------
-    void Set_Dzc_pars(double zr, double Lc_kpc, double sigmae);
-    double Dzc_sigma(double z);
-    double Get_Lc_rs(double zr, double Lc_kpc);
-    double Get_Lc_rs_sigma2(double zr, double Lc_kpc, double sigmae);
+    struct Lambda_c_data{ double zr, Detac_kpc, sigmae; } Lambda_c_pars{0, 0, 0};
+    void Set_Detac_sigmae2(double zr, double Detac_kpc, double sigmae);
 
-    double tau_e_C(double z);
-    double zeta_e(double z, double zr, double Lc_kpc, double sigmae);
-    double Gammab_zeta_e(double z, double zr, double Lc_kpc, double sigmae);
-    double dtau_e_dz(double z, double zr, double Lc_kpc, double sigmae);
-    double g_visi_e(double z, double zr, double Lc_kpc, double sigmae);
+    double Gamma_b(double z);
+    double Detac_rs(double zr, double Detac_kpc);
+    double Lambda_c(double zr, double Detac_kpc, double sigmae);
+    double Lambda_c(double z, double zr, double Detac_kpc, double sigmae);
+    double zeta_e(double z, double zr, double Detac_kpc, double sigmae);
+    double Gamma_b_zeta_e(double z, double zr, double Detac_kpc, double sigmae);
+    
+    double dtau_e_dz(double z, double zr, double Detac_kpc, double sigmae);
+    double tau_e(double z, double zr, double Detac_kpc, double sigmae);
+    double g_visi_e(double z, double zr, double Detac_kpc, double sigmae);
 
     //====================================================================================
     // Integral^zh_z (1+z)^pow |dt_dz| dz
@@ -535,6 +536,7 @@ public:
     double c_s(double z){ return 1.0/sqrt(3.0*(1.0+R_bg(z))); }                       // 'sound speed' of photon + baryon fluid
     double c_sb(double z);                                                            // 'sound speed' of baryons
     double r_s(double z);                                                             // 'sound horizon'
+    double r_s_kpc(double z) { return r_s(z)*1.0e+3/const_Mpc; }                      // 'sound horizon' in kpc
     double Nnu_func(double Rnu){ return 11.0/7.0*pow(22.0, 1.0/3.0)*Rnu/(1.0-Rnu); }  // 'Neff'
 
     double dtau_deta(double z){ return sigT(z)*Ne(z)/(1.0+z); }                       // 'dtau_deta'

@@ -243,7 +243,7 @@ struct bg_quantities
     double zv;
     double Hz, a, tcos;
     double Hc, kappa;
-    double R, dtau_deta, zetae, sig_s2;
+    double R, dtau_deta, zetae, Dtauc, sig_s2;
     double eta, deta_dz, theta_cmb, dysc_deta;
 
     double rho_dm, rho_b;
@@ -259,7 +259,7 @@ struct bg_quantities
     double imu;
     double aT, amu;
     
-    bg_quantities(){ zetae=0.0; }
+    bg_quantities(){ zetae=0.0; Dtauc=0.0; }
 };
 
 //============================================================================//

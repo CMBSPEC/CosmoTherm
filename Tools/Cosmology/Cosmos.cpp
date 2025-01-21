@@ -1437,74 +1437,76 @@ double Cosmos::g_visi(double z)
 //====================================================================================
 // visibility with small scale electron variations
 //====================================================================================
-double Cosmos::Get_Lc_rs(double zr, double Lc_kpc)
-{ return Lc_kpc/(r_s(zr)*1.0e+3/const_Mpc); }
+double Cosmos::Gamma_b(double z){ return dtau_C_dz(z); }
 
-double Cosmos::Get_Lc_rs_sigma2(double zr, double Lc_kpc, double sigmae)
-{ return Get_Lc_rs(zr, Lc_kpc)*sigmae*sigmae; }
+double Cosmos::Detac_rs(double zr, double Detac_kpc)
+{ return Detac_kpc/r_s_kpc(zr); }
 
-void Cosmos::Set_Dzc_pars(double zr, double Lc_kpc, double sigmae)
+void Cosmos::Set_Detac_sigmae2(double zr, double Detac_kpc, double sigmae)
 {
-    Dzc_pars.zr    =zr;
-    Dzc_pars.Lc_rs =Get_Lc_rs(zr, Lc_kpc);
-    Dzc_pars.sigmae=sigmae;
+    Lambda_c_pars.zr       =zr;
+    Lambda_c_pars.Detac_kpc=Detac_kpc;
+    Lambda_c_pars.sigmae   =sigmae;
     
     return;
 }
 
-double Cosmos::Dzc_sigma(double z)
-{ return r_s(z)*Dzc_pars.Lc_rs*pow(Dzc_pars.sigmae, 2)/deta_dz(z); }
+double Cosmos::Lambda_c(double zr, double Detac_kpc, double sigmae)
+{ return Detac_rs(zr, Detac_kpc)*pow(sigmae, 2); }
 
-double dtau_e_dlnz_GSL(double logz, void *p)
+double Cosmos::Lambda_c(double z, double zr, double Detac_kpc, double sigmae)
 {
-    Cosmos *c =(Cosmos *) p;
-    double z1=exp(logz), z=z1-1.0;
-    double Gammab=c->dtau_C_dz(z);
-    double zetae=Gammab*c->Dzc_sigma(z)/2.0;
-    
-    return -z1*Gammab*(1.0-zetae);
+    double Lambda_hat=1.0;
+    return Lambda_c(zr, Detac_kpc, sigmae)*Lambda_hat;
 }
 
-double Cosmos::zeta_e(double z, double zr, double Lc_kpc, double sigmae)
+double Cosmos::zeta_e(double z, double zr, double Detac_kpc, double sigmae)
 {
-    Set_Dzc_pars(zr, Lc_kpc, sigmae);
-    double Gammab=dtau_C_dz(z);
-    double zetae=Gammab*Dzc_sigma(z)/2.0;
+    double Gammab=Gamma_b(z)/deta_dz(z); // dtau_deta = dtau_dz/deta_z
+    double Lambdac=Lambda_c(z, zr, Detac_kpc, sigmae);
+    double zetae=Gammab*r_s(z)/2.0 * Lambdac;
 
     return zetae;
 }
 
-double Cosmos::Gammab_zeta_e(double z, double zr, double Lc_kpc, double sigmae)
-{
-    Set_Dzc_pars(zr, Lc_kpc, sigmae);
-    double Gammab=dtau_C_dz(z);
-    double zetae=Gammab*Dzc_sigma(z)/2.0;
+double Cosmos::Gamma_b_zeta_e(double z, double zr, double Detac_kpc, double sigmae)
+{ return Gamma_b(z)*zeta_e(z, zr, Detac_kpc, sigmae); }
 
-    return -Gammab*zetae;
-}
-
-double Cosmos::dtau_e_dz(double z, double zr, double Lc_kpc, double sigmae)
+//------------------------------------------------------------------------------------
+double Cosmos::dtau_e_dz(double z, double zr, double Detac_kpc, double sigmae)
 {
-    Set_Dzc_pars(zr, Lc_kpc, sigmae);
-    double Gammab=dtau_C_dz(z);
-    double zetae=Gammab*Dzc_sigma(z)/2.0;
+    double Gammab=Gamma_b(z);
+    double zetae=zeta_e(z, zr, Detac_kpc, sigmae);
     
-    return -Gammab*(1.0-zetae);
+    return Gammab*(1.0-zetae);
 }
 
-double Cosmos :: tau_e_C(double z)
+//------------------------------------------------------------------------------------
+double dtau_e_dlnz_GSL(double logz, void *p)
 {
+    Cosmos *c =(Cosmos *) p;
+    double z1=exp(logz), z=z1-1.0;
+    double Gammab=c->Gamma_b(z);
+    double zetae=c->zeta_e(z, c->Lambda_c_pars.zr, c->Lambda_c_pars.Detac_kpc, c->Lambda_c_pars.sigmae);
+    
+    return -z1*Gammab*(1.0-zetae);
+}
+
+double Cosmos::tau_e(double z, double zr, double Detac_kpc, double sigmae)
+{
+    Set_Detac_sigmae2(zr, Detac_kpc, sigmae);
     double epsInt=1.0e-5, epsabs=0.0, i=log(1.0), f=log(1.0+z);
     return Integrate_gk_GSL(6, i, f, epsInt, epsabs, dtau_e_dlnz_GSL, this);
 }
 
-double Cosmos::g_visi_e(double z, double zr, double Lc_kpc, double sigmae)
+double Cosmos::g_visi_e(double z, double zr, double Detac_kpc, double sigmae)
 {
     // g(z) = dtau/dz * exp(-tau(z))
-    Set_Dzc_pars(zr, Lc_kpc, sigmae);
-    double Gamma_e=dtau_e_dlnz_GSL(log(1.0+z), this)/(1.0+z);
+    Set_Detac_sigmae2(zr, Detac_kpc, sigmae);
+    double Gammae=dtau_e_dlnz_GSL(log(1.0+z), this)/(1.0+z);
+    double taue=tau_e(z, zr, Detac_kpc, sigmae);
 
-    return Gamma_e*exp(-tau_e_C(z));
+    return Gammae*exp(-taue);
 }
 
 //====================================================================================
