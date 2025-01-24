@@ -137,6 +137,71 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
 //============================================================================//
 
 //============================================================================//
+// new Thomson terms
+//============================================================================//
+double f_G_deltae_norm(double taus, double sigmae)
+{
+    double s2=sigmae*sigmae;
+    return taus*s2;
+}
+
+double f_G_deltae(double taus, double sigmae)
+{
+    double s2=sigmae*sigmae;
+    return taus*s2*exp(-taus*taus*s2);
+}
+
+double f_LN_deltae_norm(double taus, double sigmae)
+{
+    double s2=sigmae*sigmae;
+    return taus * (exp(s2)-1.0) * exp(-s2/4.0);
+}
+
+double f_LN_deltae(double taus, double sigmae)
+{
+    double s2=sigmae*sigmae;
+    return taus * (exp(s2)-1.0) * exp(-s2/4.0) * exp(-taus*(2.0+taus)*s2);
+}
+
+void update_deltae_terms(double z, bg_quantities &bg, Cosmos &cosm, bool include_pol)
+{
+    double Gamma=bg.dtau_deta;
+
+    // new Thomson scattering terms
+    double tau_r=1.0e-2, sigma_r=5.0; // both at recombination
+    //double tau_r=7.5e-2, sigma_r=2.0; // both at recombination
+    //double tau_r=1.0e-3, sigma_r=3.0; // both at recombination
+    double tau_n=cosm.dtau_deta(1100.0)*cosm.r_s(1100.0);
+    double tau_s=Gamma*cosm.r_s(z);
+    
+    bg.tauc=(z<=1.0e+5 ? tau_r * tau_s/tau_n : 0.0) * pow((1.0+z)/1100.0, -0.5) ;
+    bg.sigmae=sigma_r*pow((1.0+z)/1100.0, -1.5);
+    
+    //cout << z << " " << bg.tauc*1100.0/(1.0+z) << " " << tau_n << " " << cosm->r_s(1100.0)/const_Mpc << endl;
+    
+    //double (*f_sel)(double, double)=f_LN_deltae;
+    double (*f_sel)(double, double)=f_G_deltae;
+    
+    //cout << f_G_deltae_norm(bg.tauc, bg.sigmae) << endl;
+    //cout << f_LN_deltae_norm(bg.tauc, bg.sigmae) << endl;
+    
+    bg.f1=f_sel((1.0+1.0/bg.R)*bg.tauc, bg.sigmae);
+    bg.f2=f_sel( 9.0/10.0     *bg.tauc, bg.sigmae);
+    bg.f3=f_sel(               bg.tauc, bg.sigmae);
+    
+    //cout << z << " " << bg.tauc << " " << bg.f1 << " " << bg.f2 << " " << bg.f3 << endl;
+    //if(z<1500) wait_f_r();
+    
+    if(include_pol)
+    {
+        bg.fP2=10.0/7.0*bg.f3-3.0/7.0*f_sel(3.0/10.0*bg.tauc, bg.sigmae);
+        bg.f2 =(bg.f3-0.1*bg.fP2)*10.0/9.0;
+    }
+    
+    return;
+}
+
+//============================================================================//
 // Liouville terms
 //============================================================================//
 void add_Liouville_terms(double kv, double eta,
@@ -193,20 +258,16 @@ void add_Thomson_terms(const bg_quantities &bg, double vt_b,
 
     double dtau_deta=bg.dtau_deta;
     double R        =bg.R;
-    double zetae    =bg.zetae;
-
-    double fac_Th1_v=1.0-min(zetae/(1.0-zetae)/R, 0.2);
-    double fac_Th2  =1.0+0.1 * zetae/(1.0-zetae);
 
     // baryon velocity equation
-    f[index_v_b] += 3.0*dtau_deta/R*(Theta1-vt_b/3.0) * fac_Th1_v;
+    f[index_v_b] += 3.0*dtau_deta/R*(Theta1-vt_b/3.0) * (1.0-bg.f1);
     
     // photon temperature terms
-    f[index_theta+1] += -dtau_deta *(Theta1-vt_b/3.0) * fac_Th1_v;
-    f[index_theta+2] += -0.9*dtau_deta*Theta2         * fac_Th2;
+    f[index_theta+1] += -dtau_deta *(Theta1-vt_b/3.0) * (1.0-bg.f1);
+    f[index_theta+2] += -0.9*dtau_deta*Theta2         * (1.0-bg.f2);
 
     for(int l=3; l<n_theta; l++)
-        f[index_theta+l] += -dtau_deta*state[index_theta+l];
+        f[index_theta+l] += -dtau_deta*state[index_theta+l] * (1.0-bg.f3);
 
     if(include_pol)
     {
@@ -214,14 +275,14 @@ void add_Thomson_terms(const bg_quantities &bg, double vt_b,
         double G1 = state[index_theta_P+1];
         double G2 = state[index_theta_P+2];
 
-        f[index_theta  +2] += 0.1*dtau_deta*(G0+G2);
+        f[index_theta  +2] += 0.1*dtau_deta * (G0+G2) * (1.0-bg.fP2);
         
-        f[index_theta_P+0] += -dtau_deta*(G0-0.5*(Theta2+G0+G2));
-        f[index_theta_P+1] += -dtau_deta* G1;
-        f[index_theta_P+2] += -dtau_deta*(G2-0.1*(Theta2+G0+G2));
+        f[index_theta_P+0] += -dtau_deta*(G0 * (1.0-bg.f3)-0.5*(Theta2+G0+G2) * (1.0-bg.fP2));
+        f[index_theta_P+1] += -dtau_deta* G1 * (1.0-bg.f3);
+        f[index_theta_P+2] += -dtau_deta*(G2 * (1.0-bg.f3)-0.1*(Theta2+G0+G2) * (1.0-bg.fP2));
 
         for(int l=3; l<n_theta; l++)
-            f[index_theta_P+l] += -dtau_deta*state[index_theta_P+l];
+            f[index_theta_P+l] += -dtau_deta*state[index_theta_P+l] * (1.0-bg.f3);
     }
     
     return;
@@ -236,59 +297,55 @@ void add_Thomson_jac_terms(const bg_quantities &bg, double *f, bool include_pol,
     
     double dtau_deta=bg.dtau_deta;
     double R        =bg.R;
-    double zetae    =bg.zetae;
-
-    double fac_Th1_v=1.0-min(zetae/(1.0-zetae)/R, 0.2);
-    double fac_Th2  =1.0+0.1 * zetae/(1.0-zetae);
 
     if(col==index_v_b)
     {
-        f[index_v_b    ] +=-dtau_deta/R   * fac_Th1_v;
-        f[index_theta+1] += dtau_deta/3.0 * fac_Th1_v;
+        f[index_v_b    ] +=-dtau_deta/R   * (1.0-bg.f1);
+        f[index_theta+1] += dtau_deta/3.0 * (1.0-bg.f1);
     }
 
     // photon temperature terms
     if(ellT==1)
     {
-        f[index_v_b    ] += 3.0*dtau_deta/R * fac_Th1_v;
-        f[index_theta+1] += -dtau_deta      * fac_Th1_v;
+        f[index_v_b    ] += 3.0*dtau_deta/R * (1.0-bg.f1);
+        f[index_theta+1] += -dtau_deta      * (1.0-bg.f1);
     }
     else if(ellT==2)
     {
-        f[index_theta+2] += -0.9*dtau_deta * fac_Th2;
+        f[index_theta+2] += -0.9*dtau_deta * (1.0-bg.f2);
     }
     else if(ellT>=3 && ellT<n_theta)
     {
-        f[index_theta+ellT] += -dtau_deta;
+        f[index_theta+ellT] += -dtau_deta * (1.0-bg.f3);
     }
 
     if(include_pol)
     {
         if(ellT==2)
         {
-            f[index_theta_P+0] += 0.5*dtau_deta;
-            f[index_theta_P+2] += 0.1*dtau_deta;
+            f[index_theta_P+0] += 0.5*dtau_deta * (1.0-bg.fP2);
+            f[index_theta_P+2] += 0.1*dtau_deta * (1.0-bg.fP2);
         }
 
         if(ellP==0)
         {
-            f[index_theta  +2] +=  0.1*dtau_deta;
-            f[index_theta_P+0] += -0.5*dtau_deta;
-            f[index_theta_P+2] +=  0.1*dtau_deta;
+            f[index_theta  +2] +=  0.1*dtau_deta * (1.0-bg.fP2);
+            f[index_theta_P+0] += -0.5*dtau_deta * (1.0-bg.f3 );
+            f[index_theta_P+2] +=  0.1*dtau_deta * (1.0-bg.fP2);
         }
         else if(ellP==1)
         {
-            f[index_theta_P+1] += -dtau_deta;
+            f[index_theta_P+1] += -dtau_deta * (1.0-bg.f3);
         }
         else if(ellP==2)
         {
-            f[index_theta  +2] +=  0.1*dtau_deta;
-            f[index_theta_P+0] +=  0.5*dtau_deta;
-            f[index_theta_P+2] += -0.9*dtau_deta;
+            f[index_theta  +2] +=  0.1*dtau_deta * (1.0-bg.fP2);
+            f[index_theta_P+0] +=  0.5*dtau_deta * (1.0-bg.fP2);
+            f[index_theta_P+2] += -0.9*dtau_deta * (1.0-bg.f3 );
         }
         else if(ellP>=3 && ellP<n_theta)
         {
-            f[index_theta_P+ellP] += -dtau_deta;
+            f[index_theta_P+ellP] += -dtau_deta * (1.0-bg.f3);
         }
     }
     
@@ -343,7 +400,7 @@ aniso_system::aniso_system(Cosmos* cosm_ptr, double k_in, int n_nu_in, int n_th_
 FH_ODE_def{}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc},
 n_neutrino{max(n_nu_in, 4)}, n_theta{max(n_th_in, 4)}
 {
-    include_pol=1;
+    include_pol=0;
     num_jac = 0;
 
     splines = &(spline_cache::get_instance());
@@ -439,17 +496,10 @@ void aniso_system::background_update(double z, double* state)
     background.Hc = background.a*background.Hz/const_cl;
     background.kappa = FOURPI*const_G*pow(background.a/const_cl, 2.0);
     background.R = cosm->R_bg(z);
-    
-    double Gamma=cosm->dtau_deta(z);
-    //background.zetae=fabs(Gamma)/2.0*min(cosm->r_s(z)*1.0e-2, 10.0);
-    //background.zetae=Gamma/2.0*splines->eta(z)*const_Mpc*1.0e-2;
-    background.zetae=min(fabs(Gamma)/2.0*cosm->r_s(z)*1.0e-1, 0.2);
-    background.Dtauc=Gamma*cosm->r_s(z);
-    //cout << zetae << endl;
-    //zetae=0.5;
-    
-    background.dtau_deta = Gamma * (1.0-background.zetae);
-    //background.dtau_deta = cosm->dtau_deta(z);
+    background.dtau_deta = cosm->dtau_deta(z);
+
+    // new Thomson scattering terms
+    update_deltae_terms(z, background, *cosm, include_pol);
 
     background.sig_s2 = pow(cosm->c_sb(z), 2.0);
     background.eta = splines->eta(z)*const_Mpc;

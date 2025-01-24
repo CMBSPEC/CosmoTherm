@@ -681,7 +681,9 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
     if (params->FH.ode_def == "aniso_system")
     {
         aniso_system* rval = new aniso_system{cosm, k_in,
-                                              params->FH.ell_max_neutrino, params->FH.ell_max_theta};
+                                              params->FH.ell_max_neutrino,
+                                              params->FH.ell_max_theta};
+        
         rval->set_adiabatic(params->FH.zs);
         return rval;
     }
@@ -721,9 +723,11 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
     // Pointer needed to keep observers in this scope
     vector<FH_Observer*> observers;
 
-    string label="_ymax"+int_to_string(params->FH.yn_max);
     string path=params->path+"./FH/";
     create_directory_if_it_does_not_exist(path, 1);
+    
+    string label="_ymax"+int_to_string(params->FH.yn_max);
+    if(params->FH.ode_def=="aniso_system") label="_lmax"+int_to_string(params->FH.ell_max_theta);
     
     if (params->FH.screen_print)
         observers.push_back(new FH_screen_update{solver});

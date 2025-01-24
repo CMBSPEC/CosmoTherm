@@ -243,8 +243,11 @@ struct bg_quantities
     double zv;
     double Hz, a, tcos;
     double Hc, kappa;
-    double R, dtau_deta, zetae, Dtauc, sig_s2;
+    double R, dtau_deta, sig_s2;
     double eta, deta_dz, theta_cmb, dysc_deta;
+    
+    // new Thomson scattering terms
+    double tauc, sigmae, f1, f2, f3, fP2;
 
     double rho_dm, rho_b;
     double rho_g, rho_Nu;
@@ -259,7 +262,7 @@ struct bg_quantities
     double imu;
     double aT, amu;
     
-    bg_quantities(){ zetae=0.0; Dtauc=0.0; }
+    bg_quantities(){ tauc=sigmae=f1=f2=f3=0.0; }
 };
 
 //============================================================================//
