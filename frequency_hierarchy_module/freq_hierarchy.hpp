@@ -249,7 +249,7 @@ struct bg_quantities
     double eta, deta_dz, theta_cmb, dysc_deta;
     
     // new Thomson scattering terms
-    double tauc, sigmae, f1, f2, f3, fP2;
+    double tauc, sigmae, alpha, zetae, f1, f2, f3, fP2;
 
     double rho_dm, rho_b;
     double rho_g, rho_Nu;
@@ -264,7 +264,7 @@ struct bg_quantities
     double imu;
     double aT, amu;
     
-    bg_quantities(){ tauc=sigmae=f1=f2=f3=0.0; }
+    bg_quantities(){ tauc=sigmae=zetae=f1=f2=f3=0.0; }
 };
 
 //============================================================================//
@@ -352,14 +352,15 @@ protected:
 
     ODE_solver::ODE_solver_Solution _state{};
     ODE_solver::ODE_solver_accuracies tolerance{};
-    int number_eqs;
+    int number_eqs, nOAE{ 0 };
     int num_jac{ 1 };
-    double tol_abs{ 1.0e-50 };
+    double tol_abs{ 1.0e-30 };
     double tol_rel{ 1.0e-4 };
 
     unordered_map<string, int> index_map{};
 
     void set_neq(int neq){ _state.neq = tolerance.neq = number_eqs = neq; }
+    void set_nOAE(int nOAE){ this->nOAE=nOAE; }
     void set_abs_tol() { tolerance.abs.resize(number_eqs, tol_abs); }
     void set_rel_tol() { tolerance.rel.resize(number_eqs, tol_rel); }
     /*
@@ -459,7 +460,7 @@ private:
     double get_j_20_source(PS_request);
     double get_j_22_source(PS_request);
 
-    void background_update(double, double*);
+    void background_update(double);
     void algebraic_update(double, double*, int);
 
     void add_Psi_terms(double Psi, double *f);
@@ -537,7 +538,7 @@ private:
     
     void set_indices();
 
-    void background_update(double, double*);
+    void background_update(double);
     void algebraic_update(double, double*, int);
     void SD_vector_update(double, double*, int);
     void j_source_update();
@@ -597,7 +598,7 @@ private:
     double get_j_20_source(PS_request);
     double get_j_22_source(PS_request);
 
-    void background_update(double, double*);
+    void background_update(double);
     void algebraic_update(int, double, double*, int);
 
     void add_Psi_terms(int, double Psi, double *f);

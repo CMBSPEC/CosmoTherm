@@ -595,7 +595,9 @@ void FH_solver::solve_system(const double& z_start, const double& z_end, const i
     //========================================================================//
     ODE_solver::ODE_Solver_data ODE_Solver_info;
     ODE_Solver_info.p = ode_def;
-
+    ODE_Solver_info.LA_solver="Gaussian";
+    //ODE_Solver_info.LA_solver="BICG";
+    
     //========================================================================//
     // Loop variables
     //========================================================================//
@@ -628,7 +630,7 @@ void FH_solver::solve_system(const double& z_start, const double& z_end, const i
                                              dz_min_fac*fabs(z_vals[i-1] - z_vals[i]),
                                              dz_max_fac*fabs(z_vals[i-1] - z_vals[i]),
                                              ode_def->_state, ODE_Solver_info,
-                                             ode_def->number_eqs, 0, maxorder);
+                                             ode_def->number_eqs-ode_def->nOAE, ode_def->nOAE, maxorder);
 
         notify(solver_step);
     }
@@ -754,7 +756,7 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
     if (params->FH.state_file)
     {
-        observers.push_back(new FH_full_state_observer{solver, path + "full_state_" + params->addname + label});
+        observers.push_back(new FH_full_state_observer{solver, path + "full_state" + params->addname + label});
         
         if(params->FH.custom_outputs.size()!=0)
             observers.push_back(new FH_custom_state_observer{solver, path,
@@ -866,7 +868,7 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
         solvers.push_back(new FH_solver{create_ode_def(params, cosm, kvec[i])});
 
         if (params->FH.state_file)
-            observers.push_back(new FH_full_state_observer{solvers[i], path + "full_state_" + params->addname + to_string(i)});
+            observers.push_back(new FH_full_state_observer{solvers[i], path + "full_state" + params->addname + to_string(i)});
 
         if (params->FH.spectrum_file && params->FH.ode_def.compare(0, 5, "aniso")==1)
             observers.push_back(new FH_full_spectrum_observer{solvers[i],

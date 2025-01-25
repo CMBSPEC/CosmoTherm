@@ -192,7 +192,7 @@ OBJSSOURCE = ./Atomic_Source_Module/Collisional_cross_sections.o \
 OBJSFREQ = ./frequency_hierarchy_module/freq_hierarchy.o \
 		   ./frequency_hierarchy_module/spectral_shapes.o \
 		   ./frequency_hierarchy_module/ODE_defs.o \
-		   ./frequency_hierarchy_module/observers.o \
+           ./frequency_hierarchy_module/observers.o \
            ./frequency_hierarchy_module/Heater_mixing_terms.o
            
 OBJSMEAS = ./Measurements/Measurement_Likelihoods.o \
@@ -282,6 +282,8 @@ Sourcetermlib:
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_cosmic_strings.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_photon_sources.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_photon_conversion.cpp
+
+./frequency_hierarchy_module/ODE_defs.o: ./frequency_hierarchy_module/ODE_defs_aniso_deltae.cpp
 
 #===============================================================================
 # rules

@@ -168,14 +168,18 @@ void update_deltae_terms(double z, bg_quantities &bg, Cosmos &cosm, bool include
     double Gamma=bg.dtau_deta;
 
     // new Thomson scattering terms
-    double tau_r=1.0e-2, sigma_r=5.0; // both at recombination
+    double tau_r=1.0e-1, sigma_r=0.5e-1; // both at recombination
+    double zcrit=1.0e+5;
     //double tau_r=7.5e-2, sigma_r=2.0; // both at recombination
     //double tau_r=1.0e-3, sigma_r=3.0; // both at recombination
+    //double tau_r=1.0e-0, sigma_r=2.0; // both at recombination
     double tau_n=cosm.dtau_deta(1100.0)*cosm.r_s(1100.0);
     double tau_s=Gamma*cosm.r_s(z);
     
-    bg.tauc=(z<=1.0e+5 ? tau_r * tau_s/tau_n : 0.0) * pow((1.0+z)/1100.0, -0.5) ;
-    bg.sigmae=sigma_r*pow((1.0+z)/1100.0, -1.5);
+    bg.tauc=(z<=zcrit ? tau_r * tau_s/tau_n : 0.0); // * pow((1.0+z)/1100.0, -0.5) ;
+    bg.sigmae=sigma_r; // *pow((1.0+z)/1100.0, -1.5);
+    bg.zetae=bg.tauc*bg.sigmae*bg.sigmae;
+    bg.alpha=(bg.tauc!=0 ? Gamma/bg.tauc : 0.0); // == 1 / Delta eta_c
     
     //cout << z << " " << bg.tauc*1100.0/(1.0+z) << " " << tau_n << " " << cosm->r_s(1100.0)/const_Mpc << endl;
     
@@ -248,11 +252,12 @@ void add_Liouville_jac_terms(double kv, double eta, double *f,
 //============================================================================//
 // Thomson scattering terms
 //============================================================================//
-void add_Thomson_terms(const bg_quantities &bg, double vt_b,
-                       double *state, double *f, bool include_pol,
+void add_Thomson_terms(const bg_quantities &bg, double *state,
+                       double *f, bool include_pol,
                        int index_v_b, int index_theta, int index_theta_P,
                        int n_theta)
 {
+    double vt_b    = state[index_v_b    ];
     double Theta1  = state[index_theta+1];
     double Theta2  = state[index_theta+2];
 
@@ -400,7 +405,7 @@ aniso_system::aniso_system(Cosmos* cosm_ptr, double k_in, int n_nu_in, int n_th_
 FH_ODE_def{}, cosm{cosm_ptr}, k_Mpc{k_in}, kv{k_in/const_Mpc},
 n_neutrino{max(n_nu_in, 4)}, n_theta{max(n_th_in, 4)}
 {
-    include_pol=0;
+    include_pol=1;
     num_jac = 0;
 
     splines = &(spline_cache::get_instance());
@@ -486,7 +491,7 @@ void aniso_system::set_adiabatic(double z)
     _state.y[index_theta+1] = theta_c/3.0*A_zeta;
 }
 
-void aniso_system::background_update(double z, double* state)
+void aniso_system::background_update(double z)
 {
     if(background.zv == z) return;
 
@@ -500,6 +505,7 @@ void aniso_system::background_update(double z, double* state)
 
     // new Thomson scattering terms
     update_deltae_terms(z, background, *cosm, include_pol);
+    //background.f1=background.f2=background.f3=background.fP2=0.0;
 
     background.sig_s2 = pow(cosm->c_sb(z), 2.0);
     background.eta = splines->eta(z)*const_Mpc;
@@ -517,8 +523,6 @@ void aniso_system::background_update(double z, double* state)
 
 void aniso_system::algebraic_update(double z, double* state, int col)
 {
-    background_update(z, state);
-
     background.dpsi = 0.0;
 
     if(col<0)
@@ -553,6 +557,7 @@ void aniso_system::algebraic_update(double z, double* state, int col)
 
 void aniso_system::def_ODE(int neq, double z, double* state, double *f, int col)
 {
+    background_update(z);
     algebraic_update(z, state, col);
 
     for (int i{0}; i<number_eqs; ++i)
@@ -632,8 +637,7 @@ void aniso_system::def_ODE_full(int, double z, double* state, double *f)
     if(include_pol) add_Liouville_terms(kv, bg.eta, state, f, index_theta_P, n_theta);
 
     // these are all the Thomson terms, including polarization corrections if activated
-    add_Thomson_terms(bg, vt_b, state, f, include_pol,
-                      index_v_b, index_theta, index_theta_P, n_theta);
+    add_Thomson_terms(bg, state, f, include_pol, index_v_b, index_theta, index_theta_P, n_theta);
 
     return;
 }
@@ -958,7 +962,7 @@ void yn_aniso_system::set_adiabatic(double z)
     _state.y[index_theta+1] = theta_c/3.0;
 }
 
-void yn_aniso_system::background_update(double z, double* state)
+void yn_aniso_system::background_update(double z)
 {
     if(background.zv == z) return;
 
@@ -993,7 +997,7 @@ void yn_aniso_system::background_update(double z, double* state)
 
 void yn_aniso_system::algebraic_update(double z, double* state, int col)
 {
-    background_update(z, state);
+    background_update(z);
 
     background.dpsi = 0.0;
 
@@ -1338,8 +1342,7 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f)
     add_Liouville_terms(kv, bg.eta, state, f, index_theta_P, n_theta);
 
     // these are all the Thomson terms, including polarization corrections if activated
-    add_Thomson_terms(bg, vt_b, state, f, 1,
-                      index_v_b, index_theta, index_theta_P, n_theta);
+    add_Thomson_terms(bg, state, f, 1, index_v_b, index_theta, index_theta_P, n_theta);
 
     //===========================================================================
     // SD equations

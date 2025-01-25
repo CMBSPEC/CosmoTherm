@@ -476,12 +476,12 @@ subject{fs}, connected{true}, path{path}, label{label}, addname{addname}
         
         if(!is_in(var, index_map)) continue;
         
-        selected_vars.push_back(index_map.at(var)+1);
+        selected_vars.push_back(index_map.at(var)+1); // +1 because z is i=0
     }
 
     // save header entries
     header.push_back("z");
-    header.push_back("a=1/(1+z)");
+    //header.push_back("a=1/(1+z)");
     for(int i=0; i<(int)selected_vars.size(); i++) header.push_back(subject->get_state_header()[selected_vars[i]]);
 }
 
@@ -503,7 +503,7 @@ void FH_custom_state_observer::update(size_t, const FH_events& event)
 
         // redshift and a=1/(1+z)
         selected_outputs.push_back(state_vals[0]);
-        selected_outputs.push_back(1.0/(1.0+state_vals[0]));
+        //selected_outputs.push_back(1.0/(1.0+state_vals[0]));
 
         for(int i=0; i<(int)selected_vars.size(); i++)
             selected_outputs.push_back(state_vals[selected_vars[i]]);
