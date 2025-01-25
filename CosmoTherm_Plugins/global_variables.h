@@ -63,18 +63,21 @@ struct FH_info
     bool perturbed_heating;
     bool perturbed_therm_em, perturbed_therm_sc;
     bool Potential_driving, Doppler_driving;
+    bool include_pol;
     string xc_treatment, M_treatment;
 
     double Drho_rho, z_heat, relative_width_heat;
     double fdm, Gamma_X;
 
     int ell_max_neutrino, ell_max_yn, ell_max_mu, ell_max_theta;
+    int p_max_moments;
 
     double ksing, kmin, kmax;
     double zs, ze;
     int kpts, zpts;
 
     int screen_print, state_file, spectrum_file;
+    vector<string> custom_outputs;
 
     FH_info();
 

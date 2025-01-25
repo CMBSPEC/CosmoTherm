@@ -336,9 +336,8 @@ void convert_entries(const struct file_content &pfc,
     //==============================================================================================
     int ival;
     bool found;
-    double dval;
-    vector<double> dvals;
-    string sval;
+    double dval; vector<double> dvals;
+    string sval; vector<string> svals;
     initial_def_PDE_vars &vars=inp.SPDE_pars.def_PDE_vars;
 
     //==============================================================================================
@@ -449,6 +448,9 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "FH: ell_max_theta", ival, found, show_params);
     if(found) inp.FH.ell_max_theta=ival;
 
+    parser_read(pfc, "FH: p_max_moments", ival, found, show_params);
+    if(found) inp.FH.p_max_moments=ival;
+
     parser_read(pfc, "FH: ksing", dval, found, show_params);
     if(found) inp.FH.ksing=dval;
 
@@ -478,6 +480,9 @@ void convert_entries(const struct file_content &pfc,
 
     parser_read(pfc, "FH: spectrum_file", ival, found, show_params);
     if(found) inp.FH.spectrum_file=ival;
+
+    parser_read(pfc, "FH: requested outputs", svals, found, show_params);
+    if(found) inp.FH.custom_outputs=svals;
 
     //==============================================================================================
     // cosmological parameters

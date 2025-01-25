@@ -707,6 +707,19 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         return rval;
     }
 
+    if (params->FH.ode_def == "aniso_system_deltae")
+    {
+        aniso_system_deltae* rval = new aniso_system_deltae{cosm, k_in,
+            params->FH.ell_max_neutrino,
+            params->FH.ell_max_theta,
+            params->FH.p_max_moments,
+            params->FH.include_pol
+        };
+        
+        rval->set_initial_conditions(params->FH.zs, "adiabatic");
+        return rval;
+    }
+
     throw_error("FH_module: create_ode_def", "ODE type not recognised");
 
     // Useless return to make compiler stop crying...
@@ -726,17 +739,30 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
     string path=params->path+"./FH/";
     create_directory_if_it_does_not_exist(path, 1);
     
+    // set labels according to case
     string label="_ymax"+int_to_string(params->FH.yn_max);
+
     if(params->FH.ode_def=="aniso_system") label="_lmax"+int_to_string(params->FH.ell_max_theta);
-    
+
+    if(params->FH.ode_def=="aniso_system_deltae")
+        label="_lmax"+int_to_string(params->FH.ell_max_theta)+
+              "_pmax"+int_to_string(params->FH.p_max_moments);
+
+    // prepare outputs
     if (params->FH.screen_print)
         observers.push_back(new FH_screen_update{solver});
 
     if (params->FH.state_file)
-        observers.push_back(new FH_full_state_observer{solver,
-                                                       path + "full_state" + params->addname + label});
-
-    if (params->FH.spectrum_file && params->FH.ode_def!="aniso_system") // JC no spectrum output for anisotropy only
+    {
+        observers.push_back(new FH_full_state_observer{solver, path + "full_state_" + params->addname + label});
+        
+        if(params->FH.custom_outputs.size()!=0)
+            observers.push_back(new FH_custom_state_observer{solver, path,
+                                                             label, params->addname,
+                                                             params->FH.custom_outputs});
+    }
+        
+    if (params->FH.spectrum_file && params->FH.ode_def.compare(0, 5, "aniso")==1) // JC no spectrum output for aniso_systems
     {
         observers.push_back(new FH_full_spectrum_observer{solver,
                                                           path + "full_spectrum" + params->addname + label,
@@ -840,10 +866,9 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
         solvers.push_back(new FH_solver{create_ode_def(params, cosm, kvec[i])});
 
         if (params->FH.state_file)
-            observers.push_back(new FH_full_state_observer{solvers[i],
-                                                           path + "full_state_" + params->addname + to_string(i)});
+            observers.push_back(new FH_full_state_observer{solvers[i], path + "full_state_" + params->addname + to_string(i)});
 
-        if (params->FH.spectrum_file && params->FH.ode_def!="aniso_system")
+        if (params->FH.spectrum_file && params->FH.ode_def.compare(0, 5, "aniso")==1)
             observers.push_back(new FH_full_spectrum_observer{solvers[i],
                                                               path + "full_spectrum" + params->addname + to_string(i),
                                                               params->FH.M_treatment});

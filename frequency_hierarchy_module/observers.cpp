@@ -392,11 +392,9 @@ void FH_screen_update::update(size_t, const FH_events& event)
 //============================================================================//
 // FH_full_state_observer class
 //============================================================================//
-FH_full_state_observer::FH_full_state_observer(FH_solver* fs,
-                                               const string& fname):
+FH_full_state_observer::FH_full_state_observer(FH_solver* fs, const string& fname):
 subject{fs}, connected{true}, fname{fname}
-{
-    
+{    
     subject->add_observer(this);
     header = subject->get_state_header();
     index_map = subject->get_index_map();
@@ -457,6 +455,75 @@ void FH_full_state_observer::write_file()
         output_state_file(fname + "_y"s + addon + ".state"s, y_header, y_vecs, zvals);
         output_state_file(fname + "_r"s + addon + ".state"s, r_header, r_vecs, zvals);
     }
+}
+
+//============================================================================//
+// FH_custom_state_observer class
+//============================================================================//
+FH_custom_state_observer::FH_custom_state_observer(FH_solver* fs,
+                                                   string path, string label, string addname,
+                                                   vector<string> &requested_variables):
+subject{fs}, connected{true}, path{path}, label{label}, addname{addname}
+{
+    subject->add_observer(this);
+
+    unordered_map<string, int> index_map=subject->get_index_map();
+
+    // get requested indices in index_map
+    for(int v=0; v<(int)requested_variables.size(); v++)
+    {
+        string var=requested_variables[v];
+        
+        if(!is_in(var, index_map)) continue;
+        
+        selected_vars.push_back(index_map.at(var)+1);
+    }
+
+    // save header entries
+    header.push_back("z");
+    header.push_back("a=1/(1+z)");
+    for(int i=0; i<(int)selected_vars.size(); i++) header.push_back(subject->get_state_header()[selected_vars[i]]);
+}
+
+//============================================================================//
+FH_custom_state_observer::~FH_custom_state_observer()
+{
+    if (connected) subject->remove_observer(this);
+
+    write_file();
+}
+
+//============================================================================//
+void FH_custom_state_observer::update(size_t, const FH_events& event)
+{
+    if (event == solver_step || event == solver_start)
+    {
+        vector<double> selected_outputs;
+        vector<double> state_vals=subject->get_state();
+
+        // redshift and a=1/(1+z)
+        selected_outputs.push_back(state_vals[0]);
+        selected_outputs.push_back(1.0/(1.0+state_vals[0]));
+
+        for(int i=0; i<(int)selected_vars.size(); i++)
+            selected_outputs.push_back(state_vals[selected_vars[i]]);
+
+        data.push_back(selected_outputs);
+    }
+
+    else if (event == solver_destroyed)
+    {
+        subject = nullptr;
+        connected = false;
+    }
+}
+
+//============================================================================//
+void FH_custom_state_observer::write_file()
+{
+    fname=path+"custom_state"+label+addname+".dat";
+    
+    output_state_file(fname, header, data);
 }
 
 //============================================================================//

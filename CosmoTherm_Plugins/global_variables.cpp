@@ -64,10 +64,13 @@ FH_info::FH_info()
 
     normalize_Dlnrho=0;
     Drho_rho = z_heat = relative_width_heat = 0.0;
+    
+    include_pol=true;
 
     fdm = 0.0; Gamma_X=1.0;
 
     ell_max_neutrino = ell_max_theta = ell_max_mu = ell_max_yn = 4;
+    p_max_moments=0;
 
     ksing = kmin = kmax = 0.0;
     zs = ze = 0.0;
@@ -90,6 +93,7 @@ void FH_info::show() const
     cout << " Doppler driving   : " << Doppler_driving << endl;
     cout << " xc treatment      : " << xc_treatment << endl;
     cout << " M treatment       : " << M_treatment << endl;
+    cout << " include_pol       : " << include_pol << endl;
 
     cout << " Drho_rho: " << Drho_rho << "\t"
          << "z_heat: " << z_heat << "\t"
@@ -102,6 +106,8 @@ void FH_info::show() const
          << "ell_max_yn: " << ell_max_yn << "\t"
          << "ell_max_mu: " << ell_max_mu << "\t"
          << "ell_max_theta: " << ell_max_theta << endl;
+    
+    cout << " p_max for electron moments: " << p_max_moments << endl;
 
     cout << " ksing: " << ksing << "\t"
          << "kmin: " << kmin << "\t"
@@ -116,6 +122,15 @@ void FH_info::show() const
     cout << " screen_print: " << screen_print << "\t"
          << "state_file: " << state_file << "\t"
          << "spectrum_file: " << spectrum_file << endl;
+    
+    if(custom_outputs.size()>0)
+    {
+        cout << " custom outputs: ";
+        for(int c=0; c<(int)custom_outputs.size(); c++)
+            cout << custom_outputs[c] << " ";
+        cout << endl;
+    }
+    else cout << " custom outputs: none" << endl;
 }
 //==================================================================================================
 
