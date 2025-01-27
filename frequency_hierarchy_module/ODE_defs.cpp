@@ -117,7 +117,7 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
         f[index++] += bg.dysc_deta*val;
 
     // Photon injection
-    f[index_theta] += bg.aT*eval_vec.back();
+    f[index_theta] += bg.aT *eval_vec.back();
     f[index_mu   ] -= bg.amu*eval_vec.back();
 
     // Heating
@@ -893,14 +893,14 @@ void yn_aniso_system::set_indices()
         for (int ell{0}; ell<n_yn; ++ell)
             index_map["y_" + to_string(n) + "_" + to_string(ell)] = counter++;
 
-    for (int i{0}; i<n_mu; ++i)
-        index_map["mu_" + to_string(i)] = counter++;
+    for (int ell{0}; ell<n_mu; ++ell)
+        index_map["mu_" + to_string(ell)] = counter++;
 
-    for (int i{0}; i<n_theta; ++i)
-        index_map["theta_" + to_string(i)] = counter++;
+    for (int ell{0}; ell<n_theta; ++ell)
+        index_map["theta_" + to_string(ell)] = counter++;
 
-    for (int i{0}; i<n_theta; ++i)
-        index_map["thetaP_" + to_string(i)] = counter++;
+    for (int ell{0}; ell<n_theta; ++ell)
+        index_map["thetaP_" + to_string(ell)] = counter++;
 
     for (int n{0}; n<yn_max+1; ++n)
         index_map["y_" + to_string(n) + "_bg"] = counter++;
