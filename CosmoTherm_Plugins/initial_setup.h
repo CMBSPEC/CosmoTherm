@@ -16,7 +16,7 @@
 //==================================================================================================
 // setup cosmology object according to 'cosm_pars'
 //==================================================================================================
-void set_cosmology(const Cosmos::parameters &cosm_pars, Cosmos &cosmos, int mess=0);
+void set_cosmology(const Cosmos_parameters &cosm_pars, Cosmos &cosmos, int mess=0);
 
 //==============================================================================================
 // reset some of the variables that depend on cosmology object
@@ -28,7 +28,7 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm);
 //==============================================================================================
 void show_settings(const Parameters_from_initfile &inp,
                    const initial_def_PDE_vars &dPDE,
-                   const Cosmos::parameters &vars_C,
+                   const Cosmos_parameters &vars_C,
                    Cosmos &cosm);
 
 //==================================================================================================

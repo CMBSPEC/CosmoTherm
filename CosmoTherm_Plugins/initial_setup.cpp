@@ -20,7 +20,7 @@
 // set cosmology object
 //
 //==================================================================================================
-void set_cosmology(const Cosmos::parameters &cosm_pars, Cosmos &cosm, int mess)
+void set_cosmology(const Cosmos_parameters &cosm_pars, Cosmos &cosm, int mess)
 {
     if(mess>=2) print_message(" Initializing cosmology object ");
 
@@ -33,6 +33,8 @@ void set_cosmology(const Cosmos::parameters &cosm_pars, Cosmos &cosm, int mess)
              << " Nnu= " << cosm_pars.Nnu << endl;
         cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << cosm_pars.h100 << endl;
         cout << " Fudge factor for H recombination: " << cosm_pars.Rec.F << endl << endl;
+        cout << " Baryon density enhancement: " << cosm_pars.Fb << endl << endl;
+        cout << " Baryon density variance: " << cosm_pars.sigma_b << endl << endl;
     }
     
     //==============================================================================================
@@ -126,7 +128,7 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
 //==================================================================================================
 void show_settings(const Parameters_from_initfile &inp,
                    const initial_def_PDE_vars &dPDE,
-                   const Cosmos::parameters &vars_C,
+                   const Cosmos_parameters &vars_C,
                    Cosmos &cosm)
 {
     //==============================================================================================
@@ -334,9 +336,8 @@ void convert_entries(const struct file_content &pfc,
     //==============================================================================================
     int ival;
     bool found;
-    double dval;
-    vector<double> dvals;
-    string sval;
+    double dval; vector<double> dvals;
+    string sval; vector<string> svals;
     initial_def_PDE_vars &vars=inp.SPDE_pars.def_PDE_vars;
 
     //==============================================================================================
@@ -447,6 +448,9 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "FH: ell_max_theta", ival, found, show_params);
     if(found) inp.FH.ell_max_theta=ival;
 
+    parser_read(pfc, "FH: p_max_moments", ival, found, show_params);
+    if(found) inp.FH.p_max_moments=ival;
+
     parser_read(pfc, "FH: ksing", dval, found, show_params);
     if(found) inp.FH.ksing=dval;
 
@@ -477,6 +481,9 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "FH: spectrum_file", ival, found, show_params);
     if(found) inp.FH.spectrum_file=ival;
 
+    parser_read(pfc, "FH: requested outputs", svals, found, show_params);
+    if(found) inp.FH.custom_outputs=svals;
+
     //==============================================================================================
     // cosmological parameters
     //==============================================================================================
@@ -506,6 +513,12 @@ void convert_entries(const struct file_content &pfc,
 
     parser_read(pfc, "N_eff", dval, found, show_params);
     if(found) inp.cosm_pars.Nnu=dval;
+
+    parser_read(pfc, "Fb", dval, found, show_params);
+    if(found) inp.cosm_pars.Fb=dval;
+
+    parser_read(pfc, "sigma_b", dval, found, show_params);
+    if(found) inp.cosm_pars.sigma_b=dval;
 
     //==============================================================================================
     // power spectrum parameters

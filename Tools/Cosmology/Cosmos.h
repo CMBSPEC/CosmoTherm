@@ -99,6 +99,58 @@ public:
 };
 
 
+//====================================================================================
+// structure to communicate parameters. Default values are set
+//====================================================================================
+struct Cosmos_parameters
+{
+    //================================================================================
+    // usual cosmological parameters
+    //================================================================================
+    double h100, T0, Yp, Nnu;
+    double Omega_m, Omega_b; // Omega_m == Omega_cdm + Omega_b
+    double Omega_L, Omega_k; // if Omega_L <= 0 set internally assuming Omega_tot=1
+    double Fb;               // baryon density enhancement
+    double sigma_b;          // baryon variance
+
+    //================================================================================
+    // recombination specific for Recfast++
+    //================================================================================
+    RecPars Rec; // some settings will be overwritten in init(const parameters &pars)
+    
+    //================================================================================
+    // default values set through constructor
+    //================================================================================
+    Cosmos_parameters()
+    {
+        h100=0.71; T0=2.726; Yp=0.24, Nnu=3.046;
+        Omega_m=0.26, Omega_b=0.044, Omega_L=0.0; Omega_k=0.0;
+        Fb=1.0; sigma_b=0.0;
+    }
+    
+    //================================================================================
+    // show parameters
+    //================================================================================
+    void create_sstring(std::ostringstream &str, bool show_dPDE=1) const
+    {
+        str << setfill('=') << setw(80) << "=" << endl;
+        str << " Cosmos_parameters :: show()" << endl;
+        str << setfill('=') << setw(80) << "=" << endl;
+        str << " Yp= " << Yp << " T0= " << T0 << endl;
+        str << " Omega_m= " << Omega_m   << " Omega_b= " << Omega_b
+            << " Omega_L= " << Omega_L   << " Omega_k= " << Omega_k
+            << " Fb= " << Fb << " Neff= " << Nnu
+            << " sigma_b = " << sigma_b << endl;
+        str << " Hubble constant in units of 100 km s^-1 Mpc^-1: " << h100 << endl;
+        
+        Rec.create_sstring(str);
+    }
+
+    //================================================================================
+    void show() const
+    { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
+};
+
 //========================================================================================
 class Cosmos
 {
@@ -120,6 +172,8 @@ private:
     double O_mh2;                               // matter energy density
     double O_bh2;                               // baryon energy density
     double O_L;                                 // cosmological constant
+    double Fb;                                  // baryon density enhancement
+    double sigma_b;                             // baryon variance
 
     //====================================================================================
     // dependent consts
@@ -189,54 +243,6 @@ private:
 public:
 
     //====================================================================================
-    // structure to communicate parameters. Default values are set
-    //====================================================================================
-    struct parameters
-    {
-        //================================================================================
-        // usual cosmological parameters
-        //================================================================================
-        double h100, T0, Yp, Nnu;
-        double Omega_m, Omega_b; // Omega_m == Omega_cdm + Omega_b
-        double Omega_L, Omega_k; // if Omega_L <= 0 set internally assuming Omega_tot=1
-
-        //================================================================================
-        // recombination specific for Recfast++
-        //================================================================================
-        RecPars Rec; // some settings will be overwritten in init(const parameters &pars)
-
-        //================================================================================
-        // default values set through constructor
-        //================================================================================
-        parameters()
-        {
-            h100=0.71; T0=2.726; Yp=0.24, Nnu=3.046;
-            Omega_m=0.31, Omega_b=0.044, Omega_L=0.0; Omega_k=0.0;
-        }
-
-        //================================================================================
-        // show parameters
-        //================================================================================
-        void create_sstring(std::ostringstream &str, bool show_dPDE=1) const
-        {
-            str << setfill('=') << setw(80) << "=" << endl;
-            str << " Cosmos :: parameters :: show()" << endl;
-            str << setfill('=') << setw(80) << "=" << endl;
-            str << " Yp= " << Yp << " T0= " << T0 << endl;
-            str << " Omega_m= " << Omega_m   << " Omega_b= " << Omega_b
-                 << " Omega_L= " << Omega_L   << " Omega_k= " << Omega_k
-                 << " Neff= " << Nnu << endl;
-            str << " Hubble constant in units of 100 km s^-1 Mpc^-1: " << h100 << endl;
-
-            Rec.create_sstring(str);
-        }
-
-        //================================================================================
-        void show() const
-        { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
-    };
-
-    //====================================================================================
     // show cosmology parameters
     //====================================================================================
     void create_sstring(std::ostringstream &str) const
@@ -257,11 +263,11 @@ public:
     // Konstructors and Destructors
     //====================================================================================
     Cosmos();
-    Cosmos(const parameters &pars);
+    Cosmos(const Cosmos_parameters &pars);
 
     ~Cosmos();
 
-    void init(const parameters &pars);
+    void init(const Cosmos_parameters &pars);
 
     void init_splines();
 
@@ -420,12 +426,12 @@ public:
     //====================================================================================
     // different number densities
     //====================================================================================
-    double Nb(double z){return Nb0*pow(1.0+z,3);}                                   // Nb==rho_b/mH
+    double Nb(double z);                                                            // Nb==rho_b/mH
     double Ne(double z){return Xe_b(z)*(1.0-Y_p/2.0*(2.0-1.0/fac_mHemH))*Nb(z);}
     double N1s(double z){return X1s(z)*NH(z);}
     double NHeI1s(double z){return XHeI1s(z)*NH(z);}
     double NHeII1s(double z){return XHeII1s(z)*NH(z);}
-    double NH(double z){return (1.0-Y_p)*Nb(z); }                                   // number density of hydrogen nuclei 1/cm^3
+    double NH(double z);                                                            // number density of hydrogen nuclei 1/cm^3
     double Np(double z){return Xp(z)*NH(z); }                                       // number density of free protons    1/cm^3
     //
     double NHe(double z){return Y_p/(4.0*fac_mHemH)*Nb(z);}                         // number density of helium nuclei   1/cm^3
@@ -477,12 +483,30 @@ public:
     double tau_C(double z);                                                           // Thomson optical depth
     double g_visi(double z);                                                          // Thomson visibility fcn (LH 2017)
     double y_sc(double z);                                                            // Y scattering time measure (TK2022)
+
     //-----------------------------------------------------------------------------------
     // 16.05.2017: JC
     //-----------------------------------------------------------------------------------
     double sigT(double z);                                                            // to allow Thomson cross sec to vary
     void reset_sigT_function();                                                       // sigT(z)=sigT_0=const
     void set_sigT_function(double aS, double mS, double p);                           // to set models for varying consts
+
+    //-----------------------------------------------------------------------------------
+    // visibility with electron density fluctuations [05.01.2025: JC]
+    //-----------------------------------------------------------------------------------
+    struct Lambda_c_data{ double zr, Detac_kpc, sigmae; } Lambda_c_pars{0, 0, 0};
+    void Set_Detac_sigmae2(double zr, double Detac_kpc, double sigmae);
+
+    double Gamma_b(double z);
+    double Detac_rs(double zr, double Detac_kpc);
+    double Lambda_c(double zr, double Detac_kpc, double sigmae);
+    double Lambda_c(double z, double zr, double Detac_kpc, double sigmae);
+    double zeta_e(double z, double zr, double Detac_kpc, double sigmae);
+    double Gamma_b_zeta_e(double z, double zr, double Detac_kpc, double sigmae);
+    
+    double dtau_e_dz(double z, double zr, double Detac_kpc, double sigmae);
+    double tau_e(double z, double zr, double Detac_kpc, double sigmae);
+    double g_visi_e(double z, double zr, double Detac_kpc, double sigmae);
 
     //====================================================================================
     // Integral^zh_z (1+z)^pow |dt_dz| dz
@@ -512,6 +536,7 @@ public:
     double c_s(double z){ return 1.0/sqrt(3.0*(1.0+R_bg(z))); }                       // 'sound speed' of photon + baryon fluid
     double c_sb(double z);                                                            // 'sound speed' of baryons
     double r_s(double z);                                                             // 'sound horizon'
+    double r_s_kpc(double z) { return r_s(z)*1.0e+3/const_Mpc; }                      // 'sound horizon' in kpc
     double Nnu_func(double Rnu){ return 11.0/7.0*pow(22.0, 1.0/3.0)*Rnu/(1.0-Rnu); }  // 'Neff'
 
     double dtau_deta(double z){ return sigT(z)*Ne(z)/(1.0+z); }                       // 'dtau_deta'

@@ -19,10 +19,14 @@ vector<double> get_y_vec(const vector<double>& vec,
     vector<double> rval;
 
     int n{-1};
-    rval.push_back( vec[index_map.at("theta"s + addon) + z_offset] );
+    if(is_in("theta"s + addon, index_map))
+        rval.push_back( vec[index_map.at("theta"s + addon) + z_offset] );
+    
     while (is_in("y_"s + to_string(++n) + addon, index_map))
         rval.push_back( vec[index_map.at("y_"s + to_string(n) + addon) + z_offset] );
-    rval.push_back( vec[index_map.at("mu"s + addon) + z_offset] );
+    
+    if(is_in("mu"s + addon, index_map))
+        rval.push_back( vec[index_map.at("mu"s + addon) + z_offset] );
 
     return rval;
 }
@@ -388,11 +392,9 @@ void FH_screen_update::update(size_t, const FH_events& event)
 //============================================================================//
 // FH_full_state_observer class
 //============================================================================//
-FH_full_state_observer::FH_full_state_observer(FH_solver* fs,
-                                               const string& fname):
+FH_full_state_observer::FH_full_state_observer(FH_solver* fs, const string& fname):
 subject{fs}, connected{true}, fname{fname}
-{
-    
+{    
     subject->add_observer(this);
     header = subject->get_state_header();
     index_map = subject->get_index_map();
@@ -431,8 +433,7 @@ void FH_full_state_observer::write_file()
     rdistortion_converter converter;
     for (string addon : {"_bg", "_0", "_1", "_2", "_3", "_4", "_5"})
     {
-        if (!is_in("theta"s + addon, index_map))
-        continue;
+        if (!is_in("theta"s + addon, index_map)) continue;
 
         vector<vector<double>> y_vecs;
         vector<vector<double>> r_vecs;
@@ -440,18 +441,91 @@ void FH_full_state_observer::write_file()
         for (vector<double>& row : data)
         {
             y_vecs.push_back(get_y_vec(row, index_map, addon, 1));
-            r_vecs.push_back(converter.convert(y_vecs.back()));
+            
+            if (is_in("mu"s + addon, index_map))
+                r_vecs.push_back(converter.convert(y_vecs.back()));
         }
 
         vector<string> y_header = {"z", "theta", "y"};
-        for (size_t i=2; i<y_vecs[0].size()-1; ++i)
-            y_header.push_back("y"s + to_string(i-1));
+        for (size_t i=2; i<y_vecs[0].size()-1; ++i) y_header.push_back("y"s + to_string(i-1));
         y_header.push_back("mu"s);
+
         vector<string> r_header = {"z", "theta"s, "y"s, "r1"s, "r2"s, "r3"s, "r4"s, "r5"s, "mu"s};
 
         output_state_file(fname + "_y"s + addon + ".state"s, y_header, y_vecs, zvals);
         output_state_file(fname + "_r"s + addon + ".state"s, r_header, r_vecs, zvals);
     }
+}
+
+//============================================================================//
+// FH_custom_state_observer class
+//============================================================================//
+FH_custom_state_observer::FH_custom_state_observer(FH_solver* fs,
+                                                   string path, string label, string addname,
+                                                   vector<string> &requested_variables):
+subject{fs}, connected{true}, path{path}, label{label}, addname{addname}
+{
+    subject->add_observer(this);
+
+    unordered_map<string, int> index_map=subject->get_index_map();
+
+    // get requested indices in index_map
+    for(int v=0; v<(int)requested_variables.size(); v++)
+    {
+        string var=requested_variables[v];
+        
+        if(!is_in(var, index_map)) continue;
+        
+        selected_vars.push_back(index_map.at(var)+1); // +1 because z is i=0
+    }
+
+    // save header entries
+    header.push_back("z");
+    for(int i=0; i<(int)selected_vars.size(); i++) header.push_back(subject->get_state_header()[selected_vars[i]]);
+    header.push_back("a=1/(1+z)");
+}
+
+//============================================================================//
+FH_custom_state_observer::~FH_custom_state_observer()
+{
+    if (connected) subject->remove_observer(this);
+
+    write_file();
+}
+
+//============================================================================//
+void FH_custom_state_observer::update(size_t, const FH_events& event)
+{
+    if (event == solver_step || event == solver_start)
+    {
+        vector<double> selected_outputs;
+        vector<double> state_vals=subject->get_state();
+
+        // redshift
+        selected_outputs.push_back(state_vals[0]);
+
+        for(int i=0; i<(int)selected_vars.size(); i++)
+            selected_outputs.push_back(state_vals[selected_vars[i]]);
+
+        // a=1/(1+z)
+        selected_outputs.push_back(1.0/(1.0+state_vals[0]));
+
+        data.push_back(selected_outputs);
+    }
+
+    else if (event == solver_destroyed)
+    {
+        subject = nullptr;
+        connected = false;
+    }
+}
+
+//============================================================================//
+void FH_custom_state_observer::write_file()
+{
+    fname=path+"custom_state"+label+addname+".dat";
+    
+    output_state_file(fname, header, data);
 }
 
 //============================================================================//
@@ -522,8 +596,7 @@ void FH_final_state_observer::write_file()
     rdistortion_converter converter;
     for (string addon : {"_bg", "_0", "_1", "_2", "_3", "_4", "_5"})
     {
-        if (!is_in("theta"s + addon, index_map))
-        continue;
+        if (!is_in("theta"s + addon, index_map)) continue;
 
         vector<vector<double>> y_vecs;
         vector<vector<double>> r_vecs;
@@ -535,9 +608,9 @@ void FH_final_state_observer::write_file()
         }
 
         vector<string> y_header = {"zh", "theta", "y"};
-        for (size_t i=2; i<y_vecs[0].size()-1; ++i)
-            y_header.push_back("y"s + to_string(i-1));
+        for (size_t i=2; i<y_vecs[0].size()-1; ++i) y_header.push_back("y"s + to_string(i-1));
         y_header.push_back("mu"s);
+        
         vector<string> r_header = {"zh", "theta"s, "y"s, "r1"s, "r2"s, "r3"s, "r4"s, "r5"s, "mu"s};
 
         output_state_file(fname + "_y"s + addon + ".state"s, y_header, y_vecs, vals);

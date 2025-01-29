@@ -53,6 +53,9 @@ struct CosmoPars
     double Omega_L;          // Omega Lambda
     double h100;             // Hubble constant in units of 100 km s^-1 Mpc^-1
     double Neff;             // effective number of neutrinos
+
+    double Fb;               // baryon density enhancement
+    double sigma_b;          // baryon density variance
     
     //========================================================================================
     // set default parameters
@@ -61,6 +64,7 @@ struct CosmoPars
     {
         h100=0.71; T0=2.726; Yp=0.24, Neff=3.046;
         Omega_m=0.26, Omega_b=0.044, Omega_L=0.0; Omega_k=0.0;
+        Fb=1.0; sigma_b=0.0;
     }
     
     //========================================================================================
@@ -76,6 +80,7 @@ struct CosmoPars
              << " Omega_L= " << Omega_L   << " Omega_k= " << Omega_k
              << " Neff= " << Neff << endl;
         str << " Hubble constant in units of 100 km s^-1 Mpc^-1: " << h100 << endl;
+        str << " Fb = " << Fb << " sigma_b = " << sigma_b << endl;
         str << endl;
     }
 

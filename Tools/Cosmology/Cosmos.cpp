@@ -218,11 +218,12 @@ double Hubble :: H(double z)
 //========================================================================================
 // Konstructors and Destructors
 //========================================================================================
-void Cosmos :: init(const parameters &pars)
+void Cosmos :: init(const Cosmos_parameters &pars)
 {
     h100=pars.h100; T_CMB0=pars.T0; Y_p=pars.Yp; Nnu=pars.Nnu;
 
     O_m=pars.Omega_m; O_b=pars.Omega_b; O_L=pars.Omega_L, O_k=pars.Omega_k;
+    Fb=pars.Fb; sigma_b=pars.sigma_b;
 
     //====================================================================================
     // compute Omega_L assuming Omega_tot=1.0 if requested
@@ -253,6 +254,7 @@ void Cosmos :: init(const parameters &pars)
     // Recfast++ cosmology
     CosmoRF.Yp=Y_p; CosmoRF.T0=T_CMB0; CosmoRF.h100=h100; CosmoRF.Neff=Nnu;
     CosmoRF.Omega_m=O_m; CosmoRF.Omega_b=O_b; CosmoRF.Omega_k=O_k; CosmoRF.Omega_L=O_L;
+    CosmoRF.Fb=Fb; CosmoRF.sigma_b=sigma_b;
 
     // Recfast++ recombination settings
     RecRF=pars.Rec;
@@ -286,7 +288,7 @@ void Cosmos :: init_Hubble(double (* Hptr)(const double *))
 
 //========================================================================================
 Cosmos :: Cosmos(){ splines_are_charged=0; reset_sigT_function(); }
-Cosmos :: Cosmos(const parameters &pars)
+Cosmos :: Cosmos(const Cosmos_parameters &pars)
 {
     splines_are_charged=0;
     init(pars);
@@ -387,6 +389,7 @@ int Cosmos :: recombination_history(int nzpts, double zstart, double zend,
         cout << " Fudge factor for H recombination: " << Rec.F << endl;
         cout << " DM-annihilation " << Rec.f_ann << endl;
         cout << " Chluba & Thomas correction function: " << Rec.include_CF << endl;
+        cout << " Fb = " << CosmoRF.Fb << " sigma_b = " << CosmoRF.sigma_b << endl;
     }
 
     // call with hubble function of cosmology object!
@@ -400,6 +403,12 @@ int Cosmos :: recombination_history(int nzpts, double zstart, double zend,
 
     return 0;
 }
+
+//========================================================================================
+// Baryon density and Hydrogen density
+//========================================================================================
+double Cosmos :: Nb(double z){ return Nb0*pow(1.0+z,3)*Fb; }
+double Cosmos :: NH(double z){ return (1.0-Y_p)*Nb(z); }
 
 //========================================================================================
 int Cosmos :: set_spline(int &memindex, int M,
@@ -547,6 +556,7 @@ void Cosmos :: display_cosmology()
     cout << " Hubble constant in units of 100 km s^-1 Mpc^-1: " << h100
          << " 1Mpc= " << const_Mpc << " cm " << endl;
     cout << " radiation-matter equality redshift z_eq: " << z_eq << endl;
+    cout << " Fb = " << Fb << " sigma_b = " << sigma_b << endl;
 
     cout << "\n*----------------------------------------------"
          << "--------------------------------------------*" << endl;
@@ -800,7 +810,7 @@ double Cosmos :: X1s(double z)
 }
 
 //========================================================================================
-// helium nuclei (assumption: only ground-state is signifantly populated)
+// helium nuclei (assumption: only ground-state is significantly populated)
 //========================================================================================
 double Cosmos :: NHeIII(double z)
 // BUG fixed 15.03.2021: real density was (badly) misestimated [JC]
@@ -1422,6 +1432,81 @@ double Cosmos::g_visi(double z)
 {
     // g(z) = dtau/dz * exp(-tau(z))
     return -dtau_C_dz(z)*exp(-tau_C(z));
+}
+
+//====================================================================================
+// visibility with small scale electron variations
+//====================================================================================
+double Cosmos::Gamma_b(double z){ return dtau_C_dz(z); }
+
+double Cosmos::Detac_rs(double zr, double Detac_kpc)
+{ return Detac_kpc/r_s_kpc(zr); }
+
+void Cosmos::Set_Detac_sigmae2(double zr, double Detac_kpc, double sigmae)
+{
+    Lambda_c_pars.zr       =zr;
+    Lambda_c_pars.Detac_kpc=Detac_kpc;
+    Lambda_c_pars.sigmae   =sigmae;
+    
+    return;
+}
+
+double Cosmos::Lambda_c(double zr, double Detac_kpc, double sigmae)
+{ return Detac_rs(zr, Detac_kpc)*pow(sigmae, 2); }
+
+double Cosmos::Lambda_c(double z, double zr, double Detac_kpc, double sigmae)
+{
+    double Lambda_hat=1.0;
+    return Lambda_c(zr, Detac_kpc, sigmae)*Lambda_hat;
+}
+
+double Cosmos::zeta_e(double z, double zr, double Detac_kpc, double sigmae)
+{
+    double Gammab=Gamma_b(z)/deta_dz(z); // dtau_deta = dtau_dz/deta_z
+    double Lambdac=Lambda_c(z, zr, Detac_kpc, sigmae);
+    double zetae=Gammab*r_s(z)/2.0 * Lambdac;
+
+    return zetae;
+}
+
+double Cosmos::Gamma_b_zeta_e(double z, double zr, double Detac_kpc, double sigmae)
+{ return Gamma_b(z)*zeta_e(z, zr, Detac_kpc, sigmae); }
+
+//------------------------------------------------------------------------------------
+double Cosmos::dtau_e_dz(double z, double zr, double Detac_kpc, double sigmae)
+{
+    double Gammab=Gamma_b(z);
+    double zetae=zeta_e(z, zr, Detac_kpc, sigmae);
+    
+    return Gammab*(1.0-zetae);
+}
+
+//------------------------------------------------------------------------------------
+double dtau_e_dlnz_GSL(double logz, void *p)
+{
+    Cosmos *c =(Cosmos *) p;
+    double z1=exp(logz), z=z1-1.0;
+    double Gammab=c->Gamma_b(z);
+    double zetae=c->zeta_e(z, c->Lambda_c_pars.zr, c->Lambda_c_pars.Detac_kpc, c->Lambda_c_pars.sigmae);
+    
+    return -z1*Gammab*(1.0-zetae);
+}
+
+double Cosmos::tau_e(double z, double zr, double Detac_kpc, double sigmae)
+{
+    Set_Detac_sigmae2(zr, Detac_kpc, sigmae);
+    double epsInt=1.0e-5, epsabs=0.0, i=log(1.0), f=log(1.0+z);
+    return Integrate_gk_GSL(6, i, f, epsInt, epsabs, dtau_e_dlnz_GSL, this);
+}
+
+double Cosmos::g_visi_e(double z, double zr, double Detac_kpc, double sigmae)
+{
+    // g(z) = dtau/dz * exp(-tau(z))
+    Set_Detac_sigmae2(zr, Detac_kpc, sigmae);
+    double Gammae=dtau_e_dlnz_GSL(log(1.0+z), this)/(1.0+z);
+    double taue=tau_e(z, zr, Detac_kpc, sigmae);
+
+    return Gammae*exp(-taue);
 }
 
 //====================================================================================

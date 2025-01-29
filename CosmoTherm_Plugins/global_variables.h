@@ -63,18 +63,21 @@ struct FH_info
     bool perturbed_heating;
     bool perturbed_therm_em, perturbed_therm_sc;
     bool Potential_driving, Doppler_driving;
+    bool include_pol;
     string xc_treatment, M_treatment;
 
     double Drho_rho, z_heat, relative_width_heat;
     double fdm, Gamma_X;
 
     int ell_max_neutrino, ell_max_yn, ell_max_mu, ell_max_theta;
+    int p_max_moments;
 
     double ksing, kmin, kmax;
     double zs, ze;
     int kpts, zpts;
 
     int screen_print, state_file, spectrum_file;
+    vector<string> custom_outputs;
 
     FH_info();
 
@@ -117,7 +120,7 @@ struct Parameters_from_initfile {
     //==============================================================================================
     // cosmological parameter structure as defined in Cosmos.h --> Class Cosmos
     //==============================================================================================
-    Cosmos::parameters cosm_pars;    // defaults initially according to Cosmos-object settings
+    Cosmos_parameters cosm_pars;    // defaults initially according to Cosmos-object settings
 
     //==============================================================================================
     // These are defined in Solve_PDE.h and provide the interface to the PDE problem setup.

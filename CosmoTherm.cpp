@@ -104,6 +104,8 @@ using namespace std;
 //==================================================================================================
 Results_Data run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
 {
+    //output_Ne_visibility(pars.path, pars.addname, cosm); exit(0);
+    
     if(pars.verbosity>=0) print_message(" Starting thermalization computation");
 
     Results_Data results;
@@ -171,9 +173,13 @@ void run_CosmoTherm_batch(Parameters_from_initfile &parameters)
         call_file << "cd .." << endl;
         call_file << "export OMP_NUM_THREADS=1" << endl;
         
+        int zeros_name=3;
+        if(b.np>999) zeros_name=4;
+        if(b.np>9999) zeros_name=5;
+
         for(int r=s_index[s]; r<s_index[s+1]; r++)
         {
-            string add=b.pname + "_" +int_to_string(r+1, 3)+parameters.addname;
+            string add=b.pname + "_" +int_to_string(r+1, zeros_name)+parameters.addname;
             string npfile=path+"parameters."+add;
             ofstream pfile(npfile.c_str());
             
@@ -860,6 +866,7 @@ int main(int narg, char *args[])
     //output_cosmic_string_analytics(parameters.path+"./Cosmic_Strings/", cosmos);
     //output_approximate_limits(parameters.path, 2.7255, "axion", cosmos);
     //output_approximate_limits(parameters.path, 2.7255, "dark-photon", cosmos);
+    //output_Ne_visibility(parameters.path, parameters.addname, cosmos);
     //exit(0);
 
     //=======================================================================================

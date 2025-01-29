@@ -186,6 +186,55 @@ int parser_read(const struct file_content &pfc, string var_id,
 }
 
 //====================================================================================================================
+int parser_read(const struct file_content &pfc, string var_id,
+                vector<string> &svals,
+                bool &found, bool show_entry)
+{
+    found = 0;
+    string val;
+    svals.clear();
+    
+    for(int l=0; l<(int)pfc.lines.size(); l++)
+    {
+        string str=pfc.lines[l];
+        size_t pos=str.find(var_id);
+        size_t pos_found=pos;
+        
+        // continue if at end of string
+        if(pos>=str.length()) continue;
+     
+        // if string is found, continue search from positions on
+        pos=str.find("=", pos)+1;
+        // check that this was really the callid and not a 'value'
+        if(pos<=pos_found) continue;
+        
+        for(; pos<str.length(); pos++) if(str[pos]!=' ' || str[pos]=='#') break;
+        
+        // now at position of entry and need to convert it (everything after entry is omitted)
+        istringstream iss(str.substr(pos));
+        do
+        {
+            iss >> val;
+            if(svals.size()==0) svals.push_back(val);
+            else if(val!=svals.back()) svals.push_back(val);
+        }
+        while(!iss.eof());
+        
+        found = 1;
+    }
+    
+    if(show_entry==1 && found==1)
+    {
+        cout << var_id << " = ";
+        for(int k=0; k<(int)svals.size(); k++)
+            cout << svals[k] << " ";
+        cout << endl;
+    }
+    
+    return 0;
+}
+
+//====================================================================================================================
 template <class T>
 int parser_dual_read_T(const struct file_content &pfc, string var_id_1, string var_id_2,
                        T &val, bool &found_1, bool &found_2, bool show_entry)

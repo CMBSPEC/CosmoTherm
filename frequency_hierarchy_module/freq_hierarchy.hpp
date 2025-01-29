@@ -38,6 +38,7 @@ class FH_ODE_def;
 class yn_system;
 class aniso_system;
 class yn_aniso_system;
+class aniso_system_deltae; // system with electron fluctations
 
 class FH_Observer;
 class FH_solver;
@@ -46,6 +47,7 @@ class FH_Subject;
 class FH_custom_output;
 class FH_screen_update;
 class FH_full_state_observer;
+class FH_custom_state_observer;
 class FH_final_state_observer;
 class FH_final_spectrum_observer;
 class FH_LOS_observer;
@@ -245,6 +247,9 @@ struct bg_quantities
     double Hc, kappa;
     double R, dtau_deta, sig_s2;
     double eta, deta_dz, theta_cmb, dysc_deta;
+    
+    // new Thomson scattering terms
+    double tauc, sigmae, alpha, zetae, f1, f2, f3, fP2;
 
     double rho_dm, rho_b;
     double rho_g, rho_Nu;
@@ -255,8 +260,11 @@ struct bg_quantities
     double del_rho_r0;
     double del_rho_r2;
     double psi, dpsi;
-    double xc,imu;
+    double xc;
+    double imu;
     double aT, amu;
+    
+    bg_quantities(){ tauc=sigmae=zetae=f1=f2=f3=0.0; }
 };
 
 //============================================================================//
@@ -344,14 +352,15 @@ protected:
 
     ODE_solver::ODE_solver_Solution _state{};
     ODE_solver::ODE_solver_accuracies tolerance{};
-    int number_eqs;
+    int number_eqs, nOAE{ 0 };
     int num_jac{ 1 };
-    double tol_abs{ 1.0e-50 };
+    double tol_abs{ 1.0e-30 };
     double tol_rel{ 1.0e-4 };
 
     unordered_map<string, int> index_map{};
 
     void set_neq(int neq){ _state.neq = tolerance.neq = number_eqs = neq; }
+    void set_nOAE(int nOAE){ this->nOAE=nOAE; }
     void set_abs_tol() { tolerance.abs.resize(number_eqs, tol_abs); }
     void set_rel_tol() { tolerance.rel.resize(number_eqs, tol_rel); }
     /*
@@ -451,7 +460,7 @@ private:
     double get_j_20_source(PS_request);
     double get_j_22_source(PS_request);
 
-    void background_update(double, double*);
+    void background_update(double);
     void algebraic_update(double, double*, int);
 
     void add_Psi_terms(double Psi, double *f);
@@ -529,7 +538,7 @@ private:
     
     void set_indices();
 
-    void background_update(double, double*);
+    void background_update(double);
     void algebraic_update(double, double*, int);
     void SD_vector_update(double, double*, int);
     void j_source_update();
@@ -557,6 +566,52 @@ public:
     void set_heating(Heating_function* heat_in) { delete heater; heater = heat_in; }
 
     //vector<string> get_state_header() const;
+
+    void def_ODE(int, double, double*, double*, int);
+};
+
+//============================================================================//
+// standard anisotropy definition with electron fluctuations
+//============================================================================//
+class aniso_system_deltae: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    double k_Mpc, kv;
+    bg_quantities background;
+
+    int n_neutrino, n_theta, n_mu, n_p;
+    
+    vector<int> index_phi;
+    vector<int> index_delta_dm, index_v_dm;
+    vector<int> index_delta_b, index_v_b;
+    vector<int> index_theta, index_theta_P, index_neutrino;
+
+    bool include_pol{true};
+
+    spline_cache* splines;
+
+    void set_indices();
+
+    double get_j_00_source(PS_request);
+    double get_j_10_source(PS_request);
+    double get_j_20_source(PS_request);
+    double get_j_22_source(PS_request);
+
+    void background_update(double);
+    void algebraic_update(int, double, double*, int);
+
+    void add_Psi_terms(int, double Psi, double *f);
+    void add_Phidot_terms(int, double Phidot, double *f);
+    void def_ODE_full(int, double, double*, double*);
+    void def_ODE_jac(int, double, double*, double*, int);
+    
+public:
+    
+    aniso_system_deltae(Cosmos *cosm, double k_in, int n_nu_in, int n_th_in, int int_np, bool include_pol);
+    ~aniso_system_deltae() {}
+
+    void set_initial_conditions(double, string sel="adiabatic");
 
     void def_ODE(int, double, double*, double*, int);
 };
@@ -724,6 +779,31 @@ private:
 public:
     FH_full_state_observer(FH_solver*, const string&);
     ~FH_full_state_observer();
+
+    void update(size_t, const FH_events&);
+};
+
+//============================================================================//
+// State files with control over selected outputs
+//============================================================================//
+class FH_custom_state_observer: public FH_Observer
+{
+private:
+    FH_solver* subject;
+    bool connected;
+    string path, label, addname, fname;
+
+    vector<string> header;
+    vector<int> selected_vars;
+    vector<vector<double>> data;
+
+    void write_file();
+    
+public:
+    FH_custom_state_observer(FH_solver*,
+                             string path, string label, string addname,
+                             vector<string> &requested_variables);
+    ~FH_custom_state_observer();
 
     void update(size_t, const FH_events&);
 };

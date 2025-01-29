@@ -49,7 +49,7 @@ PYBIND11_MODULE(cosmotherm, m) {
         );
 
     m.def("solve_thermalization_problem",[](inputs_Solve_PDE& SolverPars, 
-                                         Cosmos::parameters& CosmoPars, 
+                                         Cosmos_parameters& CosmoPars, 
                                          const initial_def_PDE_vars& HeatingPars,
                                          int verbosity) {
           py::scoped_ostream_redirect stream(cout,py::module_::import("sys").attr("stdout"));

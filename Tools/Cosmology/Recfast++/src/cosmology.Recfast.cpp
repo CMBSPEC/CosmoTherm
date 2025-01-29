@@ -106,7 +106,8 @@ double f_He(){ return CosmoVars.fHe; }
 double NH(double z)
 {
   double mu_H=1.0/(1.0-CosmoVars.Cosmo.Yp);
-  return 3.0*pow(CosmoVars.H0, 2)*CosmoVars.Cosmo.Omega_b/(8.0*RF_PI*RF_G*RF_mHatom*mu_H)*pow(1.0+z, 3);
+  double Omega_b_eff=CosmoVars.Cosmo.Omega_b*CosmoVars.Cosmo.Fb; // enhanced baryon density but same H(z)
+  return 3.0*pow(CosmoVars.H0, 2)*Omega_b_eff/(8.0*RF_PI*RF_G*RF_mHatom*mu_H)*pow(1.0+z, 3);
 }
 
 //====================================================================================================================
