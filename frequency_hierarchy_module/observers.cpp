@@ -31,33 +31,12 @@ vector<double> get_y_vec(const vector<double>& vec,
     return rval;
 }
 
-/* void output_Imu_SE(string fname, const vector<double>& z, vector<double>& Imu, vector<double>& xc ){
-    ofstream ofile;
-    ofile.open(fname);
-    if(!ofile) throw_error("output_Imu", "Unable to open output file " + fname, 1);
-    ofile.precision(16);
-     
-    ofile<<"redshit    Imu    xc";
-    ofile<<endl;
-
-    for (int ix=0; ix<(int)z.size(); ix++)
-    {
-        ofile << z[ix] << " ";
-
-       
-        ofile << Imu[ix] << " ";
-        ofile << xc[ix] << " ";
-        
-        ofile << endl;
-    }
-
-    
-} */
-
 void output_spec_file_TK(string fname, const vector<double>& xs,
                          const vector<double>& sup_vals,
                          const vector<vector<double>>& data)
 {
+    if(data.size()==0) return;
+    
     ofstream ofile;
     ofile.open(fname);
     if(!ofile) throw_error("output_spec_file_TK", "Unable to open output file " + fname, 1);
@@ -89,6 +68,8 @@ void output_spec_file(string fname,
                       const vector<double>& sup_vals,
                       const vector<vector<double>>& data)
 {
+    if(data.size()==0) return;
+    
     ofstream ofile;
     ofile.open(fname);
     if(!ofile) throw_error("output_spec_file", "Unable to open output file " + fname, 1);
@@ -118,6 +99,8 @@ void output_spec_file(string fname,
 
 void output_state_file(string fname, const vector<string>& header, const vector<vector<double>>& data)
 {
+    if(data.size()==0) return;
+    
     ofstream ofile;
     ofile.open(fname);
     if(!ofile) throw_error("output_state_file", "Unable to open output file " + fname, 1);
@@ -141,6 +124,8 @@ void output_state_file(string fname, const vector<string>& header, const vector<
 
 void output_state_file(string fname, const vector<string>& header, const vector<vector<double>>& data, const vector<double>& col)
 {
+    if(data.size()==0) return;
+    
     ofstream ofile;
     ofile.open(fname);
     if(!ofile) throw_error("output_state_file", "Unable to open output file " + fname, 1);
@@ -434,6 +419,7 @@ void FH_full_state_observer::write_file()
     for (string addon : {"_bg", "_0", "_1", "_2", "_3", "_4", "_5"})
     {
         if (!is_in("theta"s + addon, index_map)) continue;
+        if (!is_in("mu"s + addon, index_map)) continue;
 
         vector<vector<double>> y_vecs;
         vector<vector<double>> r_vecs;
@@ -441,9 +427,7 @@ void FH_full_state_observer::write_file()
         for (vector<double>& row : data)
         {
             y_vecs.push_back(get_y_vec(row, index_map, addon, 1));
-            
-            if (is_in("mu"s + addon, index_map))
-                r_vecs.push_back(converter.convert(y_vecs.back()));
+            r_vecs.push_back(converter.convert(y_vecs.back()));
         }
 
         vector<string> y_header = {"z", "theta", "y"};
@@ -483,6 +467,8 @@ subject{fs}, connected{true}, path{path}, label{label}, addname{addname}
     header.push_back("z");
     for(int i=0; i<(int)selected_vars.size(); i++) header.push_back(subject->get_state_header()[selected_vars[i]]);
     header.push_back("a=1/(1+z)");
+
+    redshift_info_header=subject->get_redshift_info_header();
 }
 
 //============================================================================//
@@ -511,6 +497,10 @@ void FH_custom_state_observer::update(size_t, const FH_events& event)
         selected_outputs.push_back(1.0/(1.0+state_vals[0]));
 
         data.push_back(selected_outputs);
+                
+        // safe provided redshift info
+        state_vals=subject->get_redshift_info();
+        if(state_vals.size()>0) redshift_info.push_back(state_vals);
     }
 
     else if (event == solver_destroyed)
@@ -524,8 +514,10 @@ void FH_custom_state_observer::update(size_t, const FH_events& event)
 void FH_custom_state_observer::write_file()
 {
     fname=path+"custom_state"+label+addname+".dat";
-    
     output_state_file(fname, header, data);
+    
+    fname=path+"custom_redshift_info"+label+addname+".dat";
+    output_state_file(fname, redshift_info_header, redshift_info);
 }
 
 //============================================================================//

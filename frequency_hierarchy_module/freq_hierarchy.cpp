@@ -625,7 +625,8 @@ void FH_solver::solve_system(const double& z_start, const double& z_end, const i
     // Main loop
     //========================================================================//
     notify(solver_start);
-    for (int i{1}; i<zpts; ++i){
+    for (int i{1}; i<zpts; ++i)
+    {
         ODE_Solver_Solve_history_PDE_ODE_OAE(z_vals[i-1], z_vals[i],
                                              dz_min_fac*fabs(z_vals[i-1] - z_vals[i]),
                                              dz_max_fac*fabs(z_vals[i-1] - z_vals[i]),
@@ -675,16 +676,32 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm)
 FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, double k_in)
 {
     if (params->FH.ode_def == "yn_system")
-        return new yn_system{cosm,
-                             params->FH.yn_max,
-                             params->FH.xc_treatment,
-                             create_heating_function(params, cosm)};
+    {
+        yn_system_pars p;
+        p.n_max       =params->FH.yn_max;
+        p.xc_treatment=params->FH.xc_treatment;
+        
+        yn_system* rval = new yn_system{cosm, p};
+        
+        rval->set_heating(create_heating_function(params, cosm));
+        return rval;
+    }
 
     if (params->FH.ode_def == "aniso_system")
     {
-        aniso_system* rval = new aniso_system{cosm, k_in,
-                                              params->FH.ell_max_neutrino,
-                                              params->FH.ell_max_theta};
+        aniso_system_pars p;
+        p.ell_max_nu   =params->FH.ell_max_neutrino;
+        p.ell_max_T    =params->FH.ell_max_theta;
+        p.include_pol  =params->FH.include_pol;
+
+        p.delta_e_model=params->FH.delta_e_model;
+        p.stat_model   =params->FH.stat_model;
+        p.zeta_r       =params->FH.zeta_r;
+        p.Deta_r       =params->FH.Deta_r;
+        p.tau_r        =params->FH.tau_r;
+        p.sigma_r      =params->FH.sigma_r;
+        
+        aniso_system* rval = new aniso_system{cosm, k_in, p};
         
         rval->set_adiabatic(params->FH.zs);
         return rval;
@@ -692,17 +709,21 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
 
     if (params->FH.ode_def == "yn_aniso_system")
     {
-        // Cosmos* cosm_ptr, double k_in, int n_nu_in, int n_yn_in, int n_mu_in, int n_th_in, int yn_max_in
-        yn_aniso_system* rval = new yn_aniso_system{cosm, k_in,
-                                                    params->FH.ell_max_neutrino, params->FH.ell_max_yn,
-                                                    params->FH.ell_max_mu, params->FH.ell_max_theta,
-                                                    params->FH.yn_max,
-                                                    params->FH.perturbed_heating,
-                                                    params->FH.perturbed_therm_em,
-                                                    params->FH.perturbed_therm_sc,
-                                                    params->FH.Potential_driving,
-                                                    params->FH.Doppler_driving,
-                                                    params->FH.xc_treatment};
+        yn_aniso_system_pars p;
+        p.n_max        =params->FH.yn_max;
+        p.xc_treatment =params->FH.xc_treatment;
+        p.ell_max_nu   =params->FH.ell_max_neutrino;
+        p.ell_max_T    =params->FH.ell_max_theta;
+        p.include_pol  =params->FH.include_pol;
+        p.ell_max_FH   =params->FH.ell_max_FH;
+        
+        p.perturbed_heating =params->FH.perturbed_heating;
+        p.perturbed_therm_em=params->FH.perturbed_therm_em;
+        p.perturbed_therm_sc=params->FH.perturbed_therm_sc;
+        p.Potential_driving =params->FH.Potential_driving;
+        p.Doppler_driving   =params->FH.Doppler_driving;
+                                                    
+        yn_aniso_system* rval = new yn_aniso_system{cosm, k_in, p};
 
         rval->set_heating(create_heating_function(params, cosm));
         rval->set_adiabatic(params->FH.zs);
@@ -711,12 +732,21 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
 
     if (params->FH.ode_def == "aniso_system_deltae")
     {
-        aniso_system_deltae* rval = new aniso_system_deltae{cosm, k_in,
-            params->FH.ell_max_neutrino,
-            params->FH.ell_max_theta,
-            params->FH.p_max_moments,
-            params->FH.include_pol
-        };
+        aniso_system_deltae_pars p;
+        p.ell_max_nu   =params->FH.ell_max_neutrino;
+        p.ell_max_T    =params->FH.ell_max_theta;
+        p.include_pol  =params->FH.include_pol;
+
+        p.delta_e_model=params->FH.delta_e_model;
+        p.stat_model   =params->FH.stat_model;
+        p.zeta_r       =params->FH.zeta_r;
+        p.Deta_r       =params->FH.Deta_r;
+        p.tau_r        =params->FH.tau_r;
+        p.sigma_r      =params->FH.sigma_r;
+        p.pmax         =params->FH.p_max_moments;
+        p.moment_model =params->FH.moment_model;
+        
+        aniso_system_deltae* rval = new aniso_system_deltae{cosm, k_in, p};
         
         rval->set_initial_conditions(params->FH.zs, "adiabatic");
         return rval;
@@ -756,15 +786,11 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
     if (params->FH.state_file)
     {
-        observers.push_back(new FH_full_state_observer{solver, path + "full_state" + params->addname + label});
-        
-        if(params->FH.custom_outputs.size()!=0)
-            observers.push_back(new FH_custom_state_observer{solver, path,
-                                                             label, params->addname,
-                                                             params->FH.custom_outputs});
+        observers.push_back(new FH_full_state_observer{solver, path + "full_state" + params->addname + label});        
+        observers.push_back(new FH_custom_state_observer{solver, path, label, params->addname, params->FH.custom_outputs});
     }
         
-    if (params->FH.spectrum_file && params->FH.ode_def.compare(0, 5, "aniso")==1) // JC no spectrum output for aniso_systems
+    if (params->FH.spectrum_file && params->FH.ode_def.compare(0, 5, "aniso")!=0) // JC no spectrum output for aniso_systems
     {
         observers.push_back(new FH_full_spectrum_observer{solver,
                                                           path + "full_spectrum" + params->addname + label,
@@ -870,7 +896,7 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
         if (params->FH.state_file)
             observers.push_back(new FH_full_state_observer{solvers[i], path + "full_state" + params->addname + to_string(i)});
 
-        if (params->FH.spectrum_file && params->FH.ode_def.compare(0, 5, "aniso")==1)
+        if (params->FH.spectrum_file && params->FH.ode_def.compare(0, 5, "aniso")!=0)
             observers.push_back(new FH_full_spectrum_observer{solvers[i],
                                                               path + "full_spectrum" + params->addname + to_string(i),
                                                               params->FH.M_treatment});

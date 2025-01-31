@@ -63,13 +63,15 @@ FH_info::FH_info()
     yn_max = 0;
 
     normalize_Dlnrho=0;
+    perturbed_heating=perturbed_therm_em=perturbed_therm_sc=1;
+    Potential_driving=Doppler_driving=1;
+    include_pol=1;
+
     Drho_rho = z_heat = relative_width_heat = 0.0;
     
-    include_pol=true;
-
     fdm = 0.0; Gamma_X=1.0;
 
-    ell_max_neutrino = ell_max_theta = ell_max_mu = ell_max_yn = 4;
+    ell_max_neutrino = ell_max_theta = ell_max_FH = 5;
     p_max_moments=0;
 
     ksing = kmin = kmax = 0.0;
@@ -103,9 +105,8 @@ void FH_info::show() const
          << "Gamma_X: " << Gamma_X << endl;
 
     cout << " ell_max_neutrino: " << ell_max_neutrino << "\t"
-         << "ell_max_yn: " << ell_max_yn << "\t"
-         << "ell_max_mu: " << ell_max_mu << "\t"
-         << "ell_max_theta: " << ell_max_theta << endl;
+         << "ell_max_theta: " << ell_max_theta << "\t"
+         << "ell_max_FH: " << ell_max_FH << endl;
     
     cout << " p_max for electron moments: " << p_max_moments << endl;
 

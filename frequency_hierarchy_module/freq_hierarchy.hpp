@@ -389,22 +389,30 @@ public:
     void set_rel_tol(const double& tol) { tol_rel = tol; set_rel_tol(); }
     unordered_map<string, int> get_index_map() { return index_map; }
     void set_state(int index, double val) { _state.y[index] = val; }
+    
     vector<string> get_state_header();
-
-    vector<double> get_state() const
-    {
-        // TODO: better use append than full creation of new vector [should be faster...]
-        vector<double> rval{_state.z};
-        for (double val : _state.y)
-            rval.push_back(val);
-        return rval;
-    }
+    vector<double> get_state() const;
+    virtual vector<string> get_redshift_info_header() { return {}; };
+    virtual vector<double> get_redshift_info() { return {}; };
 
     virtual void def_ODE(int, double, double*, double*, int) = 0;
 };
 
 //============================================================================//
 // Greens function ODE definition
+//============================================================================//
+struct yn_system_pars
+{
+    int n_max;              // nmax in yn hierarchy [==0, 1, 3,..., 13, 15]
+    string xc_treatment;    // "xc_dc"       : DC only (non-relativistic)
+                            // "xc_dc_rel"   : DC only (relativistic)
+                            // "xc_br"       : BR only
+                            // "xc_dc+xc_br" : DC + BR relativistic
+                            // "x_corrected" : DC*Imu at high redshift, DC+BR at low redshift
+    
+    yn_system_pars(){ n_max=0; xc_treatment="xc_dc+xc_br"; }
+};
+
 //============================================================================//
 class yn_system: public FH_ODE_def
 {
@@ -414,21 +422,21 @@ private:
     Heating_function* heater;
     spline_cache* splines;
     xc_Imu_Jbb_treatment xc_functions;
-    string xc_treatment;
-
-    int n_max;
+    yn_system_pars pars;
+    
     vector<vector<double>> mixing_matrix;
 
     int index_y{-1}, index_mu{-1}, index_theta{-1};
 
-    void set_indices();
+    int set_indices();
 
     void algebraic_update(double, double*);
 
 public:
-    yn_system(Cosmos*, int, string);
-    yn_system(Cosmos*, int, string, Heating_function*);
+    yn_system(Cosmos*, yn_system_pars pars);
     ~yn_system() { delete heater; }
+
+    void set_heating(Heating_function* heat_in) { delete heater; heater = heat_in; }
 
     void def_ODE(int, double, double*, double*, int);
 };
@@ -436,24 +444,53 @@ public:
 //============================================================================//
 // standard anisotropy definition
 //============================================================================//
+struct aniso_system_pars
+{
+    int ell_max_nu;         // ellmax for neutrino hierarchy
+    int ell_max_T;          // ellmax for theta hierarchy
+    bool include_pol;       // add polarization terms
+    
+    string delta_e_model;   // "none"   : normal modeling
+                            // "tau_c-sigma_e"  : given tau_c & sigma_e
+                            // "zeta_e-Deta_c"  : given zeta_e & Deta_c
+                            // "zeta_e-tau_c"   : given zeta_e & tau_c
+                            // "zeta_e-sigma_e" : given zeta_e & sigma_e
+    string stat_model;      // "Gaussian"
+                            // "log-normal"
+    
+    double zcrit;           // no fluctuations before this redshift
+    double zeta_r, Deta_r;  // parameter values are recombination
+    double tau_r, sigma_r;
+
+    aniso_system_pars()
+    {
+        ell_max_nu=ell_max_T=5; include_pol=1;
+        delta_e_model="none";
+        stat_model="Gaussian";
+        zcrit=1.0e+5;
+        zeta_r=Deta_r=0.0;
+        tau_r=sigma_r=0.0;
+    }
+};
+
+//============================================================================//
 class aniso_system: public FH_ODE_def
 {
 private:
     Cosmos* cosm;
     double k_Mpc, kv;
     bg_quantities background;
-
-    int n_neutrino, n_theta, n_mu;
+    aniso_system_pars pars;
+    
+    int n_neutrino, n_theta;
     int index_phi{-1};
     int index_delta_dm{-1}, index_v_dm{-1};
     int index_delta_b{-1}, index_v_b{-1};
     int index_theta{-1}, index_theta_P{-1}, index_neutrino{-1};
 
-    bool include_pol{true};
-
     spline_cache* splines;
 
-    void set_indices();
+    int set_indices();
 
     double get_j_00_source(PS_request);
     double get_j_10_source(PS_request);
@@ -469,38 +506,23 @@ private:
     void def_ODE_jac(int, double, double*, double*, int);
 
 public:
-    aniso_system(Cosmos*, double, int, int);
+    aniso_system(Cosmos*, double, aniso_system_pars pars);
     ~aniso_system() {}
 
     void set_adiabatic(double);
 
+    vector<string> get_redshift_info_header();
+    vector<double> get_redshift_info();
+    
     void def_ODE(int, double, double*, double*, int);
 };
 
 //============================================================================//
 // extended Boltzmann hierarchy definition
 //============================================================================//
-class yn_aniso_system: public FH_ODE_def
+struct yn_aniso_system_pars : yn_system_pars, aniso_system_pars
 {
-private:
-    Cosmos* cosm;
-    double k_Mpc, kv;
-    bg_quantities background;
-    Heating_function* heater{ new No_heating{} };
-    rdistortion_converter r_converter{};
-    spline_cache* splines;
-    xc_Imu_Jbb_treatment xc_functions;
-
-    // n basis function indices
-    int yn_max;
-
-    // ell indices
-    int n_neutrino, n_yn, n_mu, n_theta;
-    int index_phi{-1};
-    int index_delta_dm{-1}, index_v_dm{-1};
-    int index_delta_b{-1}, index_v_b{-1};
-    int index_theta{-1}, index_theta_P{-1}, index_neutrino{-1}, index_mu{-1}, index_y{-1};
-    int index_y_bg{-1}, index_theta_bg{-1}, index_mu_bg{-1};
+    int ell_max_FH;         // ellmax for frequency hierarchy
 
     // physics settings
     bool perturbed_heating;
@@ -508,8 +530,43 @@ private:
     bool perturbed_therm_sc;
     bool Potential_driving;
     bool Doppler_driving;
-    string xc_treatment;
     bool corr_Theta;
+
+    yn_aniso_system_pars()
+    {
+        ell_max_FH=5;
+        
+        perturbed_heating=1;
+        perturbed_therm_em=perturbed_therm_sc=1;
+        Potential_driving=Doppler_driving=1;
+        corr_Theta=0;
+        
+        yn_system_pars();
+        aniso_system_pars();
+    }
+};
+
+//============================================================================//
+class yn_aniso_system: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    double k_Mpc, kv;
+    bg_quantities background;
+    yn_aniso_system_pars pars;
+
+    Heating_function* heater{ new No_heating{} };
+    rdistortion_converter r_converter{};
+    spline_cache* splines;
+    xc_Imu_Jbb_treatment xc_functions;
+
+    // ell indices
+    int n_neutrino, n_theta, n_FH;
+    int index_phi{-1};
+    int index_delta_dm{-1}, index_v_dm{-1};
+    int index_delta_b{-1}, index_v_b{-1};
+    int index_theta{-1}, index_theta_P{-1}, index_neutrino{-1}, index_mu{-1}, index_y{-1};
+    int index_y_bg{-1}, index_theta_bg{-1}, index_mu_bg{-1};
 
     double SD_update_z{-1.0};
     int SD_update_col{-10};
@@ -536,7 +593,7 @@ private:
 
     void clear_all_vectors();
     
-    void set_indices();
+    int set_indices();
 
     void background_update(double);
     void algebraic_update(double, double*, int);
@@ -558,20 +615,35 @@ private:
     double get_j_22_source(PS_request);
 
 public:
-    yn_aniso_system(Cosmos*, double, int, int, int, int, int, bool, bool, bool, bool, bool, string);
+    yn_aniso_system(Cosmos* cosm_ptr, double k_in, yn_aniso_system_pars pars);
     ~yn_aniso_system() { delete heater; clear_all_vectors(); }
 
     void set_adiabatic(double z);
-
     void set_heating(Heating_function* heat_in) { delete heater; heater = heat_in; }
 
-    //vector<string> get_state_header() const;
-
+    vector<string> get_redshift_info_header();
+    vector<double> get_redshift_info();
+    
     void def_ODE(int, double, double*, double*, int);
 };
 
 //============================================================================//
 // standard anisotropy definition with electron fluctuations
+//============================================================================//
+struct aniso_system_deltae_pars : aniso_system_pars
+{
+    int pmax;
+    string moment_model;   // "X"
+                           // "deltaX"
+
+    aniso_system_deltae_pars()
+    {
+        pmax=2;
+        moment_model="X";
+        aniso_system_pars();
+    }
+};
+
 //============================================================================//
 class aniso_system_deltae: public FH_ODE_def
 {
@@ -579,19 +651,19 @@ private:
     Cosmos* cosm;
     double k_Mpc, kv;
     bg_quantities background;
+    aniso_system_deltae_pars pars;
 
-    int n_neutrino, n_theta, n_mu, n_p;
+    int shift, neq_single;
+    int n_neutrino, n_theta, n_p;
     
     vector<int> index_phi;
     vector<int> index_delta_dm, index_v_dm;
     vector<int> index_delta_b, index_v_b;
     vector<int> index_theta, index_theta_P, index_neutrino;
 
-    bool include_pol{true};
-
     spline_cache* splines;
 
-    void set_indices();
+    int set_indices();
 
     double get_j_00_source(PS_request);
     double get_j_10_source(PS_request);
@@ -603,16 +675,23 @@ private:
 
     void add_Psi_terms(int, double Psi, double *f);
     void add_Phidot_terms(int, double Phidot, double *f);
+    
+    void def_eval_A(int p, double z, double* state, double *f);
+    void def_eval_B(int pi, int po, double z, double* state, double *f, double fac=1.0);
+
     void def_ODE_full(int, double, double*, double*);
     void def_ODE_jac(int, double, double*, double*, int);
     
 public:
     
-    aniso_system_deltae(Cosmos *cosm, double k_in, int n_nu_in, int n_th_in, int int_np, bool include_pol);
+    aniso_system_deltae(Cosmos *cosm, double k_in, aniso_system_deltae_pars pars);
     ~aniso_system_deltae() {}
 
     void set_initial_conditions(double, string sel="adiabatic");
 
+    vector<string> get_redshift_info_header();
+    vector<double> get_redshift_info();
+    
     void def_ODE(int, double, double*, double*, int);
 };
 
@@ -673,6 +752,8 @@ public:
     void set_state(int ind, double val) { ode_def->set_state(ind, val); }
     vector<string> get_state_header() const { return ode_def->get_state_header(); }
     vector<double> get_state() const { return ode_def->get_state(); }
+    vector<string> get_redshift_info_header() { return ode_def->get_redshift_info_header(); }
+    vector<double> get_redshift_info() { return ode_def->get_redshift_info(); }
     void set_abs_tol(const double& tol) { ode_def->set_abs_tol(tol); }
     void set_rel_tol(const double& tol) { ode_def->set_rel_tol(tol); }
     unordered_map<string, int> get_index_map() { return ode_def->get_index_map(); }
@@ -793,9 +874,12 @@ private:
     bool connected;
     string path, label, addname, fname;
 
-    vector<string> header;
     vector<int> selected_vars;
+    vector<string> header;
     vector<vector<double>> data;
+
+    vector<string> redshift_info_header;
+    vector<vector<double>> redshift_info;
 
     void write_file();
     

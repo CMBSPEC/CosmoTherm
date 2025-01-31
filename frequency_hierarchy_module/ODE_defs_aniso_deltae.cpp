@@ -9,30 +9,37 @@
 // standard anisotropy definition with electron fluctuations
 //============================================================================//
 aniso_system_deltae::aniso_system_deltae(Cosmos* cosm, double k_in,
-                                         int n_nu_in, int n_th_in, int int_np,
-                                         bool include_pol):
-FH_ODE_def{}, cosm{cosm}, k_Mpc{k_in}, kv{k_in/const_Mpc},
-n_neutrino{max(n_nu_in, 4)}, n_theta{max(n_th_in, 4)}, n_p{max(int_np, 0)},
-include_pol{include_pol}
+                                         aniso_system_deltae_pars pars):
+FH_ODE_def{}, cosm{cosm}, pars{pars}
 {
-    num_jac = 0;
+    num_jac = 1;
+    
+    k_Mpc=k_in;
+    kv=k_in/const_Mpc;
+    n_neutrino=max(pars.ell_max_nu, 4);
+    n_theta   =max(pars.ell_max_T , 4);
+    n_p       =max(pars.pmax, 0);
+    
+    shift=(pars.moment_model=="X" ? 0 : 1); // add Xbar treatment first
 
     splines = &(spline_cache::get_instance());
     if(!splines->check_initialised()) splines->initialise(*cosm);
 
-    set_indices();
+    int neq=set_indices();
 
     // Initialise the ODE_def parent class
+    FH_ODE_def::set_neq(neq);
     FH_ODE_def::initialise();
+    //if(n_p>1) FH_ODE_def::set_nOAE(counter-index_phi[1]);
 }
 
-void aniso_system_deltae::set_indices()
+int aniso_system_deltae::set_indices()
 {
     int counter = 0;
     
-    for(int p=0; p<=n_p; p++)
+    for(int p=0; p<=n_p+shift; p++)
     {
-        string plabel=(p==0 ? "" : "_"+to_string(p));
+        string plabel=(p==0 ? "" : "_"+to_string(p-shift));
         
         index_map["phi" + plabel] = counter++;
         index_map["delta_dm" + plabel] = counter++;
@@ -46,11 +53,14 @@ void aniso_system_deltae::set_indices()
         for (int i{0}; i<n_theta; ++i)
             index_map["theta" + plabel + "_" + to_string(i)] = counter++;
         
-        if (include_pol)
+        if(pars.include_pol)
         {
             for (int i{0}; i<n_theta; ++i)
                 index_map["thetaP" + plabel + "_" + to_string(i)] = counter++;
         }
+        
+        // same single system size for later use
+        if(p==0) neq_single=counter;
         
         // save indices for simpler calling
         index_phi.push_back(index_map["phi" + plabel]);
@@ -62,12 +72,11 @@ void aniso_system_deltae::set_indices()
         index_neutrino.push_back(index_map["nu" + plabel+"_0"]);
         index_theta.push_back(index_map["theta" + plabel+"_0"]);
         
-        if (include_pol)
+        if(pars.include_pol)
             index_theta_P.push_back(index_map["thetaP" + plabel+"_0"]);
     }
-    
-    FH_ODE_def::set_neq(counter);
-    //if(n_p>1) FH_ODE_def::set_nOAE(counter-index_phi[1]);
+
+    return counter;
 }
 
 //============================================================================//
@@ -75,6 +84,8 @@ void aniso_system_deltae::set_indices()
 //============================================================================//
 void aniso_system_deltae::set_initial_conditions(double z, string sel)
 {
+    for(int i{0}; i<number_eqs; ++i) _state.y[i] = 0.0;
+    
     if(sel=="adiabatic")
     {
         // Ma & Bertschinger -> C = 0.5
@@ -84,8 +95,6 @@ void aniso_system_deltae::set_initial_conditions(double z, string sel)
         double delta_g = -2.0*psi;
         double theta_c = 1.0/2.0*ktau*psi;
         double A_zeta = 1.0;
-        
-        for (int i{0}; i<number_eqs; ++i) _state.y[i] = 0.0;
         
         // phi
         _state.y[index_phi[0]] = -(1.0+2.0/5.0*R_Nu)*psi*A_zeta;
@@ -110,7 +119,7 @@ void aniso_system_deltae::set_initial_conditions(double z, string sel)
         // theta_1
         _state.y[index_theta[0]+1] = theta_c/3.0*A_zeta;
     }
-
+    
     else throw_error("aniso_system::set_initial_conditions", "initial condition unknown", 1);
 }
 
@@ -130,8 +139,7 @@ void aniso_system_deltae::background_update(double z)
     background.dtau_deta = cosm->dtau_deta(z);
 
     // new Thomson scattering terms
-    update_deltae_terms(z, background, *cosm, include_pol);
-    background.f1=background.f2=background.f3=background.fP2=0.0;
+    update_deltae_terms(z, *cosm, background, pars);
     
     background.sig_s2 = pow(cosm->c_sb(z), 2.0);
     background.eta = splines->eta(z)*const_Mpc;
@@ -190,7 +198,7 @@ void aniso_system_deltae::algebraic_update(int p, double z, double* state, int c
 void aniso_system_deltae::def_ODE(int neq, double z, double* state, double *f, int col)
 {
     background_update(z);
-
+    
     for (int i{0}; i<number_eqs; ++i)
         f[i] = 0.0;
 
@@ -234,52 +242,131 @@ void aniso_system_deltae::add_Phidot_terms(int p, double Phidot, double *f)
 }
 
 //============================================================================//
+// main ODE setup -- A matrix
+//============================================================================//
+void aniso_system_deltae::def_eval_A(int p, double z, double* state, double *f)
+{
+    bg_quantities &bg = background;
+
+    // uses one background variable to communicate dependence on psi
+    algebraic_update(p, z, state, -1);
+    
+    double Phi = state[index_phi[p]];
+    double vt_dm = state[index_v_dm[p]];
+    double delta_b = state[index_delta_b[p]];
+    double vt_b = state[index_v_b[p]];
+    
+    // all terms related to Psi
+    add_Psi_terms(p, bg.psi, f); // TODO check
+    
+    // Phi equation
+    f[index_phi[p]] += (bg.kappa*(bg.del_rho_m0+4.0*bg.del_rho_r0)-kv*kv*Phi)/(3.0*bg.Hc);
+    
+    // DM equations
+    f[index_delta_dm[p]] += -kv   *vt_dm;
+    f[index_v_dm    [p]] += -bg.Hc*vt_dm;
+    
+    // baryon equations
+    f[index_delta_b[p]] += -kv   *vt_b;
+    f[index_v_b    [p]] += -bg.Hc*vt_b+kv*bg.sig_s2*delta_b;
+    
+    // add all terms from Phi
+    add_Phidot_terms(p, f[index_phi[p]], f);
+    
+    // all Liouville terms for nu and photons
+    add_Liouville_terms(kv, bg.eta, state, f, index_neutrino[p], n_neutrino);
+    add_Liouville_terms(kv, bg.eta, state, f, index_theta   [p], n_theta);
+    if(pars.include_pol) add_Liouville_terms(kv, bg.eta, state, f, index_theta_P[p], n_theta);
+    
+    return;
+}
+
+//============================================================================//
+// main ODE setup -- B matrix
+//============================================================================//
+void aniso_system_deltae::def_eval_B(int pi, int po, double z, double* state, double *f, double fac)
+{
+    // pi == input moment and po == output moment
+    bg_quantities &bg = background;
+    
+    double ftaup=fac*bg.dtau_deta;
+    double vt_b    = state[index_v_b  [pi]  ];
+    double Theta1  = state[index_theta[pi]+1];
+    double Theta2  = state[index_theta[pi]+2];
+    
+    // baryon velocity and dipole equation
+    f[index_v_b  [po]  ] += 3.0*ftaup/bg.R*(Theta1-vt_b/3.0);
+    f[index_theta[po]+1] +=    -ftaup     *(Theta1-vt_b/3.0);
+
+    // photon quadrupole
+    f[index_theta[po]+2] += 0.1*ftaup*Theta2;
+    
+    for(int l=2; l<n_theta; l++)
+        f[index_theta[po]+l] += -ftaup*state[index_theta[pi]+l];
+
+    if(pars.include_pol)
+    {
+        double G0 = state[index_theta_P[pi]+0];
+        double G2 = state[index_theta_P[pi]+2];
+        
+        f[index_theta  [po]+2] += 0.1*ftaup * (       G0+G2);
+        f[index_theta_P[po]+0] += 0.5*ftaup * (Theta2+G0+G2);
+        f[index_theta_P[po]+2] += 0.1*ftaup * (Theta2+G0+G2);
+
+        for(int l=0; l<n_theta; l++)
+            f[index_theta_P[po]+l] += -ftaup*state[index_theta_P[pi]+l];
+    }
+    
+    return;
+}
+
+//============================================================================//
 // main ODE setup
 //============================================================================//
 void aniso_system_deltae::def_ODE_full(int, double z, double* state, double *f)
 {
     bg_quantities &bg = background;
 
-    for(int p=0; p<=n_p; p++)
-    {
-        // uses one background variable to communicate dependence on psi
-        algebraic_update(p, z, state, -1);
+    //============================================================================//
+    // M-term the same for all setups. Should simply add M . X_p to the system
+    //============================================================================//
+    for(int p=0; p<=n_p+shift; p++) def_eval_A(p, z, state, f);
+    for(int p=0; p<=n_p+shift; p++) def_eval_B(p, p, z, state, f);
 
-        double Phi = state[index_phi[p]];
-        double vt_dm = state[index_v_dm[p]];
-        double delta_b = state[index_delta_b[p]];
-        double vt_b = state[index_v_b[p]];
-        
-        // all terms related to Psi
-        add_Psi_terms(p, bg.psi, f); // TODO check
-        
-        // Phi equation
-        f[index_phi[p]] += (bg.kappa*(bg.del_rho_m0+4.0*bg.del_rho_r0)-kv*kv*Phi)/(3.0*bg.Hc);
-        
-        // DM equations
-        f[index_delta_dm[p]] += - kv*vt_dm;
-        f[index_v_dm    [p]] += -bg.Hc*vt_dm;
-        
-        // baryon equations
-        f[index_delta_b[p]] += - kv*vt_b;
-        f[index_v_b    [p]] += -bg.Hc*vt_b+kv*bg.sig_s2*delta_b;
-        
-        // add all terms from Phi
-        add_Phidot_terms(p, f[index_phi[p]], f);
-        
-        // all Liouville terms for nu and photons
-        add_Liouville_terms(kv, bg.eta, state, f, index_neutrino[p], n_neutrino);
-        add_Liouville_terms(kv, bg.eta, state, f, index_theta   [p], n_theta);
-        if(include_pol) add_Liouville_terms(kv, bg.eta, state, f, index_theta_P[p], n_theta);
-        
-        // these are all the Thomson terms, including polarization corrections if activated
-        add_Thomson_terms(bg, state, f, include_pol, index_v_b[p], index_theta[p], index_theta_P[p], n_theta);
-    }
+    //============================================================================//
+    // decorrelation and sourcing terms
+    //============================================================================//
+    for(int p=1; p<=n_p; p++)           // p==0 term vanishes
+        for(int i=0; i<neq_single; i++) // loop over each moment states at fixed p
+        {
+            f[index_phi[p+shift]+i]    +=-bg.alpha*p                         * state[index_phi[p+shift  ]+i];
+            if(p>=2)
+                f[index_phi[p+shift]+i]+= bg.alpha*p*(p-1)*pow(bg.sigmae, 2) * state[index_phi[p+shift-2]+i];
+        }
+
+    //============================================================================//
+    // B term X_p = B . X_p+1
+    //============================================================================//
+    for(int p=0; p<=n_p-1; p++) def_eval_B(p+1+shift, p+shift, z, state, f);
     
+    //============================================================================//
+    // lambda_{p+1} Xbar
+    //============================================================================//
+    if(shift==1 && pars.moment_model=="deltaX" && bg.alpha>0)
+    {
+        double lambda_pp1=1.0;
+        
+        for(int p=1; p<=n_p; p+=2)
+        {
+            lambda_pp1*=pow(bg.sigmae, 2)*p;
+            def_eval_B(0, p+shift, z, state, f, lambda_pp1);
+        }
+    }
+
     //============================================================================//
     // perturbative correction treatment
     //============================================================================//
-    if(n_p==1)
+/*    if(n_p==1)
     {
         double Gzeta=bg.dtau_deta*bg.zetae;
 
@@ -308,62 +395,7 @@ void aniso_system_deltae::def_ODE_full(int, double z, double* state, double *f)
         
         for(int l=3; l<n_theta; l++) f[index_theta[1]+l] += Gzeta*state[index_theta[0]+l];
     }
-    
-    //============================================================================//
-    // coupled moments
-    //============================================================================//
-    if(n_p>1)
-    {
-        int neq_single=index_phi[1]-index_phi[0];
-        double dtau_deta=bg.dtau_deta;
-        double R        =bg.R;
-
-        //cout << bg.alpha << " " << dtau_deta << " " << dtau_deta/(1.0e-20 + bg.alpha) << endl;
-        
-        // decorrelation terms
-        for(int p=1; p<=n_p; p++)
-            for(int i=0; i<neq_single; i++)
-                f[index_phi[p]+i]+=-bg.alpha*p*state[index_phi[p]+i];
-
-        // sourcing term
-        for(int p=2; p<=n_p; p++)
-            for(int i=0; i<neq_single; i++)
-                f[index_phi[p]+i]+= bg.alpha*p*(p-1.0)*pow(bg.sigmae, 2)*state[index_phi[p-2]+i];
-
-        // B term
-        for(int p=0; p<=n_p-1; p++)
-        {
-            double vt_b    = state[index_v_b  [p+1]  ];
-            double Theta1  = state[index_theta[p+1]+1];
-            double Theta2  = state[index_theta[p+1]+2];
-            
-            // baryon velocity equation
-            f[index_v_b[p]] += 3.0*dtau_deta/R*(Theta1-vt_b/3.0);
-            
-            // photon temperature terms
-            f[index_theta[p]+1] += -dtau_deta *(Theta1-vt_b/3.0);
-            f[index_theta[p]+2] += -0.9*dtau_deta*Theta2;
-            
-            for(int l=3; l<n_theta; l++)
-                f[index_theta[p]+l] += -dtau_deta*state[index_theta[p+1]+l];
-            
-            if(include_pol)
-            {
-                double G0 = state[index_theta_P[p+1]+0];
-                double G1 = state[index_theta_P[p+1]+1];
-                double G2 = state[index_theta_P[p+1]+2];
-                
-                f[index_theta[p]  +2] += 0.1*dtau_deta * (G0+G2);
-                
-                f[index_theta_P[p]+0] += -dtau_deta*(G0-0.5*(Theta2+G0+G2));
-                f[index_theta_P[p]+1] += -dtau_deta* G1;
-                f[index_theta_P[p]+2] += -dtau_deta*(G2-0.1*(Theta2+G0+G2));
-                
-                for(int l=3; l<n_theta; l++)
-                    f[index_theta_P[p]+l] += -dtau_deta*state[index_theta_P[p+1]+l];
-            }
-        }
-    }
+*/
     
     return;
 }
@@ -373,9 +405,10 @@ void aniso_system_deltae::def_ODE_full(int, double z, double* state, double *f)
 //============================================================================//
 void aniso_system_deltae::def_ODE_jac(int, double z, double* state, double *f, int col)
 {
+/*
     bg_quantities &bg = background;
 
-    for(int p=0; p<=n_p; p++)
+    for(int p=0; p<=n_p+shift; p++)
     {
         // uses one background variable to communicate dependence on psi
         algebraic_update(p, z, state, col);
@@ -420,9 +453,9 @@ void aniso_system_deltae::def_ODE_jac(int, double z, double* state, double *f, i
         
         add_Liouville_jac_terms(kv, bg.eta, f, index_neutrino[p], n_neutrino, col);
         add_Liouville_jac_terms(kv, bg.eta, f, index_theta   [p], n_theta, col);
-        if(include_pol) add_Liouville_jac_terms(kv, bg.eta, f, index_theta_P[p], n_theta, col);
+        if(pars.include_pol) add_Liouville_jac_terms(kv, bg.eta, f, index_theta_P[p], n_theta, col);
         
-        add_Thomson_jac_terms(bg, f, include_pol,
+        add_Thomson_jac_terms(bg, f, pars.include_pol,
                               index_v_b[p], index_theta[p], index_theta_P[p],
                               n_theta, col);
     }
@@ -446,7 +479,7 @@ void aniso_system_deltae::def_ODE_jac(int, double z, double* state, double *f, i
         }
         else if(col==index_theta[0]+2)
         {
-            if(include_pol)
+            if(pars.include_pol)
             {
                 f[index_theta[1]+2] += Gzeta * (+87.0/100.0);
                 
@@ -457,7 +490,7 @@ void aniso_system_deltae::def_ODE_jac(int, double z, double* state, double *f, i
             else f[index_theta[1]+2] += Gzeta * 81.0/100.0;
         }
         
-        if(include_pol)
+        if(pars.include_pol)
         {
             if(col==index_theta_P[0]+0)
             {
@@ -526,7 +559,7 @@ void aniso_system_deltae::def_ODE_jac(int, double z, double* state, double *f, i
             if(col>=index_theta[p+1]+3 && col<index_theta[p+1]+n_theta)
                 f[index_theta[p]+col-index_theta[p+1]] += -dtau_deta;
             
-            if(include_pol)
+            if(pars.include_pol)
             {
                 if(col==index_theta[p+1]+2)
                 {
@@ -557,7 +590,7 @@ void aniso_system_deltae::def_ODE_jac(int, double z, double* state, double *f, i
             }
         }
     }
-    
+*/
     return;
 }
 
@@ -623,6 +656,42 @@ double aniso_system_deltae::get_j_22_source(PS_request req)
                                  +_state.y[index_theta_P[0]+2]);
 
     return 0.0;
+}
+
+//============================================================================//
+// setup some return of redshift info from solver
+//============================================================================//
+vector<string> aniso_system_deltae::get_redshift_info_header()
+{
+    vector<string> dum;
+    dum.push_back("z");
+    dum.push_back("a=1/(1+z)");
+    dum.push_back("zeta_e");
+    dum.push_back("tau_c");
+    dum.push_back("sigma_e");
+    dum.push_back("r_s [Mpc]");
+    dum.push_back("Deta_c [Mpc]");
+    dum.push_back("r_s/Deta_c");
+
+    return dum;
+}
+
+vector<double> aniso_system_deltae::get_redshift_info()
+{
+    vector<double> dum;
+    
+    bg_quantities bg=background;
+    
+    dum.push_back(bg.zv);
+    dum.push_back(1.0/(1.0+bg.zv));
+    dum.push_back(bg.zetae);
+    dum.push_back(bg.tauc);
+    dum.push_back(bg.sigmae);
+    dum.push_back(cosm->r_s(bg.zv)/const_Mpc);
+    dum.push_back((bg.alpha==0 ? 0 : 1.0/bg.alpha));
+    dum.push_back(cosm->r_s(bg.zv)*bg.alpha);
+
+    return dum;
 }
 
 //============================================================================//
