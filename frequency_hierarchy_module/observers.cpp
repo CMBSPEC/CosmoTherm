@@ -409,13 +409,15 @@ void FH_full_state_observer::update(size_t, const FH_events& event)
 
 void FH_full_state_observer::write_file()
 {
-    output_state_file(fname + "_full.state", header, data);
+    output_state_file(fname + ".dat", header, data);
 
     vector<double> zvals;
     for (const vector<double>& row : data)
         zvals.push_back(row[0]);
 
-    rdistortion_converter converter;
+    rdistortion_converter converter(scattering_basis);
+    string basis_type=converter.Get_basis_type();
+    
     for (string addon : {"_bg", "_0", "_1", "_2", "_3", "_4", "_5"})
     {
         if (!is_in("theta"s + addon, index_map)) continue;
@@ -434,10 +436,10 @@ void FH_full_state_observer::write_file()
         for (size_t i=2; i<y_vecs[0].size()-1; ++i) y_header.push_back("y"s + to_string(i-1));
         y_header.push_back("mu"s);
 
-        vector<string> r_header = {"z", "theta"s, "y"s, "r1"s, "r2"s, "r3"s, "r4"s, "r5"s, "mu"s};
+        vector<string> r_header = {"z", "theta"s, "y"s, "r1"s, "r2"s, "r3"s, "r4"s, "r5"s, "r6"s, "mu"s};
 
-        output_state_file(fname + "_y"s + addon + ".state"s, y_header, y_vecs, zvals);
-        output_state_file(fname + "_r"s + addon + ".state"s, r_header, r_vecs, zvals);
+        output_state_file(fname + "_y"s + addon + ".dat"s, y_header, y_vecs, zvals);
+        output_state_file(fname + "_" + basis_type + "_r"s + addon + ".dat"s, r_header, r_vecs, zvals);
     }
 }
 
@@ -513,10 +515,10 @@ void FH_custom_state_observer::update(size_t, const FH_events& event)
 //============================================================================//
 void FH_custom_state_observer::write_file()
 {
-    fname=path+"custom_state"+label+addname+".dat";
+    fname=path+"custom_state"+addname+label+".dat";
     output_state_file(fname, header, data);
     
-    fname=path+"custom_redshift_info"+label+addname+".dat";
+    fname=path+"custom_redshift_info"+addname+label+".dat";
     output_state_file(fname, redshift_info_header, redshift_info);
 }
 
@@ -583,9 +585,11 @@ void FH_final_state_observer::write_file()
         data.push_back(final_states[id]);
     }
 
-    output_state_file(fname + "_full.state", file_header, data, vals);
+    output_state_file(fname + ".dat", file_header, data, vals);
 
-    rdistortion_converter converter;
+    rdistortion_converter converter(scattering_basis);
+    string basis_type=converter.Get_basis_type();
+    
     for (string addon : {"_bg", "_0", "_1", "_2", "_3", "_4", "_5"})
     {
         if (!is_in("theta"s + addon, index_map)) continue;
@@ -603,10 +607,10 @@ void FH_final_state_observer::write_file()
         for (size_t i=2; i<y_vecs[0].size()-1; ++i) y_header.push_back("y"s + to_string(i-1));
         y_header.push_back("mu"s);
         
-        vector<string> r_header = {"zh", "theta"s, "y"s, "r1"s, "r2"s, "r3"s, "r4"s, "r5"s, "mu"s};
+        vector<string> r_header = {"zh", "theta"s, "y"s, "r1"s, "r2"s, "r3"s, "r4"s, "r5"s, "r6"s, "mu"s};
 
-        output_state_file(fname + "_y"s + addon + ".state"s, y_header, y_vecs, vals);
-        output_state_file(fname + "_r"s + addon + ".state"s, r_header, r_vecs, vals);
+        output_state_file(fname + "_y"s + addon + ".dat"s, y_header, y_vecs, vals);
+        output_state_file(fname + "_" + basis_type + "_r"s + addon + ".dat"s, r_header, r_vecs, vals);
     }
 }
 
@@ -648,40 +652,25 @@ void FH_full_spectrum_observer::write_files()
     // Extract and sort data
     //vector<double> zvals;
     //for (const vector<double>& row : data) zvals.push_back(row[0]);
-    
     vector<double> zvals(data.back()[0]); // only save last observation
 
     yspectrum_builder y_builder(M_treatment);
-    //rspectrum_builder r0_builder(0);
-    //rspectrum_builder r1_builder(1);
-    //rspectrum_builder r2_builder(2);
-    //rspectrum_builder r3_builder(3);
-    //rspectrum_builder r5_builder(5);
-    rspectrum_builder r_builder("frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1/", 6);
-    rspectrum_builder rG_builder("frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_G/", 6);
-    //rspectrum_builder rY_builder("frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_YnG/", 6);
+    rspectrum_builder r_builder_obs(observer_basis, 6);
+    rspectrum_builder r_builder_sc(scattering_basis, 6);
 
-    //vector<spectrum_builder*> builders = {&y_builder, &r_builder, &rG_builder, &rY_builder};
-    vector<spectrum_builder*> builders = {&y_builder, &rG_builder};
-    //vector<spectrum_builder*> builders = {&y_builder, &r0_builder,
-    //                                      &r1_builder, &r2_builder,
-    //                                      &r3_builder, &r5_builder};
-
-    //for (string addon : {"_bg", "_0", "_1", "_2", "_3", "_4", "_5"})
-    for (string addon : {"_bg", "_0", "_1"})
+    vector<spectrum_builder*> builders = {&y_builder, &r_builder_obs, &r_builder_sc};
+    
+    for (string addon : {"_bg", "_0", "_1", "_2"})
     {
-        if (!is_in("theta"s + addon, index_map))
-            continue;
+        if (!is_in("theta"s + addon, index_map)) continue;
 
         for (spectrum_builder* b : builders)
         {
-            string full_name = fname + "_"s + b->get_spectrum_label() + addon + ".spec"s;
-            string full_name_R = fname + "_"s + b->get_spectrum_label() + addon + "_representation.spec"s;
+            string full_name = fname + "_"s + b->get_spectrum_label() + addon + ".dat"s;
 
             vector<double> xs = b->get_xvals(), DIx;
             vector<vector<double>> spectra;
-            vector<vector<double>> representations;
-            
+
             vector<double> row=data.back(); // only save last observation
             //for (vector<double>& row : data)
             {
@@ -693,21 +682,9 @@ void FH_full_spectrum_observer::write_files()
                     DIx=b->get_distortion(yvec);   //SE correction to get the full spectrum with temperature shift
                 
                 spectra.push_back(DIx);
-                
-                cout << "\n Representation computations:\n " << endl;
-                // check residual representation
-                r_builder.convert(yvec);
-                representations.push_back(r_builder.get_distortion_representation(xs, DIx));
-
-                rG_builder.convert(yvec);
-                representations.push_back(rG_builder.get_distortion_representation(xs, DIx));
-
-                //rY_builder.convert(yvec);
-                //representations.push_back(rY_builder.get_distortion_representation(xs, DIx));
             }
             
             output_spec_file(full_name, xs, zvals, spectra);
-            output_spec_file(full_name_R, r_builder.xvals, zvals, representations);
         }
     }
 }
@@ -716,7 +693,7 @@ void FH_full_spectrum_observer::write_files()
 // FH_final_spectrum_observer class
 //============================================================================//
 FH_final_spectrum_observer::FH_final_spectrum_observer(const string& fname,
-                                                        const string& M_treatment):
+                                                       const string& M_treatment):
 fname{fname}, M_treatment{M_treatment}
 {}
 
@@ -771,11 +748,12 @@ void FH_final_spectrum_observer::write_files()
         data.push_back(final_states[id]);
     }
 
-    rspectrum_builder r1_builder(1);
-    rspectrum_builder r2_builder(2);
-    rspectrum_builder r3_builder(3);
-    rspectrum_builder r4_builder(4);
-    rspectrum_builder r5_builder(5);
+    enum basis_request basis=observer_basis;
+    rspectrum_builder r1_builder(basis, 1);
+    rspectrum_builder r2_builder(basis, 2);
+    rspectrum_builder r3_builder(basis, 3);
+    rspectrum_builder r4_builder(basis, 4);
+    rspectrum_builder r5_builder(basis, 5);
     yspectrum_builder y_builder(M_treatment);
     vector<spectrum_builder*> builders = {&r1_builder, &r2_builder,
                                           &r3_builder, &r4_builder,
@@ -783,14 +761,11 @@ void FH_final_spectrum_observer::write_files()
 
     for (string addon : {"_bg", "_0", "_1", "_2", "_3", "_4", "_5"})
     {
-        if (!is_in("theta"s + addon, index_map))
-            continue;
-
-        cout << " here " << endl;
+        if (!is_in("theta"s + addon, index_map)) continue;
 
         for (spectrum_builder* b : builders)
         {
-            string full_name = fname + "_"s + b->get_spectrum_label() + addon + ".spec"s;
+            string full_name = fname + "_"s + b->get_spectrum_label() + addon + ".dat"s;
             
             cout << full_name << endl;
             

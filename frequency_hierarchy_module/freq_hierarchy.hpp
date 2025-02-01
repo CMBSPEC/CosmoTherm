@@ -556,7 +556,9 @@ private:
     yn_aniso_system_pars pars;
 
     Heating_function* heater{ new No_heating{} };
-    rdistortion_converter r_converter{};
+    
+    rdistortion_converter r_converter{scattering_basis};
+    
     spline_cache* splines;
     xc_Imu_Jbb_treatment xc_functions;
 
