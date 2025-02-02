@@ -1083,9 +1083,9 @@ void yn_aniso_system::algebraic_update(double z, double* state, int col)
         double theta_0  = state[index_theta+0];
         double theta_2  = state[index_theta+2];
 
-        background.del_rho_m0 = background.rho_dm*delta_dm + background.rho_b*delta_b;
-        background.del_rho_r0 = background.rho_g*theta_0 + background.rho_Nu*neut_0;
-        background.del_rho_r2 = background.rho_g*theta_2 + background.rho_Nu*neut_2;
+        background.del_rho_m0 = background.rho_dm*delta_dm + background.rho_b *delta_b;
+        background.del_rho_r0 = background.rho_g *theta_0  + background.rho_Nu*neut_0;
+        background.del_rho_r2 = background.rho_g *theta_2  + background.rho_Nu*neut_2;
 
         background.psi = -8.0*background.kappa/kv/kv*background.del_rho_r2 - phi;
     }

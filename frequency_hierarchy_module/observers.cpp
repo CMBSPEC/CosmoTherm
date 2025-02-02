@@ -398,6 +398,8 @@ void FH_full_state_observer::update(size_t, const FH_events& event)
     if (event == solver_step || event == solver_start)
     {
         data.push_back(subject->get_state());
+        //convert to a=1/[1+z]
+        data.back()[0]=1.0/(1.0+data.back()[0]);
     }
 
     else if (event == solver_destroyed)
@@ -432,11 +434,15 @@ void FH_full_state_observer::write_file()
             r_vecs.push_back(converter.convert(y_vecs.back()));
         }
 
-        vector<string> y_header = {"z", "theta", "y"};
+        //vector<string> y_header = {"z", "theta", "y"};
+        vector<string> y_header = {"a=1/(1+z)", "theta", "y"};
+        vector<string> r_header = y_header;
+
         for (size_t i=2; i<y_vecs[0].size()-1; ++i) y_header.push_back("y"s + to_string(i-1));
         y_header.push_back("mu"s);
 
-        vector<string> r_header = {"z", "theta"s, "y"s, "r1"s, "r2"s, "r3"s, "r4"s, "r5"s, "r6"s, "mu"s};
+        for (size_t i=2; i<r_vecs[0].size()-1; ++i) r_header.push_back("r"s + to_string(i-1));
+        r_header.push_back("mu"s);
 
         output_state_file(fname + "_y"s + addon + ".dat"s, y_header, y_vecs, zvals);
         output_state_file(fname + "_" + basis_type + "_r"s + addon + ".dat"s, r_header, r_vecs, zvals);

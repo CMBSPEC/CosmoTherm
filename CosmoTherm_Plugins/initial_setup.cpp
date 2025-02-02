@@ -487,10 +487,10 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "FH: kmax", dval, found, show_params);
     if(found) inp.FH.kmax=dval;
 
-    parser_read(pfc, "FH: zs", dval, found, show_params);
+    parser_read(pfc, "FH: zstart", dval, found, show_params);
     if(found) inp.FH.zs=dval;
 
-    parser_read(pfc, "FH: ze", dval, found, show_params);
+    parser_read(pfc, "FH: zend", dval, found, show_params);
     if(found) inp.FH.ze=dval;
 
     parser_read(pfc, "FH: kpts", ival, found, show_params);
