@@ -582,23 +582,6 @@ void aniso_system::algebraic_update(double z, double* state, int col)
     }
 }
 
-void aniso_system::def_ODE(int neq, double z, double* state, double *f, int col)
-{
-    background_update(z);
-    algebraic_update(z, state, col);
-
-    for (int i{0}; i<number_eqs; ++i)
-        f[i] = 0.0;
-
-    if (col < 0 || num_jac == 1)
-        def_ODE_full(neq, z, state, f);
-    else
-        def_ODE_jac(neq, z, state, f, col);
-
-    for (int i{0}; i<number_eqs; ++i)
-        f[i] *= background.deta_dz;
-}
-
 //============================================================================//
 // Psi terms
 //============================================================================//
@@ -606,11 +589,11 @@ void aniso_system::add_Psi_terms(double Psi, double *f)
 {
     double Hc =background.Hc;
     
-    f[index_phi] += Hc*Psi;
-    f[index_v_dm] += kv*Psi;
-    f[index_v_b ] += kv*Psi;
+    f[index_phi       ] += Hc*Psi;
+    f[index_v_dm      ] += kv*Psi;
+    f[index_v_b       ] += kv*Psi;
     f[index_neutrino+1] += kv/3.0*Psi;
-    f[index_theta+1   ] += kv/3.0*Psi;
+    f[index_theta   +1] += kv/3.0*Psi;
 
     return;
 }
@@ -621,10 +604,10 @@ void aniso_system::add_Psi_terms(double Psi, double *f)
 void aniso_system::add_Phidot_terms(double Phidot, double *f)
 
 {
-    f[index_delta_dm] += -3.0*Phidot;
-    f[index_delta_b ] += -3.0*Phidot;
+    f[index_delta_dm  ] += -3.0*Phidot;
+    f[index_delta_b   ] += -3.0*Phidot;
     f[index_neutrino+0] += -Phidot;
-    f[index_theta+0   ] += -Phidot;
+    f[index_theta   +0] += -Phidot;
     
     return;
 }
@@ -636,10 +619,10 @@ void aniso_system::def_ODE_full(int, double z, double* state, double *f)
 {
     bg_quantities &bg = background;
 
-    double Phi = state[index_phi];
-    double vt_dm = state[index_v_dm];
+    double Phi     = state[index_phi    ];
+    double vt_dm   = state[index_v_dm   ];
     double delta_b = state[index_delta_b];
-    double vt_b = state[index_v_b];
+    double vt_b    = state[index_v_b    ];
 
     // all terms related to Psi
     add_Psi_terms(bg.psi, f);
@@ -694,7 +677,6 @@ void aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
     else if(col==index_delta_b)
     {
         f[index_phi] +=bg.kappa*bg.rho_b/(3.0*bg.Hc);
-
         f[index_v_b] +=kv*bg.sig_s2;
     }
     else if(col==index_v_b)
@@ -723,6 +705,26 @@ void aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
                           n_theta, col);
     
     return;
+}
+
+//============================================================================//
+// ODE evaluation
+//============================================================================//
+void aniso_system::def_ODE(int neq, double z, double* state, double *f, int col)
+{
+    background_update(z);
+    algebraic_update(z, state, col);
+
+    for (int i{0}; i<number_eqs; ++i)
+        f[i] = 0.0;
+
+    if (col < 0 || num_jac == 1)
+        def_ODE_full(neq, z, state, f);
+    else
+        def_ODE_jac(neq, z, state, f, col);
+
+    for (int i{0}; i<number_eqs; ++i)
+        f[i] *= background.deta_dz;
 }
 
 //============================================================================//

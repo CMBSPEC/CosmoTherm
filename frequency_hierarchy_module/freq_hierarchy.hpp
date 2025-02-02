@@ -356,6 +356,7 @@ protected:
     int num_jac{ 1 };
     double tol_abs{ 1.0e-30 };
     double tol_rel{ 1.0e-4 };
+    vector<double> dum_state_vector;
 
     unordered_map<string, int> index_map{};
 
@@ -371,6 +372,7 @@ protected:
     {
         _state.neq = tolerance.neq = number_eqs;
         _state.y.resize(number_eqs, 0.0); _state.dy.resize(number_eqs, 0.0);
+        dum_state_vector.resize(number_eqs, 0.0);
         set_abs_tol(); set_rel_tol();
     }
 

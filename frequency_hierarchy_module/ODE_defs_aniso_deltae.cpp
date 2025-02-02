@@ -12,7 +12,7 @@ aniso_system_deltae::aniso_system_deltae(Cosmos* cosm, double k_in,
                                          aniso_system_deltae_pars pars):
 FH_ODE_def{}, cosm{cosm}, pars{pars}
 {
-    num_jac = 1;
+    num_jac = 0;
     
     k_Mpc=k_in;
     kv=k_in/const_Mpc;
@@ -193,34 +193,15 @@ void aniso_system_deltae::algebraic_update(int p, double z, double* state, int c
 }
 
 //============================================================================//
-// ODE evaluation
-//============================================================================//
-void aniso_system_deltae::def_ODE(int neq, double z, double* state, double *f, int col)
-{
-    background_update(z);
-    
-    for (int i{0}; i<number_eqs; ++i)
-        f[i] = 0.0;
-
-    if (col < 0 || num_jac == 1)
-        def_ODE_full(neq, z, state, f);
-    else
-        def_ODE_jac(neq, z, state, f, col);
-
-    for (int i{0}; i<number_eqs; ++i)
-        f[i] *= background.deta_dz;
-}
-
-//============================================================================//
 // Psi terms
 //============================================================================//
 void aniso_system_deltae::add_Psi_terms(int p, double Psi, double *f)
 {
     double Hc =background.Hc;
     
-    f[index_phi [p]] += Hc*Psi;
-    f[index_v_dm[p]] += kv*Psi;
-    f[index_v_b [p]] += kv*Psi;
+    f[index_phi     [p]  ] += Hc*Psi;
+    f[index_v_dm    [p]  ] += kv*Psi;
+    f[index_v_b     [p]  ] += kv*Psi;
     f[index_neutrino[p]+1] += kv/3.0*Psi;
     f[index_theta   [p]+1] += kv/3.0*Psi;
 
@@ -251,13 +232,13 @@ void aniso_system_deltae::def_eval_A(int p, double z, double* state, double *f)
     // uses one background variable to communicate dependence on psi
     algebraic_update(p, z, state, -1);
     
-    double Phi = state[index_phi[p]];
-    double vt_dm = state[index_v_dm[p]];
+    double Phi     = state[index_phi    [p]];
+    double vt_dm   = state[index_v_dm   [p]];
     double delta_b = state[index_delta_b[p]];
-    double vt_b = state[index_v_b[p]];
+    double vt_b    = state[index_v_b    [p]];
     
     // all terms related to Psi
-    add_Psi_terms(p, bg.psi, f); // TODO check
+    add_Psi_terms(p, bg.psi, f);
     
     // Phi equation
     f[index_phi[p]] += (bg.kappa*(bg.del_rho_m0+4.0*bg.del_rho_r0)-kv*kv*Phi)/(3.0*bg.Hc);
@@ -289,7 +270,7 @@ void aniso_system_deltae::def_eval_B(int pi, int po, double z, double* state, do
     // pi == input moment and po == output moment
     bg_quantities &bg = background;
     
-    double ftaup=fac*bg.dtau_deta;
+    double ftaup   = fac*bg.dtau_deta;
     double vt_b    = state[index_v_b  [pi]  ];
     double Theta1  = state[index_theta[pi]+1];
     double Theta2  = state[index_theta[pi]+2];
@@ -338,11 +319,11 @@ void aniso_system_deltae::def_ODE_full(int, double z, double* state, double *f)
     //============================================================================//
     for(int p=1; p<=n_p; p++)           // p==0 term vanishes
         for(int i=0; i<neq_single; i++) // loop over each moment states at fixed p
-        {
-            f[index_phi[p+shift]+i]    +=-bg.alpha*p                         * state[index_phi[p+shift  ]+i];
-            if(p>=2)
-                f[index_phi[p+shift]+i]+= bg.alpha*p*(p-1)*pow(bg.sigmae, 2) * state[index_phi[p+shift-2]+i];
-        }
+            f[index_phi[p+shift]+i]+=-bg.alpha*p                         * state[index_phi[p+shift  ]+i];
+
+    for(int p=2; p<=n_p; p++)           // p==0 and p=1 terms vanish
+        for(int i=0; i<neq_single; i++) // loop over each moment states at fixed p
+            f[index_phi[p+shift]+i]+= bg.alpha*p*(p-1)*pow(bg.sigmae, 2) * state[index_phi[p+shift-2]+i];
 
     //============================================================================//
     // B term X_p = B . X_p+1
@@ -403,195 +384,36 @@ void aniso_system_deltae::def_ODE_full(int, double z, double* state, double *f)
 //============================================================================//
 // analytic jacobian setup
 //============================================================================//
-void aniso_system_deltae::def_ODE_jac(int, double z, double* state, double *f, int col)
+void aniso_system_deltae::def_ODE_jac(int neq, double z, double* state, double *f, int col)
 {
-/*
-    bg_quantities &bg = background;
-
-    for(int p=0; p<=n_p+shift; p++)
-    {
-        // uses one background variable to communicate dependence on psi
-        algebraic_update(p, z, state, col);
-        
-        add_Psi_terms(p, bg.dpsi, f);
-        
-        if(col==index_phi[p])
-        {
-            f[index_phi[p]] +=-kv*kv/(3.0*bg.Hc);
-        }
-        else if(col==index_delta_dm[p])
-        {
-            f[index_phi[p]] +=bg.kappa*bg.rho_dm/(3.0*bg.Hc);
-        }
-        else if(col==index_v_dm[p])
-        {
-            f[index_delta_dm[p]] +=-kv;
-            f[index_v_dm    [p]] +=-bg.Hc;
-        }
-        else if(col==index_delta_b[p])
-        {
-            f[index_phi[p]] +=bg.kappa*bg.rho_b/(3.0*bg.Hc);
-            
-            f[index_v_b[p]] +=kv*bg.sig_s2;
-        }
-        else if(col==index_v_b[p])
-        {
-            f[index_delta_b[p]] +=-kv;
-            f[index_v_b    [p]] +=-bg.Hc;
-        }
-        else if(col==index_neutrino[p]+0)
-        {
-            f[index_phi[p]] +=bg.kappa*4.0*bg.rho_Nu/(3.0*bg.Hc);
-        }
-        else if(col==index_theta[p])
-        {
-            // Phi equation
-            f[index_phi[p]] +=bg.kappa*4.0*bg.rho_g/(3.0*bg.Hc);
-        }
-        
-        add_Phidot_terms(p, f[index_phi[p]], f);
-        
-        add_Liouville_jac_terms(kv, bg.eta, f, index_neutrino[p], n_neutrino, col);
-        add_Liouville_jac_terms(kv, bg.eta, f, index_theta   [p], n_theta, col);
-        if(pars.include_pol) add_Liouville_jac_terms(kv, bg.eta, f, index_theta_P[p], n_theta, col);
-        
-        add_Thomson_jac_terms(bg, f, pars.include_pol,
-                              index_v_b[p], index_theta[p], index_theta_P[p],
-                              n_theta, col);
-    }
-
-    //============================================================================//
-    // perturbative correction treatment
-    //============================================================================//
-    if(n_p==1)
-    {
-        double Gzeta=bg.dtau_deta*bg.zetae;
-        
-        if(col==index_v_b[0])
-        {
-            f[index_v_b  [1]  ] += -Gzeta * (1.0+bg.R)/bg.R/bg.R * (-1.0/3.0);
-            f[index_theta[1]+1] +=  Gzeta * (1.0+bg.R)/bg.R      * (-1.0/3.0);
-        }
-        else if(col==index_theta[0]+1)
-        {
-            f[index_v_b  [1]  ] += -Gzeta * (1.0+bg.R)/bg.R/bg.R;
-            f[index_theta[1]+1] +=  Gzeta * (1.0+bg.R)/bg.R     ;
-        }
-        else if(col==index_theta[0]+2)
-        {
-            if(pars.include_pol)
-            {
-                f[index_theta[1]+2] += Gzeta * (+87.0/100.0);
-                
-                f[index_theta_P[1]+0] += Gzeta * (-13.0/20.0);
-                
-                f[index_theta_P[1]+2] += Gzeta * (-13.0/100.0);
-            }
-            else f[index_theta[1]+2] += Gzeta * 81.0/100.0;
-        }
-        
-        if(pars.include_pol)
-        {
-            if(col==index_theta_P[0]+0)
-            {
-                f[index_theta[1]+2] += Gzeta * (-13.0/100.0);
-                
-                f[index_theta_P[1]+0] += Gzeta * (7.0/20.0);
-                
-                f[index_theta_P[1]+2] += Gzeta * (-13.0/100.0);
-            }
-
-            if(col==index_theta_P[0]+1) f[index_theta_P[1]+1] += Gzeta;
-
-            if(col==index_theta_P[0]+2)
-            {
-                    f[index_theta[1]+2] += Gzeta * (-13.0/100.0);
-                    
-                    f[index_theta_P[1]+0] += Gzeta * (-13.0/20.0);
-                    
-                    f[index_theta_P[1]+2] += Gzeta * (+87.0/100.0);
-            }
-            
-            if(col>=index_theta_P[0]+3 && col<index_theta_P[0]+n_theta)
-                f[index_theta[1]+col-index_theta_P[0]] += Gzeta;
-        }
-        
-        if(col>=index_theta[0]+3 && col<index_theta[0]+n_theta)
-            f[index_theta[1]+col-index_theta[0]] += Gzeta;
-    }
+    // this is a slighly wasteful way of getting the jacobian, but less prone to errors
+    for(int i=0; i<(int)dum_state_vector.size(); i++) dum_state_vector[i]=0.0;
     
-    //============================================================================//
-    // coupled moments
-    //============================================================================//
-    if(n_p>1)
-    {
-        int neq_single=index_phi[1]-index_phi[0];
-        double dtau_deta=bg.dtau_deta;
-        double R        =bg.R;
-
-        // decorrelation terms
-        for(int p=1; p<=n_p; p++)
-            if(index_phi[p]<=col && col<index_phi[p]+neq_single)
-                f[index_phi[p]+col-index_phi[p]]+=-bg.alpha*p;
-
-        // sourcing term
-        for(int p=2; p<=n_p; p++)
-            if(index_phi[p-2]<=col && col<index_phi[p-2]+neq_single)
-                f[index_phi[p]+col-index_phi[p-2]]+= bg.alpha*p*(p-1.0)*pow(bg.sigmae, 2);
-
-        // B term
-        for(int p=0; p<=n_p-1; p++)
-        {
-            if(col==index_v_b[p+1])
-            {
-                f[index_v_b  [p]  ] += 3.0*dtau_deta/R*(-1.0/3.0);
-                f[index_theta[p]+1] +=    -dtau_deta  *(-1.0/3.0);
-            }
-
-            if(col==index_theta[p+1]+1)
-            {
-                f[index_v_b  [p]  ] += 3.0*dtau_deta/R;
-                f[index_theta[p]+1] +=    -dtau_deta;
-            }
-
-            if(col==index_theta[p+1]+2) f[index_theta[p]+2] += -0.9*dtau_deta;
-            
-            if(col>=index_theta[p+1]+3 && col<index_theta[p+1]+n_theta)
-                f[index_theta[p]+col-index_theta[p+1]] += -dtau_deta;
-            
-            if(pars.include_pol)
-            {
-                if(col==index_theta[p+1]+2)
-                {
-                    f[index_theta_P[p]+0] += -dtau_deta*(-0.5);
-                    f[index_theta_P[p]+2] += -dtau_deta*(-0.1);
-                }
-
-                if(col==index_theta_P[p+1]+0)
-                {
-                    f[index_theta[p]  +2] += 0.1*dtau_deta;
-                    
-                    f[index_theta_P[p]+0] += -dtau_deta*(1.0-0.5);
-                    f[index_theta_P[p]+2] += -dtau_deta*(-0.1);
-                }
-
-                if(col==index_theta_P[p+1]+1) f[index_theta_P[p]+1] += -dtau_deta;
-
-                if(col==index_theta_P[p+1]+2)
-                {
-                    f[index_theta[p]  +2] += 0.1*dtau_deta;
-                    
-                    f[index_theta_P[p]+0] += -dtau_deta*(-0.5);
-                    f[index_theta_P[p]+2] += -dtau_deta*(1.0-0.1);
-                }
-                
-                if(col>=index_theta_P[p+1]+3 && col<index_theta_P[p+1]+n_theta)
-                    f[index_theta_P[p]+col-index_theta_P[p+1]] += -dtau_deta;
-            }
-        }
-    }
-*/
+    // set required component to unity
+    dum_state_vector[col]=1.0;
+    
+    def_ODE_full(neq, z, &dum_state_vector[0], f);
+    
     return;
+}
+
+//============================================================================//
+// ODE evaluation
+//============================================================================//
+void aniso_system_deltae::def_ODE(int neq, double z, double* state, double *f, int col)
+{
+    background_update(z);
+    
+    for (int i{0}; i<number_eqs; ++i)
+        f[i] = 0.0;
+
+    if (col < 0 || num_jac == 1)
+        def_ODE_full(neq, z, state, f);
+    else
+        def_ODE_jac(neq, z, state, f, col);
+
+    for (int i{0}; i<number_eqs; ++i)
+        f[i] *= background.deta_dz;
 }
 
 //============================================================================//
