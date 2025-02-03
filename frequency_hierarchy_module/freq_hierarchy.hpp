@@ -471,7 +471,7 @@ struct aniso_system_pars
         ell_max_nu=ell_max_T=5; include_pol=1;
         delta_e_model="none";
         stat_model="Gaussian";
-        zcrit=8.0e+3;
+        zcrit=1.0e+4;
         zeta_r=Deta_r=0.0;
         tau_r=sigma_r=0.0;
         Deta_r_rs=1.0;
