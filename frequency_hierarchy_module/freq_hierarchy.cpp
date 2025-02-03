@@ -503,6 +503,7 @@ void spline_cache::initialise(Cosmos& cosm)
     vector<double> ltcos_vals(points, 0.0);
     vector<double> ltau_C(points, 0.0);
     vector<double> ldtau_C_deta(points, 0.0);
+    vector<double> lr_s(points, 0.0);
 
     for (size_t i=0; i<points; ++i)
     {
@@ -512,12 +513,14 @@ void spline_cache::initialise(Cosmos& cosm)
         ltcos_vals[i] = log(cosm.t(z));
         ltau_C[i] = log(cosm.tau_C(z));
         ldtau_C_deta[i] = log(cosm.dtau_deta(z)*const_Mpc);
+        lr_s[i] = log(cosm.r_s(z));
     }
 
     splines["eta"] = bspline(eta_vals.begin(), eta_vals.end(), lz_min, stepsize);
     splines["tcos"] = bspline(ltcos_vals.begin(), ltcos_vals.end(), lz_min, stepsize);
     splines["tau"] = bspline(ltau_C.begin(), ltau_C.end(), lz_min, stepsize);
     splines["dtau_deta"] = bspline(ldtau_C_deta.begin(), ldtau_C_deta.end(), lz_min, stepsize);
+    splines["r_s"] = bspline(lr_s.begin(), lr_s.end(), lz_min, stepsize);
 
     vector<double> leta_vals(points, 0.0);
     vector<double> z_vals(points, 0.0);
@@ -602,7 +605,7 @@ void FH_solver::solve_system(const double& z_start, const double& z_end, const i
     // Loop variables
     //========================================================================//
     double dz_min_fac{ 1.0e-8 };
-    double dz_max_fac{ 2.0 };
+    double dz_max_fac{ 5.0 };
     int maxorder{ 5 };
 
     ode_def->_state.z = z_start;
@@ -627,7 +630,7 @@ void FH_solver::solve_system(const double& z_start, const double& z_end, const i
     notify(solver_start);
     for (int i{1}; i<zpts; ++i)
     {
-        ODE_Solver_Solve_history_PDE_ODE_OAE(z_vals[i-1], z_vals[i],
+        ODE_Solver_Solve_history_PDE_ODE_OAE(z_vals[i-1], z_vals[i], z_vals[i]/dz_max_fac,
                                              dz_min_fac*fabs(z_vals[i-1] - z_vals[i]),
                                              dz_max_fac*fabs(z_vals[i-1] - z_vals[i]),
                                              ode_def->_state, ODE_Solver_info,
@@ -698,12 +701,36 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         p.stat_model   =params->FH.stat_model;
         p.zeta_r       =params->FH.zeta_r;
         p.Deta_r       =params->FH.Deta_r;
+        p.Deta_r_rs    =params->FH.Deta_r_rs;
         p.tau_r        =params->FH.tau_r;
         p.sigma_r      =params->FH.sigma_r;
         
         aniso_system* rval = new aniso_system{cosm, k_in, p};
         
         rval->set_adiabatic(params->FH.zs);
+        return rval;
+    }
+
+    if (params->FH.ode_def == "aniso_system_deltae")
+    {
+        aniso_system_deltae_pars p;
+        p.ell_max_nu   =params->FH.ell_max_neutrino;
+        p.ell_max_T    =params->FH.ell_max_theta;
+        p.include_pol  =params->FH.include_pol;
+
+        p.delta_e_model=params->FH.delta_e_model;
+        p.stat_model   =params->FH.stat_model;
+        p.zeta_r       =params->FH.zeta_r;
+        p.Deta_r       =params->FH.Deta_r;
+        p.Deta_r_rs    =params->FH.Deta_r_rs;
+        p.tau_r        =params->FH.tau_r;
+        p.sigma_r      =params->FH.sigma_r;
+        p.pmax         =params->FH.p_max_moments;
+        p.moment_model =params->FH.moment_model;
+        
+        aniso_system_deltae* rval = new aniso_system_deltae{cosm, k_in, p};
+        
+        rval->set_initial_conditions(params->FH.zs, "adiabatic");
         return rval;
     }
 
@@ -727,28 +754,6 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
 
         rval->set_heating(create_heating_function(params, cosm));
         rval->set_adiabatic(params->FH.zs);
-        return rval;
-    }
-
-    if (params->FH.ode_def == "aniso_system_deltae")
-    {
-        aniso_system_deltae_pars p;
-        p.ell_max_nu   =params->FH.ell_max_neutrino;
-        p.ell_max_T    =params->FH.ell_max_theta;
-        p.include_pol  =params->FH.include_pol;
-
-        p.delta_e_model=params->FH.delta_e_model;
-        p.stat_model   =params->FH.stat_model;
-        p.zeta_r       =params->FH.zeta_r;
-        p.Deta_r       =params->FH.Deta_r;
-        p.tau_r        =params->FH.tau_r;
-        p.sigma_r      =params->FH.sigma_r;
-        p.pmax         =params->FH.p_max_moments;
-        p.moment_model =params->FH.moment_model;
-        
-        aniso_system_deltae* rval = new aniso_system_deltae{cosm, k_in, p};
-        
-        rval->set_initial_conditions(params->FH.zs, "adiabatic");
         return rval;
     }
 

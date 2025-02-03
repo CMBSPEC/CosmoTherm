@@ -41,11 +41,11 @@ int aniso_system_deltae::set_indices()
     {
         string plabel=(p==0 ? "" : "_"+to_string(p-shift));
         
-        index_map["phi" + plabel] = counter++;
+        index_map["phi"      + plabel] = counter++;
         index_map["delta_dm" + plabel] = counter++;
-        index_map["v_dm" + plabel] = counter++;
-        index_map["delta_b" + plabel] = counter++;
-        index_map["v_b" + plabel] = counter++;
+        index_map["v_dm"     + plabel] = counter++;
+        index_map["delta_b"  + plabel] = counter++;
+        index_map["v_b"      + plabel] = counter++;
         
         for (int i{0}; i<n_neutrino; ++i)
             index_map["nu" + plabel + "_" + to_string(i)] = counter++;
@@ -137,9 +137,11 @@ void aniso_system_deltae::background_update(double z)
     background.kappa = FOURPI*const_G*pow(background.a/const_cl, 2.0);
     background.R = cosm->R_bg(z);
     background.dtau_deta = cosm->dtau_deta(z);
+    background.r_s = splines->r_s(z);
 
     // new Thomson scattering terms
     update_deltae_terms(z, *cosm, background, pars);
+    Lambda=compute_Lambda(background.sigmae, pars);
     
     background.sig_s2 = pow(cosm->c_sb(z), 2.0);
     background.eta = splines->eta(z)*const_Mpc;
@@ -263,6 +265,59 @@ void aniso_system_deltae::def_eval_A(int p, double z, double* state, double *f)
 }
 
 //============================================================================//
+// main jacobian setup -- A matrix
+//============================================================================//
+void aniso_system_deltae::def_eval_A_jac(int p, double z, double* state, double *f, int col)
+{
+    bg_quantities &bg = background;
+
+    algebraic_update(p, z, state, col);
+    
+    add_Psi_terms(p, bg.dpsi, f);
+    
+    if(col==index_phi[p])
+    {
+        f[index_phi[p]] +=-kv*kv/(3.0*bg.Hc);
+    }
+    else if(col==index_delta_dm[p])
+    {
+        f[index_phi[p]] +=bg.kappa*bg.rho_dm/(3.0*bg.Hc);
+    }
+    else if(col==index_v_dm[p])
+    {
+        f[index_delta_dm[p]] +=-kv;
+        f[index_v_dm    [p]] +=-bg.Hc;
+    }
+    else if(col==index_delta_b[p])
+    {
+        f[index_phi[p]] +=bg.kappa*bg.rho_b/(3.0*bg.Hc);
+        f[index_v_b[p]] +=kv*bg.sig_s2;
+    }
+    else if(col==index_v_b[p])
+    {
+        f[index_delta_b[p]] +=-kv;
+        f[index_v_b    [p]] +=-bg.Hc;
+    }
+    else if(col==index_neutrino[p]+0)
+    {
+        f[index_phi[p]] +=bg.kappa*4.0*bg.rho_Nu/(3.0*bg.Hc);
+    }
+    else if(col==index_theta[p])
+    {
+        // Phi equation
+        f[index_phi[p]] +=bg.kappa*4.0*bg.rho_g/(3.0*bg.Hc);
+    }
+    
+    add_Phidot_terms(p, f[index_phi[p]], f);
+    
+    add_Liouville_jac_terms(kv, bg.eta, f, index_neutrino[p], n_neutrino, col);
+    add_Liouville_jac_terms(kv, bg.eta, f, index_theta[p], n_theta, col);
+    if(pars.include_pol) add_Liouville_jac_terms(kv, bg.eta, f, index_theta_P[p], n_theta, col);
+    
+    return;
+}
+
+//============================================================================//
 // main ODE setup -- B matrix
 //============================================================================//
 void aniso_system_deltae::def_eval_B(int pi, int po, double z, double* state, double *f, double fac)
@@ -302,6 +357,59 @@ void aniso_system_deltae::def_eval_B(int pi, int po, double z, double* state, do
 }
 
 //============================================================================//
+// main ODE setup -- B matrix
+//============================================================================//
+void aniso_system_deltae::def_eval_B_jac(int pi, int po, double z, double* state,
+                                         double *f, int col, double fac)
+{
+    // pi == input moment and po == output moment
+    bg_quantities &bg = background;
+    
+    double ftaup   = fac*bg.dtau_deta;
+
+    // baryon velocity and dipole equation
+    if(col == index_v_b[pi])
+    {
+        f[index_v_b  [po]  ] += -ftaup/bg.R;
+        f[index_theta[po]+1] +=  ftaup/3.0;
+
+    }
+    else if(col == index_theta[pi]+1)
+    {
+        f[index_v_b  [po]  ] += 3.0*ftaup/bg.R;
+        f[index_theta[po]+1] +=    -ftaup;
+    }
+    // photon quadrupole
+    else if(col == index_theta[pi]+2)
+    {
+        f[index_theta[po]+2] += 0.1*ftaup;
+    }
+    
+    if(index_theta[pi]+2 <=col && col<index_theta[pi]+n_theta)
+        f[index_theta[po]+col-index_theta[pi]] += -ftaup;
+
+    if(pars.include_pol)
+    {
+        if(col == index_theta[pi]+2)
+        {
+            f[index_theta_P[po]+0] += 0.5*ftaup;
+            f[index_theta_P[po]+2] += 0.1*ftaup;
+        }
+        else if(col == index_theta_P[pi]+0 || col == index_theta_P[pi]+2)
+        {
+            f[index_theta  [po]+2] += 0.1*ftaup;
+            f[index_theta_P[po]+0] += 0.5*ftaup;
+            f[index_theta_P[po]+2] += 0.1*ftaup;
+        }
+
+        if(index_theta_P[pi]+0 <=col && col<index_theta_P[pi]+n_theta)
+            f[index_theta_P[po]+col-index_theta_P[pi]] += -ftaup;
+    }
+    
+    return;
+}
+
+//============================================================================//
 // main ODE setup
 //============================================================================//
 void aniso_system_deltae::def_ODE_full(int, double z, double* state, double *f)
@@ -317,31 +425,54 @@ void aniso_system_deltae::def_ODE_full(int, double z, double* state, double *f)
     //============================================================================//
     // decorrelation and sourcing terms
     //============================================================================//
-    for(int p=1; p<=n_p; p++)           // p==0 term vanishes
-        for(int i=0; i<neq_single; i++) // loop over each moment states at fixed p
-            f[index_phi[p+shift]+i]+=-bg.alpha*p                         * state[index_phi[p+shift  ]+i];
-
-    for(int p=2; p<=n_p; p++)           // p==0 and p=1 terms vanish
-        for(int i=0; i<neq_single; i++) // loop over each moment states at fixed p
-            f[index_phi[p+shift]+i]+= bg.alpha*p*(p-1)*pow(bg.sigmae, 2) * state[index_phi[p+shift-2]+i];
-
-    //============================================================================//
-    // B term X_p = B . X_p+1
-    //============================================================================//
-    for(int p=0; p<=n_p-1; p++) def_eval_B(p+1+shift, p+shift, z, state, f);
-    
-    //============================================================================//
-    // lambda_{p+1} Xbar
-    //============================================================================//
-    if(shift==1 && pars.moment_model=="deltaX" && bg.alpha>0)
+    if(bg.alpha>0)
     {
-        double lambda_pp1=1.0;
+        for(int p=1; p<=n_p; p++)               // p==0 term vanishes
+            for(int i=0; i<neq_single; i++)     // loop over each moment states at fixed p
+                f[index_phi[p+shift]+i]+=-bg.alpha*p                         * state[index_phi[p+shift  ]+i];
         
-        for(int p=1; p<=n_p; p+=2)
-        {
-            lambda_pp1*=pow(bg.sigmae, 2)*p;
-            def_eval_B(0, p+shift, z, state, f, lambda_pp1);
-        }
+        for(int p=1; pars.stat_model=="log-normal" && p<=n_p; p++) // p==0 term vanishes
+            for(int i=0; i<neq_single; i++)     // loop over each moment states at fixed p
+                f[index_phi[p+shift]+i]+=-bg.alpha*p * pow(bg.sigmae, 2)/2.0 * state[index_phi[p+shift-1]+i];
+
+        for(int p=2; p<=n_p; p++)               // p==0 and p=1 terms vanish
+            for(int i=0; i<neq_single; i++)     // loop over each moment states at fixed p
+                f[index_phi[p+shift]+i]+= bg.alpha*p*(p-1)*pow(bg.sigmae, 2) * state[index_phi[p+shift-2]+i];
+//                f[index_phi[p+shift]+i]+= bg.alpha*p*(p-1) * state[index_phi[p+shift-2]+i];
+    }
+
+    //============================================================================//
+    // B.X_p+1 term
+    //============================================================================//
+    if(shift==0 && pars.moment_model=="X" && pars.stat_model=="Gaussian")
+        for(int p=0; p<=n_p-1; p++) def_eval_B(p+1+shift, p+shift, z, state, f);
+
+    //============================================================================//
+    // lambda_{p+1} B.Xbar and B.X_{p+1} term
+    //============================================================================//
+    if(shift==1 && pars.moment_model=="deltaX" && pars.stat_model=="Gaussian")
+    {
+        for(int p=0; p<=n_p-1; p++) def_eval_B(p+1+shift, p+shift, z, state, f);
+//        for(int p=0; p<=n_p-1; p++) def_eval_B(p+1+shift, p+shift, z, state, f, bg.sigmae);
+
+        // only odd p values contribute
+        for(int p=1; bg.alpha>0 && p<=n_p; p+=2)
+            def_eval_B(0, p+shift, z, state, f, Lambda[p+1]);
+//            def_eval_B(0, p+shift, z, state, f, Lambda[p+1]/pow(bg.sigmae, p));
+    }
+
+    //============================================================================//
+    // Lambda_p B.Xbar and B.X_{p+m} for m>=1
+    //============================================================================//
+    if(shift==1 && pars.moment_model=="deltaX" && pars.stat_model=="log-normal")
+    {
+        for(int m=1; m<=n_p; m++)
+            for(int p=0; p<=n_p-m; p++)
+                def_eval_B(p+m+shift, p+shift, z, state, f, 1.0/factorial(m));
+        
+        // only odd p values contribute
+        for(int p=1; bg.alpha>0 && p<=n_p; p+=2)
+            def_eval_B(0, p+shift, z, state, f, Lambda[p]);
     }
 
     //============================================================================//
@@ -384,16 +515,96 @@ void aniso_system_deltae::def_ODE_full(int, double z, double* state, double *f)
 //============================================================================//
 // analytic jacobian setup
 //============================================================================//
-void aniso_system_deltae::def_ODE_jac(int neq, double z, double* state, double *f, int col)
+void aniso_system_deltae::def_ODE_jac_simp(int neq, double z, double* state, double *f, int col)
 {
-    // this is a slighly wasteful way of getting the jacobian, but less prone to errors
-    for(int i=0; i<(int)dum_state_vector.size(); i++) dum_state_vector[i]=0.0;
-    
+    //--------------------------------------------------------------------------
+    // This is a slighly wasteful way of getting the jacobian, but since the
+    // system is linear, it is less prone to errors.
+    //--------------------------------------------------------------------------
     // set required component to unity
     dum_state_vector[col]=1.0;
     
     def_ODE_full(neq, z, &dum_state_vector[0], f);
+
+    // reset to be ready for next evaluation
+    dum_state_vector[col]=0.0;
+
+    return;
+}
+
+//============================================================================//
+// analytic jacobian setup
+//============================================================================//
+void aniso_system_deltae::def_ODE_jac(int neq, double z, double* state, double *f, int col)
+{
+    bg_quantities &bg = background;
+
+    //============================================================================//
+    // find which p value we are using
+    //============================================================================//
+    int pi;
+    for(pi=0; pi<=n_p+shift-1; pi++)
+        if(index_phi[pi]<=col && col<index_phi[pi+1]) break;
+ 
+    int p=pi-shift, i=col-index_phi[pi];
     
+    //============================================================================//
+    // M-term the same for all setups. Should simply add M . X_p to the system
+    //============================================================================//
+    def_eval_A_jac(pi, z, state, f, col);
+    def_eval_B_jac(pi, pi, z, state, f, col);
+
+    //============================================================================//
+    // decorrelation and sourcing terms
+    //============================================================================//
+    if(bg.alpha>0)
+    {
+        if(1<=p && p<=n_p)
+            f[index_phi[pi+0]+i]+=-bg.alpha*p;
+        
+        if(pars.stat_model=="log-normal" && 0<=p && p<=n_p-1)
+            f[index_phi[pi+1]+i]+=-bg.alpha * (p+1) * pow(bg.sigmae, 2)/2.0;
+        
+        if(0<=p && p<=n_p-2)
+            f[index_phi[pi+2]+i]+= bg.alpha*(p+2)*(p+1)*pow(bg.sigmae, 2);
+//            f[index_phi[pi+2]+i]+= bg.alpha*(p+2)*(p+1);
+    }
+
+    //============================================================================//
+    // B.X_p+1 term
+    //============================================================================//
+    if(shift==0 && pars.moment_model=="X" && pars.stat_model=="Gaussian")
+        if(1<=p && p<=n_p) def_eval_B_jac(pi, p+shift-1, z, state, f, col);
+
+    //============================================================================//
+    // lambda_{p+1} B.Xbar and B.X_{p+1} term
+    //============================================================================//
+    if(shift==1 && pars.moment_model=="deltaX" && pars.stat_model=="Gaussian")
+    {
+        if(1<=p && p<=n_p) def_eval_B_jac(pi, p+shift-1, z, state, f, col);
+//        if(1<=p && p<=n_p) def_eval_B_jac(pi, p+shift-1, z, state, f, col, bg.sigmae);
+
+        // only odd p values contribute
+        for(int ps=1; pi==0 && bg.alpha>0 && ps<=n_p; ps+=2)
+            def_eval_B_jac(0, ps+shift, z, state, f, col, Lambda[ps+1]);
+//            def_eval_B_jac(0, ps+shift, z, state, f, col, Lambda[ps+1]/pow(bg.sigmae, ps));
+    }
+
+    //============================================================================//
+    // Lambda_p B.Xbar and B.X_{p+m} for m>=1
+    //============================================================================//
+    if(shift==1 && pars.moment_model=="deltaX" && pars.stat_model=="log-normal")
+    {
+        for(int m=1; m<=n_p; m++)
+            for(int p=0; p<=n_p-m; p++)
+                if(pi==p+m+shift)
+                    def_eval_B_jac(p+m+shift, p+shift, z, state, f, col, 1.0/factorial(m));
+        
+        // only odd p values contribute
+        for(int ps=1; pi==0 && bg.alpha>0 && ps<=n_p; ps+=2)
+            def_eval_B_jac(0, ps+shift, z, state, f, col, Lambda[ps]);
+    }
+
     return;
 }
 
@@ -411,7 +622,19 @@ void aniso_system_deltae::def_ODE(int neq, double z, double* state, double *f, i
         def_ODE_full(neq, z, state, f);
     else
         def_ODE_jac(neq, z, state, f, col);
-
+/*    {   // for testing purposes very useful
+        vector<double> fdum(neq, 0.0);
+        def_ODE_jac_simp(neq, z, state, &fdum[0], col);
+        def_ODE_jac(neq, z, state, f, col);
+        
+        for(int i=0; i<neq; i++)
+            if(fdum[i]!=0 && fabs(f[i]/fdum[i]-1.0)>1.0e-10)
+            {
+                cout << col << " " << i << " " << fdum[i] << " " << fdum[i]-f[i] << endl;
+                wait_f_r();
+            }
+    }
+*/
     for (int i{0}; i<number_eqs; ++i)
         f[i] *= background.deta_dz;
 }

@@ -86,6 +86,7 @@ struct FH_info
     
     double zeta_r, Deta_r;  // parameter values are recombination
     double tau_r, sigma_r;
+    double Deta_r_rs;
 
     int p_max_moments;
     string moment_model;    // "X" using kappa variables

@@ -189,16 +189,16 @@ void update_deltae_terms(double z, Cosmos &cosm,
         return;
     }
     
-    double (*f_sel)  (double, double)=(pars.stat_model=="Gaussian" ? f_G_deltae : f_LN_deltae);
+    double (*f_sel)  (double, double)=(pars.stat_model=="Gaussian" ? f_G_deltae      : f_LN_deltae     );
     double (*f_sel_N)(double, double)=(pars.stat_model=="Gaussian" ? f_G_deltae_norm : f_LN_deltae_norm);
     
     double Gamma=bg.dtau_deta;
-    double tau_n=cosm.dtau_deta(1100.0)*cosm.r_s(1100.0);
-    double tau_s=Gamma*cosm.r_s(z);
+    double tau_s=Gamma*bg.r_s;
     
     // main parameters
     if(pars.delta_e_model=="tau_c-sigma_e")
     {
+        double tau_n=cosm.dtau_deta(1100.0)*cosm.r_s(1100.0);
         bg.tauc  =pars.tau_r * tau_s/tau_n; // * pow((1.0+z)/1100.0, -0.5) ;
         bg.sigmae=pars.sigma_r; // *pow((1.0+z)/1100.0, -1.5);
         bg.zetae =bg.tauc*bg.sigmae*bg.sigmae;
@@ -208,18 +208,28 @@ void update_deltae_terms(double z, Cosmos &cosm,
         bg.zetae =pars.zeta_r;
         bg.tauc  =Gamma*pars.Deta_r*1.0e-3*const_Mpc;
         bg.sigmae=min(5.0, sqrt(bg.zetae/bg.tauc));
+        bg.zetae =bg.tauc*bg.sigmae*bg.sigmae;
     }
     else if(pars.delta_e_model=="zeta_e-tau_c")
     {
+        double tau_n=cosm.dtau_deta(1100.0)*cosm.r_s(1100.0);
         bg.zetae =pars.zeta_r;
         bg.tauc  =pars.tau_r * tau_s/tau_n;
         bg.sigmae=min(5.0, sqrt(bg.zetae/bg.tauc));
+        bg.zetae =bg.tauc*bg.sigmae*bg.sigmae;
     }
     else if(pars.delta_e_model=="zeta_e-sigma_e")
     {
         bg.zetae =pars.zeta_r;
         bg.sigmae=pars.sigma_r;
         bg.tauc  =bg.zetae/f_sel_N(1.0, bg.sigmae);
+    }
+    else if(pars.delta_e_model=="zeta_e-Deta_c_rs")
+    {
+        bg.zetae =pars.zeta_r;
+        bg.tauc  =tau_s*pars.Deta_r_rs;
+        bg.sigmae=min(5.0, sqrt(bg.zetae/bg.tauc));
+        bg.zetae =bg.tauc*bg.sigmae*bg.sigmae;
     }
     else throw_error("update_deltae_terms", "unknown mode", 2);
 
@@ -228,9 +238,10 @@ void update_deltae_terms(double z, Cosmos &cosm,
     //============================================================================//
     // settings for approximate treatment
     //============================================================================//
-    bg.f1=f_sel((1.0+1.0/bg.R)*bg.tauc, bg.sigmae);
-    bg.f2=f_sel( 9.0/10.0     *bg.tauc, bg.sigmae);
-    bg.f3=f_sel(               bg.tauc, bg.sigmae);
+    double fsup = 1.0; // exp(bg.tauc); // (1.0+bg.tauc);
+    bg.f1=f_sel((1.0+1.0/bg.R)*bg.tauc, bg.sigmae) / fsup;
+    bg.f2=f_sel( 9.0/10.0     *bg.tauc, bg.sigmae) / fsup;
+    bg.f3=f_sel(               bg.tauc, bg.sigmae) / fsup;
     
     if(pars.include_pol)
     {
@@ -241,12 +252,47 @@ void update_deltae_terms(double z, Cosmos &cosm,
     //============================================================================//
     // plot some info
     //============================================================================//
-    //cout << " z = " << z << " tau_c = " << bg.tauc << " sigma_e = " << bg.sigmae << " zeta_e = " << bg.zetae;
-    //cout << " r_s / Deta_c  = " << bg.alpha*cosm.r_s(z) << endl;
+    cout << " variables = " << pars.delta_e_model << " stat = " << pars.stat_model << endl;
+    cout << " z = " << z << " tau_c = " << bg.tauc << " sigma_e = " << bg.sigmae << " zeta_e = " << bg.zetae;
+    cout << " r_s / Deta_c = " << bg.alpha*bg.r_s << " Deta_r_rs = " << pars.Deta_r_rs
+         << " alpha / Gamma = " << bg.alpha / Gamma << endl;
     //cout << z << " f1 = " << bg.f1 << " f2 = " << bg.f2 << " f3 = " << bg.f3 << " " << f_sel_N(bg.tauc, bg.sigmae) << endl;
     //if(z<1500) wait_f_r();
     
     return;
+}
+
+//============================================================================//
+vector<double> compute_Lambda(double sigmae, aniso_system_deltae_pars &pars)
+{
+    vector<double> LAM(pars.pmax+3, 0.0);
+    double s2=sigmae*sigmae;
+    
+    if(pars.stat_model=="Gaussian")
+    {
+        // lambda_p=0 for odd p and lambda_p=(p-1)!! sigma^2p otherwise
+        LAM[0]=1.0;
+        for(int p=2; p<(int)LAM.size(); p+=2) LAM[p]=s2*LAM[p-2];
+    }
+    else if(pars.stat_model=="log-normal")
+    {
+        LAM[0]=0.0; LAM[1]=s2;
+
+        vector<double> rho(LAM.size(), 0.0);
+        rho[0]=1.0; rho[1]=-s2/2.0;
+
+        for(int p=2; p<(int)LAM.size(); p++)
+        {
+            rho[p]=-s2/2.0*rho[p-1]+(p-1)*s2*rho[p-2];
+            LAM[p]= s2/2.0*LAM[p-1]+(p-1)*s2*LAM[p-2]+s2*rho[p-1];
+        }
+    }
+    else throw_error("compute_Lambda", "unknown choice", 5);
+    
+    //for(int p=0; p<(int)LAM.size(); p++) cout << p << " " << LAM[p] << endl;
+    //wait_f_r();
+    
+    return LAM;
 }
 
 //============================================================================//
@@ -529,6 +575,7 @@ void aniso_system::background_update(double z)
     background.kappa = FOURPI*const_G*pow(background.a/const_cl, 2.0);
     background.R = cosm->R_bg(z);
     background.dtau_deta = cosm->dtau_deta(z);
+    background.r_s = splines->r_s(z);
 
     // new Thomson scattering terms
     update_deltae_terms(z, *cosm, background, pars);
@@ -830,6 +877,13 @@ vector<double> aniso_system::get_redshift_info()
 
     return dum;
 }
+
+//============================================================================//
+//
+// system treating electron density fluctuations
+//
+//============================================================================//
+#include "ODE_defs_aniso_deltae.cpp"
 
 //============================================================================//
 //
@@ -1805,11 +1859,6 @@ vector<double> yn_aniso_system::get_redshift_info()
 
     return dum;
 }
-
-//============================================================================//
-// system treating electron density fluctuations
-//============================================================================//
-#include "ODE_defs_aniso_deltae.cpp"
 
 //============================================================================//
 //============================================================================//

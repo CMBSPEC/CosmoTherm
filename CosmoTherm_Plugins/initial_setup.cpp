@@ -463,6 +463,9 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "FH: Deta_r", dval, found, show_params);
     if(found) inp.FH.Deta_r=dval;
 
+    parser_read(pfc, "FH: Deta_r_rs", dval, found, show_params);
+    if(found) inp.FH.Deta_r_rs=dval;
+    
     parser_read(pfc, "FH: tau_r", dval, found, show_params);
     if(found) inp.FH.tau_r=dval;
 

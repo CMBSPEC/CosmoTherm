@@ -146,6 +146,7 @@ public:
     inline double tcos(const double& z){ return exp(splines["tcos"](log(z))); }
     inline double tau(const double& z){ return exp(splines["tau"](log(z))); }
     inline double dtau_deta(const double& z){ return exp(splines["dtau_deta"](log(z))); }
+    inline double r_s(const double& z){ return exp(splines["r_s"](log(z))); }
 
 private:
     constexpr static double lz_max = log(1.0e+12);
@@ -246,7 +247,7 @@ struct bg_quantities
     double Hz, a, tcos;
     double Hc, kappa;
     double R, dtau_deta, sig_s2;
-    double eta, deta_dz, theta_cmb, dysc_deta;
+    double eta, deta_dz, theta_cmb, dysc_deta, r_s;
     
     // new Thomson scattering terms
     double tauc, sigmae, alpha, zetae, f1, f2, f3, fP2;
@@ -354,7 +355,7 @@ protected:
     ODE_solver::ODE_solver_accuracies tolerance{};
     int number_eqs, nOAE{ 0 };
     int num_jac{ 1 };
-    double tol_abs{ 1.0e-30 };
+    double tol_abs{ 1.0e-12 };
     double tol_rel{ 1.0e-4 };
     vector<double> dum_state_vector;
 
@@ -463,15 +464,17 @@ struct aniso_system_pars
     double zcrit;           // no fluctuations before this redshift
     double zeta_r, Deta_r;  // parameter values are recombination
     double tau_r, sigma_r;
+    double Deta_r_rs;       // for fixing Deta_r / r_s
 
     aniso_system_pars()
     {
         ell_max_nu=ell_max_T=5; include_pol=1;
         delta_e_model="none";
         stat_model="Gaussian";
-        zcrit=1.0e+5;
+        zcrit=8.0e+3;
         zeta_r=Deta_r=0.0;
         tau_r=sigma_r=0.0;
+        Deta_r_rs=1.0;
     }
 };
 
@@ -512,6 +515,79 @@ public:
     ~aniso_system() {}
 
     void set_adiabatic(double);
+
+    vector<string> get_redshift_info_header();
+    vector<double> get_redshift_info();
+    
+    void def_ODE(int, double, double*, double*, int);
+};
+
+//============================================================================//
+// standard anisotropy definition with electron fluctuations
+//============================================================================//
+struct aniso_system_deltae_pars : aniso_system_pars
+{
+    int pmax;
+    string moment_model;   // "X"
+                           // "deltaX"
+
+    aniso_system_deltae_pars()
+    {
+        pmax=2;
+        moment_model="X";
+        aniso_system_pars();
+    }
+};
+
+//============================================================================//
+class aniso_system_deltae: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    double k_Mpc, kv;
+    bg_quantities background;
+    aniso_system_deltae_pars pars;
+
+    int shift, neq_single;
+    int n_neutrino, n_theta, n_p;
+    
+    vector<int> index_phi;
+    vector<int> index_delta_dm, index_v_dm;
+    vector<int> index_delta_b, index_v_b;
+    vector<int> index_theta, index_theta_P, index_neutrino;
+
+    vector<double> Lambda;
+    
+    spline_cache* splines;
+
+    int set_indices();
+
+    double get_j_00_source(PS_request);
+    double get_j_10_source(PS_request);
+    double get_j_20_source(PS_request);
+    double get_j_22_source(PS_request);
+
+    void background_update(double);
+    void algebraic_update(int, double, double*, int);
+
+    void add_Psi_terms(int, double Psi, double *f);
+    void add_Phidot_terms(int, double Phidot, double *f);
+    
+    void def_eval_A(int p, double z, double* state, double *f);
+    void def_eval_A_jac(int p, double z, double* state, double *f, int col);
+    void def_eval_B(int pi, int po, double z, double* state, double *f, double fac=1.0);
+    void def_eval_B_jac(int pi, int po, double z, double* state, double *f, int col, double fac=1.0);
+
+    void def_ODE_full(int, double, double*, double*);
+    void def_ODE_jac_simp(int, double, double*, double*, int);
+    void def_ODE_jac(int, double, double*, double*, int);
+
+public:
+    
+    aniso_system_deltae(Cosmos *cosm, double k_in, aniso_system_deltae_pars pars);
+    ~aniso_system_deltae() {}
+
+    void set_initial_conditions(double, string sel="adiabatic");
 
     vector<string> get_redshift_info_header();
     vector<double> get_redshift_info();
@@ -624,74 +700,6 @@ public:
 
     void set_adiabatic(double z);
     void set_heating(Heating_function* heat_in) { delete heater; heater = heat_in; }
-
-    vector<string> get_redshift_info_header();
-    vector<double> get_redshift_info();
-    
-    void def_ODE(int, double, double*, double*, int);
-};
-
-//============================================================================//
-// standard anisotropy definition with electron fluctuations
-//============================================================================//
-struct aniso_system_deltae_pars : aniso_system_pars
-{
-    int pmax;
-    string moment_model;   // "X"
-                           // "deltaX"
-
-    aniso_system_deltae_pars()
-    {
-        pmax=2;
-        moment_model="X";
-        aniso_system_pars();
-    }
-};
-
-//============================================================================//
-class aniso_system_deltae: public FH_ODE_def
-{
-private:
-    Cosmos* cosm;
-    double k_Mpc, kv;
-    bg_quantities background;
-    aniso_system_deltae_pars pars;
-
-    int shift, neq_single;
-    int n_neutrino, n_theta, n_p;
-    
-    vector<int> index_phi;
-    vector<int> index_delta_dm, index_v_dm;
-    vector<int> index_delta_b, index_v_b;
-    vector<int> index_theta, index_theta_P, index_neutrino;
-
-    spline_cache* splines;
-
-    int set_indices();
-
-    double get_j_00_source(PS_request);
-    double get_j_10_source(PS_request);
-    double get_j_20_source(PS_request);
-    double get_j_22_source(PS_request);
-
-    void background_update(double);
-    void algebraic_update(int, double, double*, int);
-
-    void add_Psi_terms(int, double Psi, double *f);
-    void add_Phidot_terms(int, double Phidot, double *f);
-    
-    void def_eval_A(int p, double z, double* state, double *f);
-    void def_eval_B(int pi, int po, double z, double* state, double *f, double fac=1.0);
-
-    void def_ODE_full(int, double, double*, double*);
-    void def_ODE_jac(int, double, double*, double*, int);
-    
-public:
-    
-    aniso_system_deltae(Cosmos *cosm, double k_in, aniso_system_deltae_pars pars);
-    ~aniso_system_deltae() {}
-
-    void set_initial_conditions(double, string sel="adiabatic");
 
     vector<string> get_redshift_info_header();
     vector<double> get_redshift_info();
