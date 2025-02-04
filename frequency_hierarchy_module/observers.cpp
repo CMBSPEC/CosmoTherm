@@ -794,44 +794,16 @@ void FH_final_spectrum_observer::write_files()
 //============================================================================//
 // FH_LOS_mediator class
 //============================================================================//
-// TODO: remove visibility function from setup and add it to source generator
-// TODO: this also avoids needing cosm at all
-//============================================================================//
-FH_LOS_mediator::FH_LOS_mediator(Cosmos* cosm_in, double kmpc, FH_solver* fs):
-cosm{cosm_in}, subject{fs}, connected{true}, k_Mpc{kmpc}
+FH_LOS_mediator::FH_LOS_mediator(FH_solver* fs):
+subject{fs}, connected{true}
 {
     subject->add_observer(this);
-
-    splines = &(spline_cache::get_instance());
-    if (!splines->check_initialised())
-        splines->initialise(*cosm);
-
-    //vector<double> z_vec(400);
-    //init_xarr(FH_bessel::zmax, FH_bessel::zmin, &z_vec[0], z_vec.size(), 1, 0);
-    //vector<double> eta_vec, tau_C, dtau_C_deta;
-    //for (const double& z : z_vec)
-    //{
-    //    eta_vec.push_back(cosm->eta(z)/const_Mpc);
-    //    tau_C.push_back(cosm->tau_C(z));
-    //    dtau_C_deta.push_back(-cosm->dtau_deta(z)*const_Mpc);
-    //}
-//
-    //eta_interp.update(reverse(z_vec), reverse(eta_vec));
-    //tau_interp.update(eta_vec, tau_C);
-    //dtau_deta_interp.update(eta_vec, dtau_C_deta);
 }
 
 FH_LOS_mediator::~FH_LOS_mediator()
 {
     if (connected)
         subject->remove_observer(this);
-}
-
-double FH_LOS_mediator::g_visi(const double& eta)
-{
-    double z = splines->eta_to_z(eta);
-    return splines->dtau_deta(z)*exp(-splines->tau(z));
-    //return -dtau_deta_interp.evaluate(eta)*exp(-tau_interp.evaluate(eta));
 }
 
 void FH_LOS_mediator::establish_request()
@@ -866,7 +838,8 @@ void FH_LOS_mediator::update(size_t, const FH_events& event)
         double z = subject->get_state()[0];
         if (FH_bessel::zmax > z && z > FH_bessel::zmin)
         {
-            eta_store.push_back(splines->eta(z));
+            eta_store.push_back(subject->get_eta(z));
+
             for (size_t i=0; i<variable_request.size(); ++i)
             {
                 j00_store[i].push_back(subject->get_j_00_source(variable_request[i]));
@@ -912,7 +885,7 @@ double FH_LOS_mediator::get_j00_source(const double& eta)
     if (eta < get_eta_min() || eta > get_eta_max())
         return 0.0;
 
-    return g_visi(eta)*j00_interp.evaluate(eta);
+    return j00_interp.evaluate(eta);
 }
 
 double FH_LOS_mediator::get_j10_source(const double& eta)
@@ -920,7 +893,7 @@ double FH_LOS_mediator::get_j10_source(const double& eta)
     if (eta < get_eta_min() || eta > get_eta_max())
         return 0.0;
 
-    return g_visi(eta)*j10_interp.evaluate(eta);
+    return j10_interp.evaluate(eta);
 }
 
 double FH_LOS_mediator::get_j20_source(const double& eta)
@@ -928,7 +901,7 @@ double FH_LOS_mediator::get_j20_source(const double& eta)
     if (eta < get_eta_min() || eta > get_eta_max())
         return 0.0;
 
-    return g_visi(eta)*j20_interp.evaluate(eta);
+    return j20_interp.evaluate(eta);
 }
 
 double FH_LOS_mediator::get_j22_source(const double& eta)
@@ -936,7 +909,7 @@ double FH_LOS_mediator::get_j22_source(const double& eta)
     if (eta < get_eta_min() || eta > get_eta_max())
         return 0.0;
 
-    return g_visi(eta)*j22_interp.evaluate(eta);
+    return j22_interp.evaluate(eta);
 }
 
 //============================================================================//

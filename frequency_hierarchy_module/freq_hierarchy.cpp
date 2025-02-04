@@ -785,7 +785,7 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
         //                                                     params->FH.M_treatment});
     }
 
-    //observers.push_back(new FH_LOS_mediator(cosm, params->FH.ksing, solver));
+    //observers.push_back(new FH_LOS_mediator(solver));
 
     solver->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
 
@@ -1012,7 +1012,7 @@ void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
     for (size_t i=0; i<kvals.size(); i++)
     {
         solvers.push_back( new FH_solver{create_ode_def(params, cosm, kvals[i])} );
-        LOS_mediator_objects.push_back( new FH_LOS_mediator(cosm, kvals[i], solvers[i]) );
+        LOS_mediator_objects.push_back( new FH_LOS_mediator(solvers[i]) );
     }
     
     cout << "Done!" << endl << endl;
@@ -1291,7 +1291,7 @@ void FH_power_spectrum_macro_II(Parameters_from_initfile* params, Cosmos* cosm)
     for (size_t i=0; i<lkvec.size(); i++)
     {
         solvers.push_back( new FH_solver{create_ode_def(params, cosm, exp(lkvec[i]))} );
-        LOS_mediator_objects.push_back( new FH_LOS_mediator(cosm, exp(lkvec[i]), solvers[i]) );
+        LOS_mediator_objects.push_back( new FH_LOS_mediator(solvers[i]) );
     }
     
     cout << "Done!" << endl << endl;
@@ -1585,7 +1585,7 @@ void FH_power_spectrum_macro_TK(Parameters_from_initfile* params, Cosmos* cosm)
     for (size_t i=0; i<lkvec.size(); i++)
     {
         solvers.push_back( new FH_solver{create_ode_def(params, cosm, exp(lkvec[i]))} );
-        LOS_mediator_objects.push_back( new FH_LOS_mediator(cosm, exp(lkvec[i]), solvers[i]) );
+        LOS_mediator_objects.push_back( new FH_LOS_mediator(solvers[i]) );
     }
     cout << "Done!" << endl << endl;
     //========================================================================//

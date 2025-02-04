@@ -147,6 +147,7 @@ public:
     inline double tau(const double& z){ return exp(splines["tau"](log(z))); }
     inline double dtau_deta(const double& z){ return exp(splines["dtau_deta"](log(z))); }
     inline double r_s(const double& z){ return exp(splines["r_s"](log(z))); }
+    inline double g_visi(const double& z){ return dtau_deta(z)*exp(-tau(z)); }
 
 private:
     constexpr static double lz_max = log(1.0e+12);
@@ -244,6 +245,7 @@ struct bg_quantities
     
     // new Thomson scattering terms
     double tauc, sigmae, alpha, zetae, f1, f2, f3, fP2;
+    double g_visi;
 
     double rho_dm, rho_b;
     double rho_g, rho_Nu;
@@ -389,8 +391,9 @@ public:
     
     vector<string> get_state_header();
     vector<double> get_state() const;
-    virtual vector<string> get_redshift_info_header() { return {}; };
-    virtual vector<double> get_redshift_info() { return {}; };
+    virtual vector<string> get_redshift_info_header() { return {}; }
+    virtual vector<double> get_redshift_info() { return {}; }
+    virtual double get_eta(double z){ throw_error("get_eta", "forgot setting function!", 10); return 0.0; }
 
     virtual void def_ODE(int, double, double*, double*, int) = 0;
 };
@@ -427,7 +430,7 @@ private:
 
     int set_indices();
 
-    void algebraic_update(double, double*);
+    void background_update(double);
 
 public:
     yn_system(Cosmos*, yn_system_pars pars);
@@ -512,7 +515,9 @@ public:
 
     vector<string> get_redshift_info_header();
     vector<double> get_redshift_info();
-    
+    double get_eta(double z){ return splines->eta(z); };
+    double get_k_Mpc(){ return k_Mpc; }
+
     void def_ODE(int, double, double*, double*, int);
 };
 
@@ -585,7 +590,9 @@ public:
 
     vector<string> get_redshift_info_header();
     vector<double> get_redshift_info();
-    
+    double get_eta(double z){ return splines->eta(z); };
+    double get_k_Mpc(){ return k_Mpc; }
+
     void def_ODE(int, double, double*, double*, int);
 };
 
@@ -697,7 +704,9 @@ public:
 
     vector<string> get_redshift_info_header();
     vector<double> get_redshift_info();
-    
+    double get_eta(double z){ return splines->eta(z); };
+    double get_k_Mpc(){ return k_Mpc; }
+
     void def_ODE(int, double, double*, double*, int);
 };
 
@@ -768,6 +777,7 @@ public:
     double get_j_10_source(PS_request req) { return ode_def->get_j_10_source(req); };
     double get_j_20_source(PS_request req) { return ode_def->get_j_20_source(req); };
     double get_j_22_source(PS_request req) { return ode_def->get_j_22_source(req); };
+    double get_eta(double z){ return ode_def->get_eta(z); };
 
     // Run solver //
     void solve_system(const double&, const double&, const int&);
@@ -971,7 +981,6 @@ public:
 class FH_LOS_mediator: public FH_Observer
 {
 private:
-    Cosmos* cosm;
     FH_solver* subject;
     bool connected;
 
@@ -984,20 +993,13 @@ private:
     gsl_loglin_interp_1d j20_interp{};
     gsl_loglin_interp_1d j22_interp{};
 
-    // stored for information only
-    double k_Mpc;
-
     unordered_map<string, int> index_map{};
     int yn_max{-1};
-
-    spline_cache* splines;
-
-    double g_visi(const double&);
 
     void establish_request();
 
 public:
-    FH_LOS_mediator(Cosmos*, double, FH_solver*);
+    FH_LOS_mediator(FH_solver*);
     ~FH_LOS_mediator();
 
     unordered_map<int, double> results;
@@ -1008,7 +1010,6 @@ public:
 
     double get_eta_min(){ return eta_store[0]; }
     double get_eta_max(){ return eta_store.back(); }
-    double get_k_Mpc(){ return k_Mpc; }
 
     double get_j00_source(const double&);
     double get_j10_source(const double&);

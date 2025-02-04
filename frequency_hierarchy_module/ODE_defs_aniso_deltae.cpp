@@ -138,6 +138,7 @@ void aniso_system_deltae::background_update(double z)
     background.R = cosm->R_bg(z);
     background.dtau_deta = cosm->dtau_deta(z);
     background.r_s = splines->r_s(z);
+    background.g_visi = splines->g_visi(z);
 
     // new Thomson scattering terms
     update_deltae_terms(z, *cosm, background, pars);
@@ -664,7 +665,7 @@ double aniso_system_deltae::get_j_00_source(PS_request req)
     double psi_prime = -8.0*bg.kappa/kv/kv*(-2.0*bg.del_rho_r2*bg.Hc
                                                    +del_rho_r2_prime) - phi_prime;
 
-    return _state.y[index_theta[0]] + bg.psi + (psi_prime - phi_prime)/bg.dtau_deta;
+    return bg.g_visi*(_state.y[index_theta[0]] + bg.psi + (psi_prime - phi_prime)/bg.dtau_deta);
 }
 
 double aniso_system_deltae::get_j_10_source(PS_request req)
@@ -675,7 +676,7 @@ double aniso_system_deltae::get_j_10_source(PS_request req)
     if (req == E)
         return 0.0;
 
-    return _state.y[index_v_b[0]];
+    return background.g_visi*_state.y[index_v_b[0]];
 }
 
 double aniso_system_deltae::get_j_20_source(PS_request req)
@@ -687,7 +688,7 @@ double aniso_system_deltae::get_j_20_source(PS_request req)
         return 0.0;
 
     // This is correct: 1/10*(T2+G0+G2) is the term that gives --> 1/2*(T2+G0+G2)
-    return (_state.y[index_theta[0]+2]+_state.y[index_theta_P[0]]+_state.y[index_theta_P[0]+2])/2.0;
+    return background.g_visi*(_state.y[index_theta[0]+2]+_state.y[index_theta_P[0]]+_state.y[index_theta_P[0]+2])/2.0;
 }
 
 double aniso_system_deltae::get_j_22_source(PS_request req)
@@ -696,9 +697,9 @@ double aniso_system_deltae::get_j_22_source(PS_request req)
         throw_error("aniso_system::get_j_22_source", "Did not recognise variable request");
 
     if (req == E) // TODO: is coefficient correct?
-        return pow(6.0, 0.5)/2.0*(_state.y[index_theta[0]+2]
-                                 +_state.y[index_theta_P[0]]
-                                 +_state.y[index_theta_P[0]+2]);
+        return background.g_visi*pow(6.0, 0.5)*( _state.y[index_theta  [0]+2]
+                                                +_state.y[index_theta_P[0]+0]
+                                                +_state.y[index_theta_P[0]+2])/2.0;
 
     return 0.0;
 }

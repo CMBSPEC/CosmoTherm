@@ -95,7 +95,7 @@ int yn_system::set_indices()
 }
 
 //============================================================================//
-void yn_system::algebraic_update(double z, double* state)
+void yn_system::background_update(double z)
 {
     if(background.zv == z) return;
 
@@ -118,7 +118,7 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
 {
     bg_quantities &bg=background;
 
-    algebraic_update(z, state);
+    background_update(z);
 
     for (int i{0}; i<number_eqs; ++i) f[i] = 0.0;
 
@@ -575,6 +575,7 @@ void aniso_system::background_update(double z)
     background.R = cosm->R_bg(z);
     background.dtau_deta = cosm->dtau_deta(z);
     background.r_s = splines->r_s(z);
+    background.g_visi = splines->g_visi(z);
 
     // new Thomson scattering terms
     update_deltae_terms(z, *cosm, background, pars);
@@ -795,7 +796,7 @@ double aniso_system::get_j_00_source(PS_request req)
     double psi_prime = -8.0*bg.kappa/kv/kv*(-2.0*bg.del_rho_r2*bg.Hc
                                                    +del_rho_r2_prime) - phi_prime;
 
-    return _state.y[index_theta] + bg.psi + (psi_prime - phi_prime)/bg.dtau_deta;
+    return bg.g_visi*(_state.y[index_theta] + bg.psi + (psi_prime - phi_prime)/bg.dtau_deta);
 }
 
 double aniso_system::get_j_10_source(PS_request req)
@@ -806,7 +807,7 @@ double aniso_system::get_j_10_source(PS_request req)
     if (req == E)
         return 0.0;
 
-    return _state.y[index_v_b];
+    return background.g_visi*_state.y[index_v_b];
 }
 
 double aniso_system::get_j_20_source(PS_request req)
@@ -819,7 +820,7 @@ double aniso_system::get_j_20_source(PS_request req)
 
     // This is correct: 1/10*(T2+G0+G2) is the term that gives --> 1/2*(T2+G0+G2)
     // Also suggests 1/10*(T2-sqrt(6)E2) <==> 1/2*(T2+G0+G2) comparing to Hu and White
-    return (_state.y[index_theta+2]+_state.y[index_theta_P]+_state.y[index_theta_P+2])/2.0;
+    return background.g_visi*(_state.y[index_theta+2]+_state.y[index_theta_P]+_state.y[index_theta_P+2])/2.0;
 }
 
 double aniso_system::get_j_22_source(PS_request req)
@@ -828,9 +829,9 @@ double aniso_system::get_j_22_source(PS_request req)
         throw_error("aniso_system::get_j_22_source", "Did not recognise variable request");
 
     if (req == E) // TODO: is coefficient correct?
-        return pow(6.0, 0.5)/2.0*(_state.y[index_theta+2]
-                                 +_state.y[index_theta_P]
-                                 +_state.y[index_theta_P+2]);
+        return background.g_visi*pow(6.0, 0.5)*( _state.y[index_theta  +2]
+                                                +_state.y[index_theta_P+0]
+                                                +_state.y[index_theta_P+2])/2.0;
 
     return 0.0;
 }
@@ -1106,6 +1107,7 @@ void yn_aniso_system::background_update(double z)
     background.R = cosm->R_bg(z);
     background.sig_s2 = pow(cosm->c_sb(z), 2.0);
     background.eta = splines->eta(z)*const_Mpc;
+    background.g_visi = splines->g_visi(z);
 
     background.deta_dz = cosm->deta_dz(z);
 
@@ -1339,6 +1341,14 @@ void yn_aniso_system::j_source_update()
     j00_source_vec = r_converter.convert(j00_source_vec);
     j10_source_vec = r_converter.convert(j10_source_vec);
     j20_source_vec = r_converter.convert(j20_source_vec);
+    
+    // multiply by visiblity
+    for (int n{0}; n<pars.n_max+3; ++n)
+    {
+        j00_source_vec[n]*=bg.g_visi;
+        j10_source_vec[n]*=bg.g_visi;
+        j20_source_vec[n]*=bg.g_visi;
+    }
 }
 
 //============================================================================//
@@ -1829,10 +1839,10 @@ double yn_aniso_system::get_j_20_source(PS_request req)
 
 double yn_aniso_system::get_j_22_source(PS_request req)
 {
-    if (req == E)
-        return pow(6.0, 0.5)/2.0*(_state.y[index_theta+2]
-                                + _state.y[index_theta_P]
-                                + _state.y[index_theta_P+2]);
+    if (req == E) // TODO: is coefficient correct?
+        return background.g_visi*pow(6.0, 0.5)*( _state.y[index_theta  +2]
+                                                +_state.y[index_theta_P+0]
+                                                +_state.y[index_theta_P+2])/2.0;
 
     return 0.0;
 }
