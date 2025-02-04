@@ -74,7 +74,8 @@ FH_info::FH_info()
     ell_max_neutrino = ell_max_theta = ell_max_FH = 5;
     p_max_moments=0;
 
-    ksing = kmin = kmax = 0.0;
+    ksing = 0.0;
+    kmin=1.0e-4; kmax=1.0e+0;
     zs = ze = 0.0;
     kpts = zpts = 0;
 

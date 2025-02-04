@@ -352,18 +352,18 @@ void FH_screen_update::update(size_t, const FH_events& event)
     {
         cout << " Solver started!" << endl;
         for (string str : subject->get_state_header())
-            cout << left << setw(14) << setprecision(5) << str;
+            cout << left << setw(13) << setprecision(5) << str;
         cout << endl;
 
         for (auto& val : subject->get_state())
-            cout << left << setw(14) << setprecision(5) << val;
+            cout << left << setw(13) << setprecision(5) << val;
         cout << endl;
     }
 
     else if (event == solver_step)
     {
         for (auto& val : subject->get_state())
-            cout << left << setw(14) << setprecision(5) << val;
+            cout << left << setw(13) << setprecision(5) << val;
         cout << endl;
     }
 
@@ -792,10 +792,13 @@ void FH_final_spectrum_observer::write_files()
 }
 
 //============================================================================//
-// FH_LOS_observer class
+// FH_LOS_mediator class
+//============================================================================//
+// TODO: remove visibility function from setup and add it to source generator
+// TODO: this also avoids needing cosm at all
 //============================================================================//
 FH_LOS_mediator::FH_LOS_mediator(Cosmos* cosm_in, double kmpc, FH_solver* fs):
-cosm{cosm_in}, subject{fs}, connected{true}, k_Mpc{kmpc}, kv{kmpc/const_Mpc}
+cosm{cosm_in}, subject{fs}, connected{true}, k_Mpc{kmpc}
 {
     subject->add_observer(this);
 
@@ -834,6 +837,7 @@ double FH_LOS_mediator::g_visi(const double& eta)
 void FH_LOS_mediator::establish_request()
 {
     unordered_map<string, int> ind_map = subject->get_index_map();
+    
     if (is_in("theta_0"s, ind_map)) variable_request.push_back(T);
     if (is_in("mu_0"s, ind_map)) variable_request.push_back(mu);
     if (is_in("y_0_0"s, ind_map)) variable_request.push_back(y);
@@ -934,3 +938,6 @@ double FH_LOS_mediator::get_j22_source(const double& eta)
 
     return g_visi(eta)*j22_interp.evaluate(eta);
 }
+
+//============================================================================//
+//============================================================================//

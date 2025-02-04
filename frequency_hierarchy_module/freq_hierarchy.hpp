@@ -50,7 +50,7 @@ class FH_full_state_observer;
 class FH_custom_state_observer;
 class FH_final_state_observer;
 class FH_final_spectrum_observer;
-class FH_LOS_observer;
+class FH_LOS_mediator;
 
 //============================================================================//
 // Map utilities
@@ -102,9 +102,9 @@ namespace FH_bessel
     constexpr double zmax = 1500;
     constexpr double zmin = 1.0e-3;
 
-    vector<int> ell_generator();
+    vector<int> ell_generator(int Dl_high=20);
 
-    double j_ell(int, double);
+    double j_ell   (int, double);
     double j_ell_10(int, double);
     double j_ell_20(int, double);
     double j_ell_22(int, double);
@@ -165,13 +165,6 @@ private:
 
 enum PS_request { T, E, y, mu, r1, r2, r3, r4, r5 };
 string PS_request_to_string(PS_request);
-
-//============================================================================//
-// Bessel equations
-//============================================================================//
-double FH_j_ell(int, double);
-double FH_j_ell_10(int, double);
-double FH_j_ell_20(int, double);
 
 //============================================================================//
 // Forward declarations
@@ -365,10 +358,11 @@ protected:
     void set_nOAE(int nOAE){ this->nOAE=nOAE; }
     void set_abs_tol() { tolerance.abs.resize(number_eqs, tol_abs); }
     void set_rel_tol() { tolerance.rel.resize(number_eqs, tol_rel); }
-    /*
-    This function sets all important parameters, and must be called by any
-    derived class unless neq is specified upon construction
-    */
+    
+    //========================================================================//
+    // This function sets all important parameters, and must be called by any
+    // derived class unless neq is specified upon construction
+    //========================================================================//
     void initialise()
     {
         _state.neq = tolerance.neq = number_eqs;
@@ -990,7 +984,8 @@ private:
     gsl_loglin_interp_1d j20_interp{};
     gsl_loglin_interp_1d j22_interp{};
 
-    double k_Mpc, kv;
+    // stored for information only
+    double k_Mpc;
 
     unordered_map<string, int> index_map{};
     int yn_max{-1};
@@ -1013,6 +1008,7 @@ public:
 
     double get_eta_min(){ return eta_store[0]; }
     double get_eta_max(){ return eta_store.back(); }
+    double get_k_Mpc(){ return k_Mpc; }
 
     double get_j00_source(const double&);
     double get_j10_source(const double&);
@@ -1036,7 +1032,9 @@ void FH_final_k_macro(Parameters_from_initfile*, Cosmos*);
 
 void FH_batch_macro(Parameters_from_initfile*, Cosmos*);
 
+void FH_power_spectrum_macro_TK(Parameters_from_initfile*, Cosmos*);
 void FH_power_spectrum_macro(Parameters_from_initfile*, Cosmos*);
+void FH_power_spectrum_macro_II(Parameters_from_initfile* params, Cosmos* cosm);
 
 //============================================================================//
 //============================================================================//

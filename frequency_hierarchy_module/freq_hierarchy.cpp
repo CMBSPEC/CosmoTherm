@@ -365,14 +365,14 @@ ostream& operator<<(ostream& os, const vector<vector<double>>& mat)
 //============================================================================//
 // Bessel constants
 //============================================================================//
-vector<int> FH_bessel::ell_generator()
+vector<int> FH_bessel::ell_generator(int Dl_high)
 {
     vector<int> rval;
     int val = 2;
     while (val<ellmax)
     {
         rval.push_back(val);
-        val += 1 + min(50, (int)(val/10));
+        val += 1 + min(Dl_high, (int)(val/10));
     }
 
     rval.push_back(ellmax);
@@ -385,21 +385,21 @@ double FH_bessel::j_ell(int ell, double x)
     //return boost::math::sph_bessel(ell, x);
 }
 
-double FH_bessel::j_ell_10(int ell, double x)
+double FH_bessel::j_ell_10(int ell, double x) // == d_x j_ell(x)
 {
     double dell = 1.0*ell;
     return -bessel_cache::get_instance()[ell+1](x) + dell/x*bessel_cache::get_instance()[ell](x);
     //return -boost::math::sph_bessel(ell+1, x) + dell/x*boost::math::sph_bessel(ell, x);
 }
 
-double FH_bessel::j_ell_20(int ell, double x)
+double FH_bessel::j_ell_20(int ell, double x) // == (3 d^2_x j_ell(x) + j_ell(x))/2
 {
     double dell = 1.0*ell;
     return (3.0*dell*(dell-1.0)/2.0/x/x-1.0)*bessel_cache::get_instance()[ell](x) + 3.0/x*bessel_cache::get_instance()[ell+1](x);
     //return (3.0*dell*(dell-1.0)/2.0/x/x-1.0)*boost::math::sph_bessel(ell, x) + 3.0/x*boost::math::sph_bessel(ell+1, x);
 }
 
-double FH_bessel::j_ell_22(int ell, double x)
+double FH_bessel::j_ell_22(int ell, double x) // see Hu & White, 1997
 {
     double dell = 1.0*ell;
     double fac = (dell+2.0)*(dell+1.0)*(dell)*(dell-1.0);
@@ -410,6 +410,7 @@ void bessel_cache::initialise(Cosmos& cosm)
 {
     unordered_set<int> ells;
     vector<int> ellvec;
+    
     for (int ell : FH_bessel::ell_generator())
     {
         ells.insert(ell);
@@ -419,9 +420,9 @@ void bessel_cache::initialise(Cosmos& cosm)
         ellvec.push_back(ell);
     ells.clear();
 
-    #ifdef OPENMP_ACTIVATED
-    #pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(ellvec)
-    #endif
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(ellvec)
+#endif
     for (int ell : ellvec)
     {
         if (is_in(ell, cache))
@@ -435,9 +436,9 @@ void bessel_cache::initialise(Cosmos& cosm)
         }
         boost::math::interpolators::cardinal_cubic_b_spline<double> spl(ketavec.begin(), ketavec.end(), keta_min, stepsize);
 
-    #ifdef OPENMP_ACTIVATED
-    #pragma omp critical
-    #endif
+#ifdef OPENMP_ACTIVATED
+#pragma omp critical
+#endif
         cache[ell] = spl;
     }
 }
@@ -471,26 +472,6 @@ string PS_request_to_string(PS_request r)
 
     throw_error("PS_request_to_string", "Request not names");
     return "";
-}
-
-//============================================================================//
-// Bessel equations
-//============================================================================//
-double FH_j_ell(int ell, double k_delta_eta)
-{
-    return boost::math::sph_bessel(ell, k_delta_eta);
-}
-
-double FH_j_ell_10(int ell, double k_delta_eta)
-{
-    return -boost::math::sph_bessel(ell+1, k_delta_eta) + (double)ell/k_delta_eta*boost::math::sph_bessel(ell, k_delta_eta);
-}
-
-double FH_j_ell_20(int ell, double k_delta_eta)
-{
-    return boost::math::sph_bessel(ell+2, k_delta_eta)
-                        -(2.0+ell)/k_delta_eta*boost::math::sph_bessel(ell+1, k_delta_eta)
-                        +pow((double)ell/k_delta_eta, 2.0)*boost::math::sph_bessel(ell, k_delta_eta);
 }
 
 //============================================================================//
@@ -973,27 +954,305 @@ void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm)
     delete final_state_freq_recorder;
 }
 
+//======================================================================================================
+//
+// Power spectrum setup routine
+//
+//======================================================================================================
 void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
 {
     //========================================================================//
     cout << endl << "Initialising Bessel cache" << endl;
+    
     bessel_cache::get_instance().initialise(*cosm);
+    
     cout << "Done!" << endl << endl;
     //========================================================================//
 
     //========================================================================//
     cout << "Creating all the containers" << endl;
+
+    vector<int> all_ells = FH_bessel::ell_generator(20);
+    vector<double> kvals = get_chebyshev_spacing(params->FH.kmin, params->FH.kmax, FH_bessel::k_chebyshev_power);
+
+    unordered_map<int, vector<double>> T_ell_k;
+    unordered_map<int, vector<double>> E_ell_k;
+    unordered_map<int, vector<double>> mu_ell_k;
+    unordered_map<int, vector<double>> y_ell_k;
+    unordered_map<int, vector<double>> r1_ell_k;
+    unordered_map<int, vector<double>> r2_ell_k;
+    unordered_map<int, vector<double>> r3_ell_k;
+    unordered_map<int, vector<double>> r4_ell_k;
+    unordered_map<int, vector<double>> r5_ell_k;
+    
+    for (int ell : all_ells)
+    {
+        vector<double> nulls(kvals.size(), 0.0);
+        
+        T_ell_k [ell] = nulls;
+        E_ell_k [ell] = nulls;
+        mu_ell_k[ell] = nulls;
+        y_ell_k [ell] = nulls;
+        r1_ell_k[ell] = nulls;
+        r2_ell_k[ell] = nulls;
+        r3_ell_k[ell] = nulls;
+        r4_ell_k[ell] = nulls;
+        r5_ell_k[ell] = nulls;
+    }
+    
+    cout << "Done!" << endl << endl;;
+    //========================================================================//
+
+    //========================================================================//
+    cout << "Creating solvers" << endl;
+    
+    vector<FH_solver*> solvers;
+    vector<FH_LOS_mediator*> LOS_mediator_objects;
+    
+    for (size_t i=0; i<kvals.size(); i++)
+    {
+        solvers.push_back( new FH_solver{create_ode_def(params, cosm, kvals[i])} );
+        LOS_mediator_objects.push_back( new FH_LOS_mediator(cosm, kvals[i], solvers[i]) );
+    }
+    
+    cout << "Done!" << endl << endl;
+    //========================================================================//
+
+    //========================================================================//
+    cout << "Running solvers over k-values" << endl;
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic), \
+        shared(cout, params, kvals, cosm, solvers, LOS_mediator_objects)
+#endif
+    for (size_t i=0; i<kvals.size(); i++)
+    {
+        if ((i+1)%250 == 0)
+            cout << i+1 << "/" << kvals.size()+1 << endl;
+
+        if (kvals[i] < 0.25)
+            solvers[i]->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
+        else
+            solvers[i]->solve_system(params->FH.zs, 500.0, params->FH.zpts);
+    }
+
+    for (FH_solver* s : solvers) delete s;
+    solvers.clear();
+    
+    cout << "Done!" << endl << endl;
+    //========================================================================//
+
+    //========================================================================//
+    // Loop over variables
+    //========================================================================//
+    using req_dat = pair<PS_request, unordered_map<int, vector<double>>&>;
+    vector<req_dat> requests;
+    
+    if (LOS_mediator_objects[0]->has_variable(T))
+        requests.push_back({T, T_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(E))
+        requests.push_back({E, E_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(mu))
+        requests.push_back({mu, mu_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(y))
+        requests.push_back({y, y_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(r1))
+        requests.push_back({r1, r1_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(r2))
+        requests.push_back({r2, r2_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(r3))
+        requests.push_back({r3, r3_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(r4))
+        requests.push_back({r4, r4_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(r5))
+        requests.push_back({r5, r5_ell_k});
+
+    for (auto& [request, data] : requests)
+    {
+        cout << "Starting request: " << PS_request_to_string(request) << endl;
+
+        //====================================================================//
+        cout << "Building sources" << endl;
+        
+        double eta_min = cosm->eta(FH_bessel::zmax)/const_Mpc;
+        double eta_max = cosm->eta(FH_bessel::zmin)/const_Mpc;
+        double eta0    = cosm->eta(0.0)/const_Mpc;
+        
+        vector<double> eta_samples = get_chebyshev_spacing(eta_min, eta_max, FH_bessel::keta_chebyshev_power);
+
+        vector<vector<double>> j00_vals(kvals.size()), j10_vals(kvals.size()), j20_vals(kvals.size()), j22_vals(kvals.size());
+
+        for (size_t kk=0; kk<kvals.size(); ++kk)
+        {
+            LOS_mediator_objects[kk]->build_interps(request);
+            
+            for (int ee=0; ee<(int)eta_samples.size(); ++ee)
+            {
+                double etav=eta_samples[ee];
+                j00_vals[kk].push_back(LOS_mediator_objects[kk]->get_j00_source(etav));
+                j10_vals[kk].push_back(LOS_mediator_objects[kk]->get_j10_source(etav));
+                j20_vals[kk].push_back(LOS_mediator_objects[kk]->get_j20_source(etav));
+                j22_vals[kk].push_back(LOS_mediator_objects[kk]->get_j22_source(etav));
+            }
+        }
+        
+        cout << "Done!" << endl << endl;
+        //====================================================================//
+
+        //====================================================================//
+        cout << "Performing bessel integrals" << endl;
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), \
+shared(cout, request, data, kvals, all_ells, eta_min, eta_max, eta0, eta_samples, j00_vals, j10_vals, j20_vals, j22_vals)
+#endif
+        for (size_t kk=0; kk<kvals.size(); ++kk)
+        {
+            if ((kk+1)%1000 == 0)
+                cout << kk+1 << "/" << kvals.size()+1 << " n_eta = " << eta_samples.size()+1 << endl;
+            
+            double kmpc=kvals[kk];
+
+            for (int ell : all_ells)
+            {
+                using int_data = pair<vector<double>&, int&>;
+                vector<double> integrand_samples(eta_samples.size());
+                int sample_index = 0;
+                int_data samples = {integrand_samples, sample_index};
+
+                auto integrand = [](double eta, void* p)->double{ int_data *d = (int_data *)p; return d->first[d->second++]; };
+
+                for (size_t i=0; i<eta_samples.size(); ++i)
+                    integrand_samples[i] = j00_vals[kk][i]*FH_bessel::j_ell(ell, kmpc*(eta0-eta_samples[i]));
+                sample_index = 0;
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1, 0);
+
+                for (size_t i=0; i<eta_samples.size(); ++i)
+                    integrand_samples[i] = j10_vals[kk][i]*FH_bessel::j_ell_10(ell, kmpc*(eta0-eta_samples[i]));
+                sample_index = 0;
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1, 0);
+
+                for (size_t i=0; i<eta_samples.size(); ++i)
+                    integrand_samples[i] = j20_vals[kk][i]*FH_bessel::j_ell_20(ell, kmpc*(eta0-eta_samples[i]));
+                sample_index = 0;
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1, 0);
+
+                for (size_t i=0; i<eta_samples.size(); ++i)
+                    integrand_samples[i] = j22_vals[kk][i]*FH_bessel::j_ell_22(ell, kmpc*(eta0-eta_samples[i]));
+                sample_index = 0;
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1, 0);
+            }
+        }
+        cout << endl;
+    }
+
+    for (FH_LOS_mediator* o : LOS_mediator_objects) delete o;
+    LOS_mediator_objects.clear();
+    
+    cout << "Done!" << endl << endl;
+    //========================================================================//
+
+    //========================================================================//
+    cout << "Performing k integral" << endl;
+
+    string path=params->path+"./FH/";
+    create_directory_if_it_does_not_exist(path, 1);
+
+    string fname{ path + "power_spectra" + params->addname + ".dat" };
+    ofstream ofile{ fname.c_str() };
+    if(!ofile) throw_error("FH_power_spectrum_macro", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+    ofile  << left << setw(14) << setprecision(5) << "# ell" << " ";
+
+    vector<vector<double>> XY_ell_results( (int)requests.size()*((int)requests.size()+1)/2 + 1);
+
+    for (size_t i=0; i<requests.size(); ++i)
+    {
+        for (size_t j=i; j<requests.size(); ++j)
+        {
+            string col = PS_request_to_string(requests[i].first) + "_" + PS_request_to_string(requests[j].first);
+            ofile << left << setw(14) << setprecision(5) << col << " ";
+        }
+    }
+    ofile << endl;
+
+    for (int ell : all_ells) XY_ell_results[0].push_back(ell);
+
+    int file_counter = 0;
+    for (size_t i=0; i<requests.size(); ++i)
+    {
+        for (size_t j=i; j<requests.size(); ++j)
+        {
+            file_counter++;
+
+            for (int ell : all_ells)
+            {
+                vector<double> vals;
+                for (size_t kk=0; kk<kvals.size(); ++kk)
+                {
+                    double A_zeta = params->SPDE_pars.def_PDE_vars.A0;
+                    double nS     = params->SPDE_pars.def_PDE_vars.nS;
+                    double n_run  = params->SPDE_pars.def_PDE_vars.nrun;
+                    double k0_Mpc = params->SPDE_pars.def_PDE_vars.k0;
+
+                    double Pk = 2.0*PI*PI*pow(kvals[kk], -3.0)*A_zeta*pow(kvals[kk]/k0_Mpc, nS-1.0+0.5*n_run);
+
+                    vals.push_back(2.0/PI*pow(kvals[kk], 2.0)*Pk*requests[i].second[ell][kk]*requests[j].second[ell][kk]);
+                }
+
+                pair<int, vector<double>> integrand_data{ -1, vals };
+                
+                auto integrand = [](double lk, void* p)->double{ pair<int, vector<double>> *d = (pair<int, vector<double>> *)p; return d->second[++d->first]; };
+                
+                double C_TT_ell = chebyshev_in_regs(params->FH.kmin, params->FH.kmax,
+                                                    FH_bessel::k_chebyshev_power,
+                                                    integrand, &integrand_data, 1, 0);
+                
+                double muK2=pow(cosm->TCMB(0)*1.0e+6, 2);
+                XY_ell_results[file_counter].push_back(muK2*ell*(ell+1)/2.0/PI*C_TT_ell);
+            }
+        }
+    }
+
+    XY_ell_results = transpose_matrix(XY_ell_results);
+    for (const vector<double>& row : XY_ell_results)
+    {
+        for (const double& val : row)
+            ofile << left << setw(14) << setprecision(5) << val << " ";
+        ofile << endl;
+    }
+
+    ofile.close();
+    cout << "Done!" << endl << endl;
+}
+
+//======================================================================================================
+//
+// Power spectrum setup routine with interpolation in k but not eta
+//
+//======================================================================================================
+void FH_power_spectrum_macro_II(Parameters_from_initfile* params, Cosmos* cosm)
+{
+    //========================================================================//
+    cout << endl << "Initialising Bessel cache [setup II]" << endl;
+    
+    bessel_cache::get_instance().initialise(*cosm);
+    
+    cout << "Done!" << endl << endl;
+    //========================================================================//
+
+    //========================================================================//
+    cout << "Creating all the containers" << endl;
+    
     int source_spl_nk = 500;
-    int source_spl_neta = 1000;
     vector<int> all_ells = FH_bessel::ell_generator();
     vector<double> k_dense = get_chebyshev_spacing(params->FH.kmin, params->FH.kmax, FH_bessel::k_chebyshev_power);
     vector<double> lkvec;
     {
         double high = log(*max_element(k_dense.begin(), k_dense.end()));
-        double low = log(*min_element(k_dense.begin(), k_dense.end()));
+        double low  = log(*min_element(k_dense.begin(), k_dense.end()));
         double step = (high-low)/(double)source_spl_nk;
-        for (int i=0; i<source_spl_nk; ++i)
-            lkvec.push_back(low + (double)i*step);
+        for (int i=0; i<source_spl_nk; ++i) lkvec.push_back(low + (double)i*step);
     }
     sort(lkvec.begin(), lkvec.end());
 
@@ -1008,27 +1267,313 @@ void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
     unordered_map<int, vector<double>> r5_ell_k;
     for (int ell : all_ells)
     {
-        T_ell_k[ell] = vector<double>(k_dense.size());
-        E_ell_k[ell] = vector<double>(k_dense.size());
-        mu_ell_k[ell] = vector<double>(k_dense.size());
-        y_ell_k[ell] = vector<double>(k_dense.size());
-        r1_ell_k[ell] = vector<double>(k_dense.size());
-        r2_ell_k[ell] = vector<double>(k_dense.size());
-        r3_ell_k[ell] = vector<double>(k_dense.size());
-        r4_ell_k[ell] = vector<double>(k_dense.size());
-        r5_ell_k[ell] = vector<double>(k_dense.size());
+        vector<double> nulls(k_dense.size(), 0.0);
+        
+        T_ell_k [ell] = nulls;
+        E_ell_k [ell] = nulls;
+        mu_ell_k[ell] = nulls;
+        y_ell_k [ell] = nulls;
+        r1_ell_k[ell] = nulls;
+        r2_ell_k[ell] = nulls;
+        r3_ell_k[ell] = nulls;
+        r4_ell_k[ell] = nulls;
+        r5_ell_k[ell] = nulls;
+    }
+    
+    cout << "Done!" << endl << endl;;
+    //========================================================================//
+
+    //========================================================================//
+    cout << "Creating solvers" << endl;
+    
+    vector<FH_solver*> solvers;
+    vector<FH_LOS_mediator*> LOS_mediator_objects;
+    for (size_t i=0; i<lkvec.size(); i++)
+    {
+        solvers.push_back( new FH_solver{create_ode_def(params, cosm, exp(lkvec[i]))} );
+        LOS_mediator_objects.push_back( new FH_LOS_mediator(cosm, exp(lkvec[i]), solvers[i]) );
+    }
+    
+    cout << "Done!" << endl << endl;
+    //========================================================================//
+
+    //========================================================================//
+    cout << "Running solvers" << endl;
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic), \
+        shared(cout, params, lkvec, cosm, solvers, LOS_mediator_objects)
+#endif
+    for (size_t i=0; i<lkvec.size(); i++)
+    {
+        if ((i+1)%100 == 0)
+            cout << i+1 << "/" << lkvec.size() << endl;
+
+        if (exp(lkvec[i]) < 0.25)
+            solvers[i]->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
+        else
+            solvers[i]->solve_system(params->FH.zs, 500.0, params->FH.zpts);
+    }
+
+    for (FH_solver* s : solvers) delete s;
+    solvers.clear();
+
+    cout << "Done!" << endl << endl;
+    //========================================================================//
+
+    //========================================================================//
+    // Loop over variables
+    //========================================================================//
+    using req_dat = pair<PS_request, unordered_map<int, vector<double>>&>;
+    vector<req_dat> requests;
+    if (LOS_mediator_objects[0]->has_variable(T))
+        requests.push_back({T, T_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(E))
+        requests.push_back({E, E_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(mu))
+        requests.push_back({mu, mu_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(y))
+        requests.push_back({y, y_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(r1))
+        requests.push_back({r1, r1_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(r2))
+        requests.push_back({r2, r2_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(r3))
+        requests.push_back({r3, r3_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(r4))
+        requests.push_back({r4, r4_ell_k});
+    if (LOS_mediator_objects[0]->has_variable(r5))
+        requests.push_back({r5, r5_ell_k});
+
+    for (auto& [request, data] : requests)
+    {
+        cout << "Starting request: " << PS_request_to_string(request) << endl;
+
+        //====================================================================//
+        cout << "Building sources" << endl;
+        
+        using bspline  = boost::math::interpolators::cardinal_cubic_b_spline<double>;
+        double eta_min = cosm->eta(FH_bessel::zmax)/const_Mpc;
+        double eta_max = cosm->eta(FH_bessel::zmin)/const_Mpc;
+        double eta0    = cosm->eta(0.0)/const_Mpc;
+        vector<double> eta_samples = get_chebyshev_spacing(eta_min, eta_max, FH_bessel::keta_chebyshev_power);
+
+        vector<double> letavec;
+        vector<vector<double>> j00_vals(lkvec.size()), j10_vals(lkvec.size()), j20_vals(lkvec.size()), j22_vals(lkvec.size());
+        
+        for (size_t kk=0; kk<lkvec.size(); ++kk)
+        {
+            LOS_mediator_objects[kk]->build_interps(request);
+            
+            for (int ee=0; ee<(int)eta_samples.size(); ++ee)
+            {
+                double etav=eta_samples[ee];
+                j00_vals[kk].push_back(LOS_mediator_objects[kk]->get_j00_source(etav));
+                j10_vals[kk].push_back(LOS_mediator_objects[kk]->get_j10_source(etav));
+                j20_vals[kk].push_back(LOS_mediator_objects[kk]->get_j20_source(etav));
+                j22_vals[kk].push_back(LOS_mediator_objects[kk]->get_j22_source(etav));
+            }
+        }
+
+        vector<bspline> j00_spline, j10_spline, j20_spline, j22_spline;
+        vector<double> dumS(lkvec.size());
+        
+        for (int ee=0; ee<(int)eta_samples.size(); ++ee)
+        {
+            for (size_t kk=0; kk<lkvec.size(); ++kk) dumS[kk]=j00_vals[kk][ee];
+            j00_spline.push_back(bspline(dumS.begin(), dumS.end(), lkvec[0], lkvec[1]-lkvec[0]));
+
+            for (size_t kk=0; kk<lkvec.size(); ++kk) dumS[kk]=j10_vals[kk][ee];
+            j10_spline.push_back(bspline(dumS.begin(), dumS.end(), lkvec[0], lkvec[1]-lkvec[0]));
+
+            for (size_t kk=0; kk<lkvec.size(); ++kk) dumS[kk]=j20_vals[kk][ee];
+            j20_spline.push_back(bspline(dumS.begin(), dumS.end(), lkvec[0], lkvec[1]-lkvec[0]));
+
+            for (size_t kk=0; kk<lkvec.size(); ++kk) dumS[kk]=j22_vals[kk][ee];
+            j22_spline.push_back(bspline(dumS.begin(), dumS.end(), lkvec[0], lkvec[1]-lkvec[0]));
+        }
+
+        cout << "Done!" << endl << endl;
+        //====================================================================//
+
+        //====================================================================//
+        cout << "Performing bessel integral" << endl;
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), \
+shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_samples, j00_spline, j10_spline, j20_spline, j22_spline)
+#endif
         for (size_t kk=0; kk<k_dense.size(); ++kk)
         {
-            T_ell_k[ell][kk] = 0.0;
-            E_ell_k[ell][kk] = 0.0;
-            mu_ell_k[ell][kk] = 0.0;
-            y_ell_k[ell][kk] = 0.0;
-            r1_ell_k[ell][kk] = 0.0;
-            r2_ell_k[ell][kk] = 0.0;
-            r3_ell_k[ell][kk] = 0.0;
-            r4_ell_k[ell][kk] = 0.0;
-            r5_ell_k[ell][kk] = 0.0;
+            if ((kk+1)%1000 == 0)
+                cout << kk+1 << "/" << k_dense.size()+1 << " n_eta = " << eta_samples.size()+1 << endl;
+
+            double kmpc = k_dense[kk], lk=log(kmpc);
+
+            for (int ell : all_ells)
+            {
+                using int_data = pair<vector<double>&, int&>;
+                vector<double> integrand_samples(eta_samples.size());
+                int sample_index = 0;
+                int_data samples = {integrand_samples, sample_index};
+
+                auto integrand = [](double eta, void* p)->double{ int_data *d = (int_data *)p; return d->first[d->second++]; };
+
+                for (size_t i=0; i<eta_samples.size(); ++i)
+                    integrand_samples[i] = j00_spline[i](lk)*FH_bessel::j_ell(ell, kmpc*(eta0-eta_samples[i]));
+                sample_index = 0;
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+
+                for (size_t i=0; i<eta_samples.size(); ++i)
+                    integrand_samples[i] = j10_spline[i](lk)*FH_bessel::j_ell_10(ell, kmpc*(eta0-eta_samples[i]));
+                sample_index = 0;
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+
+                for (size_t i=0; i<eta_samples.size(); ++i)
+                    integrand_samples[i] = j20_spline[i](lk)*FH_bessel::j_ell_20(ell, kmpc*(eta0-eta_samples[i]));
+                sample_index = 0;
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+
+                for (size_t i=0; i<eta_samples.size(); ++i)
+                    integrand_samples[i] = j22_spline[i](lk)*FH_bessel::j_ell_22(ell, kmpc*(eta0-eta_samples[i]));
+                sample_index = 0;
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+
+            }
         }
+        cout << endl;
+    }
+
+    for (FH_LOS_mediator* o : LOS_mediator_objects) delete o;
+    LOS_mediator_objects.clear();
+    
+    cout << "Done!" << endl << endl;
+    //========================================================================//
+
+    //========================================================================//
+    cout << "Performing k integral" << endl;
+
+    string path=params->path+"./FH/";
+    create_directory_if_it_does_not_exist(path, 1);
+
+    string fname{ path + "power_spectra" + params->addname + ".cl" };
+    ofstream ofile{ fname.c_str() };
+    if(!ofile) throw_error("FH_power_spectrum_macro", "Unable to open output file " + fname, 1);
+    ofile.precision(16);
+    ofile  << left << setw(14) << setprecision(5) << "#ell" << " ";
+
+    vector<vector<double>> XY_ell_results( (int)requests.size()*((int)requests.size()+1)/2 + 1);
+
+    for (size_t i=0; i<requests.size(); ++i)
+    {
+        for (size_t j=i; j<requests.size(); ++j)
+        {
+            string col = PS_request_to_string(requests[i].first) + "_" + PS_request_to_string(requests[j].first);
+            ofile << left << setw(14) << setprecision(5) << col << " ";
+        }
+    }
+    ofile << endl;
+
+    for (int ell : all_ells)
+        XY_ell_results[0].push_back(ell);
+
+    int file_counter = 0;
+    for (size_t i=0; i<requests.size(); ++i)
+    {
+        for (size_t j=i; j<requests.size(); ++j)
+        {
+            file_counter++;
+
+            for (int ell : all_ells)
+            {
+                vector<double> vals;
+                for (size_t kk=0; kk<k_dense.size(); ++kk)
+                {
+                    double A_zeta = params->SPDE_pars.def_PDE_vars.A0;
+                    double nS = params->SPDE_pars.def_PDE_vars.nS;
+                    double n_run = params->SPDE_pars.def_PDE_vars.nrun;
+                    double k0_Mpc = params->SPDE_pars.def_PDE_vars.k0;
+
+                    double Pk = 2*PI*PI*pow(k_dense[kk], -3.0)*A_zeta*pow(k_dense[kk]/k0_Mpc, nS-1.0+0.5*n_run);
+
+                    vals.push_back(2.0/PI*pow(k_dense[kk], 2.0)*Pk*requests[i].second[ell][kk]*requests[j].second[ell][kk]);
+                }
+
+                pair<int, vector<double>> integrand_data{ -1, vals };
+                
+                auto integrand = [](double lk, void* p)->double{ pair<int, vector<double>> *d = (pair<int, vector<double>> *)p; return d->second[++d->first]; };
+                
+                double C_TT_ell = chebyshev_in_regs(params->FH.kmin, params->FH.kmax,
+                                                    FH_bessel::k_chebyshev_power,
+                                                    integrand, &integrand_data, 1, 0);
+
+                double muK2=pow(cosm->TCMB(0)*1.0e+6, 2);
+                XY_ell_results[file_counter].push_back(muK2*ell*(ell+1)/2.0/PI*C_TT_ell);
+            }
+        }
+    }
+
+    XY_ell_results = transpose_matrix(XY_ell_results);
+    for (const vector<double>& row : XY_ell_results)
+    {
+        for (const double& val : row)
+            ofile << left << setw(14) << setprecision(5) << val << " ";
+        ofile << endl;
+    }
+
+    ofile.close();
+    cout << "Done!" << endl << endl;
+}
+
+//======================================================================================================
+//
+// Power spectrum setup routine with interpolation
+//
+//======================================================================================================
+void FH_power_spectrum_macro_TK(Parameters_from_initfile* params, Cosmos* cosm)
+{
+    //========================================================================//
+    cout << endl << "Initialising Bessel cache [TK setup]" << endl;
+    bessel_cache::get_instance().initialise(*cosm);
+    cout << "Done!" << endl << endl;
+    //========================================================================//
+
+    //========================================================================//
+    cout << "Creating all the containers" << endl;
+    int source_spl_nk   = 300; // 500
+    int source_spl_neta = 500; // 1000
+    vector<int> all_ells = FH_bessel::ell_generator();
+    vector<double> k_dense = get_chebyshev_spacing(params->FH.kmin, params->FH.kmax, FH_bessel::k_chebyshev_power);
+    vector<double> lkvec;
+    {
+        double high = log(*max_element(k_dense.begin(), k_dense.end()));
+        double low  = log(*min_element(k_dense.begin(), k_dense.end()));
+        double step = (high-low)/(double)source_spl_nk;
+        for (int i=0; i<source_spl_nk; ++i) lkvec.push_back(low + (double)i*step);
+    }
+    sort(lkvec.begin(), lkvec.end());
+
+    unordered_map<int, vector<double>> T_ell_k;
+    unordered_map<int, vector<double>> E_ell_k;
+    unordered_map<int, vector<double>> mu_ell_k;
+    unordered_map<int, vector<double>> y_ell_k;
+    unordered_map<int, vector<double>> r1_ell_k;
+    unordered_map<int, vector<double>> r2_ell_k;
+    unordered_map<int, vector<double>> r3_ell_k;
+    unordered_map<int, vector<double>> r4_ell_k;
+    unordered_map<int, vector<double>> r5_ell_k;
+    for (int ell : all_ells)
+    {
+        vector<double> nulls(k_dense.size(), 0.0);
+        
+        T_ell_k [ell] = nulls;
+        E_ell_k [ell] = nulls;
+        mu_ell_k[ell] = nulls;
+        y_ell_k [ell] = nulls;
+        r1_ell_k[ell] = nulls;
+        r2_ell_k[ell] = nulls;
+        r3_ell_k[ell] = nulls;
+        r4_ell_k[ell] = nulls;
+        r5_ell_k[ell] = nulls;
     }
     cout << "Done!" << endl << endl;;
     //========================================================================//
@@ -1068,7 +1613,9 @@ void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
     cout << "Done!" << endl << endl;
     //========================================================================//
 
+    //========================================================================//
     // Loop over variables
+    //========================================================================//
     using req_dat = pair<PS_request, unordered_map<int, vector<double>>&>;
     vector<req_dat> requests;
     if (LOS_mediator_objects[0]->has_variable(T))
@@ -1096,10 +1643,11 @@ void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
         //====================================================================//
         cout << "Building sources" << endl;
-        using bspline = boost::math::interpolators::cardinal_cubic_b_spline<double>;
+        using bspline  = boost::math::interpolators::cardinal_cubic_b_spline<double>;
         double eta_min = cosm->eta(FH_bessel::zmax)/const_Mpc;
         double eta_max = cosm->eta(FH_bessel::zmin)/const_Mpc;
-        double eta0 = cosm->eta(0.0)/const_Mpc;
+        double eta0    = cosm->eta(0.0)/const_Mpc;
+        vector<double> eta_samples = get_chebyshev_spacing(eta_min, eta_max, FH_bessel::keta_chebyshev_power);
 
         vector<double> letavec;
         vector<vector<double>> j00_vals(lkvec.size()), j10_vals(lkvec.size()), j20_vals(lkvec.size()), j22_vals(lkvec.size());
@@ -1112,10 +1660,11 @@ void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
                 double leta = log(eta_min) + (double)ee*(log(eta_max) - log(eta_min))/(double)source_spl_neta;
                 letavec.push_back(leta);
 
-                j00_vals[kk].push_back(LOS_mediator_objects[kk]->get_j00_source(exp(leta)));
-                j10_vals[kk].push_back(LOS_mediator_objects[kk]->get_j10_source(exp(leta)));
-                j20_vals[kk].push_back(LOS_mediator_objects[kk]->get_j20_source(exp(leta)));
-                j22_vals[kk].push_back(LOS_mediator_objects[kk]->get_j22_source(exp(leta)));
+                double etav=exp(leta);
+                j00_vals[kk].push_back(LOS_mediator_objects[kk]->get_j00_source(etav));
+                j10_vals[kk].push_back(LOS_mediator_objects[kk]->get_j10_source(etav));
+                j20_vals[kk].push_back(LOS_mediator_objects[kk]->get_j20_source(etav));
+                j22_vals[kk].push_back(LOS_mediator_objects[kk]->get_j22_source(etav));
             }
         }
 
@@ -1126,18 +1675,17 @@ void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
         cout << "Done!" << endl << endl;
         //====================================================================//
 
-
         //====================================================================//
         cout << "Performing bessel integral" << endl;
 
-    #ifdef OPENMP_ACTIVATED
-    #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
-            shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, j00_spline, j10_spline, j20_spline, j22_spline)
-    #endif
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), \
+shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_samples, j00_spline, j10_spline, j20_spline, j22_spline)
+#endif
         for (size_t kk=0; kk<k_dense.size(); ++kk)
         {
             if ((kk+1)%1000 == 0)
-            cout << kk+1 << "/" << k_dense.size() << endl;
+                cout << kk+1 << "/" << k_dense.size()+1 << " n_eta = " << eta_samples.size()+1 << endl;
 
             double kmpc = k_dense[kk];
 
@@ -1149,7 +1697,6 @@ void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
             for (int ell : all_ells)
             {
                 using int_data = pair<vector<double>&, int&>;
-                vector<double> eta_samples = get_chebyshev_spacing(eta_min, eta_max, FH_bessel::keta_chebyshev_power);
                 vector<double> integrand_samples(eta_samples.size());
                 int sample_index = 0;
                 int_data samples = {integrand_samples, sample_index};
@@ -1227,8 +1774,8 @@ void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
                 for (size_t kk=0; kk<k_dense.size(); ++kk)
                 {
                     double A_zeta = params->SPDE_pars.def_PDE_vars.A0;
-                    double nS = params->SPDE_pars.def_PDE_vars.nS;
-                    double n_run = params->SPDE_pars.def_PDE_vars.nrun;
+                    double nS     = params->SPDE_pars.def_PDE_vars.nS;
+                    double n_run  = params->SPDE_pars.def_PDE_vars.nrun;
                     double k0_Mpc = params->SPDE_pars.def_PDE_vars.k0;
 
                     double Pk = 2*PI*PI*pow(k_dense[kk], -3.0)*A_zeta*pow(k_dense[kk]/k0_Mpc, nS-1.0+0.5*n_run);
@@ -1238,9 +1785,15 @@ void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
                 }
 
                 pair<int, vector<double>> integrand_data{ -1, vals };
+                
                 auto integrand = [](double lk, void* p)->double{ pair<int, vector<double>> *d = (pair<int, vector<double>> *)p; return d->second[++d->first]; };
-                double C_TT_ell = chebyshev_in_regs(params->FH.kmin, params->FH.kmax, FH_bessel::k_chebyshev_power, integrand, &integrand_data, 1, 0);
-                XY_ell_results[file_counter].push_back((double)ell*((double)ell+1.0)/2.0/PI*C_TT_ell);
+                
+                double C_TT_ell = chebyshev_in_regs(params->FH.kmin, params->FH.kmax,
+                                                    FH_bessel::k_chebyshev_power,
+                                                    integrand, &integrand_data, 1, 0);
+
+                double muK2=pow(cosm->TCMB(0)*1.0e+6, 2);
+                XY_ell_results[file_counter].push_back(muK2*ell*(ell+1)/2.0/PI*C_TT_ell);
             }
         }
     }

@@ -147,12 +147,12 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
 
 //============================================================================//
 //
-// general ODE setup routines
+// general ODE setup routines for anisotropies
 //
 //============================================================================//
 
 //============================================================================//
-// new Thomson terms
+// new Thomson terms from electron density fluctuations
 //============================================================================//
 double f_G_deltae_norm(double taus, double sigmae)
 {
@@ -252,11 +252,11 @@ void update_deltae_terms(double z, Cosmos &cosm,
     //============================================================================//
     // plot some info
     //============================================================================//
-    cout << " variables = " << pars.delta_e_model << " stat = " << pars.stat_model << endl;
-    cout << " z = " << z << " tau_c = " << bg.tauc << " sigma_e = " << bg.sigmae << " zeta_e = " << bg.zetae;
-    cout << " r_s / Deta_c = " << bg.alpha*bg.r_s << " Deta_r_rs = " << pars.Deta_r_rs
-         << " alpha / Gamma = " << bg.alpha / Gamma << endl;
-    //cout << z << " f1 = " << bg.f1 << " f2 = " << bg.f2 << " f3 = " << bg.f3 << " " << f_sel_N(bg.tauc, bg.sigmae) << endl;
+//    cout << " variables = " << pars.delta_e_model << " stat = " << pars.stat_model << endl;
+//    cout << " z = " << z << " tau_c = " << bg.tauc << " sigma_e = " << bg.sigmae << " zeta_e = " << bg.zetae;
+//    cout << " r_s / Deta_c = " << bg.alpha*bg.r_s << " Deta_r_rs = " << pars.Deta_r_rs
+//         << " alpha / Gamma = " << bg.alpha / Gamma << endl;
+//    cout << z << " f1 = " << bg.f1 << " f2 = " << bg.f2 << " f3 = " << bg.f3 << " " << f_sel_N(bg.tauc, bg.sigmae) << endl;
     //if(z<1500) wait_f_r();
     
     return;
@@ -526,7 +526,6 @@ int aniso_system::set_indices()
 }
 
 //============================================================================//
-// TODO: make initial conditions class
 void aniso_system::set_adiabatic(double z)
 {
     // Ma & Bertschinger -> C = 0.5
@@ -789,6 +788,7 @@ double aniso_system::get_j_00_source(PS_request req)
     
     double phi_prime = _state.dy[index_phi]/bg.deta_dz;
     
+    // this is d a^4 rho_r2/d eta and the derivative a^2 bg.rho_g --> -2 bg.rho_g Hc
     double del_rho_r2_prime=(bg.rho_g *_state.dy[index_theta   +2]
                             +bg.rho_Nu*_state.dy[index_neutrino+2])/bg.deta_dz;
     
@@ -818,6 +818,7 @@ double aniso_system::get_j_20_source(PS_request req)
         return 0.0;
 
     // This is correct: 1/10*(T2+G0+G2) is the term that gives --> 1/2*(T2+G0+G2)
+    // Also suggests 1/10*(T2-sqrt(6)E2) <==> 1/2*(T2+G0+G2) comparing to Hu and White
     return (_state.y[index_theta+2]+_state.y[index_theta_P]+_state.y[index_theta_P+2])/2.0;
 }
 
