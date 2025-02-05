@@ -294,6 +294,46 @@ vector<double> compute_Lambda(double sigmae, aniso_system_deltae_pars &pars)
 }
 
 //============================================================================//
+// common algebraic update
+//============================================================================//
+void algebraic_update_FH(double z, double kv, bg_quantities &bg,
+                         int index_phi, int index_delta_dm, int index_delta_b,
+                         int index_v_b, int index_theta, int index_neutrino,
+                         double* state, int col)
+{
+    bg.dpsi = 0.0;
+
+    if(col<0)
+    {
+        double phi      = state[index_phi];
+        double delta_dm = state[index_delta_dm];
+        double delta_b  = state[index_delta_b];
+        double neut_0   = state[index_neutrino+0];
+        double neut_2   = state[index_neutrino+2];
+        double theta_0  = state[index_theta+0];
+        double theta_2  = state[index_theta+2];
+
+        bg.del_rho_m0 = bg.rho_dm*delta_dm + bg.rho_b*delta_b;
+        bg.del_rho_r0 = bg.rho_g*theta_0 + bg.rho_Nu*neut_0;
+        bg.del_rho_r2 = bg.rho_g*theta_2 + bg.rho_Nu*neut_2;
+
+        bg.psi = -8.0*bg.kappa/kv/kv*bg.del_rho_r2 - phi;
+    }
+    else if(col==index_phi)
+    {
+        bg.dpsi = -1.0;
+    }
+    else if(col==index_theta+2)
+    {
+        bg.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_g;
+    }
+    else if(col==index_neutrino+2)
+    {
+        bg.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_Nu;
+    }
+}
+
+//============================================================================//
 // Liouville terms
 //============================================================================//
 void add_Liouville_terms(double kv, double eta,
@@ -595,36 +635,9 @@ void aniso_system::background_update(double z)
 //============================================================================//
 void aniso_system::algebraic_update(double z, double* state, int col)
 {
-    bg.dpsi = 0.0;
-
-    if(col<0)
-    {
-        double phi      = state[index_phi];
-        double delta_dm = state[index_delta_dm];
-        double delta_b  = state[index_delta_b];
-        double neut_0   = state[index_neutrino+0];
-        double neut_2   = state[index_neutrino+2];
-        double theta_0  = state[index_theta+0];
-        double theta_2  = state[index_theta+2];
-
-        bg.del_rho_m0 = bg.rho_dm*delta_dm + bg.rho_b*delta_b;
-        bg.del_rho_r0 = bg.rho_g*theta_0 + bg.rho_Nu*neut_0;
-        bg.del_rho_r2 = bg.rho_g*theta_2 + bg.rho_Nu*neut_2;
-
-        bg.psi = -8.0*bg.kappa/kv/kv*bg.del_rho_r2 - phi;
-    }
-    else if(col==index_phi)
-    {
-        bg.dpsi = -1.0;
-    }
-    else if(col==index_theta+2)
-    {
-        bg.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_g;
-    }
-    else if(col==index_neutrino+2)
-    {
-        bg.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_Nu;
-    }
+    algebraic_update_FH(z, kv, bg,
+                        index_phi, index_delta_dm, index_delta_b,
+                        index_v_b, index_theta, index_neutrino, state, col);
 }
 
 //============================================================================//
@@ -1137,36 +1150,9 @@ void yn_aniso_system::background_update(double z)
 //============================================================================//
 void yn_aniso_system::algebraic_update(double z, double* state, int col)
 {
-    bg.dpsi = 0.0;
-
-    if(col<0)
-    {
-        double phi      = state[index_phi];
-        double delta_dm = state[index_delta_dm];
-        double delta_b  = state[index_delta_b];
-        double neut_0   = state[index_neutrino+0];
-        double neut_2   = state[index_neutrino+2];
-        double theta_0  = state[index_theta+0];
-        double theta_2  = state[index_theta+2];
-
-        bg.del_rho_m0 = bg.rho_dm*delta_dm + bg.rho_b *delta_b;
-        bg.del_rho_r0 = bg.rho_g *theta_0  + bg.rho_Nu*neut_0;
-        bg.del_rho_r2 = bg.rho_g *theta_2  + bg.rho_Nu*neut_2;
-
-        bg.psi = -8.0*bg.kappa/kv/kv*bg.del_rho_r2 - phi;
-    }
-    else if(col==index_phi)
-    {
-        bg.dpsi = -1.0;
-    }
-    else if(col==index_theta+2)
-    {
-        bg.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_g;
-    }
-    else if(col==index_neutrino+2)
-    {
-        bg.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_Nu;
-    }
+    algebraic_update_FH(z, kv, bg,
+                        index_phi, index_delta_dm, index_delta_b,
+                        index_v_b, index_theta, index_neutrino, state, col);
 }
 
 //============================================================================//

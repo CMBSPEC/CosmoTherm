@@ -163,36 +163,9 @@ void aniso_system_deltae::background_update(double z)
 //============================================================================//
 void aniso_system_deltae::algebraic_update(int p, double z, double* state, int col)
 {
-    bg.dpsi = 0.0;
-
-    if(col<0)
-    {
-        double phi      = state[index_phi     [p]];
-        double delta_dm = state[index_delta_dm[p]];
-        double delta_b  = state[index_delta_b [p]];
-        double neut_0   = state[index_neutrino[p]+0];
-        double neut_2   = state[index_neutrino[p]+2];
-        double theta_0  = state[index_theta   [p]+0];
-        double theta_2  = state[index_theta   [p]+2];
-
-        bg.del_rho_m0 = bg.rho_dm*delta_dm + bg.rho_b *delta_b;
-        bg.del_rho_r0 = bg.rho_g *theta_0  + bg.rho_Nu*neut_0;
-        bg.del_rho_r2 = bg.rho_g *theta_2  + bg.rho_Nu*neut_2;
-
-        bg.psi = -8.0*bg.kappa/kv/kv*bg.del_rho_r2 - phi;
-    }
-    else if(col==index_phi[p])
-    {
-        bg.dpsi = -1.0;
-    }
-    else if(col==index_theta[p]+2)
-    {
-        bg.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_g;
-    }
-    else if(col==index_neutrino[p]+2)
-    {
-        bg.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_Nu;
-    }
+    algebraic_update_FH(z, kv, bg,
+                        index_phi[p], index_delta_dm[p], index_delta_b[p],
+                        index_v_b[p], index_theta[p], index_neutrino[p], state, col);
 }
 
 //============================================================================//
