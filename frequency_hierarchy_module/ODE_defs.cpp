@@ -97,27 +97,25 @@ int yn_system::set_indices()
 //============================================================================//
 void yn_system::background_update(double z)
 {
-    if(background.zv == z) return;
+    if(bg.zv == z) return;
 
-    background.zv = z;
-    background.Hz = cosm->H(z);
-    background.tcos = splines->tcos(z);
+    bg.zv = z;
+    bg.Hz = cosm->H(z);
+    bg.tcos = splines->tcos(z);
 
-    background.theta_cmb = cosm->ThetaCMB(z);
-    background.dtau_deta = cosm->dtau_deta(z);
-    background.dysc_deta = background.dtau_deta*background.theta_cmb;
-    background.deta_dz = cosm->deta_dz(z);
+    bg.theta_cmb = cosm->ThetaCMB(z);
+    bg.dtau_deta = cosm->dtau_deta(z);
+    bg.dysc_deta = bg.dtau_deta*bg.theta_cmb;
+    bg.deta_dz = cosm->deta_dz(z);
 
-    background.xc   = xc_functions.get_x_crit(z);
-    background.aT   = background.dysc_deta*background.xc*FH_constants::gamma_T;
-    background.amu  = background.dysc_deta*background.xc*FH_constants::gamma_N;
+    bg.xc   = xc_functions.get_x_crit(z);
+    bg.aT   = bg.dysc_deta*bg.xc*FH_constants::gamma_T;
+    bg.amu  = bg.dysc_deta*bg.xc*FH_constants::gamma_N;
 }
 
 //============================================================================//
 void yn_system::def_ODE(int, double z, double* state, double *f, int col)
 {
-    bg_quantities &bg=background;
-
     background_update(z);
 
     for (int i{0}; i<number_eqs; ++i) f[i] = 0.0;
@@ -565,39 +563,39 @@ void aniso_system::set_adiabatic(double z)
 //============================================================================//
 void aniso_system::background_update(double z)
 {
-    if(background.zv == z) return;
+    if(bg.zv == z) return;
 
-    background.zv = z;
-    background.Hz = cosm->H(z);
-    background.a = 1.0/(1.0+z);
-    background.Hc = background.a*background.Hz/const_cl;
-    background.kappa = FOURPI*const_G*pow(background.a/const_cl, 2.0);
-    background.R = cosm->R_bg(z);
-    background.dtau_deta = cosm->dtau_deta(z);
-    background.r_s = splines->r_s(z);
-    background.g_visi = splines->g_visi(z);
+    bg.zv = z;
+    bg.Hz = cosm->H(z);
+    bg.a = 1.0/(1.0+z);
+    bg.Hc = bg.a*bg.Hz/const_cl;
+    bg.kappa = FOURPI*const_G*pow(bg.a/const_cl, 2.0);
+    bg.R = cosm->R_bg(z);
+    bg.dtau_deta = cosm->dtau_deta(z);
+    bg.r_s = splines->r_s(z);
+    bg.g_visi = splines->g_visi(z);
 
     // new Thomson scattering terms
-    update_deltae_terms(z, *cosm, background, pars);
+    update_deltae_terms(z, *cosm, bg, pars);
 
-    background.sig_s2 = pow(cosm->c_sb(z), 2.0);
-    background.eta = splines->eta(z)*const_Mpc;
-    background.deta_dz = cosm->deta_dz(z);
-    background.theta_cmb = cosm->ThetaCMB(z);
+    bg.sig_s2 = pow(cosm->c_sb(z), 2.0);
+    bg.eta = splines->eta(z)*const_Mpc;
+    bg.deta_dz = cosm->deta_dz(z);
+    bg.theta_cmb = cosm->ThetaCMB(z);
 
-    background.rho_dm = cosm->rho_dm(z);
-    background.rho_b = cosm->rho_baryon(z);
-    background.rho_g = cosm->rho_gamma(z);
-    background.rho_Nu = cosm->rho_Nu(z);
+    bg.rho_dm = cosm->rho_dm(z);
+    bg.rho_b = cosm->rho_baryon(z);
+    bg.rho_g = cosm->rho_gamma(z);
+    bg.rho_Nu = cosm->rho_Nu(z);
 
-    background.TCMB = cosm->TCMB(z);
-    background.NH = cosm->NH(z);
+    bg.TCMB = cosm->TCMB(z);
+    bg.NH = cosm->NH(z);
 }
 
 //============================================================================//
 void aniso_system::algebraic_update(double z, double* state, int col)
 {
-    background.dpsi = 0.0;
+    bg.dpsi = 0.0;
 
     if(col<0)
     {
@@ -609,23 +607,23 @@ void aniso_system::algebraic_update(double z, double* state, int col)
         double theta_0  = state[index_theta+0];
         double theta_2  = state[index_theta+2];
 
-        background.del_rho_m0 = background.rho_dm*delta_dm + background.rho_b*delta_b;
-        background.del_rho_r0 = background.rho_g*theta_0 + background.rho_Nu*neut_0;
-        background.del_rho_r2 = background.rho_g*theta_2 + background.rho_Nu*neut_2;
+        bg.del_rho_m0 = bg.rho_dm*delta_dm + bg.rho_b*delta_b;
+        bg.del_rho_r0 = bg.rho_g*theta_0 + bg.rho_Nu*neut_0;
+        bg.del_rho_r2 = bg.rho_g*theta_2 + bg.rho_Nu*neut_2;
 
-        background.psi = -8.0*background.kappa/kv/kv*background.del_rho_r2 - phi;
+        bg.psi = -8.0*bg.kappa/kv/kv*bg.del_rho_r2 - phi;
     }
     else if(col==index_phi)
     {
-        background.dpsi = -1.0;
+        bg.dpsi = -1.0;
     }
     else if(col==index_theta+2)
     {
-        background.dpsi = -8.0*background.kappa/kv/kv*background.rho_g;
+        bg.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_g;
     }
     else if(col==index_neutrino+2)
     {
-        background.dpsi = -8.0*background.kappa/kv/kv*background.rho_Nu;
+        bg.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_Nu;
     }
 }
 
@@ -634,7 +632,7 @@ void aniso_system::algebraic_update(double z, double* state, int col)
 //============================================================================//
 void aniso_system::add_Psi_terms(double Psi, double *f)
 {
-    double Hc =background.Hc;
+    double Hc =bg.Hc;
     
     f[index_phi       ] += Hc*Psi;
     f[index_v_dm      ] += kv*Psi;
@@ -664,8 +662,6 @@ void aniso_system::add_Phidot_terms(double Phidot, double *f)
 //============================================================================//
 void aniso_system::def_ODE_full(int, double z, double* state, double *f)
 {
-    bg_quantities &bg = background;
-
     double Phi     = state[index_phi    ];
     double vt_dm   = state[index_v_dm   ];
     double delta_b = state[index_delta_b];
@@ -704,8 +700,6 @@ void aniso_system::def_ODE_full(int, double z, double* state, double *f)
 //============================================================================//
 void aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
 {
-    bg_quantities &bg = background;
-
     add_Psi_terms(bg.dpsi, f);
 
     if(col==index_phi)
@@ -771,7 +765,7 @@ void aniso_system::def_ODE(int neq, double z, double* state, double *f, int col)
         def_ODE_jac(neq, z, state, f, col);
 
     for (int i{0}; i<number_eqs; ++i)
-        f[i] *= background.deta_dz;
+        f[i] *= bg.deta_dz;
 }
 
 //============================================================================//
@@ -782,11 +776,8 @@ double aniso_system::get_j_00_source(PS_request req)
     if (req != T && req != E)
         throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
 
-    if (req == E)
-        return 0.0;
+    if (req == E) return 0.0;
 
-    bg_quantities &bg = background;
-    
     double phi_prime = _state.dy[index_phi]/bg.deta_dz;
     
     // this is d a^4 rho_r2/d eta and the derivative a^2 bg.rho_g --> -2 bg.rho_g Hc
@@ -795,8 +786,13 @@ double aniso_system::get_j_00_source(PS_request req)
     
     double psi_prime = -8.0*bg.kappa/kv/kv*(-2.0*bg.del_rho_r2*bg.Hc
                                                    +del_rho_r2_prime) - phi_prime;
-
-    return bg.g_visi*(_state.y[index_theta] + bg.psi + (psi_prime - phi_prime)/bg.dtau_deta);
+    
+    double S_00=_state.y[index_theta] + bg.psi + (psi_prime - phi_prime)/bg.dtau_deta;
+    
+    if(pars.delta_e_model!="none")
+        S_00+=3.0*bg.dtau_deta * _state.y[index_theta+1]*(bg.f1-bg.f3)/bg.dtau_deta;
+    
+    return bg.g_visi*S_00;
 }
 
 double aniso_system::get_j_10_source(PS_request req)
@@ -804,10 +800,14 @@ double aniso_system::get_j_10_source(PS_request req)
     if (req != T && req != E)
         throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
 
-    if (req == E)
-        return 0.0;
+    if (req == E) return 0.0;
 
-    return background.g_visi*_state.y[index_v_b];
+    double S_10=_state.y[index_v_b];
+    
+    if(pars.delta_e_model!="none")
+        S_10+=-bg.dtau_deta * _state.y[index_v_b]*(bg.f1-bg.f3)/bg.dtau_deta;
+
+    return bg.g_visi*S_10;
 }
 
 double aniso_system::get_j_20_source(PS_request req)
@@ -815,12 +815,16 @@ double aniso_system::get_j_20_source(PS_request req)
     if (req != T && req != E)
         throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
 
-    if (req == E)
-        return 0.0;
+    if (req == E) return 0.0;
 
     // This is correct: 1/10*(T2+G0+G2) is the term that gives --> 1/2*(T2+G0+G2)
     // Also suggests 1/10*(T2-sqrt(6)E2) <==> 1/2*(T2+G0+G2) comparing to Hu and White
-    return background.g_visi*(_state.y[index_theta+2]+_state.y[index_theta_P]+_state.y[index_theta_P+2])/2.0;
+    double S_20=(_state.y[index_theta+2]+_state.y[index_theta_P]+_state.y[index_theta_P+2])/2.0;
+    
+    if(pars.delta_e_model!="none")
+        S_20+=0.0;
+
+    return bg.g_visi*S_20;
 }
 
 double aniso_system::get_j_22_source(PS_request req)
@@ -828,12 +832,17 @@ double aniso_system::get_j_22_source(PS_request req)
     if (req != T && req != E)
         throw_error("aniso_system::get_j_22_source", "Did not recognise variable request");
 
-    if (req == E) // TODO: is coefficient correct?
-        return background.g_visi*pow(6.0, 0.5)*( _state.y[index_theta  +2]
-                                                +_state.y[index_theta_P+0]
-                                                +_state.y[index_theta_P+2])/2.0;
+    if (req == T) return 0.0;
 
-    return 0.0;
+    // TODO: is coefficient correct?
+    double S_22=sqrt(6.0)*( _state.y[index_theta  +2]
+                           +_state.y[index_theta_P+0]
+                           +_state.y[index_theta_P+2])/2.0;
+
+    if(pars.delta_e_model!="none")
+        S_22+=0.0;
+
+    return bg.g_visi*S_22;
 }
 
 //============================================================================//
@@ -861,8 +870,6 @@ vector<string> aniso_system::get_redshift_info_header()
 vector<double> aniso_system::get_redshift_info()
 {
     vector<double> dum;
-    
-    bg_quantities bg=background;
     
     dum.push_back(bg.zv);
     dum.push_back(1.0/(1.0+bg.zv));
@@ -1095,42 +1102,42 @@ void yn_aniso_system::set_adiabatic(double z)
 //============================================================================//
 void yn_aniso_system::background_update(double z)
 {
-    if(background.zv == z) return;
+    if(bg.zv == z) return;
 
     // Background
-    background.zv = z;
-    background.Hz = cosm->H(z);
-    background.a = 1.0/(1.0+z);
-    background.tcos = splines->tcos(z);
-    background.Hc = background.a*background.Hz/const_cl;
-    background.kappa = FOURPI*const_G*pow(background.a/const_cl, 2.0);
-    background.R = cosm->R_bg(z);
-    background.sig_s2 = pow(cosm->c_sb(z), 2.0);
-    background.eta = splines->eta(z)*const_Mpc;
-    background.g_visi = splines->g_visi(z);
+    bg.zv = z;
+    bg.Hz = cosm->H(z);
+    bg.a = 1.0/(1.0+z);
+    bg.tcos = splines->tcos(z);
+    bg.Hc = bg.a*bg.Hz/const_cl;
+    bg.kappa = FOURPI*const_G*pow(bg.a/const_cl, 2.0);
+    bg.R = cosm->R_bg(z);
+    bg.sig_s2 = pow(cosm->c_sb(z), 2.0);
+    bg.eta = splines->eta(z)*const_Mpc;
+    bg.g_visi = splines->g_visi(z);
 
-    background.deta_dz = cosm->deta_dz(z);
+    bg.deta_dz = cosm->deta_dz(z);
 
-    background.dtau_deta = cosm->dtau_deta(z);
-    background.theta_cmb = cosm->ThetaCMB(z);
-    background.dysc_deta = background.dtau_deta*background.theta_cmb;
+    bg.dtau_deta = cosm->dtau_deta(z);
+    bg.theta_cmb = cosm->ThetaCMB(z);
+    bg.dysc_deta = bg.dtau_deta*bg.theta_cmb;
 
-    background.rho_dm = cosm->rho_dm(z);
-    background.rho_b  = cosm->rho_baryon(z);
-    background.rho_g  = cosm->rho_gamma(z);
-    background.rho_Nu = cosm->rho_Nu(z);
+    bg.rho_dm = cosm->rho_dm(z);
+    bg.rho_b  = cosm->rho_baryon(z);
+    bg.rho_g  = cosm->rho_gamma(z);
+    bg.rho_Nu = cosm->rho_Nu(z);
 
-    background.TCMB = cosm->TCMB(z);
-    background.NH   = cosm->NH(z);
-    background.xc   = xc_functions.get_x_crit(z);
-    background.aT   = background.dysc_deta*background.xc*FH_constants::gamma_T;
-    background.amu  = background.dysc_deta*background.xc*FH_constants::gamma_N;
+    bg.TCMB = cosm->TCMB(z);
+    bg.NH   = cosm->NH(z);
+    bg.xc   = xc_functions.get_x_crit(z);
+    bg.aT   = bg.dysc_deta*bg.xc*FH_constants::gamma_T;
+    bg.amu  = bg.dysc_deta*bg.xc*FH_constants::gamma_N;
 }
 
 //============================================================================//
 void yn_aniso_system::algebraic_update(double z, double* state, int col)
 {
-    background.dpsi = 0.0;
+    bg.dpsi = 0.0;
 
     if(col<0)
     {
@@ -1142,23 +1149,23 @@ void yn_aniso_system::algebraic_update(double z, double* state, int col)
         double theta_0  = state[index_theta+0];
         double theta_2  = state[index_theta+2];
 
-        background.del_rho_m0 = background.rho_dm*delta_dm + background.rho_b *delta_b;
-        background.del_rho_r0 = background.rho_g *theta_0  + background.rho_Nu*neut_0;
-        background.del_rho_r2 = background.rho_g *theta_2  + background.rho_Nu*neut_2;
+        bg.del_rho_m0 = bg.rho_dm*delta_dm + bg.rho_b *delta_b;
+        bg.del_rho_r0 = bg.rho_g *theta_0  + bg.rho_Nu*neut_0;
+        bg.del_rho_r2 = bg.rho_g *theta_2  + bg.rho_Nu*neut_2;
 
-        background.psi = -8.0*background.kappa/kv/kv*background.del_rho_r2 - phi;
+        bg.psi = -8.0*bg.kappa/kv/kv*bg.del_rho_r2 - phi;
     }
     else if(col==index_phi)
     {
-        background.dpsi = -1.0;
+        bg.dpsi = -1.0;
     }
     else if(col==index_theta+2)
     {
-        background.dpsi = -8.0*background.kappa/kv/kv*background.rho_g;
+        bg.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_g;
     }
     else if(col==index_neutrino+2)
     {
-        background.dpsi = -8.0*background.kappa/kv/kv*background.rho_Nu;
+        bg.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_Nu;
     }
 }
 
@@ -1169,8 +1176,6 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
     
     SD_update_z   = z;
     SD_update_col = col;
-
-    bg_quantities &bg = background;
 
     // always reset all jacobian terms
     for(int i=0; i<pars.n_max+3; i++)
@@ -1300,8 +1305,6 @@ void yn_aniso_system::j_source_update()
     
     j_update_z = _state.z;
 
-    bg_quantities &bg = background;
-
     double delta_b  = _state.y[index_delta_b];
     double theta_0  = _state.y[index_theta+0];
 
@@ -1367,7 +1370,7 @@ void yn_aniso_system::def_ODE(int neq, double z, double* state, double *f, int c
         def_ODE_jac(neq, z, state, f, col);
 
     for (int i{0}; i<number_eqs; ++i)
-        f[i] *= background.deta_dz;
+        f[i] *= bg.deta_dz;
 }
 
 //============================================================================//
@@ -1375,7 +1378,7 @@ void yn_aniso_system::def_ODE(int neq, double z, double* state, double *f, int c
 //============================================================================//
 void yn_aniso_system::add_Psi_terms_T(double Psi, double *f)
 {
-    double Hc =background.Hc;
+    double Hc =bg.Hc;
     
     f[index_phi] += Hc*Psi;
     f[index_v_dm] += kv*Psi;
@@ -1452,8 +1455,6 @@ void yn_aniso_system::add_Phidot_terms(double Phidot,
 //============================================================================//
 void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f)
 {
-    bg_quantities &bg = background;
-
     double Phi = state[index_phi];
     double vt_dm = state[index_v_dm];
     double delta_b = state[index_delta_b];
@@ -1553,8 +1554,6 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f)
 //============================================================================//
 void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
 {
-    bg_quantities &bg = background;
-
     double Phi = state[index_phi];
     double delta_b = state[index_delta_b];
     double vt_b = state[index_v_b];
@@ -1755,94 +1754,70 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
 //============================================================================//
 double yn_aniso_system::get_j_00_source(PS_request req)
 {
+    if (req == E) return 0.0;
+
     algebraic_update(_state.z, &_state.y[0], -1);
     SD_vector_update(_state.z, &_state.y[0], -1);
     j_source_update();
 
-    if (req == E)
-        return 0.0;
-
-    if (req == T)
-        return j00_source_vec[0];
-    if (req == y)
-        return j00_source_vec[1];
-    if (req == r1)
-        return j00_source_vec[2];
-    if (req == r2)
-        return j00_source_vec[3];
-    if (req == r3)
-        return j00_source_vec[4];
-    if (req == r4)
-        return j00_source_vec[5];
-    if (req == r5)
-        return j00_source_vec[6];
-    if (req == mu)
-        return j00_source_vec[7];
+    if (req == T ) return j00_source_vec[0];
+    if (req == y ) return j00_source_vec[1];
+    if (req == r1) return j00_source_vec[2];
+    if (req == r2) return j00_source_vec[3];
+    if (req == r3) return j00_source_vec[4];
+    if (req == r4) return j00_source_vec[5];
+    if (req == r5) return j00_source_vec[6];
+    if (req == mu) return j00_source_vec[7];
+    
     return 0.0;
 }
 
 double yn_aniso_system::get_j_10_source(PS_request req)
 {
+    if (req == E) return 0.0;
+
     algebraic_update(_state.z, &_state.y[0], -1);
     SD_vector_update(_state.z, &_state.y[0], -1);
     j_source_update();
 
-    if (req == E)
-        return 0.0;
-
-    if (req == T)
-        return j10_source_vec[0];
-    if (req == y)
-        return j10_source_vec[1];
-    if (req == r1)
-        return j10_source_vec[2];
-    if (req == r2)
-        return j10_source_vec[3];
-    if (req == r3)
-        return j10_source_vec[4];
-    if (req == r4)
-        return j10_source_vec[5];
-    if (req == r5)
-        return j10_source_vec[6];
-    if (req == mu)
-        return j10_source_vec[7];
+    if (req == T ) return j10_source_vec[0];
+    if (req == y ) return j10_source_vec[1];
+    if (req == r1) return j10_source_vec[2];
+    if (req == r2) return j10_source_vec[3];
+    if (req == r3) return j10_source_vec[4];
+    if (req == r4) return j10_source_vec[5];
+    if (req == r5) return j10_source_vec[6];
+    if (req == mu) return j10_source_vec[7];
+    
     return 0.0;
 }
 
 double yn_aniso_system::get_j_20_source(PS_request req)
 {
+    if (req == E) return 0.0;
+
     algebraic_update(_state.z, &_state.y[0], -1);
     SD_vector_update(_state.z, &_state.y[0], -1);
     j_source_update();
 
-    if (req == E)
-        return 0.0;
-
-    if (req == T)
-        return j20_source_vec[0];
-    if (req == y)
-        return j20_source_vec[1];
-    if (req == r1)
-        return j20_source_vec[2];
-    if (req == r2)
-        return j20_source_vec[3];
-    if (req == r3)
-        return j20_source_vec[4];
-    if (req == r4)
-        return j20_source_vec[5];
-    if (req == r5)
-        return j20_source_vec[6];
-    if (req == mu)
-        return j20_source_vec[7];
+    if (req == T ) return j20_source_vec[0];
+    if (req == y ) return j20_source_vec[1];
+    if (req == r1) return j20_source_vec[2];
+    if (req == r2) return j20_source_vec[3];
+    if (req == r3) return j20_source_vec[4];
+    if (req == r4) return j20_source_vec[5];
+    if (req == r5) return j20_source_vec[6];
+    if (req == mu) return j20_source_vec[7];
+    
     return 0.0;
 }
 
 double yn_aniso_system::get_j_22_source(PS_request req)
 {
     if (req == E) // TODO: is coefficient correct?
-        return background.g_visi*pow(6.0, 0.5)*( _state.y[index_theta  +2]
-                                                +_state.y[index_theta_P+0]
-                                                +_state.y[index_theta_P+2])/2.0;
+        return bg.g_visi*sqrt(6.0)*( _state.y[index_theta  +2]
+                                            +_state.y[index_theta_P+0]
+                                            +_state.y[index_theta_P+2])/2.0;
 
     return 0.0;
 }
@@ -1853,6 +1828,7 @@ double yn_aniso_system::get_j_22_source(PS_request req)
 vector<string> yn_aniso_system::get_redshift_info_header()
 {
     vector<string> dum;
+    
 //    dum.push_back("z");
 //    dum.push_back("a=1/(1+z)");
 
@@ -1863,8 +1839,6 @@ vector<double> yn_aniso_system::get_redshift_info()
 {
     vector<double> dum;
     
-//    bg_quantities bg=background;
-//
 //    dum.push_back(bg.zv);
 //    dum.push_back(1.0/(1.0+bg.zv));
 

@@ -418,7 +418,7 @@ class yn_system: public FH_ODE_def
 {
 private:
     Cosmos* cosm;
-    bg_quantities background;
+    bg_quantities bg;
     Heating_function* heater;
     spline_cache* splines;
     xc_Imu_Jbb_treatment xc_functions;
@@ -481,7 +481,7 @@ class aniso_system: public FH_ODE_def
 private:
     Cosmos* cosm;
     double k_Mpc, kv;
-    bg_quantities background;
+    bg_quantities bg;
     aniso_system_pars pars;
     
     int n_neutrino, n_theta;
@@ -544,7 +544,7 @@ class aniso_system_deltae: public FH_ODE_def
 private:
     Cosmos* cosm;
     double k_Mpc, kv;
-    bg_quantities background;
+    bg_quantities bg;
     aniso_system_deltae_pars pars;
 
     int shift, neq_single;
@@ -631,7 +631,7 @@ class yn_aniso_system: public FH_ODE_def
 private:
     Cosmos* cosm;
     double k_Mpc, kv;
-    bg_quantities background;
+    bg_quantities bg;
     yn_aniso_system_pars pars;
 
     Heating_function* heater{ new No_heating{} };
