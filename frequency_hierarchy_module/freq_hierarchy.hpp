@@ -174,7 +174,7 @@ double kD_Mpc_from_z(double z);
 double z_from_kD_Mpc(double kD_Mpc);
 pair<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr);
 
-// TODO Make an FH namespace
+// TODO Make an FH namespace?
 vector<vector<double>> FH_read_matrix(string);
 void transpose_matrix_in_place(vector<vector<double>>&);
 vector<double> M_dot_V(const vector<vector<double>>&, const vector<double>&);
@@ -511,7 +511,7 @@ public:
     aniso_system(Cosmos*, double, aniso_system_pars pars);
     ~aniso_system() {}
 
-    void set_adiabatic(double);
+    void set_adiabatic(double z);
 
     vector<string> get_redshift_info_header();
     vector<double> get_redshift_info();
@@ -754,7 +754,7 @@ public:
     // Contructors & Destructors //
     FH_solver(){};
     FH_solver(FH_ODE_def* ode_ptr): ode_def{ode_ptr} {}
-    ~FH_solver(){ notify(solver_destroyed); delete ode_def; }  // TODO delete ODE_def better?
+    ~FH_solver(){ notify(solver_destroyed); delete ode_def; }
 
     // ODE definition //
     void set_ode_def(FH_ODE_def*);

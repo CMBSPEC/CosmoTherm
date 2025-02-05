@@ -294,6 +294,49 @@ vector<double> compute_Lambda(double sigmae, aniso_system_deltae_pars &pars)
 }
 
 //============================================================================//
+// adiabatic initial conditions
+//============================================================================//
+void set_adiabatic_FH(double ktau, double R_Nu,
+                      int neq, int index_phi,
+                      int index_delta_dm, int index_v_dm,
+                      int index_delta_b, int index_v_b,
+                      int index_theta, int index_neutrino,
+                      double* state)
+{
+    // reset everything
+    for (int i{0}; i<neq; ++i) state[i] = 0.0;
+
+    // Ma & Bertschinger -> C = 0.5
+    double A_zeta  =  1.0;
+    double psi     =  10.0/(15.0+4.0*R_Nu)*A_zeta;
+    double delta_g = -2.0*psi;
+    double theta_c =  ktau*psi/2.0;
+
+    // phi
+    state[index_phi     ] = -(1.0+2.0/5.0*R_Nu)*psi;
+    // delta_dm
+    state[index_delta_dm] = 3.0/4.0*delta_g;
+    // v_dm
+    state[index_v_dm    ] = theta_c;
+    // delta_b
+    state[index_delta_b ] = 3.0/4.0*delta_g;
+    // v_b
+    state[index_v_b     ] = theta_c;
+
+    // neutrino_0
+    state[index_neutrino+0] += delta_g/4.0;
+    // neutrino_1
+    state[index_neutrino+1] += theta_c/3.0;
+    // neutrino_2
+    state[index_neutrino+2] += ktau*theta_c/15.0;
+
+    // theta_0
+    state[index_theta+0] = delta_g/4.0;
+    // theta_1
+    state[index_theta+1] = theta_c/3.0;
+}
+
+//============================================================================//
 // common algebraic update
 //============================================================================//
 void algebraic_update_FH(double z, double kv, bg_quantities &bg,
@@ -566,38 +609,13 @@ int aniso_system::set_indices()
 //============================================================================//
 void aniso_system::set_adiabatic(double z)
 {
-    // Ma & Bertschinger -> C = 0.5
     double ktau = k_Mpc*splines->eta(z);
     double R_Nu = cosm->R_Nu(z);
-    double psi = 10.0/(15.0+4.0*R_Nu);
-    double delta_g = -2.0*psi;
-    double theta_c = 1.0/2.0*ktau*psi;
-    double A_zeta = 1.0;
-
-    for (int i{0}; i<number_eqs; ++i) _state.y[i] = 0.0;
-
-    // phi
-    _state.y[index_phi] = -(1.0+2.0/5.0*R_Nu)*psi*A_zeta;
-    // delta_dm
-    _state.y[index_delta_dm] = 3.0/4.0*delta_g*A_zeta;
-    // v_dm
-    _state.y[index_v_dm] = theta_c*A_zeta;
-    // delta_b
-    _state.y[index_delta_b] = 3.0/4.0*delta_g*A_zeta;
-    // v_b
-    _state.y[index_v_b] = theta_c*A_zeta;
-
-    // neutrino_0
-    _state.y[index_neutrino+0] += delta_g/4.0*A_zeta;
-    // neutrino_1
-    _state.y[index_neutrino+1] += theta_c/3.0*A_zeta;
-    // neutrino_2
-    _state.y[index_neutrino+2] += ktau*theta_c/15.0*A_zeta;
-
-    // theta_0
-    _state.y[index_theta+0] = delta_g/4.0*A_zeta;
-    // theta_1
-    _state.y[index_theta+1] = theta_c/3.0*A_zeta;
+    
+    set_adiabatic_FH(ktau, R_Nu, number_eqs, index_phi,
+                     index_delta_dm, index_v_dm,
+                     index_delta_b, index_v_b,
+                     index_theta, index_neutrino, &_state.y[0]);
 }
 
 //============================================================================//
@@ -1077,39 +1095,13 @@ int yn_aniso_system::set_indices()
 //============================================================================//
 void yn_aniso_system::set_adiabatic(double z)
 {
-    // Ma & Bertschinger -> C = 0.5
     double ktau = k_Mpc*splines->eta(z);
     double R_Nu = cosm->R_Nu(z);
-    double A_zeta = 1.0;
-
-    double psi = 10.0/(15.0+4.0*R_Nu)*A_zeta;
-    double delta_g = -2.0*psi;
-    double theta_c = 1.0/2.0*ktau*psi;
-
-    for (int i{0}; i<number_eqs; ++i) _state.y[i] = 0.0;
-
-    // phi
-    _state.y[index_phi] = -(1.0+2.0/5.0*R_Nu)*psi;
-    // delta_dm
-    _state.y[index_delta_dm] = 3.0/4.0*delta_g;
-    // v_dm
-    _state.y[index_v_dm] = theta_c;
-    // delta_b
-    _state.y[index_delta_b] = 3.0/4.0*delta_g;
-    // v_b
-    _state.y[index_v_b] = theta_c;
-
-    // neutrino_0
-    _state.y[index_neutrino+0] += delta_g/4.0;
-    // neutrino_1
-    _state.y[index_neutrino+1] += theta_c/3.0;
-    // neutrino_2
-    _state.y[index_neutrino+2] += ktau*theta_c/15.0;
-
-    // theta_0
-    _state.y[index_theta+0] = delta_g/4.0;
-    // theta_1
-    _state.y[index_theta+1] = theta_c/3.0;
+    
+    set_adiabatic_FH(ktau, R_Nu, number_eqs, index_phi,
+                     index_delta_dm, index_v_dm,
+                     index_delta_b, index_v_b,
+                     index_theta, index_neutrino, &_state.y[0]);
 }
 
 //============================================================================//
