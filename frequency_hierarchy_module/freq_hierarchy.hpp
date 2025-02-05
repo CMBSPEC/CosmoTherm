@@ -147,6 +147,7 @@ public:
     inline double tau(const double& z){ return exp(splines["tau"](log(z))); }
     inline double dtau_deta(const double& z){ return exp(splines["dtau_deta"](log(z))); }
     inline double r_s(const double& z){ return exp(splines["r_s"](log(z))); }
+    inline double f_visi(const double& z){ return exp(-tau(z))*const_Mpc; }
     inline double g_visi(const double& z){ return dtau_deta(z)*exp(-tau(z)); }
 
 private:
@@ -245,7 +246,7 @@ struct bg_quantities
     
     // new Thomson scattering terms
     double tauc, sigmae, alpha, zetae, f1, f2, f3, fP2;
-    double g_visi;
+    double g_visi, f_visi;
 
     double rho_dm, rho_b;
     double rho_g, rho_Nu;
@@ -492,6 +493,15 @@ private:
 
     spline_cache* splines;
 
+    using bspline = boost::math::interpolators::cardinal_cubic_b_spline<double>;
+    unordered_map<string, bspline> splines_e;
+
+    void construct_visibility_function(int nz);
+    double dtau_deta_e(const double& z){ return (is_in("dtau_deta"s, splines_e) ? exp(splines_e["dtau_deta"](log(z))) : 0.0); }
+    double tauz_e(const double& z){ return (is_in("tauz"s, splines_e) ? exp(splines_e["tauz"](log(z))) : 0.0); }
+    double f_visi_e(const double& z){ return exp(-tauz_e(z))*const_Mpc; }
+    double g_visi_e(const double& z){ return dtau_deta_e(z)*exp(-tauz_e(z))*const_Mpc; }
+
     int set_indices();
 
     double get_j_00_source(PS_request);
@@ -517,6 +527,8 @@ public:
     vector<double> get_redshift_info();
     double get_eta(double z){ return splines->eta(z); };
     double get_k_Mpc(){ return k_Mpc; }
+
+    double dtau_dz_e(const double& z){ return dtau_deta_e(z)*cosm->deta_dz(z); }
 
     void def_ODE(int, double, double*, double*, int);
 };

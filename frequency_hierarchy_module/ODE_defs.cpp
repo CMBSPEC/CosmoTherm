@@ -19,6 +19,7 @@
 #include <unordered_map>
 #include <algorithm>
 
+#include "Integration_routines.h"
 #include "freq_hierarchy.hpp"
 
 //string Komp_data="frequency_hierarchy_module/matrices/";
@@ -563,6 +564,8 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     if (!splines->check_initialised())
         splines->initialise(*cosm);
 
+    construct_visibility_function(2000);
+
     int neq=set_indices();
 
     // Initialise the ODE_def parent class
@@ -607,6 +610,40 @@ int aniso_system::set_indices()
 }
 
 //============================================================================//
+double ftau_func(double lz, void *p)
+{
+    double z=exp(lz);
+    return -z*((aniso_system*) p)->dtau_dz_e(z);
+}
+
+void aniso_system::construct_visibility_function(int nz)
+{
+    vector<double> lzarr(nz), ltauz(nz), ldtauz_deta(nz);
+    double lz_min=log(1.0e-4), lz_max=log(1.0e+4);
+    init_xarr(lz_min, lz_max, lzarr, nz, 0, 0);
+    
+    double dlnz=lzarr[1]-lzarr[0];
+    for(int iz=0; iz<nz; iz++)
+    {
+        double z=exp(lzarr[iz]);
+        background_update(z);
+        update_deltae_terms(z, *cosm, bg, pars);
+        ldtauz_deta[iz]=log(bg.dtau_deta*(1.0-bg.f3));
+    }
+
+    splines_e["dtau_deta"] = bspline(ldtauz_deta.begin(), ldtauz_deta.end(), lz_min, dlnz);
+
+    double epsInt=1.0e-5, epsabs=1.0e-40, a=lz_min;
+    
+    for(int iz=0; iz<nz; iz++)
+    {
+        ltauz[iz]=log(1.0e-6+Integrate_gk_GSL(6, a, lzarr[iz], epsInt, epsabs, ftau_func, this));
+    }
+    
+    splines_e["tauz"] = bspline(ltauz.begin(), ltauz.end(), lz_min, dlnz);
+}
+
+//============================================================================//
 void aniso_system::set_adiabatic(double z)
 {
     double ktau = k_Mpc*splines->eta(z);
@@ -630,8 +667,11 @@ void aniso_system::background_update(double z)
     bg.kappa = FOURPI*const_G*pow(bg.a/const_cl, 2.0);
     bg.R = cosm->R_bg(z);
     bg.dtau_deta = cosm->dtau_deta(z);
-    bg.r_s = splines->r_s(z);
-    bg.g_visi = splines->g_visi(z);
+    bg.r_s    = splines->r_s(z);
+    bg.g_visi = g_visi_e(z);
+    bg.f_visi = f_visi_e(z);
+    //bg.g_visi = splines->g_visi(z);
+    //bg.f_visi = splines->f_visi(z);
 
     // new Thomson scattering terms
     update_deltae_terms(z, *cosm, bg, pars);
@@ -818,12 +858,12 @@ double aniso_system::get_j_00_source(PS_request req)
     double psi_prime = -8.0*bg.kappa/kv/kv*(-2.0*bg.del_rho_r2*bg.Hc
                                                    +del_rho_r2_prime) - phi_prime;
     
-    double S_00=_state.y[index_theta] + bg.psi + (psi_prime - phi_prime)/bg.dtau_deta;
+    double S_00=bg.g_visi*(_state.y[index_theta] + bg.psi) + bg.f_visi*(psi_prime - phi_prime);
     
     if(pars.delta_e_model!="none")
-        S_00+=3.0*bg.dtau_deta * _state.y[index_theta+1]*(bg.f1-bg.f3)/bg.dtau_deta;
+        S_00+=bg.f_visi*bg.dtau_deta*(bg.f1-bg.f3) * 3.0*_state.y[index_theta+1];
     
-    return bg.g_visi*S_00;
+    return S_00;
 }
 
 double aniso_system::get_j_10_source(PS_request req)
@@ -833,12 +873,12 @@ double aniso_system::get_j_10_source(PS_request req)
 
     if (req == E) return 0.0;
 
-    double S_10=_state.y[index_v_b];
+    double S_10=bg.g_visi*(_state.y[index_v_b]);
     
     if(pars.delta_e_model!="none")
-        S_10+=-bg.dtau_deta * _state.y[index_v_b]*(bg.f1-bg.f3)/bg.dtau_deta;
+        S_10+=bg.f_visi*bg.dtau_deta*(bg.f1-bg.f3) * (-_state.y[index_v_b]);
 
-    return bg.g_visi*S_10;
+    return S_10;
 }
 
 double aniso_system::get_j_20_source(PS_request req)
@@ -850,12 +890,12 @@ double aniso_system::get_j_20_source(PS_request req)
 
     // This is correct: 1/10*(T2+G0+G2) is the term that gives --> 1/2*(T2+G0+G2)
     // Also suggests 1/10*(T2-sqrt(6)E2) <==> 1/2*(T2+G0+G2) comparing to Hu and White
-    double S_20=(_state.y[index_theta+2]+_state.y[index_theta_P]+_state.y[index_theta_P+2])/2.0;
+    double S_20=bg.g_visi*(_state.y[index_theta+2]+_state.y[index_theta_P]+_state.y[index_theta_P+2])/2.0;
     
     if(pars.delta_e_model!="none")
-        S_20+=0.0;
+        S_20+=bg.f_visi*bg.dtau_deta*(bg.f2-bg.f3) * 9.0/2.0*_state.y[index_theta+2];
 
-    return bg.g_visi*S_20;
+    return S_20;
 }
 
 double aniso_system::get_j_22_source(PS_request req)
@@ -894,6 +934,8 @@ vector<string> aniso_system::get_redshift_info_header()
     dum.push_back("r_s [Mpc]");
     dum.push_back("Deta_c [Mpc]");
     dum.push_back("r_s/Deta_c");
+    dum.push_back("g_visi");   // standard visibility
+    dum.push_back("g_visi_e"); // the one used for the power spectra
 
     return dum;
 }
@@ -914,6 +956,8 @@ vector<double> aniso_system::get_redshift_info()
     dum.push_back(cosm->r_s(bg.zv)/const_Mpc);
     dum.push_back((bg.alpha==0 ? 0 : 1.0/bg.alpha));
     dum.push_back(cosm->r_s(bg.zv)*bg.alpha);
+    dum.push_back(splines->g_visi(bg.zv));
+    dum.push_back(bg.g_visi);
 
     return dum;
 }
