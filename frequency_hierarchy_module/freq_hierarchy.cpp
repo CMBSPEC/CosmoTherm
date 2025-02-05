@@ -1531,6 +1531,9 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
 //======================================================================================================
 void FH_power_spectrum_macro_TK(Parameters_from_initfile* params, Cosmos* cosm)
 {
+    string path=params->path+"./FH/";
+    create_directory_if_it_does_not_exist(path, 1);
+
     //========================================================================//
     cout << endl << "Initialising Bessel cache [TK setup]" << endl;
     bessel_cache::get_instance().initialise(*cosm);
@@ -1589,6 +1592,13 @@ void FH_power_spectrum_macro_TK(Parameters_from_initfile* params, Cosmos* cosm)
     }
     cout << "Done!" << endl << endl;
     //========================================================================//
+    
+    //========================================================================//
+    // adding output of specific redshift info from one one the modes
+    //========================================================================//
+    vector<FH_Observer*> observers;
+    vector<string> custom_outputs;
+    observers.push_back(new FH_custom_state_observer{solvers[0], path, "", params->addname, custom_outputs});
 
     //========================================================================//
     cout << "Running solvers" << endl;
@@ -1607,9 +1617,12 @@ void FH_power_spectrum_macro_TK(Parameters_from_initfile* params, Cosmos* cosm)
             solvers[i]->solve_system(params->FH.zs, 500.0, params->FH.zpts);
     }
 
-    for (FH_solver* s : solvers)
-        delete s;
+    for (FH_solver* s : solvers) delete s;
     solvers.clear();
+    
+    for (auto o : observers) delete o;
+    observers.clear();
+    
     cout << "Done!" << endl << endl;
     //========================================================================//
 
@@ -1736,9 +1749,6 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
 
     //========================================================================//
     cout << "Performing k integral" << endl;
-
-    string path=params->path+"./FH/";
-    create_directory_if_it_does_not_exist(path, 1);
 
     string fname{ path + "power_spectra" + params->addname + ".cl" };
     ofstream ofile{ fname.c_str() };

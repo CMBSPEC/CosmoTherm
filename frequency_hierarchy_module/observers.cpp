@@ -472,9 +472,12 @@ subject{fs}, connected{true}, path{path}, label{label}, addname{addname}
     }
 
     // save header entries
-    header.push_back("z");
-    for(int i=0; i<(int)selected_vars.size(); i++) header.push_back(subject->get_state_header()[selected_vars[i]]);
-    header.push_back("a=1/(1+z)");
+    if(requested_variables.size()>0)
+    {
+        header.push_back("z");
+        for(int i=0; i<(int)selected_vars.size(); i++) header.push_back(subject->get_state_header()[selected_vars[i]]);
+        header.push_back("a=1/(1+z)");
+    }
 
     redshift_info_header=subject->get_redshift_info_header();
 }
@@ -495,17 +498,20 @@ void FH_custom_state_observer::update(size_t, const FH_events& event)
         vector<double> selected_outputs;
         vector<double> state_vals=subject->get_state();
 
-        // redshift
-        selected_outputs.push_back(state_vals[0]);
-
-        for(int i=0; i<(int)selected_vars.size(); i++)
-            selected_outputs.push_back(state_vals[selected_vars[i]]);
-
-        // a=1/(1+z)
-        selected_outputs.push_back(1.0/(1.0+state_vals[0]));
-
-        data.push_back(selected_outputs);
-                
+        if(header.size()>0)
+        {
+            // redshift
+            selected_outputs.push_back(state_vals[0]);
+            
+            for(int i=0; i<(int)selected_vars.size(); i++)
+                selected_outputs.push_back(state_vals[selected_vars[i]]);
+            
+            // a=1/(1+z)
+            selected_outputs.push_back(1.0/(1.0+state_vals[0]));
+            
+            data.push_back(selected_outputs);
+        }
+        
         // safe provided redshift info
         state_vals=subject->get_redshift_info();
         if(state_vals.size()>0) redshift_info.push_back(state_vals);

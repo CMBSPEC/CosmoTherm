@@ -892,6 +892,7 @@ double aniso_system::get_j_20_source(PS_request req)
     // Also suggests 1/10*(T2-sqrt(6)E2) <==> 1/2*(T2+G0+G2) comparing to Hu and White
     double S_20=bg.g_visi*(_state.y[index_theta+2]+_state.y[index_theta_P]+_state.y[index_theta_P+2])/2.0;
     
+    // TODO: check these corrections
     if(pars.delta_e_model!="none")
         S_20+=bg.f_visi*bg.dtau_deta*(bg.f2-bg.f3) * 9.0/2.0*_state.y[index_theta+2];
 
