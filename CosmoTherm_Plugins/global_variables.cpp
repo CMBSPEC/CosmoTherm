@@ -109,6 +109,9 @@ void FH_info::show() const
          << "ell_max_theta: " << ell_max_theta << "\t"
          << "ell_max_FH: " << ell_max_FH << endl;
     
+    cout << " delta_e_model: " << delta_e_model << endl;
+    cout << " stat_model   : " << stat_model << endl;
+    cout << " moment_model : " << moment_model << endl;
     cout << " p_max for electron moments: " << p_max_moments << endl;
 
     cout << " ksing: " << ksing << "\t"

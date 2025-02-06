@@ -184,7 +184,7 @@ void update_deltae_terms(double z, Cosmos &cosm,
 {
     if(pars.delta_e_model=="none" || z>=pars.zcrit)
     {
-        bg.f1=bg.f2=bg.f3=bg.fP2=0.0;
+        bg.f1=bg.f2=bg.f3=bg.f2P=0.0;
         return;
     }
     
@@ -244,8 +244,8 @@ void update_deltae_terms(double z, Cosmos &cosm,
     
     if(pars.include_pol)
     {
-        bg.fP2=10.0/7.0*bg.f3-3.0/7.0*f_sel(3.0/10.0*bg.tauc, bg.sigmae);
-        bg.f2 =(bg.f3-0.1*bg.fP2)*10.0/9.0;
+        bg.f2P=10.0/7.0*bg.f3-3.0/7.0*f_sel(3.0/10.0*bg.tauc, bg.sigmae);
+        bg.f2 =(bg.f3-0.1*bg.f2P)*10.0/9.0;
     }
     
     //============================================================================//
@@ -448,9 +448,9 @@ void add_Thomson_terms(const bg_quantities &bg, double *state,
         double G0 = state[index_theta_P+0];
         double G2 = state[index_theta_P+2];
 
-        f[index_theta  +2] += 0.1*bg.dtau_deta * (       G0+G2) * (1.0-bg.fP2);
-        f[index_theta_P+0] += 0.5*bg.dtau_deta * (Theta2+G0+G2) * (1.0-bg.fP2);
-        f[index_theta_P+2] += 0.1*bg.dtau_deta * (Theta2+G0+G2) * (1.0-bg.fP2);
+        f[index_theta  +2] += 0.1*bg.dtau_deta * (       G0+G2) * (1.0-bg.f2P);
+        f[index_theta_P+0] += 0.5*bg.dtau_deta * (Theta2+G0+G2) * (1.0-bg.f2P);
+        f[index_theta_P+2] += 0.1*bg.dtau_deta * (Theta2+G0+G2) * (1.0-bg.f2P);
 
         for(int l=0; l<n_theta; l++)
             f[index_theta_P+l] += -bg.dtau_deta*state[index_theta_P+l] * (1.0-bg.f3);
@@ -493,20 +493,20 @@ void add_Thomson_jac_terms(const bg_quantities &bg, double *f, bool include_pol,
     {
         if(ellT==2)
         {
-            f[index_theta_P+0] += 0.5*bg.dtau_deta * (1.0-bg.fP2);
-            f[index_theta_P+2] += 0.1*bg.dtau_deta * (1.0-bg.fP2);
+            f[index_theta_P+0] += 0.5*bg.dtau_deta * (1.0-bg.f2P);
+            f[index_theta_P+2] += 0.1*bg.dtau_deta * (1.0-bg.f2P);
         }
         else if(ellP==0)
         {
-            f[index_theta  +2] +=  0.1*bg.dtau_deta * (1.0-bg.fP2);
-            f[index_theta_P+0] +=  0.5*bg.dtau_deta * (1.0-bg.fP2);
-            f[index_theta_P+2] +=  0.1*bg.dtau_deta * (1.0-bg.fP2);
+            f[index_theta  +2] +=  0.1*bg.dtau_deta * (1.0-bg.f2P);
+            f[index_theta_P+0] +=  0.5*bg.dtau_deta * (1.0-bg.f2P);
+            f[index_theta_P+2] +=  0.1*bg.dtau_deta * (1.0-bg.f2P);
         }
         else if(ellP==2)
         {
-            f[index_theta  +2] +=  0.1*bg.dtau_deta * (1.0-bg.fP2);
-            f[index_theta_P+0] +=  0.5*bg.dtau_deta * (1.0-bg.fP2);
-            f[index_theta_P+2] +=  0.1*bg.dtau_deta * (1.0-bg.fP2);
+            f[index_theta  +2] +=  0.1*bg.dtau_deta * (1.0-bg.f2P);
+            f[index_theta_P+0] +=  0.5*bg.dtau_deta * (1.0-bg.f2P);
+            f[index_theta_P+2] +=  0.1*bg.dtau_deta * (1.0-bg.f2P);
         }
         
         if(ellP>=0 && ellP<n_theta)
@@ -861,7 +861,7 @@ double aniso_system::get_j_00_source(PS_request req)
     double S_00=bg.g_visi*(_state.y[index_theta] + bg.psi) + bg.f_visi*(psi_prime - phi_prime);
     
     if(pars.delta_e_model!="none")
-        S_00+=bg.f_visi*bg.dtau_deta*(bg.f1-bg.f3) * 3.0*_state.y[index_theta+1];
+        S_00+=bg.f_visi*bg.dtau_deta * (bg.f1-bg.f3) * 3.0*_state.y[index_theta+1];
     
     return S_00;
 }
@@ -876,7 +876,7 @@ double aniso_system::get_j_10_source(PS_request req)
     double S_10=bg.g_visi*(_state.y[index_v_b]);
     
     if(pars.delta_e_model!="none")
-        S_10+=bg.f_visi*bg.dtau_deta*(bg.f1-bg.f3) * (-_state.y[index_v_b]);
+        S_10+=bg.f_visi*bg.dtau_deta * (bg.f1-bg.f3) * (-_state.y[index_v_b]);
 
     return S_10;
 }
@@ -890,12 +890,16 @@ double aniso_system::get_j_20_source(PS_request req)
 
     // This is correct: 1/10*(T2+G0+G2) is the term that gives --> 1/2*(T2+G0+G2)
     // Also suggests 1/10*(T2-sqrt(6)E2) <==> 1/2*(T2+G0+G2) comparing to Hu and White
-    double S_20=bg.g_visi*(_state.y[index_theta+2]+_state.y[index_theta_P]+_state.y[index_theta_P+2])/2.0;
+     
+    double Theta2=_state.y[index_theta  +2];
+    double G0    =_state.y[index_theta_P+0];
+    double G2    =_state.y[index_theta_P+2];
     
-    // TODO: check these corrections
+    double S_20=bg.g_visi*(Theta2+G0+G2)/2.0;
+    
     if(pars.delta_e_model!="none")
-        S_20+=bg.f_visi*bg.dtau_deta*(bg.f2-bg.f3) * 9.0/2.0*_state.y[index_theta+2];
-
+        S_20+=bg.f_visi*bg.dtau_deta * (bg.f2P-bg.f3) * (Theta2+G0+G2)/2.0;
+    
     return S_20;
 }
 
@@ -906,15 +910,17 @@ double aniso_system::get_j_22_source(PS_request req)
 
     if (req == T) return 0.0;
 
-    // TODO: is coefficient correct?
-    double S_22=sqrt(6.0)*( _state.y[index_theta  +2]
-                           +_state.y[index_theta_P+0]
-                           +_state.y[index_theta_P+2])/2.0;
+    double Theta2=_state.y[index_theta  +2];
+    double G0    =_state.y[index_theta_P+0];
+    double G2    =_state.y[index_theta_P+2];
+    
+    double S_22=(Theta2+G0+G2)/2.0;
 
     if(pars.delta_e_model!="none")
-        S_22+=0.0;
+        S_22+=bg.f_visi*bg.dtau_deta * (bg.f2P-bg.f3) * (Theta2+G0+G2)/2.0;
 
-    return bg.g_visi*S_22;
+    // TODO: is coefficient correct?
+    return sqrt(6.0)*bg.g_visi*S_22;
 }
 
 //============================================================================//
@@ -953,9 +959,9 @@ vector<double> aniso_system::get_redshift_info()
     dum.push_back(bg.f1);
     dum.push_back(bg.f2);
     dum.push_back(bg.f3);
-    dum.push_back(bg.fP2);
+    dum.push_back(bg.f2P);
     dum.push_back(cosm->r_s(bg.zv)/const_Mpc);
-    dum.push_back((bg.alpha==0 ? 0 : 1.0/bg.alpha));
+    dum.push_back((bg.alpha==0 ? 0 : 1.0/bg.alpha/const_Mpc));
     dum.push_back(cosm->r_s(bg.zv)*bg.alpha);
     dum.push_back(splines->g_visi(bg.zv));
     dum.push_back(bg.g_visi);

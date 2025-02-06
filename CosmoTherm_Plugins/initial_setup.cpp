@@ -544,6 +544,12 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "h100", dval, found, show_params);
     if(found) inp.cosm_pars.h100=dval;
 
+    parser_read(pfc, "omega_b", dval, found, show_params);
+    if(found) inp.cosm_pars.Omega_b=dval/(inp.cosm_pars.h100*inp.cosm_pars.h100);
+
+    parser_read(pfc, "omega_cdm", dval, found, show_params);
+    if(found) inp.cosm_pars.Omega_m=dval/(inp.cosm_pars.h100*inp.cosm_pars.h100)+inp.cosm_pars.Omega_b;
+
     parser_read(pfc, "N_eff", dval, found, show_params);
     if(found) inp.cosm_pars.Nnu=dval;
 
