@@ -479,6 +479,9 @@ string PS_request_to_string(PS_request r)
 //============================================================================//
 void spline_cache::initialise(Cosmos& cosm)
 {
+    //========================================================================//
+    // load information from cosmology object
+    //========================================================================//
     vector<double> lz_vals(points, 0.0);
     vector<double> eta_vals(points, 0.0);
     vector<double> ltcos_vals(points, 0.0);

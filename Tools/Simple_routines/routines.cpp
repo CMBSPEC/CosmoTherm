@@ -569,6 +569,31 @@ void show_spline_memory()
 //======================================================================================
 // load tables of data (added Jan 2012)
 //======================================================================================
+vector<vector<double> > load_data_from_file(string fname, int cols, bool showmess)
+{
+    if(showmess)
+    {
+        cout << " load_data_from_file :: loading data from file " << fname << endl;
+    }
+    
+    ifstream ifile(fname.c_str());
+    if(!ifile) throw_error("load_data_from_file", "file not found", 1);
+    
+    vector<double> vdum(cols);
+    vector<vector<double> > Xi_Data;
+    
+    while(ifile)
+    {
+        for(int i=0; i<cols && ifile; i++) ifile >> vdum[i];
+        if(ifile) Xi_Data.push_back(vdum);
+    }
+    
+    if(showmess)
+        cout << " load_data_from_file :: done " << endl;
+    
+    return Xi_Data;
+}
+
 void load_data_from_file(string fname, int cols, vector<int> &spline_mem_indices,
                          bool logx, bool logy, bool showmess)
 {

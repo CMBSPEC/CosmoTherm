@@ -64,9 +64,9 @@ void output_Ne_visibility(string path, string addname, Cosmos &cosm)
     ofstream ofile(fname.c_str());
     ofile.precision(8);
 
-    int np=500;
+    int np=5000;
     vector<double> zarr(np);
-    init_xarr(100.0, 3.0e+3, &zarr[0], np, 1, 0);
+    init_xarr(1.0, 2.5e+4, &zarr[0], np, 1, 0);
 
     cout << "\n Computing visibility function with density fluctuations" << endl;
 
