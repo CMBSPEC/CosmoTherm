@@ -50,6 +50,131 @@ vector<double> FH_ODE_def::get_state() const
 }
 
 //============================================================================//
+// modelling of pre-loaded recombination history
+//============================================================================//
+recombination_splines::recombination_splines(string model)
+{ initialise(model); }
+
+recombination_splines::~recombination_splines()
+{
+    for(int i=0; i<(int)spline_index.size(); i++)
+        free_spline_JC(spline_index[i], "recombination_splines::~recombination_splines");
+        
+    spline_index.clear();
+};
+
+//============================================================================//
+void recombination_splines::initialise(string model)
+{
+    //cout << " loading recombination splines " << model << endl;
+    
+    if(model.compare(0, 9, "s2e_model")==0) model.erase(0, 10);
+    else return;
+
+    int mlen=model.length();
+    if(mlen==0) throw_error("recombination_splines", "set as s2e_model-[model]", 1);
+
+    string path="./frequency_hierarchy_module/Ne-models/";
+    string Nefile, s2efile;
+    double sig2b=0.0;
+
+    if(model.compare(0, 6, "Planck")==0) path+="Planck-database/";
+    else if(model.compare(0, 7, "high-H0")==0) path+="high-H0-database/";
+    else throw_error("recombination_splines", "unknown database", 1);
+
+    //========================================================================//
+    // setup for precomputed recombination history
+    //========================================================================//
+    if(model.compare(mlen-2, mlen, "St")==0)
+    {
+        Nefile=path+"NeSt.dat";
+        s2efile=path+"M2sSt.dat";
+        sig2b=0.0;
+    }
+    else if(model.compare(mlen-4, mlen, "0.25")==0)
+    {
+        Nefile=path+"Nesig025.dat";
+        s2efile=path+"M2s025.dat";
+        sig2b=0.25;
+    }
+    else if(model.compare(mlen-3, mlen, "0.5")==0)
+    {
+        Nefile=path+"Nesig05.dat";
+        s2efile=path+"M2s05.dat";
+        sig2b=0.5;
+    }
+    else if(model.compare(mlen-3, mlen, "1.0")==0)
+    {
+        Nefile=path+"Nesig1.dat";
+        s2efile=path+"M2s1.dat";
+        sig2b=1.0;
+    }
+    else if(model.compare(mlen-3, mlen, "2.0")==0)
+    {
+        Nefile=path+"Nesig2.dat";
+        s2efile=path+"M2s2.dat";
+        sig2b=2.0;
+    }
+    else throw_error("recombination_splines", "unknown model", 2);
+    
+    load_recombination_info(Nefile, s2efile, sig2b);
+}
+
+//============================================================================//
+// to use precomputed recombination history
+//============================================================================//
+void recombination_splines::load_recombination_info(string Nefile, string s2efile, double sig2b)
+{
+    // import data
+    vector<vector<double> > Ne_Data =load_data_from_file(Nefile , 2, 0);
+    vector<vector<double> > s2e_Data=load_data_from_file(s2efile, 2, 0);
+
+    vector<double> zarr, yarr;
+    for (size_t i=0; i<Ne_Data.size(); ++i)
+    {
+        zarr.push_back(log(Ne_Data[i][0]));
+        yarr.push_back(log(Ne_Data[i][1]));
+    }
+
+    spline_index.push_back(calc_spline_coeffies_JC((int)zarr.size(), &zarr[0], &yarr[0],
+                                                   "recombination_splines::Ne_model"));
+                           
+    zarr.clear(); yarr.clear();
+    for (size_t i=0; i<s2e_Data.size(); ++i)
+    {
+        zarr.push_back(log(s2e_Data[i][0]));
+        yarr.push_back(log(1.0e-30+s2e_Data[i][1]*(exp(sig2b)-1.0)));
+    }
+
+    spline_index.push_back(calc_spline_coeffies_JC((int)zarr.size(), &zarr[0], &yarr[0],
+                                                   "recombination_splines::s2e_model"));
+    
+    return;
+}
+
+//============================================================================//
+double recombination_splines::eval_spline(const double& z, int index)
+{
+    double lzmax=Get_xmax_spline(index, "recombination_splines::eval_spline");
+    double lzmin=Get_xmin_spline(index, "recombination_splines::eval_spline");
+    double lz=min(max(log(z), lzmin*1.00001), lzmax/1.00001);
+
+    return calc_spline_JC(lz, index);
+}
+
+double recombination_splines::Ne_model(const double& z)
+{
+    if(spline_index.size()==0) throw_error("recombination_splines::Ne_model", "not set", 1);
+    return exp(eval_spline(z, spline_index[0]));
+}
+
+double recombination_splines::s2e_model(const double& z)
+{
+    if(spline_index.size()==0) throw_error("recombination_splines::s2e_model", "not set", 1);
+    return exp(eval_spline(z, spline_index[1]));
+}
+
+//============================================================================//
 // yn setups
 //============================================================================//
 yn_system::yn_system(Cosmos* cosm_ptr, yn_system_pars pars):
@@ -168,25 +293,26 @@ double f_G_deltae(double taus, double sigmae)
 double f_LN_deltae_norm(double taus, double sigmae)
 {
     double s2=sigmae*sigmae;
+//    double s2=log(1.0+sigmae*sigmae); // this fixes the same variance as for Gaussian case
     return taus * (exp(s2)-1.0) * exp(-s2/4.0);
 }
 
 double f_LN_deltae(double taus, double sigmae)
 {
     double s2=sigmae*sigmae;
+//    double s2=log(1.0+sigmae*sigmae); // this fixes the same variance as for Gaussian case
     return taus * (exp(s2)-1.0) * exp(-s2/4.0) * exp(-taus*(2.0+taus)*s2);
 }
 
 //============================================================================//
 void update_deltae_terms(double z, Cosmos &cosm,
                          bg_quantities &bg,
-                         aniso_system_pars &pars)
+                         aniso_system_pars &pars,
+                         recombination_splines &rec)
 {
-    if(pars.delta_e_model=="none" || z>=pars.zcrit)
-    {
-        bg.f1=bg.f2=bg.f3=bg.f2P=0.0;
-        return;
-    }
+    bg.f1=bg.f2=bg.f3=bg.f2P=0.0;
+
+    if(pars.delta_e_model=="none" || z>=pars.zcrit) return;
     
     double (*f_sel)  (double, double)=(pars.stat_model=="Gaussian" ? f_G_deltae      : f_LN_deltae     );
     double (*f_sel_N)(double, double)=(pars.stat_model=="Gaussian" ? f_G_deltae_norm : f_LN_deltae_norm);
@@ -194,12 +320,33 @@ void update_deltae_terms(double z, Cosmos &cosm,
     double Gamma=bg.dtau_deta;
     double tau_s=Gamma*bg.r_s;
     
+    //============================================================================//
+    // redshift scalings for tauc and sigmae
+    //============================================================================//
+    //bg.tauc  =bg.tauc  /(1.0+(1.0+z)/3000.0);
+    //bg.sigmae=bg.sigmae/(1.0+(1.0+z)/5000.0);
+
     // main parameters
     if(pars.delta_e_model=="tau_c-sigma_e")
     {
         double tau_n=cosm.dtau_deta(1100.0)*cosm.r_s(1100.0);
-        bg.tauc  =pars.tau_r * tau_s/tau_n; // * pow((1.0+z)/1100.0, -0.5) ;
-        bg.sigmae=pars.sigma_r; // *pow((1.0+z)/1100.0, -1.5);
+        bg.tauc  =pars.tau_r * tau_s/tau_n; // * pow((1.0+z)/1100.0, -0.5);
+
+        // M1 high-z
+        //bg.tauc  =pars.tau_r * tau_s/tau_n /(1.0+pow((1.0+z)/1200.0, 1));
+        bg.tauc  =pars.tau_r * tau_s/tau_n /(1.0+pow((1.0+z)/1200.0, 2));
+/*
+        // M1 lox-z
+        bg.tauc  =pars.tau_r /(1.0+pow((1.0+z)/2000.0, -1));
+        bg.tauc  =pars.tau_r /(1.0+pow((1.0+z)/1500.0, -1));
+        //bg.tauc  =pars.tau_r /(1.0+pow((1.0+z)/1200.0, -1));
+        bg.tauc  =pars.tau_r /(1.0+pow((1.0+z)/1000.0, -1));
+        bg.tauc  =pars.tau_r /(1.0+pow((1.0+z)/1000.0, -0.5));
+        bg.tauc  =pars.tau_r /(1.0+pow((1.0+z)/1000.0, -1.5));
+        bg.tauc  =pars.tau_r /(1.0+pow((1.0+z)/1000.0, -0.25));
+        bg.tauc  =pars.tau_r /(1.0+pow((1.0+z)/1000.0, -2.0));
+*/
+        bg.sigmae=pars.sigma_r;             // * pow((1.0+z)/1100.0, -1.5);
         bg.zetae =bg.tauc*bg.sigmae*bg.sigmae;
     }
     else if(pars.delta_e_model=="zeta_e-Deta_c")
@@ -230,6 +377,19 @@ void update_deltae_terms(double z, Cosmos &cosm,
         bg.sigmae=min(5.0, sqrt(bg.zetae/bg.tauc));
         bg.zetae =bg.tauc*bg.sigmae*bg.sigmae;
     }
+    else if(pars.delta_e_model.compare(0, 9, "s2e_model")==0)
+    {
+        if(z<5000 && z>10.0)
+        {
+            bg.sigmae=sqrt(rec.s2e_model(z));
+            bg.dtau_deta*=rec.Ne_model(z)/cosm.Ne(z);
+        }
+        else bg.sigmae=0.0;
+        
+        //bg.tauc  =tau_s*pars.Deta_r_rs;
+        bg.tauc  =Gamma*pars.Deta_r*1.0e-3*const_Mpc;
+        bg.zetae =f_sel_N(bg.tauc, bg.sigmae);
+    }
     else throw_error("update_deltae_terms", "unknown mode", 2);
 
     bg.alpha=Gamma/bg.tauc; // == 1 / Delta eta_c
@@ -237,7 +397,7 @@ void update_deltae_terms(double z, Cosmos &cosm,
     //============================================================================//
     // settings for approximate treatment
     //============================================================================//
-    double fsup = 1.0; // exp(bg.tauc); // (1.0+bg.tauc);
+    double fsup = 1.0; // (1.0+log(1.0+bg.tauc)); // (1.0+bg.tauc); // exp(bg.tauc);
     bg.f1=f_sel((1.0+1.0/bg.R)*bg.tauc, bg.sigmae) / fsup;
     bg.f2=f_sel( 9.0/10.0     *bg.tauc, bg.sigmae) / fsup;
     bg.f3=f_sel(               bg.tauc, bg.sigmae) / fsup;
@@ -247,7 +407,26 @@ void update_deltae_terms(double z, Cosmos &cosm,
         bg.f2P=10.0/7.0*bg.f3-3.0/7.0*f_sel(3.0/10.0*bg.tauc, bg.sigmae);
         bg.f2 =(bg.f3-0.1*bg.f2P)*10.0/9.0;
     }
+/*
+    //============================================================================//
+    // settings for approximate treatment (inverse Ansatz)
+    //============================================================================//
+    bg.f1=(1.0+1.0/bg.R)*bg.tauc*bg.sigmae*bg.sigmae;
+    bg.f2= 9.0/10.0     *bg.tauc*bg.sigmae*bg.sigmae;
+    bg.f3=               bg.tauc*bg.sigmae*bg.sigmae;
     
+    bg.f1=bg.f1/(1.0+bg.f1);
+    bg.f3=bg.f3/(1.0+bg.f3);
+
+    if(pars.include_pol)
+    {
+        bg.f2P=13.0/10.0*bg.tauc*bg.sigmae*bg.sigmae;
+        bg.f2 =29.0/30.0*bg.tauc*bg.sigmae*bg.sigmae;;
+        
+        bg.f2P=bg.f2P/(1.0+bg.f2P);
+        bg.f2 =bg.f2 /(1.0+bg.f2 );
+    }
+*/
     //============================================================================//
     // plot some info
     //============================================================================//
@@ -564,6 +743,9 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     if (!splines->check_initialised())
         splines->initialise(*cosm);
 
+    if(pars.delta_e_model.compare(0, 9, "s2e_model")==0)
+        rec_splines.initialise(pars.delta_e_model);
+
     construct_visibility_function(2000);
 
     int neq=set_indices();
@@ -626,8 +808,9 @@ void aniso_system::construct_visibility_function(int nz)
     for(int iz=0; iz<nz; iz++)
     {
         double z=exp(lzarr[iz]);
-        background_update(z);
-        update_deltae_terms(z, *cosm, bg, pars);
+        bg.dtau_deta = cosm->dtau_deta(z);
+        bg.r_s = cosm->r_s(z);
+        update_deltae_terms(z, *cosm, bg, pars, rec_splines);
         ldtauz_deta[iz]=log(bg.dtau_deta*(1.0-bg.f3));
     }
 
@@ -674,7 +857,7 @@ void aniso_system::background_update(double z)
     //bg.f_visi = splines->f_visi(z);
 
     // new Thomson scattering terms
-    update_deltae_terms(z, *cosm, bg, pars);
+    update_deltae_terms(z, *cosm, bg, pars, rec_splines);
 
     bg.sig_s2 = pow(cosm->c_sb(z), 2.0);
     bg.eta = splines->eta(z)*const_Mpc;
@@ -892,13 +1075,13 @@ double aniso_system::get_j_20_source(PS_request req)
     // Also suggests 1/10*(T2-sqrt(6)E2) <==> 1/2*(T2+G0+G2) comparing to Hu and White
      
     double Theta2=_state.y[index_theta  +2];
-    double G0    =_state.y[index_theta_P+0];
-    double G2    =_state.y[index_theta_P+2];
+    double G0    =(pars.include_pol ? _state.y[index_theta_P+0] : 0);
+    double G2    =(pars.include_pol ? _state.y[index_theta_P+2] : 0);
     
     double S_20=bg.g_visi*(Theta2+G0+G2)/2.0;
     
     if(pars.delta_e_model!="none")
-        S_20+=bg.f_visi*bg.dtau_deta * (bg.f2P-bg.f3) * (Theta2+G0+G2)/2.0;
+        S_20+=-bg.f_visi*bg.dtau_deta * (bg.f2P-bg.f3) * (Theta2+G0+G2)/2.0;
     
     return S_20;
 }
@@ -911,16 +1094,15 @@ double aniso_system::get_j_22_source(PS_request req)
     if (req == T) return 0.0;
 
     double Theta2=_state.y[index_theta  +2];
-    double G0    =_state.y[index_theta_P+0];
-    double G2    =_state.y[index_theta_P+2];
-    
-    double S_22=(Theta2+G0+G2)/2.0;
+    double G0    =(pars.include_pol ? _state.y[index_theta_P+0] : 0);
+    double G2    =(pars.include_pol ? _state.y[index_theta_P+2] : 0);
+
+    double S_22=bg.g_visi*(Theta2+G0+G2)/2.0;
 
     if(pars.delta_e_model!="none")
-        S_22+=bg.f_visi*bg.dtau_deta * (bg.f2P-bg.f3) * (Theta2+G0+G2)/2.0;
+        S_22+=-bg.f_visi*bg.dtau_deta * (bg.f2P-bg.f3) * (Theta2+G0+G2)/2.0;
 
-    // TODO: is coefficient correct?
-    return sqrt(6.0)*bg.g_visi*S_22;
+    return sqrt(6.0)*S_22;
 }
 
 //============================================================================//
@@ -943,6 +1125,7 @@ vector<string> aniso_system::get_redshift_info_header()
     dum.push_back("r_s/Deta_c");
     dum.push_back("g_visi");   // standard visibility
     dum.push_back("g_visi_e"); // the one used for the power spectra
+    dum.push_back("dtau_deta");
 
     return dum;
 }
@@ -965,6 +1148,7 @@ vector<double> aniso_system::get_redshift_info()
     dum.push_back(cosm->r_s(bg.zv)*bg.alpha);
     dum.push_back(splines->g_visi(bg.zv));
     dum.push_back(bg.g_visi);
+    dum.push_back(bg.dtau_deta/pow(1.0+bg.zv, 2));
 
     return dum;
 }
@@ -1843,10 +2027,10 @@ double yn_aniso_system::get_j_20_source(PS_request req)
 
 double yn_aniso_system::get_j_22_source(PS_request req)
 {
-    if (req == E) // TODO: is coefficient correct?
+    if (req == E)
         return bg.g_visi*sqrt(6.0)*( _state.y[index_theta  +2]
-                                            +_state.y[index_theta_P+0]
-                                            +_state.y[index_theta_P+2])/2.0;
+                                    +_state.y[index_theta_P+0]
+                                    +_state.y[index_theta_P+2])/2.0;
 
     return 0.0;
 }

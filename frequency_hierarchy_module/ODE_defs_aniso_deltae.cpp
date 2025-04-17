@@ -116,7 +116,7 @@ void aniso_system_deltae::background_update(double z)
     bg.g_visi = splines->g_visi(z);
 
     // new Thomson scattering terms
-    update_deltae_terms(z, *cosm, bg, pars);
+    update_deltae_terms(z, *cosm, bg, pars, rec_splines);
     Lambda=compute_Lambda(bg.sigmae, pars);
     
     bg.sig_s2 = pow(cosm->c_sb(z), 2.0);
@@ -384,8 +384,13 @@ void aniso_system_deltae::def_ODE_full(int, double z, double* state, double *f)
     // B.X_p+1 term
     //============================================================================//
     if(shift==0 && pars.moment_model=="X" && pars.stat_model=="Gaussian")
+    {
         for(int p=0; p<=n_p-1; p++) def_eval_B(p+1+shift, p+shift, z, state, f);
-
+        
+        // terms from truncation
+        //def_eval_B(n_p-1+shift, n_p+shift, z, state, f, bg.sigmae*bg.sigmae*n_p);
+    }
+    
     //============================================================================//
     // lambda_{p+1} B.Xbar and B.X_{p+1} term
     //============================================================================//
@@ -398,6 +403,9 @@ void aniso_system_deltae::def_ODE_full(int, double z, double* state, double *f)
         for(int p=1; bg.alpha>0 && p<=n_p; p+=2)
             def_eval_B(0, p+shift, z, state, f, Lambda[p+1]);
 //            def_eval_B(0, p+shift, z, state, f, Lambda[p+1]/pow(bg.sigmae, p));
+        
+        // terms from truncation
+        //def_eval_B(n_p-1+shift, n_p+shift, z, state, f);
     }
 
     //============================================================================//
@@ -511,7 +519,12 @@ void aniso_system_deltae::def_ODE_jac(int neq, double z, double* state, double *
     // B.X_p+1 term
     //============================================================================//
     if(shift==0 && pars.moment_model=="X" && pars.stat_model=="Gaussian")
+    {
         if(1<=p && p<=n_p) def_eval_B_jac(pi, p+shift-1, z, state, f, col);
+        
+        // terms from truncation
+        //if(p==n_p-1) def_eval_B_jac(pi, n_p+shift, z, state, f, col, bg.sigmae*bg.sigmae*n_p);
+    }
 
     //============================================================================//
     // lambda_{p+1} B.Xbar and B.X_{p+1} term
@@ -525,6 +538,9 @@ void aniso_system_deltae::def_ODE_jac(int neq, double z, double* state, double *
         for(int ps=1; pi==0 && bg.alpha>0 && ps<=n_p; ps+=2)
             def_eval_B_jac(0, ps+shift, z, state, f, col, Lambda[ps+1]);
 //            def_eval_B_jac(0, ps+shift, z, state, f, col, Lambda[ps+1]/pow(bg.sigmae, ps));
+
+//        // terms from truncation
+//        if(p==n_p-1) def_eval_B_jac(pi, p+shift-1, z, state, f, col);
     }
 
     //============================================================================//
@@ -629,7 +645,6 @@ double aniso_system_deltae::get_j_22_source(PS_request req)
 
     if (req == T) return 0.0;
 
-    // TODO: is coefficient correct?
     double S_22=sqrt(6.0)*( _state.y[index_theta  [0]+2]
                            +_state.y[index_theta_P[0]+0]
                            +_state.y[index_theta_P[0]+2])/2.0;
@@ -649,6 +664,10 @@ vector<string> aniso_system_deltae::get_redshift_info_header()
     dum.push_back("zeta_e");
     dum.push_back("tau_c");
     dum.push_back("sigma_e");
+    dum.push_back("f1");
+    dum.push_back("f2");
+    dum.push_back("f3");
+    dum.push_back("f2P");
     dum.push_back("r_s [Mpc]");
     dum.push_back("Deta_c [Mpc]");
     dum.push_back("r_s/Deta_c");
@@ -665,6 +684,10 @@ vector<double> aniso_system_deltae::get_redshift_info()
     dum.push_back(bg.zetae);
     dum.push_back(bg.tauc);
     dum.push_back(bg.sigmae);
+    dum.push_back(bg.f1);
+    dum.push_back(bg.f2);
+    dum.push_back(bg.f3);
+    dum.push_back(bg.f2P);
     dum.push_back(cosm->r_s(bg.zv)/const_Mpc);
     dum.push_back((bg.alpha==0 ? 0 : 1.0/bg.alpha));
     dum.push_back(cosm->r_s(bg.zv)*bg.alpha);

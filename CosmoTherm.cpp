@@ -1385,6 +1385,7 @@ int main(int narg, char *args[])
     {
         parameters.FH.show();
         FH_power_spectrum_macro_TK(&parameters, &cosmos);
+        //FH_power_spectrum_macro_JC(&parameters, &cosmos);
         //FH_power_spectrum_macro(&parameters, &cosmos);
         //FH_power_spectrum_macro_II(&parameters, &cosmos);
     }
