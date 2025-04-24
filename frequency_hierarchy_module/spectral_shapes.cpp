@@ -18,14 +18,22 @@
 #include "global_variables.h"
 #include "freq_hierarchy.hpp"
 
+//============================================================================//
 // select default configuration for PCA setup
-//string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15/";
-//string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1/";
-string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_G/";
-//string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_5_1000_5/";
+//============================================================================//
+// Observer basis configs
+//------------------------------------------------------------------------------
+//string PCA_DIR_OBS="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15/";
+//string PCA_DIR_OBS="frequency_hierarchy_module/PCA-database/PCA_data_5_1000_5/";
+string PCA_DIR_OBS="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1/";
+//string PCA_DIR_OBS="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15_PIXIE/";
+//string PCA_DIR_OBS="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_PIXIE/";
 
-//string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15_PIXIE/";
-//string PCA_DIR="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_PIXIE/";
+//------------------------------------------------------------------------------
+// Scattering basis configs
+//------------------------------------------------------------------------------
+string PCA_DIR_SC="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_G/";
+//string PCA_DIR_SC="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_YnG/";
 
 using namespace std;
 using namespace ODE_solver_LA;
@@ -218,8 +226,8 @@ void PCA_basis::init(string config_dir)
     string line;
 
     getline(ifile, line); // info about basis type
-    if(line=="# Observer basis"  ) basis_type="Observer basis";
-    else if(line=="# Scattering basis") basis_type="Scattering basis";
+    if(line=="# Observer basis"  ) basis_type="observer-basis";
+    else if(line=="# Scattering basis") basis_type="scattering-basis";
     else throw_error("PCA_basis::init", "unknown basis type", 2);
 
     getline(ifile, line); // header info
@@ -256,7 +264,7 @@ void PCA_basis::init(string config_dir)
     for(int ir=1; ir<=rmax; ir++)
     {
         double a=dot(Get_Si(ir), G), b=dot(Get_Si(ir), Y), c=dot(Get_Si(ir), M);
-        if(basis_type=="Scattering basis") a=0.0; // G was canceled and should not be tested
+        if(basis_type=="scattering-basis") a=0.0; // G was canceled and should not be tested
         
         if(sqrt(a*a+b*b+c*c)>1.0e-10)
         {
@@ -346,14 +354,19 @@ void PCA_basis::output_spectra(string fname)
 // convert computational variables (Theta, y0, y1, ..., yN, mu) to
 // residual distortion parameters up to rmax [JC, 20.07.2022]
 //============================================================================//
-rdistortion_converter::rdistortion_converter()
-: rdistortion_converter(PCA_DIR)
-{}
-
-rdistortion_converter::rdistortion_converter(string config_dir)
+rdistortion_converter::rdistortion_converter(const basis_request &b)
 {
+    string config_dir="";
+    if(b==observer_basis) config_dir=PCA_DIR_OBS;
+    if(b==scattering_basis) config_dir=PCA_DIR_SC;
+    
     PCA_basis::init(config_dir);
     
+    if(b==observer_basis && Get_basis_type()!="observer-basis")
+        throw_error("rdistortion_converter", "basis not consistent", 2);
+    else if(b==scattering_basis && Get_basis_type()!="scattering-basis")
+        throw_error("rdistortion_converter", "basis not consistent", 3);
+
     Nmax=15;
     yi2ri_matrix=FH_read_matrix((config_dir+"./Rotation.dat").c_str());
 }
@@ -363,7 +376,7 @@ rdistortion_converter::rdistortion_converter(string config_dir)
 //============================================================================//
 vector<double> rdistortion_converter::convert(const vector<double> &yi)
 {
-    bool show_result=1;
+    bool show_result=0;
     
     vector<double> Tyimu(3+Nmax, 0.0);
 
@@ -382,6 +395,7 @@ vector<double> rdistortion_converter::convert(const vector<double> &yi)
     
     if(show_result)
     {
+        cout << " rdistortion_converter outputs" << endl;
         cout << " Yn-basis with Nmax== " << yi.size()-3 << ": ";
         for(int k=0; k<(int)yi.size(); k++) cout << yi[k] << " ";
         cout << endl;
@@ -403,12 +417,8 @@ vector<double> rdistortion_converter::convert(const vector<double> &yi)
 // returns array [x, DI_x] based on input T, y0, y1, …, yN, mu
 // [JC, 20.07.2022]
 //============================================================================//
-rspectrum_builder::rspectrum_builder(int rmax_in)
-: rspectrum_builder(PCA_DIR, rmax_in)
-{}
-
-rspectrum_builder::rspectrum_builder(string config_dir, int rmax_in)
-: rdistortion_converter(config_dir)
+rspectrum_builder::rspectrum_builder(const basis_request &b, int rmax_in)
+: rdistortion_converter(b)
 { rmax_eval=rmax_in; }
 
 //============================================================================//
@@ -465,13 +475,13 @@ vector<double> rspectrum_builder::get_Tymu(const vector<double> &DIx)
     ODE_solver_matrix Mat;
     vector<double> b{dot(G, DIx), dot(Y, DIx), dot(M, DIx)};
     
-    if(Get_basis_type()=="Observer basis")
+    if(Get_basis_type()=="observer-basis")
     {
         Mat.save_info(3, 0, 0, A11); Mat.save_info(3, 1, 0, A12); Mat.save_info(3, 2, 0, A13);
         Mat.save_info(3, 0, 1, A12); Mat.save_info(3, 1, 1, A22); Mat.save_info(3, 2, 1, A23);
         Mat.save_info(3, 0, 2, A13); Mat.save_info(3, 1, 2, A23); Mat.save_info(3, 2, 2, A33);
     }
-    else if(Get_basis_type()=="Scattering basis")
+    else if(Get_basis_type()=="scattering-basis")
     {
         Mat.save_info(3, 0, 0, 1.0); Mat.save_info(3, 1, 0, 0.0); Mat.save_info(3, 2, 0, 0.0);
         Mat.save_info(3, 0, 1, 0.0); Mat.save_info(3, 1, 1, A22); Mat.save_info(3, 2, 1, A23);

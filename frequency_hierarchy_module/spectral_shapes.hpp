@@ -163,6 +163,8 @@ public:
 // convert computational variables (Theta, y0, y1, ..., yN, mu) to
 // residual distortion parameters up to rmax [JC, 20.07.2022]
 //============================================================================//
+enum basis_request { scattering_basis, observer_basis };
+
 class rdistortion_converter : public PCA_basis
 {
 private:
@@ -171,8 +173,7 @@ private:
 
 public:
 
-    rdistortion_converter();
-    rdistortion_converter(string config_dir);
+    rdistortion_converter(const basis_request &b);
     ~rdistortion_converter(){ yi2ri_matrix.clear(); }
 
     vector<double> convert(const vector<double> &yi);
@@ -189,10 +190,8 @@ private:
     int rmax_eval;
     vector<double> calc_spectrum(const vector<double> &yi, bool add_G=1);
 
-
 public:
-    rspectrum_builder(int rmax_in=5);
-    rspectrum_builder(string config_dir, int rmax_in=5);
+    rspectrum_builder(const basis_request &b, int rmax_in=5);
     ~rspectrum_builder(){}
 
     vector<double> get_Tyrimu(const vector<double> &yi);
@@ -206,7 +205,7 @@ public:
     vector<double> get_Tymu(const vector<double> &DIx);
     vector<double> get_distortion_representation(const vector<double> &xv, const vector<double> &DIx);
     
-    string get_spectrum_label(){ return "r"s + to_string(rmax_eval); }
+    string get_spectrum_label(){ return "rmax" + to_string(rmax_eval) + "-" + Get_basis_type()+"_r"; }
 };
 
 //============================================================================//

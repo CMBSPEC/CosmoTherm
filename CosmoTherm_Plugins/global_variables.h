@@ -43,6 +43,7 @@ struct Greens_info
     void show() const;
 };
 
+//==================================================================================================
 struct Visibility_info : Greens_info
 {
     string scenario;             // 'decay'   == decaying particle case
@@ -54,6 +55,7 @@ struct Visibility_info : Greens_info
     void show() const;
 };
 
+//==================================================================================================
 struct FH_info
 {
     string ode_def, heating_mode;
@@ -69,13 +71,37 @@ struct FH_info
     double Drho_rho, z_heat, relative_width_heat;
     double fdm, Gamma_X;
 
-    int ell_max_neutrino, ell_max_yn, ell_max_mu, ell_max_theta;
-    int p_max_moments;
+    int ell_max_neutrino, ell_max_theta, ell_max_FH;
 
+    //==============================================================================================
+    // modeling of electron fluctuations in anisotropy treatments
+    //==============================================================================================
+    string delta_e_model;   // "none"           : normal modeling
+                            // "tau_c-sigma_e"  : given tau_c & sigma_e
+                            // "zeta_e-Deta_c"  : given zeta_e & Deta_c
+                            // "zeta_e-tau_c"   : given zeta_e & tau_c
+                            // "zeta_e-sigma_e" : given zeta_e & sigma_e
+    string stat_model;      // "Gaussian"
+                            // "log-normal"
+    
+    double zeta_r, Deta_r;  // parameter values are recombination
+    double tau_r, sigma_r;
+    double Deta_r_rs;
+
+    int p_max_moments;
+    string moment_model;    // "X" using kappa variables
+                            // "deltaX" using mu variables
+
+    //==============================================================================================
+    // mode info
+    //==============================================================================================
     double ksing, kmin, kmax;
     double zs, ze;
     int kpts, zpts;
 
+    //==============================================================================================
+    // output parameters
+    //==============================================================================================
     int screen_print, state_file, spectrum_file;
     vector<string> custom_outputs;
 

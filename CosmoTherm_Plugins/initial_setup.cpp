@@ -436,21 +436,51 @@ void convert_entries(const struct file_content &pfc,
         if(found) inp.FH.Gamma_X=dval;
     }
 
+    parser_read(pfc, "FH: include pol", ival, found, show_params);
+    if(found) inp.FH.include_pol=ival;
+
     parser_read(pfc, "FH: ell_max_neutrino", ival, found, show_params);
     if(found) inp.FH.ell_max_neutrino=ival;
-
-    parser_read(pfc, "FH: ell_max_yn", ival, found, show_params);
-    if(found) inp.FH.ell_max_yn=ival;
-
-    parser_read(pfc, "FH: ell_max_mu", ival, found, show_params);
-    if(found) inp.FH.ell_max_mu=ival;
 
     parser_read(pfc, "FH: ell_max_theta", ival, found, show_params);
     if(found) inp.FH.ell_max_theta=ival;
 
+    parser_read(pfc, "FH: ell_max_FH", ival, found, show_params);
+    if(found) inp.FH.ell_max_FH=ival;
+
+    //==============================================================================================
+    // modeling of electron fluctuations in anisotropy treatments
+    //==============================================================================================
+    parser_read(pfc, "FH: delta_e_model", sval, found, show_params);
+    if(found) inp.FH.delta_e_model=sval;
+
+    parser_read(pfc, "FH: stat_model", sval, found, show_params);
+    if(found) inp.FH.stat_model=sval;
+
+    parser_read(pfc, "FH: zeta_r", dval, found, show_params);
+    if(found) inp.FH.zeta_r=dval;
+
+    parser_read(pfc, "FH: Deta_r", dval, found, show_params);
+    if(found) inp.FH.Deta_r=dval;
+
+    parser_read(pfc, "FH: Deta_r_rs", dval, found, show_params);
+    if(found) inp.FH.Deta_r_rs=dval;
+    
+    parser_read(pfc, "FH: tau_r", dval, found, show_params);
+    if(found) inp.FH.tau_r=dval;
+
+    parser_read(pfc, "FH: sigma_r", dval, found, show_params);
+    if(found) inp.FH.sigma_r=dval;
+
     parser_read(pfc, "FH: p_max_moments", ival, found, show_params);
     if(found) inp.FH.p_max_moments=ival;
 
+    parser_read(pfc, "FH: moment_model", sval, found, show_params);
+    if(found) inp.FH.moment_model=sval;
+
+    //==============================================================================================
+    // mode parameters
+    //==============================================================================================
     parser_read(pfc, "FH: ksing", dval, found, show_params);
     if(found) inp.FH.ksing=dval;
 
@@ -460,10 +490,10 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "FH: kmax", dval, found, show_params);
     if(found) inp.FH.kmax=dval;
 
-    parser_read(pfc, "FH: zs", dval, found, show_params);
+    parser_read(pfc, "FH: zstart", dval, found, show_params);
     if(found) inp.FH.zs=dval;
 
-    parser_read(pfc, "FH: ze", dval, found, show_params);
+    parser_read(pfc, "FH: zend", dval, found, show_params);
     if(found) inp.FH.ze=dval;
 
     parser_read(pfc, "FH: kpts", ival, found, show_params);
@@ -472,6 +502,9 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "FH: zpts", ival, found, show_params);
     if(found) inp.FH.zpts=ival;
 
+    //==============================================================================================
+    // output parameters
+    //==============================================================================================
     parser_read(pfc, "FH: screen_print", ival, found, show_params);
     if(found) inp.FH.screen_print=ival;
 
