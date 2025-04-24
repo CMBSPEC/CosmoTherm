@@ -94,7 +94,7 @@ double one_minus_exp_mx_T_Mat(double x)
 // rates from level i==row to j. The final transition matrix equation then is M * b = S (in vector form).
 //====================================================================================================================
 void Get_row_nl(int row, int neq, bool Lyn_esc,
-                const z_dep_vaall_rs &D, Gas_of_Atoms &HIA,
+                const all_z_dep_vars &D, Gas_of_Atoms &HIA,
                 double (*Dn_n_f)(double), // pointer to the distortion model
                 vector<double> &row_K, const vector<double> &Ric)
 {
