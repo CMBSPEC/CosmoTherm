@@ -870,6 +870,7 @@ void aniso_system::background_update(double z)
 
     bg.TCMB = cosm->TCMB(z);
     bg.NH = cosm->NH(z);
+    bg.Xe = cosm->Xe(z);
 }
 
 //============================================================================//
@@ -1125,6 +1126,7 @@ vector<string> aniso_system::get_redshift_info_header()
     dum.push_back("g_visi");   // standard visibility
     dum.push_back("g_visi_e"); // the one used for the power spectra
     dum.push_back("dtau_deta");
+    dum.push_back("Xe");
 
     return dum;
 }
@@ -1148,6 +1150,7 @@ vector<double> aniso_system::get_redshift_info()
     dum.push_back(splines->g_visi(bg.zv));
     dum.push_back(bg.g_visi);
     dum.push_back(bg.dtau_deta/pow(1.0+bg.zv, 2));
+    dum.push_back(bg.Xe);
 
     return dum;
 }

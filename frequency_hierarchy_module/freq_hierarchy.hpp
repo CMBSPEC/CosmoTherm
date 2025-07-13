@@ -251,7 +251,7 @@ struct bg_quantities
     double rho_dm, rho_b;
     double rho_g, rho_Nu;
 
-    double TCMB, NH;
+    double TCMB, NH, Xe;
 
     double del_rho_m0;
     double del_rho_r0;
