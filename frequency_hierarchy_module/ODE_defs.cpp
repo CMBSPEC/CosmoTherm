@@ -398,15 +398,11 @@ void update_deltae_terms(double z, Cosmos &cosm,
     // settings for approximate treatment
     //============================================================================//
     double fsup = 1.0; // (1.0+log(1.0+bg.tauc)); // (1.0+bg.tauc); // exp(bg.tauc);
-    bg.f1=f_sel((1.0+1.0/bg.R)*bg.tauc, bg.sigmae) / fsup;
-    bg.f2=f_sel( 9.0/10.0     *bg.tauc, bg.sigmae) / fsup;
-    bg.f3=f_sel(               bg.tauc, bg.sigmae) / fsup;
-    
-    if(pars.include_pol)
-    {
-        bg.f2P=10.0/7.0*bg.f3-3.0/7.0*f_sel(3.0/10.0*bg.tauc, bg.sigmae);
-        bg.f2 =(bg.f3-0.1*bg.f2P)*10.0/9.0;
-    }
+    bg.f1 =f_sel((1.0+1.0/bg.R)*bg.tauc, bg.sigmae) / fsup;
+    bg.f2 =f_sel( 9.0/10.0     *bg.tauc, bg.sigmae) / fsup;
+    bg.f3 =f_sel(               bg.tauc, bg.sigmae) / fsup;
+    bg.f2P=(10.0*bg.f3-3.0*f_sel(3.0/10.0*bg.tauc, bg.sigmae))/7.0 / fsup;
+
 /*
     //============================================================================//
     // settings for approximate treatment (inverse Ansatz)
@@ -617,7 +613,7 @@ void add_Thomson_terms(const bg_quantities &bg, double *state,
     f[index_theta+1] +=    -bg.dtau_deta     *(Theta1-vt_b/3.0) * (1.0-bg.f1);
 
     // photon quadrupole
-    f[index_theta+2] += -0.9*bg.dtau_deta*Theta2 * (1.0-bg.f2);
+    if(!include_pol) f[index_theta+2] += -0.9*bg.dtau_deta*Theta2 * (1.0-bg.f2);
 
     for(int l=3; l<n_theta; l++)
         f[index_theta+l] += -bg.dtau_deta*state[index_theta+l] * (1.0-bg.f3);
@@ -627,7 +623,8 @@ void add_Thomson_terms(const bg_quantities &bg, double *state,
         double G0 = state[index_theta_P+0];
         double G2 = state[index_theta_P+2];
 
-        f[index_theta  +2] += 0.1*bg.dtau_deta * (       G0+G2) * (1.0-bg.f2P);
+        f[index_theta  +2] +=    -bg.dtau_deta *  Theta2        * (1.0-bg.f3 );
+        f[index_theta  +2] += 0.1*bg.dtau_deta * (Theta2+G0+G2) * (1.0-bg.f2P);
         f[index_theta_P+0] += 0.5*bg.dtau_deta * (Theta2+G0+G2) * (1.0-bg.f2P);
         f[index_theta_P+2] += 0.1*bg.dtau_deta * (Theta2+G0+G2) * (1.0-bg.f2P);
 
@@ -658,7 +655,7 @@ void add_Thomson_jac_terms(const bg_quantities &bg, double *f, bool include_pol,
         f[index_theta+1] +=    -bg.dtau_deta      * (1.0-bg.f1);
     }
     // quadrupole
-    else if(ellT==2)
+    else if(ellT==2 && !include_pol)
     {
         f[index_theta+2] += -0.9*bg.dtau_deta * (1.0-bg.f2);
     }
@@ -672,6 +669,8 @@ void add_Thomson_jac_terms(const bg_quantities &bg, double *f, bool include_pol,
     {
         if(ellT==2)
         {
+            f[index_theta  +2] +=    -bg.dtau_deta * (1.0-bg.f3 );
+            f[index_theta  +2] += 0.1*bg.dtau_deta * (1.0-bg.f2P);
             f[index_theta_P+0] += 0.5*bg.dtau_deta * (1.0-bg.f2P);
             f[index_theta_P+2] += 0.1*bg.dtau_deta * (1.0-bg.f2P);
         }
