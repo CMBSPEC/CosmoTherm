@@ -961,8 +961,8 @@ shared(cout, request, data, kvals, all_ells, eta_min, eta_max, eta0, eta_samples
                     double nS     = params->SPDE_pars.def_PDE_vars.nS;
                     double n_run  = params->SPDE_pars.def_PDE_vars.nrun;
                     double k0_Mpc = params->SPDE_pars.def_PDE_vars.k0;
-
-                    double Pk = 2.0*PI*PI*pow(kvals[kk], -3.0)*A_zeta*pow(kvals[kk]/k0_Mpc, nS-1.0+0.5*n_run);
+                    double k_k0   = kvals[kk]/k0_Mpc;
+                    double Pk = 2.0*PI*PI*pow(kvals[kk], -3.0)*A_zeta*pow(k_k0, nS-1.0+0.5*n_run*log(k_k0));
 
                     vals.push_back(2.0/PI*pow(kvals[kk], 2.0)*Pk*requests[i].second[ell][kk]*requests[j].second[ell][kk]);
                 }
@@ -1259,8 +1259,8 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
                     double nS = params->SPDE_pars.def_PDE_vars.nS;
                     double n_run = params->SPDE_pars.def_PDE_vars.nrun;
                     double k0_Mpc = params->SPDE_pars.def_PDE_vars.k0;
-
-                    double Pk = 2*PI*PI*pow(k_dense[kk], -3.0)*A_zeta*pow(k_dense[kk]/k0_Mpc, nS-1.0+0.5*n_run);
+                    double k_k0   = k_dense[kk]/k0_Mpc;
+                    double Pk = 2.0*PI*PI*pow(k_dense[kk], -3.0)*A_zeta*pow(k_k0, nS-1.0+0.5*n_run*log(k_k0));
 
                     vals.push_back(2.0/PI*pow(k_dense[kk], 2.0)*Pk*requests[i].second[ell][kk]*requests[j].second[ell][kk]);
                 }
@@ -1548,8 +1548,8 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
                     double nS     = params->SPDE_pars.def_PDE_vars.nS;
                     double n_run  = params->SPDE_pars.def_PDE_vars.nrun;
                     double k0_Mpc = params->SPDE_pars.def_PDE_vars.k0;
-
-                    double Pk = 2*PI*PI*pow(k_dense[kk], -3.0)*A_zeta*pow(k_dense[kk]/k0_Mpc, nS-1.0+0.5*n_run);
+                    double k_k0   = k_dense[kk]/k0_Mpc;
+                    double Pk = 2.0*PI*PI*pow(k_dense[kk], -3.0)*A_zeta*pow(k_k0, nS-1.0+0.5*n_run*log(k_k0));
 
                     //vals.push_back(Pk*pow(theta_ell, 2.0));
                     vals.push_back(2.0/PI*pow(k_dense[kk], 2.0)*Pk*requests[i].second[ell][kk]*requests[j].second[ell][kk]);
@@ -1850,8 +1850,8 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
                     double nS     = params->SPDE_pars.def_PDE_vars.nS;
                     double n_run  = params->SPDE_pars.def_PDE_vars.nrun;
                     double k0_Mpc = params->SPDE_pars.def_PDE_vars.k0;
-
-                    double Pk = 2*PI*PI*pow(k_dense[kk], -3.0)*A_zeta*pow(k_dense[kk]/k0_Mpc, nS-1.0+0.5*n_run);
+                    double k_k0   = k_dense[kk]/k0_Mpc;
+                    double Pk = 2.0*PI*PI*pow(k_dense[kk], -3.0)*A_zeta*pow(k_k0, nS-1.0+0.5*n_run*log(k_k0));
 
                     vals.push_back(2.0/PI*pow(k_dense[kk], 2.0)*Pk*requests[i].second[ell][kk]*requests[j].second[ell][kk]);
                     
@@ -2153,8 +2153,8 @@ shared(cout, request, data, lk_dense, all_ells, eta_min, eta_max, eta0, eta_samp
                     double nS     = params->SPDE_pars.def_PDE_vars.nS;
                     double n_run  = params->SPDE_pars.def_PDE_vars.nrun;
                     double k0_Mpc = params->SPDE_pars.def_PDE_vars.k0;
-
-                    double Pk = 2*PI*PI*pow(kmpc, -3.0)*A_zeta*pow(kmpc/k0_Mpc, nS-1.0+0.5*n_run);
+                    double k_k0   = kmpc/k0_Mpc;
+                    double Pk = 2.0*PI*PI*pow(kmpc, -3.0)*A_zeta*pow(k_k0, nS-1.0+0.5*n_run*log(k_k0));
 
                     // extra factor of k for dlnk
                     vals.push_back(2.0/PI*pow(kmpc, 3.0)*Pk*requests[i].second[ell][kk]*requests[j].second[ell][kk]);
