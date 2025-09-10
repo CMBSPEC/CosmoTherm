@@ -72,7 +72,9 @@ FH_info::FH_info()
     fdm = 0.0; Gamma_X=1.0;
 
     ell_max_neutrino = ell_max_theta = ell_max_FH = 5;
+    delta_e_model="none";
     p_max_moments=0;
+    include_DXe=0;
 
     ksing = 0.0;
     kmin=1.0e-4; kmax=1.0e+0;
@@ -113,6 +115,11 @@ void FH_info::show() const
     cout << " stat_model   : " << stat_model << endl;
     cout << " moment_model : " << moment_model << endl;
     cout << " p_max for electron moments: " << p_max_moments << endl;
+    cout << " include DXe  : " << include_DXe << endl;
+    cout << " zeta_r = " << zeta_r << " Deta_r = " << Deta_r << endl;
+    cout << " tau_r  = " << tau_r << " sigma_r = " << sigma_r << endl;
+    cout << " Deta_r_rs  = " << Deta_r_rs << endl;
+    cout << " gamma  = " << gamma << endl;
 
     cout << " ksing: " << ksing << "\t"
          << "kmin: " << kmin << "\t"

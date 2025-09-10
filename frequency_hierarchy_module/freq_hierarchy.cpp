@@ -41,7 +41,7 @@ double z_from_kD_Mpc(double kD_Mpc)
 pair<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr)
 {
     double H0_Mpc = cosm_ptr->Get_H0()*const_Mpc/const_cl;
-    double Om_m = cosm_ptr->Get_O_m();
+    double Om_m   = cosm_ptr->Get_O_m();
     double Om_rel = cosm_ptr->Get_O_rel();
 
     //init_xarr(params->SPDE_pars.zs, params->SPDE_pars.ze, &zvec[0], params->zpts, 1, 0);
@@ -441,7 +441,9 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         p.Deta_r_rs    =params->FH.Deta_r_rs;
         p.tau_r        =params->FH.tau_r;
         p.sigma_r      =params->FH.sigma_r;
-        
+        p.gamma        =params->FH.gamma;
+        p.include_DXe  =params->FH.include_DXe;
+
         aniso_system* rval = new aniso_system{cosm, k_in, p};
         
         rval->set_adiabatic(params->FH.zs);
@@ -462,9 +464,11 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         p.Deta_r_rs    =params->FH.Deta_r_rs;
         p.tau_r        =params->FH.tau_r;
         p.sigma_r      =params->FH.sigma_r;
+        p.gamma        =params->FH.gamma;
         p.pmax         =params->FH.p_max_moments;
         p.moment_model =params->FH.moment_model;
-        
+        p.include_DXe  =params->FH.include_DXe;
+
         aniso_system_deltae* rval = new aniso_system_deltae{cosm, k_in, p};
         
         rval->set_initial_conditions(params->FH.zs, "adiabatic");

@@ -27,6 +27,8 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     if(pars.delta_e_model.compare(0, 9, "s2e_model")==0)
         rec_splines.initialise(pars.delta_e_model);
 
+    if(pars.include_DXe) rec_sig2b.initialise();
+
     construct_visibility_function(2000);
 
     int neq=set_indices();
@@ -81,7 +83,7 @@ double ftau_func(double lz, void *p)
 
 void aniso_system::construct_visibility_function(int nz)
 {
-    vector<double> lzarr(nz), ltauz(nz), ldtauz_deta(nz);
+    vector<double> lzarr(nz), ltauz(nz), ldtauz_deta(nz), DNe_Ne_z(nz);
     double lz_min=log(1.0e-4), lz_max=log(1.0e+4);
     init_xarr(lz_min, lz_max, lzarr, nz, 0, 0);
     
@@ -89,20 +91,21 @@ void aniso_system::construct_visibility_function(int nz)
     for(int iz=0; iz<nz; iz++)
     {
         double z=exp(lzarr[iz]);
-        bg.dtau_deta = cosm->dtau_deta(z);
+        DNe_Ne_z[iz] = rec_sig2b.DNe_Ne(z, pars.sigma_r);
+        bg.dtau_deta = cosm->dtau_deta(z) * (1.0+DNe_Ne_z[iz]);
         bg.r_s = cosm->r_s(z);
         update_deltae_terms(z, *cosm, bg, pars, rec_splines);
         ldtauz_deta[iz]=log(bg.dtau_deta*(1.0-bg.f3));
     }
 
+    splines_e["DNe_Ne"]    = bspline(DNe_Ne_z.begin(), DNe_Ne_z.end(), lz_min, dlnz);
     splines_e["dtau_deta"] = bspline(ldtauz_deta.begin(), ldtauz_deta.end(), lz_min, dlnz);
 
-    double epsInt=1.0e-5, epsabs=1.0e-40, a=lz_min;
+    double epsInt=1.0e-6, epsabs=1.0e-40, a=lz_min;
     
     for(int iz=0; iz<nz; iz++)
-    {
-        ltauz[iz]=log(1.0e-6+Integrate_gk_GSL(6, a, lzarr[iz], epsInt, epsabs, ftau_func, this));
-    }
+        //ltauz[iz]=log(1.0e-8+Integrate_gk_GSL(6, a, lzarr[iz], epsInt, epsabs, ftau_func, this));
+        ltauz[iz]=log(1.0e-8+Integrate_using_Patterson_adaptive(a, lzarr[iz], epsInt, epsabs, ftau_func, this));
     
     splines_e["tauz"] = bspline(ltauz.begin(), ltauz.end(), lz_min, dlnz);
 }
@@ -130,7 +133,7 @@ void aniso_system::background_update(double z)
     bg.Hc = bg.a*bg.Hz/const_cl;
     bg.kappa = FOURPI*const_G*pow(bg.a/const_cl, 2.0);
     bg.R = cosm->R_bg(z);
-    bg.dtau_deta = cosm->dtau_deta(z);
+    bg.dtau_deta = cosm->dtau_deta(z) * (1.0+DNe_Ne(z));
     bg.r_s    = splines->r_s(z);
     bg.g_visi = g_visi_e(z);
     bg.f_visi = f_visi_e(z);
@@ -411,6 +414,7 @@ vector<string> aniso_system::get_redshift_info_header()
     dum.push_back("g_visi_e"); // the one used for the power spectra
     dum.push_back("dtau_deta");
     dum.push_back("Xe");
+    dum.push_back("DXe_Xe");
 
     return dum;
 }
@@ -435,6 +439,7 @@ vector<double> aniso_system::get_redshift_info()
     dum.push_back(bg.g_visi);
     dum.push_back(bg.dtau_deta/pow(1.0+bg.zv, 2));
     dum.push_back(bg.Xe);
+    dum.push_back(DNe_Ne(bg.zv));
 
     return dum;
 }

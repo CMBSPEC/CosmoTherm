@@ -472,11 +472,17 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "FH: sigma_r", dval, found, show_params);
     if(found) inp.FH.sigma_r=dval;
 
+    parser_read(pfc, "FH: gamma", dval, found, show_params);
+    if(found) inp.FH.gamma=dval;
+    
     parser_read(pfc, "FH: p_max_moments", ival, found, show_params);
     if(found) inp.FH.p_max_moments=ival;
 
     parser_read(pfc, "FH: moment_model", sval, found, show_params);
     if(found) inp.FH.moment_model=sval;
+
+    parser_read(pfc, "FH: include_DXe", ival, found, show_params);
+    if(found) inp.FH.include_DXe=ival;
 
     //==============================================================================================
     // mode parameters

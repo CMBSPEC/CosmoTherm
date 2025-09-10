@@ -289,6 +289,30 @@ public:
 };
 
 //============================================================================//
+// modelling of pre-loaded recombination history changes DNe_Ne
+//============================================================================//
+class recombination_sig2b
+{
+private:
+    
+    vector<double> sig2b_vals;
+    vector<double> zvals;
+    // first index for z, second ofr sig2b value
+    vector<vector<double> > DNe_Ne_database;
+    
+    void clear();
+    void load_recombination_info(string database_fname);
+    
+public:
+
+    recombination_sig2b();
+    ~recombination_sig2b();
+    
+    void initialise();
+    double DNe_Ne(const double z, const double sigb);
+};
+
+//============================================================================//
 // Heating functions (implemented using the 'Strategy' design pattern)
 //============================================================================//
 class Heating_function
@@ -487,6 +511,9 @@ struct aniso_system_pars
     double zeta_r, Deta_r;  // parameter values are recombination
     double tau_r, sigma_r;
     double Deta_r_rs;       // for fixing Deta_r / r_s
+    double gamma;
+
+    bool include_DXe;
 
     aniso_system_pars()
     {
@@ -497,6 +524,8 @@ struct aniso_system_pars
         zeta_r=Deta_r=0.0;
         tau_r=sigma_r=0.0;
         Deta_r_rs=1.0;
+        gamma=0;
+        include_DXe=0;
     }
 };
 
@@ -517,11 +546,13 @@ private:
 
     spline_cache* splines;
     recombination_splines rec_splines;
-    
+    recombination_sig2b rec_sig2b;
+
     using bspline = boost::math::interpolators::cardinal_cubic_b_spline<double>;
     unordered_map<string, bspline> splines_e;
 
     void construct_visibility_function(int nz);
+    double DNe_Ne(const double& z){ return (is_in("DNe_Ne"s, splines_e) ? splines_e["DNe_Ne"](log(z)) : 0.0); }
     double dtau_deta_e(const double& z){ return (is_in("dtau_deta"s, splines_e) ? exp(splines_e["dtau_deta"](log(z))) : 0.0); }
     double tauz_e(const double& z){ return (is_in("tauz"s, splines_e) ? exp(splines_e["tauz"](log(z))) : 0.0); }
     double f_visi_e(const double& z){ return exp(-tauz_e(z))*const_Mpc; }
@@ -596,6 +627,7 @@ private:
     
     spline_cache* splines;
     recombination_splines rec_splines;
+    recombination_sig2b rec_sig2b;
 
     int set_indices();
 

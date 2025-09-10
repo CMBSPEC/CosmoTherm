@@ -175,6 +175,102 @@ double recombination_splines::s2e_model(const double& z)
 }
 
 //============================================================================//
+// modelling of pre-loaded recombination history changes DNe_Ne
+//============================================================================//
+recombination_sig2b::recombination_sig2b()
+{}
+
+recombination_sig2b::~recombination_sig2b()
+{ clear(); }
+
+void recombination_sig2b::clear()
+{
+    sig2b_vals.clear();
+    zvals.clear();
+    DNe_Ne_database.clear();
+}
+
+//============================================================================//
+void recombination_sig2b::initialise()
+{
+    clear();
+
+    string path="./frequency_hierarchy_module/Ne-models/";
+    string DXe_Xe_file=path+"DXeXe-database-LCDM.dat";
+    string line;
+
+    // import data
+    ifstream ifile(DXe_Xe_file.c_str());
+    
+    // sig2b values
+    getline(ifile, line); // skip header
+    getline(ifile, line);
+    istringstream ss(line);
+    
+    double dum;
+    while(ss >> dum) sig2b_vals.push_back(dum);
+    
+    // redshift and DX_X values
+    getline(ifile, line); // skip header
+    do{
+        getline(ifile, line);
+        istringstream ss(line);
+
+        if(ss >> dum)
+        {
+            zvals.push_back(log(dum));
+            
+            vector<double> dum_v;
+            while(ss >> dum) dum_v.push_back(dum);
+            
+            DNe_Ne_database.push_back(dum_v);
+        }
+    }
+    while(ifile.eof()==0);
+
+    return;
+}
+
+//============================================================================//
+double recombination_sig2b::DNe_Ne(const double z, const double sigb)
+{
+    // if not setup --> DX/X=0
+    if(sig2b_vals.size()==0) return 0.0;
+    
+    // outside of z range --> DX/X=0
+    double lz=log(z);
+    //if(!check_xrange(lz, zvals, 0, "z")) return 0;
+    if(lz<zvals[0]) lz=zvals[0];
+    if(lz>zvals.back()) lz=zvals.back();
+
+    double sig2b=sigb*sigb;
+    if(sig2b<0.0 || sig2b>sig2b_vals.back())
+        throw_error("recombination_sig2b::DNe_Ne", "sigma2b outside of range...", 2);
+    
+    double y, dy;
+    int npol=6;
+    int iz=get_start_index_interpol(lz, zvals, npol);
+
+    if(sig2b<=sig2b_vals[0]) // assume linear scaling at small sigmab
+    {
+        polint_JC(&zvals[iz], &DNe_Ne_database[iz][0], npol+1, lz, npol, &y, &dy);
+        return y*sig2b/sig2b_vals[0];
+    }
+    else
+    {
+        vector<double> yval(npol+1);
+        int isig=get_start_index_interpol(sig2b, sig2b_vals, npol);
+
+        for(int i=0; i<=npol; i++) // create array over sigma values
+            polint_JC(&zvals[iz], &DNe_Ne_database[iz][isig+i], npol+1, lz, npol, &yval[i], &dy);
+        
+        polint_JC(&sig2b_vals[isig], &yval[0], npol+1, sig2b, npol, &y, &dy);
+    }
+    
+    return y;
+}
+
+//============================================================================//
 //
 // general ODE setup routines for anisotropies
 //
@@ -232,7 +328,15 @@ void update_deltae_terms(double z, Cosmos &cosm,
     //bg.sigmae=bg.sigmae/(1.0+(1.0+z)/5000.0);
 
     // main parameters
-    if(pars.delta_e_model=="tau_c-sigma_e")
+    if(pars.delta_e_model=="tau_c-power")
+    {
+        double zn=1100.0;
+        double Gamma_fac=Gamma/cosm.dtau_deta(zn);
+        bg.tauc  =pars.tau_r * Gamma_fac * pow((1.0+z)/zn, pars.gamma);
+        bg.sigmae=pars.sigma_r;
+        bg.zetae =bg.tauc*bg.sigmae*bg.sigmae;
+    }
+    else if(pars.delta_e_model=="tau_c-sigma_e")
     {
         double tau_n=cosm.dtau_deta(1100.0)*cosm.r_s(1100.0);
         
@@ -240,9 +344,9 @@ void update_deltae_terms(double z, Cosmos &cosm,
         //bg.tauc  =pars.tau_r * tau_s/tau_n;
         
         // Model B in Fig. 18 of paper
-        bg.tauc  =pars.tau_r * tau_s/tau_n /(1.0+pow((1.0+z)/1200.0, 2));
-
-        // bg.tauc  =pars.tau_r * tau_s/tau_n; // * pow((1.0+z)/1100.0, -0.5);
+        //bg.tauc  =pars.tau_r * tau_s/tau_n /(1.0+pow((1.0+z)/1200.0, 2));
+        
+        bg.tauc  =pars.tau_r * tau_s/tau_n * pow((1.0+z)/1100.0, -0.5);
 
         // M1 high-z
         //bg.tauc  =pars.tau_r * tau_s/tau_n /(1.0+pow((1.0+z)/1200.0, 1));
@@ -259,6 +363,12 @@ void update_deltae_terms(double z, Cosmos &cosm,
         bg.tauc  =pars.tau_r /(1.0+pow((1.0+z)/1000.0, -2.0));
 */
         bg.sigmae=pars.sigma_r;             // * pow((1.0+z)/1100.0, -1.5);
+        bg.zetae =bg.tauc*bg.sigmae*bg.sigmae;
+    }
+    else if(pars.delta_e_model=="tau_c-sigma_e-const")
+    {
+        bg.tauc  =pars.tau_r;
+        bg.sigmae=pars.sigma_r;
         bg.zetae =bg.tauc*bg.sigmae*bg.sigmae;
     }
     else if(pars.delta_e_model=="zeta_e-Deta_c")
