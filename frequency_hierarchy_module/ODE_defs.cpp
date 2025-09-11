@@ -254,12 +254,6 @@ double recombination_sig2b::eval_spline(const double& z, int is)
     double lzmin=Get_xmin_spline(index, "recombination_sig2b::eval_spline");
     double lz=min(max(log(z), lzmin*1.00001), lzmax/1.00001);
 
-    if(z>1.0e+4)
-    {
-        cout << exp(lz) << " " << exp(lzmin) << " " << exp(lzmax) << " " << calc_spline_JC(lz, index) << endl;
-        wait_f_r();
-    }
-    
     return calc_spline_JC(lz, index);
 }
 
