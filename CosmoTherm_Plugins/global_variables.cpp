@@ -76,6 +76,11 @@ FH_info::FH_info()
     p_max_moments=0;
     include_DXe=0;
 
+    zeta_r=Deta_r=0.0;
+    tau_r=sigma_r=0.0;
+    Deta_r_rs=0.0;
+    gamma=0.0;
+
     ksing = 0.0;
     kmin=1.0e-4; kmax=1.0e+0;
     zs = ze = 0.0;

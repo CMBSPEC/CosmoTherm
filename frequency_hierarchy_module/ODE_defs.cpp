@@ -185,15 +185,20 @@ recombination_sig2b::~recombination_sig2b()
 
 void recombination_sig2b::clear()
 {
+    for(int i=0; i<(int)spline_index.size(); i++)
+        free_spline_JC(spline_index[i], "recombination_sig2b::~recombination_sig2b");
+        
+    spline_index.clear();
     sig2b_vals.clear();
-    zvals.clear();
-    DNe_Ne_database.clear();
 }
 
 //============================================================================//
 void recombination_sig2b::initialise()
 {
     clear();
+
+    vector<double> zvals;
+    vector<vector<double> > DNe_Ne_database;
 
     string path="./frequency_hierarchy_module/Ne-models/";
     string DXe_Xe_file=path+"DXeXe-database-LCDM.dat";
@@ -227,46 +232,58 @@ void recombination_sig2b::initialise()
         }
     }
     while(ifile.eof()==0);
-
+    
+    // setup splines in z for given sigma
+    vector<double> dum_v(zvals.size());
+    for(int is=0; is<(int)DNe_Ne_database.size(); is++)
+    {
+        for(int iz=0; iz<(int)zvals.size(); iz++) dum_v[iz]=DNe_Ne_database[iz][is];
+        
+        spline_index.push_back(calc_spline_coeffies_JC((int)zvals.size(), &zvals[0], &dum_v[0],
+                                                       "recombination_sig2b::Ne_model"));
+    }
+    
     return;
 }
 
 //============================================================================//
+double recombination_sig2b::eval_spline(const double& z, int is)
+{
+    int index=spline_index[is];
+    double lzmax=Get_xmax_spline(index, "recombination_sig2b::eval_spline");
+    double lzmin=Get_xmin_spline(index, "recombination_sig2b::eval_spline");
+    double lz=min(max(log(z), lzmin*1.00001), lzmax/1.00001);
+
+    if(z>1.0e+4)
+    {
+        cout << exp(lz) << " " << exp(lzmin) << " " << exp(lzmax) << " " << calc_spline_JC(lz, index) << endl;
+        wait_f_r();
+    }
+    
+    return calc_spline_JC(lz, index);
+}
+
 double recombination_sig2b::DNe_Ne(const double z, const double sigb)
 {
     // if not setup --> DX/X=0
     if(sig2b_vals.size()==0) return 0.0;
     
-    // outside of z range --> DX/X=0
-    double lz=log(z);
-    //if(!check_xrange(lz, zvals, 0, "z")) return 0;
-    if(lz<zvals[0]) lz=zvals[0];
-    if(lz>zvals.back()) lz=zvals.back();
-
     double sig2b=sigb*sigb;
     if(sig2b<0.0 || sig2b>sig2b_vals.back())
         throw_error("recombination_sig2b::DNe_Ne", "sigma2b outside of range...", 2);
-    
-    double y, dy;
-    int npol=6;
-    int iz=get_start_index_interpol(lz, zvals, npol);
 
     if(sig2b<=sig2b_vals[0]) // assume linear scaling at small sigmab
-    {
-        polint_JC(&zvals[iz], &DNe_Ne_database[iz][0], npol+1, lz, npol, &y, &dy);
-        return y*sig2b/sig2b_vals[0];
-    }
-    else
-    {
-        vector<double> yval(npol+1);
-        int isig=get_start_index_interpol(sig2b, sig2b_vals, npol);
+        return eval_spline(z, 0)*sig2b/sig2b_vals[0];
 
-        for(int i=0; i<=npol; i++) // create array over sigma values
-            polint_JC(&zvals[iz], &DNe_Ne_database[iz][isig+i], npol+1, lz, npol, &yval[i], &dy);
-        
-        polint_JC(&sig2b_vals[isig], &yval[0], npol+1, sig2b, npol, &y, &dy);
-    }
+    int npol=4, isig=get_start_index_interpol(sig2b, sig2b_vals, npol);
+    vector<double> yval(npol+1);
     
+    for(int i=0; i<=npol; i++) // create array over sigma values
+        yval[i]=eval_spline(z, isig+i);
+        
+    double y, dy;
+    polint_JC(&sig2b_vals[isig], &yval[0], npol+1, sig2b, npol, &y, &dy);
+
     return y;
 }
 

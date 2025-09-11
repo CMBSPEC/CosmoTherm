@@ -296,12 +296,11 @@ class recombination_sig2b
 private:
     
     vector<double> sig2b_vals;
-    vector<double> zvals;
-    // first index for z, second ofr sig2b value
-    vector<vector<double> > DNe_Ne_database;
-    
+    vector<int> spline_index;
+
     void clear();
     void load_recombination_info(string database_fname);
+    double eval_spline(const double& z, int is);
     
 public:
 
@@ -524,7 +523,7 @@ struct aniso_system_pars
         zeta_r=Deta_r=0.0;
         tau_r=sigma_r=0.0;
         Deta_r_rs=1.0;
-        gamma=0;
+        gamma=0.0;
         include_DXe=0;
     }
 };
@@ -552,9 +551,10 @@ private:
     unordered_map<string, bspline> splines_e;
 
     void construct_visibility_function(int nz);
-    double DNe_Ne(const double& z){ return (is_in("DNe_Ne"s, splines_e) ? splines_e["DNe_Ne"](log(z)) : 0.0); }
-    double dtau_deta_e(const double& z){ return (is_in("dtau_deta"s, splines_e) ? exp(splines_e["dtau_deta"](log(z))) : 0.0); }
-    double tauz_e(const double& z){ return (is_in("tauz"s, splines_e) ? exp(splines_e["tauz"](log(z))) : 0.0); }
+    double lzmin_e, lzmax_e;
+    double DNe_Ne(const double& z);
+    double dtau_deta_e(const double& z);
+    double tauz_e(const double& z);
     double f_visi_e(const double& z){ return exp(-tauz_e(z))*const_Mpc; }
     double g_visi_e(const double& z){ return dtau_deta_e(z)*exp(-tauz_e(z))*const_Mpc; }
 

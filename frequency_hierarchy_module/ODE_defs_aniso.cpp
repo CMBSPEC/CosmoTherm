@@ -84,8 +84,8 @@ double ftau_func(double lz, void *p)
 void aniso_system::construct_visibility_function(int nz)
 {
     vector<double> lzarr(nz), ltauz(nz), ldtauz_deta(nz), DNe_Ne_z(nz);
-    double lz_min=log(1.0e-4), lz_max=log(1.0e+4);
-    init_xarr(lz_min, lz_max, lzarr, nz, 0, 0);
+    lzmin_e=log(1.0e-4); lzmax_e=log(1.0e+4);
+    init_xarr(lzmin_e, lzmax_e, lzarr, nz, 0, 0);
     
     double dlnz=lzarr[1]-lzarr[0];
     for(int iz=0; iz<nz; iz++)
@@ -98,16 +98,34 @@ void aniso_system::construct_visibility_function(int nz)
         ldtauz_deta[iz]=log(bg.dtau_deta*(1.0-bg.f3));
     }
 
-    splines_e["DNe_Ne"]    = bspline(DNe_Ne_z.begin(), DNe_Ne_z.end(), lz_min, dlnz);
-    splines_e["dtau_deta"] = bspline(ldtauz_deta.begin(), ldtauz_deta.end(), lz_min, dlnz);
+    splines_e["DNe_Ne"]    = bspline(DNe_Ne_z.begin(), DNe_Ne_z.end(), lzmin_e, dlnz);
+    splines_e["dtau_deta"] = bspline(ldtauz_deta.begin(), ldtauz_deta.end(), lzmin_e, dlnz);
 
-    double epsInt=1.0e-6, epsabs=1.0e-40, a=lz_min;
+    double epsInt=1.0e-6, epsabs=1.0e-40, a=lzmin_e;
     
     for(int iz=0; iz<nz; iz++)
         //ltauz[iz]=log(1.0e-8+Integrate_gk_GSL(6, a, lzarr[iz], epsInt, epsabs, ftau_func, this));
         ltauz[iz]=log(1.0e-8+Integrate_using_Patterson_adaptive(a, lzarr[iz], epsInt, epsabs, ftau_func, this));
     
-    splines_e["tauz"] = bspline(ltauz.begin(), ltauz.end(), lz_min, dlnz);
+    splines_e["tauz"] = bspline(ltauz.begin(), ltauz.end(), lzmin_e, dlnz);
+}
+
+double aniso_system::DNe_Ne(const double& z)
+{
+    double lz=max(min(log(z), lzmax_e), lzmin_e);
+    return (is_in("DNe_Ne"s, splines_e) ? splines_e["DNe_Ne"](lz) : 0.0);
+}
+
+double aniso_system::dtau_deta_e(const double& z)
+{
+    double lz=max(min(log(z), lzmax_e), lzmin_e);
+    return (is_in("dtau_deta"s, splines_e) ? exp(splines_e["dtau_deta"](lz)) : 0.0);
+}
+
+double aniso_system::tauz_e(const double& z)
+{
+    double lz=max(min(log(z), lzmax_e), lzmin_e);
+    return (is_in("tauz"s, splines_e) ? exp(splines_e["tauz"](lz)) : 0.0);
 }
 
 //============================================================================//
