@@ -472,11 +472,17 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "FH: sigma_r", dval, found, show_params);
     if(found) inp.FH.sigma_r=dval;
 
+    parser_read(pfc, "FH: gamma", dval, found, show_params);
+    if(found) inp.FH.gamma=dval;
+    
     parser_read(pfc, "FH: p_max_moments", ival, found, show_params);
     if(found) inp.FH.p_max_moments=ival;
 
     parser_read(pfc, "FH: moment_model", sval, found, show_params);
     if(found) inp.FH.moment_model=sval;
+
+    parser_read(pfc, "FH: include_DXe", ival, found, show_params);
+    if(found) inp.FH.include_DXe=ival;
 
     //==============================================================================================
     // mode parameters
@@ -543,6 +549,12 @@ void convert_entries(const struct file_content &pfc,
 
     parser_read(pfc, "h100", dval, found, show_params);
     if(found) inp.cosm_pars.h100=dval;
+
+    parser_read(pfc, "omega_b", dval, found, show_params);
+    if(found) inp.cosm_pars.Omega_b=dval/(inp.cosm_pars.h100*inp.cosm_pars.h100);
+
+    parser_read(pfc, "omega_cdm", dval, found, show_params);
+    if(found) inp.cosm_pars.Omega_m=dval/(inp.cosm_pars.h100*inp.cosm_pars.h100)+inp.cosm_pars.Omega_b;
 
     parser_read(pfc, "N_eff", dval, found, show_params);
     if(found) inp.cosm_pars.Nnu=dval;

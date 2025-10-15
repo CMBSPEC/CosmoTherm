@@ -94,15 +94,15 @@ namespace FH_constants
 //============================================================================//
 namespace FH_bessel
 {
-    constexpr int k_chebyshev_power = 12;
+    constexpr int k_chebyshev_power = 13;   // 12 is ok at the ~10% level
     constexpr int keta_chebyshev_power = 10;
 
     constexpr int ellmax = 4000;
 
-    constexpr double zmax = 1500;
+    constexpr double zmax = 2000;
     constexpr double zmin = 1.0e-3;
 
-    vector<int> ell_generator(int Dl_high=20);
+    vector<int> ell_generator(int Dl_high=10);
 
     double j_ell   (int, double);
     double j_ell_10(int, double);
@@ -114,7 +114,7 @@ class bessel_cache
 {
 public:
     static bessel_cache& get_instance(){ static bessel_cache instance; return instance; }
-    void initialise(Cosmos& cosm);
+    void initialise();
     boost::math::interpolators::cardinal_cubic_b_spline<double>& operator[](int ell){ return cache[ell]; }
 
     void verify();
@@ -122,7 +122,7 @@ public:
 private:
     constexpr static double keta_max = 7500.0;
     constexpr static double keta_min = 0.0;
-    constexpr static int steps = 12000;
+    constexpr static int    steps    = 12000;
     constexpr static double stepsize = (keta_max - keta_min)/(double)steps;
 
     unordered_map<int, boost::math::interpolators::cardinal_cubic_b_spline<double>> cache;
@@ -245,13 +245,13 @@ struct bg_quantities
     double eta, deta_dz, theta_cmb, dysc_deta, r_s;
     
     // new Thomson scattering terms
-    double tauc, sigmae, alpha, zetae, f1, f2, f3, fP2;
+    double tauc, sigmae, alpha, zetae, f1, f2, f3, f2P;
     double g_visi, f_visi;
 
     double rho_dm, rho_b;
     double rho_g, rho_Nu;
 
-    double TCMB, NH;
+    double TCMB, NH, Xe;
 
     double del_rho_m0;
     double del_rho_r0;
@@ -261,7 +261,54 @@ struct bg_quantities
     double imu;
     double aT, amu;
     
-    bg_quantities(){ tauc=sigmae=zetae=f1=f2=f3=0.0; }
+    bg_quantities(){ tauc=sigmae=zetae=f1=f2=f3=f2P=0.0; }
+};
+
+//============================================================================//
+// modelling of pre-loaded recombination history
+//============================================================================//
+class recombination_splines
+{
+private:
+    
+    vector<int> spline_index;
+    void load_recombination_info(string Ne_name, string s2e_name, double sigb);
+    double eval_spline(const double& z, int index);
+    double sig2b;
+    
+public:
+
+    recombination_splines(){};
+    recombination_splines(string model);
+    ~recombination_splines();
+    
+    void initialise(string model);    
+    double Ne_model (const double& z);
+    double s2e_model(const double& z);
+    double Get_sig2b(){ return sig2b; }
+};
+
+//============================================================================//
+// modelling of pre-loaded recombination history changes DNe_Ne
+//============================================================================//
+class recombination_sig2b
+{
+private:
+    
+    vector<double> sig2b_vals;
+    vector<int> spline_index;
+
+    void clear();
+    void load_recombination_info(string database_fname);
+    double eval_spline(const double& z, int is);
+    
+public:
+
+    recombination_sig2b();
+    ~recombination_sig2b();
+    
+    void initialise();
+    double DNe_Ne(const double z, const double sigb);
 };
 
 //============================================================================//
@@ -463,16 +510,21 @@ struct aniso_system_pars
     double zeta_r, Deta_r;  // parameter values are recombination
     double tau_r, sigma_r;
     double Deta_r_rs;       // for fixing Deta_r / r_s
+    double gamma;
+
+    bool include_DXe;
 
     aniso_system_pars()
     {
         ell_max_nu=ell_max_T=5; include_pol=1;
         delta_e_model="none";
         stat_model="Gaussian";
-        zcrit=1.0e+4;
+        zcrit=1.0e+15;
         zeta_r=Deta_r=0.0;
         tau_r=sigma_r=0.0;
         Deta_r_rs=1.0;
+        gamma=0.0;
+        include_DXe=0;
     }
 };
 
@@ -492,13 +544,17 @@ private:
     int index_theta{-1}, index_theta_P{-1}, index_neutrino{-1};
 
     spline_cache* splines;
+    recombination_splines rec_splines;
+    recombination_sig2b rec_sig2b;
 
     using bspline = boost::math::interpolators::cardinal_cubic_b_spline<double>;
     unordered_map<string, bspline> splines_e;
 
     void construct_visibility_function(int nz);
-    double dtau_deta_e(const double& z){ return (is_in("dtau_deta"s, splines_e) ? exp(splines_e["dtau_deta"](log(z))) : 0.0); }
-    double tauz_e(const double& z){ return (is_in("tauz"s, splines_e) ? exp(splines_e["tauz"](log(z))) : 0.0); }
+    double lzmin_e, lzmax_e;
+    double DNe_Ne(const double& z);
+    double dtau_deta_e(const double& z);
+    double tauz_e(const double& z);
     double f_visi_e(const double& z){ return exp(-tauz_e(z))*const_Mpc; }
     double g_visi_e(const double& z){ return dtau_deta_e(z)*exp(-tauz_e(z))*const_Mpc; }
 
@@ -570,6 +626,8 @@ private:
     vector<double> Lambda;
     
     spline_cache* splines;
+    recombination_splines rec_splines;
+    recombination_sig2b rec_sig2b;
 
     int set_indices();
 
@@ -1046,6 +1104,8 @@ void FH_final_k_macro(Parameters_from_initfile*, Cosmos*);
 void FH_batch_macro(Parameters_from_initfile*, Cosmos*);
 
 void FH_power_spectrum_macro_TK(Parameters_from_initfile*, Cosmos*);
+void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile*, Cosmos*);
+void FH_power_spectrum_macro_JC(Parameters_from_initfile*, Cosmos*);
 void FH_power_spectrum_macro(Parameters_from_initfile*, Cosmos*);
 void FH_power_spectrum_macro_II(Parameters_from_initfile* params, Cosmos* cosm);
 

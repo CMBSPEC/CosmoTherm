@@ -1,0 +1,466 @@
+//============================================================================//
+// Author: Tom Kite and Jens Chluba (April 2022)
+// Last modification: August 2022
+// University of Manchester
+// All rights reserved.
+//============================================================================//
+
+//============================================================================//
+//
+// Aniso setup
+//
+//============================================================================//
+aniso_system::aniso_system(Cosmos* cosm_ptr, double k_in, aniso_system_pars pars):
+FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
+{
+    num_jac = 0;
+
+    k_Mpc=k_in;
+    kv=k_in/const_Mpc;
+    n_neutrino=max(pars.ell_max_nu, 4);
+    n_theta   =max(pars.ell_max_T , 4);
+    
+    splines = &(spline_cache::get_instance());
+    if (!splines->check_initialised())
+        splines->initialise(*cosm);
+
+    if(pars.delta_e_model.compare(0, 9, "s2e_model")==0)
+        rec_splines.initialise(pars.delta_e_model);
+
+    if(pars.include_DXe) rec_sig2b.initialise();
+
+    construct_visibility_function(2000);
+
+    int neq=set_indices();
+
+    // Initialise the ODE_def parent class
+    FH_ODE_def::set_neq(neq);
+    FH_ODE_def::initialise();
+}
+
+//============================================================================//
+int aniso_system::set_indices()
+{
+    int counter = 0;
+    index_map["phi"] = counter++;
+    index_map["delta_dm"] = counter++;
+    index_map["v_dm"] = counter++;
+    index_map["delta_b"] = counter++;
+    index_map["v_b"] = counter++;
+    
+    for (int i{0}; i<n_neutrino; ++i)
+        index_map["nu_" + to_string(i)] = counter++;
+    
+    for (int i{0}; i<n_theta; ++i)
+        index_map["theta_" + to_string(i)] = counter++;
+    
+    if(pars.include_pol)
+    {
+        for (int i{0}; i<n_theta; ++i)
+            index_map["thetaP_" + to_string(i)] = counter++;
+    }
+    
+    index_phi = index_map["phi"];
+    index_delta_dm = index_map["delta_dm"];
+    index_v_dm = index_map["v_dm"];
+    index_delta_b = index_map["delta_b"];
+    index_v_b = index_map["v_b"];
+    index_neutrino = index_map["nu_0"];
+    index_theta = index_map["theta_0"];
+    
+    if(pars.include_pol)
+        index_theta_P = index_map["thetaP_0"];
+
+    return counter;
+}
+
+//============================================================================//
+double ftau_func(double lz, void *p)
+{
+    double z=exp(lz);
+    return -z*((aniso_system*) p)->dtau_dz_e(z);
+}
+
+void aniso_system::construct_visibility_function(int nz)
+{
+    vector<double> lzarr(nz), ltauz(nz), ldtauz_deta(nz), DNe_Ne_z(nz);
+    lzmin_e=log(1.0e-4); lzmax_e=log(1.0e+4);
+    init_xarr(lzmin_e, lzmax_e, lzarr, nz, 0, 0);
+    
+    double dlnz=lzarr[1]-lzarr[0];
+    for(int iz=0; iz<nz; iz++)
+    {
+        double z=exp(lzarr[iz]);
+        DNe_Ne_z[iz] = rec_sig2b.DNe_Ne(z, pars.sigma_r);
+        bg.dtau_deta = cosm->dtau_deta(z) * (1.0+DNe_Ne_z[iz]);
+        bg.r_s = cosm->r_s(z);
+        update_deltae_terms(z, *cosm, bg, pars, rec_splines);
+        ldtauz_deta[iz]=log(bg.dtau_deta*(1.0-bg.f3));
+    }
+
+    splines_e["DNe_Ne"]    = bspline(DNe_Ne_z.begin(), DNe_Ne_z.end(), lzmin_e, dlnz);
+    splines_e["dtau_deta"] = bspline(ldtauz_deta.begin(), ldtauz_deta.end(), lzmin_e, dlnz);
+
+    double epsInt=1.0e-6, epsabs=1.0e-40, a=lzmin_e;
+    
+    for(int iz=0; iz<nz; iz++)
+        //ltauz[iz]=log(1.0e-8+Integrate_gk_GSL(6, a, lzarr[iz], epsInt, epsabs, ftau_func, this));
+        ltauz[iz]=log(1.0e-8+Integrate_using_Patterson_adaptive(a, lzarr[iz], epsInt, epsabs, ftau_func, this));
+    
+    splines_e["tauz"] = bspline(ltauz.begin(), ltauz.end(), lzmin_e, dlnz);
+}
+
+double aniso_system::DNe_Ne(const double& z)
+{
+    double lz=max(min(log(z), lzmax_e), lzmin_e);
+    return (is_in("DNe_Ne"s, splines_e) ? splines_e["DNe_Ne"](lz) : 0.0);
+}
+
+double aniso_system::dtau_deta_e(const double& z)
+{
+    double lz=max(min(log(z), lzmax_e), lzmin_e);
+    return (is_in("dtau_deta"s, splines_e) ? exp(splines_e["dtau_deta"](lz)) : 0.0);
+}
+
+double aniso_system::tauz_e(const double& z)
+{
+    double lz=max(min(log(z), lzmax_e), lzmin_e);
+    return (is_in("tauz"s, splines_e) ? exp(splines_e["tauz"](lz)) : 0.0);
+}
+
+//============================================================================//
+void aniso_system::set_adiabatic(double z)
+{
+    double ktau = k_Mpc*splines->eta(z);
+    double R_Nu = cosm->R_Nu(z);
+    
+    set_adiabatic_FH(ktau, R_Nu, number_eqs, index_phi,
+                     index_delta_dm, index_v_dm,
+                     index_delta_b, index_v_b,
+                     index_theta, index_neutrino, &_state.y[0]);
+}
+
+//============================================================================//
+void aniso_system::background_update(double z)
+{
+    if(bg.zv == z) return;
+
+    bg.zv = z;
+    bg.Hz = cosm->H(z);
+    bg.a = 1.0/(1.0+z);
+    bg.Hc = bg.a*bg.Hz/const_cl;
+    bg.kappa = FOURPI*const_G*pow(bg.a/const_cl, 2.0);
+    bg.R = cosm->R_bg(z);
+    bg.dtau_deta = cosm->dtau_deta(z) * (1.0+DNe_Ne(z));
+    bg.r_s    = splines->r_s(z);
+    bg.g_visi = g_visi_e(z);
+    bg.f_visi = f_visi_e(z);
+    //bg.g_visi = splines->g_visi(z);
+    //bg.f_visi = splines->f_visi(z);
+
+    // new Thomson scattering terms
+    update_deltae_terms(z, *cosm, bg, pars, rec_splines);
+
+    bg.sig_s2 = pow(cosm->c_sb(z), 2.0);
+    bg.eta = splines->eta(z)*const_Mpc;
+    bg.deta_dz = cosm->deta_dz(z);
+    bg.theta_cmb = cosm->ThetaCMB(z);
+
+    bg.rho_dm = cosm->rho_dm(z);
+    bg.rho_b = cosm->rho_baryon(z);
+    bg.rho_g = cosm->rho_gamma(z);
+    bg.rho_Nu = cosm->rho_Nu(z);
+
+    bg.TCMB = cosm->TCMB(z);
+    bg.NH = cosm->NH(z);
+    bg.Xe = cosm->Xe(z);
+}
+
+//============================================================================//
+void aniso_system::algebraic_update(double z, double* state, int col)
+{
+    algebraic_update_FH(z, kv, bg,
+                        index_phi, index_delta_dm, index_delta_b,
+                        index_v_b, index_theta, index_neutrino, state, col);
+}
+
+//============================================================================//
+// Psi terms
+//============================================================================//
+void aniso_system::add_Psi_terms(double Psi, double *f)
+{
+    double Hc =bg.Hc;
+    
+    f[index_phi       ] += Hc*Psi;
+    f[index_v_dm      ] += kv*Psi;
+    f[index_v_b       ] += kv*Psi;
+    f[index_neutrino+1] += kv/3.0*Psi;
+    f[index_theta   +1] += kv/3.0*Psi;
+
+    return;
+}
+
+//============================================================================//
+// Phi_dot terms
+//============================================================================//
+void aniso_system::add_Phidot_terms(double Phidot, double *f)
+
+{
+    f[index_delta_dm  ] += -3.0*Phidot;
+    f[index_delta_b   ] += -3.0*Phidot;
+    f[index_neutrino+0] += -Phidot;
+    f[index_theta   +0] += -Phidot;
+    
+    return;
+}
+
+//============================================================================//
+// main ODE setup
+//============================================================================//
+void aniso_system::def_ODE_full(int, double z, double* state, double *f)
+{
+    double Phi     = state[index_phi    ];
+    double vt_dm   = state[index_v_dm   ];
+    double delta_b = state[index_delta_b];
+    double vt_b    = state[index_v_b    ];
+
+    // all terms related to Psi
+    add_Psi_terms(bg.psi, f);
+
+    // Phi equation
+    f[index_phi] += ( bg.kappa*(bg.del_rho_m0+4.0*bg.del_rho_r0)-kv*kv*Phi )/(3.0*bg.Hc);
+
+    // DM equations
+    f[index_delta_dm] += -kv*vt_dm;
+    f[index_v_dm    ] += -bg.Hc*vt_dm;
+
+    // baryon equations
+    f[index_delta_b] += -kv*vt_b;
+    f[index_v_b    ] += -bg.Hc*vt_b+kv*bg.sig_s2*delta_b;
+
+    // add all terms from Phi
+    add_Phidot_terms(f[index_phi], f);
+
+    // all Liouville terms for nu and photons
+    add_Liouville_terms(kv, bg.eta, state, f, index_neutrino, n_neutrino);
+    add_Liouville_terms(kv, bg.eta, state, f, index_theta, n_theta);
+    if(pars.include_pol) add_Liouville_terms(kv, bg.eta, state, f, index_theta_P, n_theta);
+
+    // these are all the Thomson terms, including polarization corrections if activated
+    add_Thomson_terms(bg, state, f, pars.include_pol, index_v_b, index_theta, index_theta_P, n_theta);
+
+    return;
+}
+
+//============================================================================//
+// analytic jacobian setup
+//============================================================================//
+void aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
+{
+    add_Psi_terms(bg.dpsi, f);
+
+    if(col==index_phi)
+    {
+        f[index_phi] +=-kv*kv/(3.0*bg.Hc);
+    }
+    else if(col==index_delta_dm)
+    {
+        f[index_phi] +=bg.kappa*bg.rho_dm/(3.0*bg.Hc);
+    }
+    else if(col==index_v_dm)
+    {
+        f[index_delta_dm] +=-kv;
+        f[index_v_dm    ] +=-bg.Hc;
+    }
+    else if(col==index_delta_b)
+    {
+        f[index_phi] +=bg.kappa*bg.rho_b/(3.0*bg.Hc);
+        f[index_v_b] +=kv*bg.sig_s2;
+    }
+    else if(col==index_v_b)
+    {
+        f[index_delta_b] +=-kv;
+        f[index_v_b    ] +=-bg.Hc;
+    }
+    else if(col==index_neutrino+0)
+    {
+        f[index_phi] +=bg.kappa*4.0*bg.rho_Nu/(3.0*bg.Hc);
+    }
+    else if(col==index_theta)
+    {
+        // Phi equation
+        f[index_phi] +=bg.kappa*4.0*bg.rho_g/(3.0*bg.Hc);
+    }
+
+    add_Phidot_terms(f[index_phi], f);
+
+    add_Liouville_jac_terms(kv, bg.eta, f, index_neutrino, n_neutrino, col);
+    add_Liouville_jac_terms(kv, bg.eta, f, index_theta, n_theta, col);
+    if(pars.include_pol) add_Liouville_jac_terms(kv, bg.eta, f, index_theta_P, n_theta, col);
+
+    add_Thomson_jac_terms(bg, f, pars.include_pol,
+                          index_v_b, index_theta, index_theta_P,
+                          n_theta, col);
+    
+    return;
+}
+
+//============================================================================//
+// ODE evaluation
+//============================================================================//
+void aniso_system::def_ODE(int neq, double z, double* state, double *f, int col)
+{
+    background_update(z);
+    algebraic_update(z, state, col);
+
+    for (int i{0}; i<number_eqs; ++i)
+        f[i] = 0.0;
+
+    if (col < 0 || num_jac == 1)
+        def_ODE_full(neq, z, state, f);
+    else
+        def_ODE_jac(neq, z, state, f, col);
+
+    for (int i{0}; i<number_eqs; ++i)
+        f[i] *= bg.deta_dz;
+}
+
+//============================================================================//
+// sources for LOS
+//============================================================================//
+double aniso_system::get_j_00_source(PS_request req)
+{
+    if (req != T && req != E)
+        throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
+
+    if (req == E) return 0.0;
+
+    double phi_prime = _state.dy[index_phi]/bg.deta_dz;
+    
+    // this is d a^4 rho_r2/d eta and the derivative a^2 bg.rho_g --> -2 bg.rho_g Hc
+    double del_rho_r2_prime=(bg.rho_g *_state.dy[index_theta   +2]
+                            +bg.rho_Nu*_state.dy[index_neutrino+2])/bg.deta_dz;
+    
+    double psi_prime = -8.0*bg.kappa/kv/kv*(-2.0*bg.del_rho_r2*bg.Hc
+                                                   +del_rho_r2_prime) - phi_prime;
+    
+    double S_00=bg.g_visi*(_state.y[index_theta] + bg.psi) + bg.f_visi*(psi_prime - phi_prime);
+    
+    // buggy first version of paper
+    //if(pars.delta_e_model!="none")
+    //    S_00+=bg.f_visi*bg.dtau_deta * (bg.f1-bg.f3) * 3.0*_state.y[index_theta+1];
+    
+    return S_00;
+}
+
+double aniso_system::get_j_10_source(PS_request req)
+{
+    if (req != T && req != E)
+        throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
+
+    if (req == E) return 0.0;
+
+    double S_10=bg.g_visi*(_state.y[index_v_b]);
+    
+    if(pars.delta_e_model!="none")
+        //S_10+=bg.f_visi*bg.dtau_deta * (bg.f1-bg.f3) * (-_state.y[index_v_b]); // buggy first version of paper
+        S_10+=bg.f_visi*bg.dtau_deta * (bg.f1-bg.f3) * (3.0*_state.y[index_theta+1]-_state.y[index_v_b]);
+
+    return S_10;
+}
+
+double aniso_system::get_j_20_source(PS_request req)
+{
+    if (req != T && req != E)
+        throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
+
+    if (req == E) return 0.0;
+
+    // This is correct: 1/10*(T2+G0+G2) is the term that gives --> 1/2*(T2+G0+G2)
+    // Also suggests 1/10*(T2-sqrt(6)E2) <==> 1/2*(T2+G0+G2) comparing to Hu and White
+     
+    double Theta2=_state.y[index_theta  +2];
+    double G0    =(pars.include_pol ? _state.y[index_theta_P+0] : 0);
+    double G2    =(pars.include_pol ? _state.y[index_theta_P+2] : 0);
+    
+    double S_20=bg.g_visi*(Theta2+G0+G2)/2.0;
+    
+    if(pars.delta_e_model!="none")
+        S_20+=-bg.f_visi*bg.dtau_deta * (bg.f2P-bg.f3) * (Theta2+G0+G2)/2.0;
+    
+    return S_20;
+}
+
+double aniso_system::get_j_22_source(PS_request req)
+{
+    if (req != T && req != E)
+        throw_error("aniso_system::get_j_22_source", "Did not recognise variable request");
+
+    if (req == T) return 0.0;
+
+    double Theta2=_state.y[index_theta  +2];
+    double G0    =(pars.include_pol ? _state.y[index_theta_P+0] : 0);
+    double G2    =(pars.include_pol ? _state.y[index_theta_P+2] : 0);
+
+    double S_22=bg.g_visi*(Theta2+G0+G2)/2.0;
+
+    if(pars.delta_e_model!="none")
+        S_22+=-bg.f_visi*bg.dtau_deta * (bg.f2P-bg.f3) * (Theta2+G0+G2)/2.0;
+
+    return sqrt(6.0)*S_22;
+}
+
+//============================================================================//
+// setup some return of redshift info from solver
+//============================================================================//
+vector<string> aniso_system::get_redshift_info_header()
+{
+    vector<string> dum;
+    dum.push_back("z");
+    dum.push_back("a=1/(1+z)");
+    dum.push_back("zeta_e");
+    dum.push_back("tau_c");
+    dum.push_back("sigma_e");
+    dum.push_back("f1");
+    dum.push_back("f2");
+    dum.push_back("f3");
+    dum.push_back("f2P");
+    dum.push_back("r_s [Mpc]");
+    dum.push_back("Deta_c [Mpc]");
+    dum.push_back("r_s/Deta_c");
+    dum.push_back("g_visi");   // standard visibility
+    dum.push_back("g_visi_e"); // the one used for the power spectra
+    dum.push_back("dtau_deta");
+    dum.push_back("Xe");
+    dum.push_back("DXe_Xe");
+
+    return dum;
+}
+
+vector<double> aniso_system::get_redshift_info()
+{
+    vector<double> dum;
+    
+    dum.push_back(bg.zv);
+    dum.push_back(1.0/(1.0+bg.zv));
+    dum.push_back(bg.zetae);
+    dum.push_back(bg.tauc);
+    dum.push_back(bg.sigmae);
+    dum.push_back(bg.f1);
+    dum.push_back(bg.f2);
+    dum.push_back(bg.f3);
+    dum.push_back(bg.f2P);
+    dum.push_back(cosm->r_s(bg.zv)/const_Mpc);
+    dum.push_back((bg.alpha==0 ? 0 : 1.0/bg.alpha/const_Mpc));
+    dum.push_back(cosm->r_s(bg.zv)*bg.alpha);
+    dum.push_back(splines->g_visi(bg.zv));
+    dum.push_back(bg.g_visi);
+    dum.push_back(bg.dtau_deta/pow(1.0+bg.zv, 2));
+    dum.push_back(bg.Xe);
+    dum.push_back(DNe_Ne(bg.zv));
+
+    return dum;
+}
+
+//============================================================================//
+//============================================================================//

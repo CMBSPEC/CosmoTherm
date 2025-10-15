@@ -558,6 +558,9 @@ void Cosmos :: display_cosmology()
     cout << " radiation-matter equality redshift z_eq: " << z_eq << endl;
     cout << " Fb = " << Fb << " sigma_b = " << sigma_b << endl;
 
+    //CosmoRF.show();
+    //RecRF.show();
+    
     cout << "\n*----------------------------------------------"
          << "--------------------------------------------*" << endl;
     cout << "*------------------------------------------------"
