@@ -9,7 +9,7 @@ CC=/opt/homebrew/bin/g++-15
 #===============================================================================
 # compiler flags
 #===============================================================================
-CXXFLAGS = -Wall -pedantic -O0 -g -std=c++17	#added later -00 -g with copilot
+CXXFLAGS = -Wall -pedantic -std=c++17	#added later -00 -g with copilot
 #CXXFLAGS = -Wall -pedantic -O2 -std=c++11 -fsanitize=undefined
 #CXXFLAGS = -Wall -pedantic -pg -O2 -std=c++17
 #CXXFLAGS = -Wall -pedantic -g -O1
@@ -61,10 +61,10 @@ ifeq ($(USE_GRACE),-D GRACE_DEFINED)
     GR          = grace_np
 #    GR_INC_PATH = /opt/local/include/
 #    GR_LIB_PATH = /opt/local/lib/
-    GR_INC_PATH = /opt/homebrew/include/
-  GR_LIB_PATH = /opt/homebrew/lib/
-#  GR_INC_PATH = /opt/homebrew/Cellar/grace/5.1.25_5/include/
-#  GR_LIB_PATH = /opt/homebrew/Cellar/grace/5.1.25_5/lib/
+#    GR_INC_PATH = /opt/homebrew/include/
+#    GR_LIB_PATH = /opt/homebrew/lib/
+    GR_INC_PATH = /opt/homebrew/Cellar/grace/5.1.25_5/include/
+    GR_LIB_PATH = /opt/homebrew/Cellar/grace/5.1.25_5/lib/
     LIBSGR  = -L$(GR_LIB_PATH) -l$(GR)
 endif
 
