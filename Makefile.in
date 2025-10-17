@@ -9,7 +9,7 @@ CC=/opt/homebrew/bin/g++-15
 #===============================================================================
 # compiler flags
 #===============================================================================
-CXXFLAGS = -Wall -pedantic -std=c++17	#added later -00 -g with copilot
+CXXFLAGS = -Wall -pedantic -std=c++17 
 #CXXFLAGS = -Wall -pedantic -O2 -std=c++11 -fsanitize=undefined
 #CXXFLAGS = -Wall -pedantic -pg -O2 -std=c++17
 #CXXFLAGS = -Wall -pedantic -g -O1
@@ -27,10 +27,10 @@ GSL          = gsl
 #GSL_INC_PATH = /lib/local/include/
 #GSL_LIB_PATH = /lib/local/lib/
 
-#GSL_INC_PATH = /opt/local/include/
-#GSL_LIB_PATH = /opt/local/lib/
-GSL_INC_PATH = /opt/homebrew/include/
-GSL_LIB_PATH = /opt/homebrew/lib/
+GSL_INC_PATH = /opt/local/include/
+GSL_LIB_PATH = /opt/local/lib/
+#GSL_INC_PATH = /opt/homebrew/include/
+#GSL_LIB_PATH = /opt/homebrew/lib/
 #GSL_INC_PATH = /opt/homebrew/Cellar/gsl/2.7.1/include/
 #GSL_LIB_PATH = /opt/homebrew/Cellar/gsl/2.7.1/lib/
 LIBSGSL = -L$(GSL_LIB_PATH) -l$(GSL) -lgslcblas
