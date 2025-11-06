@@ -33,6 +33,7 @@ class No_heating;
 class Gaussian_heating;
 class Decay_heating;
 class Approx_acoustic_heating;
+class Dp_p_conversion;
 
 class FH_ODE_def;
 class yn_system;
@@ -317,74 +318,119 @@ public:
 class Heating_function
 {
 public:
-    Heating_function(){};
-    virtual ~Heating_function(){};
+    explicit Heating_function() = default;
+    virtual ~Heating_function() = default;
 
-    virtual double eval(const bg_quantities&) = 0;
-    virtual double eval_pert(const bg_quantities&, double delta_cdm) = 0;
+    // Fill heat_coeffs with heating source term in Yn basis
+    // Coefficient layout: [theta, y0, y1, y2, ..., yn_max, mu]
+    virtual void eval(const bg_quantities&, std::vector<double>& heat_coeffs) const = 0;
+    
+    // Evaluate perturbed heating
+    virtual void eval_pert(const bg_quantities&, std::vector<double>& heat_coeffs, double delta_cdm) const = 0;
 };
 
-class No_heating: public Heating_function
+class No_heating final : public Heating_function
 {
 public:
-    No_heating(){};
-    ~No_heating(){};
+    No_heating() = default;
+    ~No_heating() = default;
 
-    double eval(const bg_quantities&) { return 0; }
-    double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
+    void eval(const bg_quantities&, std::vector<double>& heat_coeffs) const override { 
+        std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);  // All entries zero (no heating)
+    }
+    
+    void eval_pert(const bg_quantities&, std::vector<double>& heat_coeffs, double) const override { 
+        std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);  // no heating
+    }
 };
 
-class Gaussian_heating: public Heating_function
+class Gaussian_heating final : public Heating_function
 {
 private:
     double Drho_rho, mean, std;
 
 public:
     Gaussian_heating(const double& Drho_rho, const double& mean, const double& std):
-    Drho_rho{Drho_rho}, mean{mean}, std{std} {};
-    ~Gaussian_heating(){};
+    Drho_rho{Drho_rho}, mean{mean}, std{std} {}
+    ~Gaussian_heating() = default;
 
-    double eval(const bg_quantities& bg)
+    void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override
     {
-        double val = 1.0/std/sqrt(TWOPI)*exp(-pow((bg.zv-mean)/std, 2.0)/2.0);
-        return (val > 1.0e-20) ? Drho_rho*val : 0.0;
+        std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);
+
+        double val = 1.0/std/sqrt(TWOPI)*exp(-pow((bg.zv-mean)/std, 2.0)/2.0); //TWOPI= 2 * pi, defined in Definitions.h
+        heat_coeffs[1] = (val > 1.0e-20) ? val*Drho_rho : 0.0;  // Store in y only, basis is assumed to be (theta,mu,y,y1,...,yn), 
+         // All the other entries are set to zero
     }
 
-    double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
+    void eval_pert(const bg_quantities&, std::vector<double>& heat_coeffs, double) const override { 
+        std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);  // No perturbations by definition
+    }
 };
 
-class Decay_heating: public Heating_function
+class Decay_heating final : public Heating_function
 {
 private:
     double fdm, Gamma_X;
 
 public:
-    Decay_heating(const double& fdm, const double& Gamma_X): fdm{fdm}, Gamma_X{Gamma_X} {};
-    ~Decay_heating(){};
+    Decay_heating(const double& fdm, const double& Gamma_X): fdm{fdm}, Gamma_X{Gamma_X} {}
+    ~Decay_heating() = default;
 
-    double eval(const bg_quantities& bg) // dQ/dz is needed
+    void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override
     {
-        double dQ_dt=4.85e+3*fdm*Gamma_X*exp(-Gamma_X*bg.tcos)/(1.0+bg.zv);
+        std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);
 
-        return dQ_dt/(bg.Hz*(1.0+bg.zv)); // JC: '-' not there per definition...
+        double dQ_dt = 4.85e+3*fdm*Gamma_X*exp(-Gamma_X*bg.tcos)/(1.0+bg.zv);
+        heat_coeffs[1] = dQ_dt/(bg.Hz*(1.0+bg.zv)); // JC: '-' not there per definition...
     }
 
-    double eval_pert(const bg_quantities& bg, double delta_cdm) { return delta_cdm*eval(bg); }
+    void eval_pert(const bg_quantities& bg, std::vector<double>& heat_coeffs, double delta_cdm) const override {
+        eval(bg, heat_coeffs);  // Fill with unperturbed heating
+        for (auto& coeff : heat_coeffs) {
+            coeff *= delta_cdm;  // Multiply all coefficients by delta_cdm
+        }
+    }
 };
 
-class Approx_acoustic_heating: public Heating_function
+class Approx_acoustic_heating final : public Heating_function
 {
 private:
     Anisotropies_approx aniso_obj;
+
 public:
-    Approx_acoustic_heating(Parameters_from_initfile *params_in, Cosmos *cosm_ptr):
-    aniso_obj{params_in, cosm_ptr} {};
-    ~Approx_acoustic_heating(){};
 
-    double eval(const bg_quantities& bg) { return aniso_obj.heat_approx(bg.zv); }
+    Approx_acoustic_heating(Parameters_from_initfile* params_in, Cosmos *cosm_ptr):
+    aniso_obj{params_in, cosm_ptr} {}
+    ~Approx_acoustic_heating() = default;
 
-    double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
+    void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) override { 
+        std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);
+        heat_coeffs[1] = aniso_obj.heat_approx(bg.zv);  // Store scalar result in y
+    }
+    
+    void eval_pert(const bg_quantities&, std::vector<double>& heat_coeffs, double) const override { 
+        std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);  // No perturbations
+    }
 };
+
+class Dp_p_conversion : public Heating_function
+{
+//private:
+// std::vector<double> coeffs = {...};
+
+public:
+    Dp_p_conversion(Parameters_from_initfile* params_in):{ 
+        coeffs.resize(params_in->FH.yn_max);
+        for (int i=0; i<params_in->FH.yn_max; ++i) {
+            coeffs[i] = 0.0; // coefficients computed with mathematica  
+        }
+    };
+
+    double eval(const bg_quantities&) { return 0; }
+    double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
+    
+}
 
 //============================================================================//
 // ODE definitions (implemented using the 'Strategy' design pattern)
@@ -456,7 +502,7 @@ struct yn_system_pars
                             // "xc_dc_rel"   : DC only (relativistic)
                             // "xc_br"       : BR only
                             // "xc_dc+xc_br" : DC + BR relativistic
-                            // "x_corrected" : DC*Imu at high redshift, DC+BR at low redshift
+                            // "xc_corr" : DC*Imu at high redshift, DC+BR at low redshift
     
     yn_system_pars(){ n_max=0; xc_treatment="xc_dc+xc_br"; }
 };

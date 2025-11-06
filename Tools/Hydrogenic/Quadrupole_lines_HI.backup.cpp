@@ -225,18 +225,16 @@ double A_E2_Quadrupole(int Z, double Np, int n, int l, int np, int lp)
     
     //----------------------------------------------------------------------------------------------
     // arrays for (1)^X^{n l}_{np l-1} and (1)^X^{n l}_{np l+1}
-    // Size needs to accommodate both np+4 and l+1 to prevent out of bounds access
     //----------------------------------------------------------------------------------------------
-    int vec_size = max(np+4, l+1);  // ensure vectors are large enough for both np and l access
-    vector<double> Xnp_lm1_E1(vec_size, 0.0);
-    vector<double> Xnp_lp1_E1(vec_size, 0.0);
+    vector<double> Xnp_lm1_E1(np+4, 0.0);  // changed here
+    vector<double> Xnp_lp1_E1(np+4, 0.0);
     
     //----------------------------------------------------------------------------------------------
     // arrays for (2)^X^{n l}_{np l}, (2)^X^{n l}_{np l-2} and (2)^X^{n l}_{np l+2}
     //----------------------------------------------------------------------------------------------
-    vector<double> Xnp_lmp_E2(vec_size, 0.0);
-    vector<double> Xnp_lm2_E2(vec_size, 0.0);
-    vector<double> Xnp_lp2_E2(vec_size, 0.0);
+    vector<double> Xnp_lmp_E2(np+4, 0.0); //changed size here
+    vector<double> Xnp_lm2_E2(np+4, 0.0);
+    vector<double> Xnp_lp2_E2(np+4, 0.0);
 
     //----------------------------------------------------------------------------------------------
     // compute dipole matrix elements
@@ -272,14 +270,12 @@ double A_E2_Quadrupole(int Z, double Np, int n, int l, int np, int lp)
     //----------------------------------------------------------------------------------------------
     double norm_fac=(const_cl/const_a0) * mu_red * pow(const_alpha*Z, 6) * pow(1.0/np/np-1.0/n/n, 5) 
                     / ( 15.0*256.0*(0.5+l) ); 
-
-    /*    
+/*    
     cout << n << " " << l << " " << np << " " << lp << endl;
     for(int lt=np+1; lt>=(int)max(0, lp-2); lt--)
         cout << lt << " E2_0 " << Xnp_lmp_E2[lt] << " E2_m2 " << Xnp_lm2_E2[lt] << " E2_p2 " << Xnp_lp2_E2[lt] << endl;
     wait_f_r();
-    */ 
-
+*/    
     if(lp==l)        red_C2*=Xnp_lmp_E2[l];
     else if(lp==l-2) red_C2*=Xnp_lm2_E2[l];
     else if(lp==l+2) red_C2*=Xnp_lp2_E2[l];
@@ -307,18 +303,16 @@ void A_E1_E2_Quadrupole(int Z, double Np, int n, int l, int np,
     
     //----------------------------------------------------------------------------------------------
     // arrays for (1)^X^{n l}_{np l-1} and (1)^X^{n l}_{np l+1}
-    // Size needs to accommodate both np+4 and l+1 to prevent out of bounds access
     //----------------------------------------------------------------------------------------------
-    int vec_size = max(np+4, l+1);  // ensure vectors are large enough for both np and l access
-    vector<double> Xnp_lm1_E1(vec_size, 0.0);
-    vector<double> Xnp_lp1_E1(vec_size, 0.0);
+    vector<double> Xnp_lm1_E1(np+4, 0.0); //changed size here
+    vector<double> Xnp_lp1_E1(np+4, 0.0);
     
     //----------------------------------------------------------------------------------------------
     // arrays for (2)^X^{n l}_{np l}, (2)^X^{n l}_{np l-2} and (2)^X^{n l}_{np l+2}
     //----------------------------------------------------------------------------------------------
-    vector<double> Xnp_lmp_E2(vec_size, 0.0);
-    vector<double> Xnp_lm2_E2(vec_size, 0.0);
-    vector<double> Xnp_lp2_E2(vec_size, 0.0);
+    vector<double> Xnp_lmp_E2(np+4, 0.0); //changed size here
+    vector<double> Xnp_lm2_E2(np+4, 0.0);
+    vector<double> Xnp_lp2_E2(np+4, 0.0);
     
     //----------------------------------------------------------------------------------------------
     // compute dipole matrix elements

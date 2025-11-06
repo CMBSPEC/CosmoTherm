@@ -5,6 +5,8 @@
 // All rights reserved.
 //============================================================================//
 
+#include "freq_hierarchy.hpp"
+
 //============================================================================//
 // yn setups
 //============================================================================//
@@ -90,9 +92,17 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
     f[index_theta] += bg.aT *eval_vec.back();
     f[index_mu   ] -= bg.amu*eval_vec.back();
 
-    // Heating
+    // Heating: eval fills a vector [theta, y0, y1, ..., yn, mu]
     if (col < 0)
-        f[index_y] += heater->eval(bg)/(-bg.deta_dz)/4.0;
+    {
+        static vector<double> heat_coeffs;  // check if this can be done more efficiently
+        if (heat_coeffs.size() != number_eqs) heat_coeffs.resize(number_eqs);
+        heater->eval(bg, heat_coeffs);
+        for (int i{0}; i<number_eqs; ++i)
+            f[i] += heat_coeffs[i];  //heating is injected thought the whole basis not just y, for generality
+        // for (int i{0}; i<number_eqs; ++i)
+        //     f[i] += heat_coeffs[i]/(-bg.deta_dz)/4.0;  // TODO: check if normalization applies
+    }
 
     for (int i{0}; i<number_eqs; ++i)
         f[i] *= bg.deta_dz;
@@ -384,11 +394,15 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
             D_vec.back()+= -bg.amu*state[index_mu_bg]*(delta_b + theta_0/2.0);
         }
 
-        // heating terms
-        Q_vec_bg[1] = heater->eval(bg)/(-bg.deta_dz)/4.0;
+        // heating terms, return a vector in Yn basis
+        heater->eval(bg, Q_vec_bg);
+        // Q_vec_bg[1] = Q_vec_bg[1]/(-bg.deta_dz)/4.0;  // TODO: check if normalization applies
         
         if(pars.perturbed_heating)
-            Q_vec[1] = heater->eval_pert(bg, delta_dm+bg.psi)/(-bg.deta_dz)/4.0;
+        {
+            heater->eval_pert(bg, Q_vec, delta_dm+bg.psi);
+            // Q_vec[1] = Q_vec[1]/(-bg.deta_dz)/4.0;  // TODO: check if normalization applies
+        }
     }
     // distortion terms without condition
     else if(col==index_mu_bg)
@@ -425,9 +439,15 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
     if(pars.perturbed_heating)
     {
         if(col==index_delta_dm)
-            dQ_vec[1] = heater->eval_pert(bg, 1.0)/(-bg.deta_dz)/4.0;
+        {
+            heater->eval_pert(bg, dQ_vec, 1.0);
+            // dQ_vec[1] = dQ_vec[1]/(-bg.deta_dz)/4.0;  // TODO: check if normalization applies
+        }
         else // only cases with dpsi!=0 will matter
-            dQ_vec[1] = heater->eval_pert(bg, bg.dpsi)/(-bg.deta_dz)/4.0;
+        {
+            heater->eval_pert(bg, dQ_vec, bg.dpsi);
+            // dQ_vec[1] = dQ_vec[1]/(-bg.deta_dz)/4.0;  // TODO: check if normalization applies
+        }
     }
     
     if(pars.perturbed_therm_em)
