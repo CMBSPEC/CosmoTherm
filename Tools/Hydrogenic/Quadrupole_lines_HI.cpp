@@ -309,7 +309,7 @@ void A_E1_E2_Quadrupole(int Z, double Np, int n, int l, int np,
     // arrays for (1)^X^{n l}_{np l-1} and (1)^X^{n l}_{np l+1}
     // Size needs to accommodate both np+4 and l+1 to prevent out of bounds access
     //----------------------------------------------------------------------------------------------
-    int vec_size = max(np+4, l+1);  // ensure vectors are large enough for both np and l access
+    int vec_size = max(n+4, max(np+4, l+4));  // ensure vectors are large enough for all possible accesses
     vector<double> Xnp_lm1_E1(vec_size, 0.0);
     vector<double> Xnp_lp1_E1(vec_size, 0.0);
     
@@ -360,6 +360,9 @@ void A_E1_E2_Quadrupole(int Z, double Np, int n, int l, int np,
     
     return;
 }
+
+//==================================================================================================
+//==================================================================================================
 
 //==================================================================================================
 //==================================================================================================

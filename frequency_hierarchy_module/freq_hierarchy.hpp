@@ -396,7 +396,7 @@ public:
 class Approx_acoustic_heating final : public Heating_function
 {
 private:
-    Anisotropies_approx aniso_obj;
+    mutable Anisotropies_approx aniso_obj; // to allow const eval function, in principle one should set heat_approx as const inseatd
 
 public:
 
@@ -404,7 +404,7 @@ public:
     aniso_obj{params_in, cosm_ptr} {}
     ~Approx_acoustic_heating() = default;
 
-    void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) override { 
+    void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override { 
         std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);
         heat_coeffs[1] = aniso_obj.heat_approx(bg.zv);  // Store scalar result in y
     }
@@ -414,23 +414,23 @@ public:
     }
 };
 
-class Dp_p_conversion : public Heating_function
-{
-//private:
-// std::vector<double> coeffs = {...};
+// class Dp_p_conversion : public Heating_function
+// {
+// //private:
+// // std::vector<double> coeffs = {...};
 
-public:
-    Dp_p_conversion(Parameters_from_initfile* params_in):{ 
-        coeffs.resize(params_in->FH.yn_max);
-        for (int i=0; i<params_in->FH.yn_max; ++i) {
-            coeffs[i] = 0.0; // coefficients computed with mathematica  
-        }
-    };
+// public:
+//     Dp_p_conversion(Parameters_from_initfile* params_in):{ 
+//         coeffs.resize(params_in->FH.yn_max);
+//         for (int i=0; i<params_in->FH.yn_max; ++i) {
+//             coeffs[i] = 0.0; // coefficients computed with mathematica  
+//         }
+//     };
 
-    double eval(const bg_quantities&) { return 0; }
-    double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
+//     double eval(const bg_quantities&) { return 0; }
+//     double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
     
-}
+// }
 
 //============================================================================//
 // ODE definitions (implemented using the 'Strategy' design pattern)

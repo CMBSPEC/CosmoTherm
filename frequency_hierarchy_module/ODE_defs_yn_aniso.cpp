@@ -95,11 +95,11 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
     // Heating: eval fills a vector [theta, y0, y1, ..., yn, mu]
     if (col < 0)
     {
-        static vector<double> heat_coeffs;  // check if this can be done more efficiently
-        if (heat_coeffs.size() != number_eqs) heat_coeffs.resize(number_eqs);
+        static vector<double> heat_coeffs;   //Todo: check these lines
+        if (static_cast<int>(heat_coeffs.size()) != number_eqs) heat_coeffs.resize(number_eqs);
         heater->eval(bg, heat_coeffs);
         for (int i{0}; i<number_eqs; ++i)
-            f[i] += heat_coeffs[i];  //heating is injected thought the whole basis not just y, for generality
+            f[i] += heat_coeffs[i];  //heating is injected through the whole basis not just y, for generality
         // for (int i{0}; i<number_eqs; ++i)
         //     f[i] += heat_coeffs[i]/(-bg.deta_dz)/4.0;  // TODO: check if normalization applies
     }

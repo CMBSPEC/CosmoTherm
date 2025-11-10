@@ -88,8 +88,8 @@ public:
     int Get_nz(){ return z_arr.size(); }
     double Get_z(int iz){ return z_arr[iz]; }
     
-    double eval(const bg_quantities&) { return 0; }
-    double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
+    void eval(const bg_quantities&, std::vector<double>& heat_coeffs) const override { }
+    void eval_pert(const bg_quantities&, std::vector<double>& heat_coeffs, double delta_cdm) const override { }
 };
 
 //==================================================================================================
