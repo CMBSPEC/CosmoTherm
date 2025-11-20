@@ -410,7 +410,7 @@ private:
 public:
 
     Decay_heating(const double& fdm, const double& Gamma_X): fdm{fdm}, Gamma_X{Gamma_X} {
-        string Jbb_filename="./frequency_hierarchy_module/Jbb-data/Jbb_heat.dat";
+        string Jbb_filename="./frequency_hierarchy_module/Dp_conv_coefs.dat";
         coefs = load_data_from_file(Jbb_filename, 15)
     }
     ~Decay_heating() = default;
