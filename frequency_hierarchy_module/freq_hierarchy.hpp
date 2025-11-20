@@ -411,7 +411,7 @@ public:
 
     Dp_p_conversion(const double& fdm, const double& Gamma_X): fdm{fdm}, Gamma_X{Gamma_X} {
         string Jbb_filename="./frequency_hierarchy_module/Dp_conv_coefs.dat";
-        coefs = load_data_from_file(Jbb_filename, 15);
+        coefs = load_data_from_file(Jbb_filename, 15, true); // Enable verbose output to see which file is failing
     }
     ~Dp_p_conversion() = default;
 
