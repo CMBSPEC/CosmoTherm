@@ -322,16 +322,16 @@ void Cosmos :: init_splines()
     return;
 }
 
-void Cosmos :: calc_dependent_consts()
-{
+void Cosmos :: calc_dependent_consts() // dependent constants
+{   //CHANGE: T0      = 2.726 we fixed the background value to perform local patches perturbations
     h2=h100*h100; H0=100.0*h100*(1.0e+3*1.0e+2)/const_Mpc;  // H = h *100 * km/s/Mpc
                                                             //   = h *100 * 10^5  cm/s/Mpc
-    T27=T_CMB0/2.7; Theta_CMB0=TtoTheta(T_CMB0); Theta27=T27;
+    T27=2.726/2.7; Theta_CMB0=TtoTheta(2.726); Theta27=T27;
 
     rho_c=3.0*pow(H0, 2)/(8.0*PI*const_G);                  //  1.87882e-29 h2    g cm^-3
 
-    rho_g=PI*PI/15.0*const_kB*T_CMB0                        //  4.47378e-34 T27^4 g cm^-3
-          *pow(const_kB*T_CMB0/(const_hbar*const_cl), 3)/pow(const_cl, 2);
+    rho_g=PI*PI/15.0*const_kB*2.726                        //  4.47378e-34 T27^4 g cm^-3
+          *pow(const_kB*2.726/(const_hbar*const_cl), 3)/pow(const_cl, 2);
 
     rho_g_gr=rho_g/const_me_gr;
 

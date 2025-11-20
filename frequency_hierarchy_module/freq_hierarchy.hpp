@@ -318,6 +318,7 @@ public:
 class Heating_function
 {
 public:
+
     explicit Heating_function() = default;
     virtual ~Heating_function() = default;
 
@@ -332,6 +333,7 @@ public:
 class No_heating final : public Heating_function
 {
 public:
+
     No_heating() = default;
     ~No_heating() = default;
 
@@ -347,9 +349,11 @@ public:
 class Gaussian_heating final : public Heating_function
 {
 private:
+
     double Drho_rho, mean, std;
 
 public:
+
     Gaussian_heating(const double& Drho_rho, const double& mean, const double& std):
     Drho_rho{Drho_rho}, mean{mean}, std{std} {}
     ~Gaussian_heating() = default;
@@ -371,9 +375,11 @@ public:
 class Decay_heating final : public Heating_function
 {
 private:
+
     double fdm, Gamma_X;
 
 public:
+
     Decay_heating(const double& fdm, const double& Gamma_X): fdm{fdm}, Gamma_X{Gamma_X} {}
     ~Decay_heating() = default;
 
@@ -393,9 +399,52 @@ public:
     }
 };
 
+class Dp_p_conversion : public Heating_function
+{
+private:
+
+    double fdm, Gamma_X; 
+    double coefs[8][15]; // coefficients precomputed with Mathematica. 
+                          // Decomposition of the Dark Photon spectrum into the Yn basis (excluding the temperature shift because is negligible). 
+
+public:
+
+    Decay_heating(const double& fdm, const double& Gamma_X): fdm{fdm}, Gamma_X{Gamma_X} {
+        string Jbb_filename="./frequency_hierarchy_module/Jbb-data/Jbb_heat.dat";
+        coefs = load_data_from_file(Jbb_filename, 15)
+    }
+    ~Decay_heating() = default;
+
+    void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override
+    {
+        double lenght = heat_coeffs.size();
+        double row;
+
+        if (lenght == 3) row = 0;
+        else row = (lenght - 2)/2; // only odd values of yn are allowed and included in the file, except for y0. 
+                                   //we map the lenght of the vector to the corresponding row: 2*row + 2 = lenght of heat_coeffs
+        for (int i=0; i<lenght; ++i) {
+            heat_coeffs[i] = coefs[row][i];
+        }
+
+        double dQ_dt = 4.85e+3*fdm*Gamma_X*exp(-Gamma_X*bg.tcos)/(1.0+bg.zv);
+        heat_coeffs[1] = dQ_dt/(bg.Hz*(1.0+bg.zv)); // JC: '-' not there per definition...
+    }
+
+    void eval_pert(const bg_quantities& bg, std::vector<double>& heat_coeffs, double delta_cdm) const override {
+        eval(bg, heat_coeffs);  // Fill with unperturbed heating
+        for (auto& coeff : heat_coeffs) {
+            coeff *= delta_cdm;  // Multiply all coefficients by delta_cdm
+        }
+    }
+    
+    
+};
+
 class Approx_acoustic_heating final : public Heating_function
 {
 private:
+
     mutable Anisotropies_approx aniso_obj; // to allow const eval function, in principle one should set heat_approx as const inseatd
 
 public:
@@ -414,23 +463,6 @@ public:
     }
 };
 
-// class Dp_p_conversion : public Heating_function
-// {
-// //private:
-// // std::vector<double> coeffs = {...};
-
-// public:
-//     Dp_p_conversion(Parameters_from_initfile* params_in):{ 
-//         coeffs.resize(params_in->FH.yn_max);
-//         for (int i=0; i<params_in->FH.yn_max; ++i) {
-//             coeffs[i] = 0.0; // coefficients computed with mathematica  
-//         }
-//     };
-
-//     double eval(const bg_quantities&) { return 0; }
-//     double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
-    
-// }
 
 //============================================================================//
 // ODE definitions (implemented using the 'Strategy' design pattern)
