@@ -404,21 +404,21 @@ class Dp_p_conversion : public Heating_function
 private:
 
     double fdm, Gamma_X; 
-    double coefs[8][15]; // coefficients precomputed with Mathematica. 
-                          // Decomposition of the Dark Photon spectrum into the Yn basis (excluding the temperature shift because is negligible). 
+    vector<vector<double>> coefs; // coefficients precomputed with Mathematica. 
+                                  // Decomposition of the Dark Photon spectrum into the Yn basis (excluding the temperature shift because is negligible). 
 
 public:
 
-    Decay_heating(const double& fdm, const double& Gamma_X): fdm{fdm}, Gamma_X{Gamma_X} {
+    Dp_p_conversion(const double& fdm, const double& Gamma_X): fdm{fdm}, Gamma_X{Gamma_X} {
         string Jbb_filename="./frequency_hierarchy_module/Dp_conv_coefs.dat";
         coefs = load_data_from_file(Jbb_filename, 15);
     }
-    ~Decay_heating() = default;
+    ~Dp_p_conversion() = default;
 
     void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override
     {
-        double lenght = heat_coeffs.size();
-        double row;
+        int lenght = heat_coeffs.size();
+        int row;
 
         if (lenght == 3) row = 0;
         else row = (lenght - 2)/2; // only odd values of yn are allowed and included in the file, except for y0. 
