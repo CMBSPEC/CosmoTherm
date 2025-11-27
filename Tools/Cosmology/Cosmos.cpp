@@ -323,19 +323,23 @@ void Cosmos :: init_splines()
 }
 
 void Cosmos :: calc_dependent_consts() // dependent constants
-{   //CHANGE: T0      = 2.726 we fixed the background value to perform local patches perturbations
+{   
     h2=h100*h100; H0=100.0*h100*(1.0e+3*1.0e+2)/const_Mpc;  // H = h *100 * km/s/Mpc
                                                             //   = h *100 * 10^5  cm/s/Mpc
-    T27=2.726/2.7; Theta_CMB0=TtoTheta(2.726); Theta27=T27;
+    // T in units of 2.7K , Theta = kB T_CMB0 / (me c^2)
+    T27=T_CMB0/2.7; Theta_CMB0=TtoTheta(T_CMB0); Theta27=T27; 
 
+    //critical density
     rho_c=3.0*pow(H0, 2)/(8.0*PI*const_G);                  //  1.87882e-29 h2    g cm^-3
 
-    rho_g=PI*PI/15.0*const_kB*2.726                        //  4.47378e-34 T27^4 g cm^-3
-          *pow(const_kB*2.726/(const_hbar*const_cl), 3)/pow(const_cl, 2);
+    //photon energy density
+    rho_g=PI*PI/15.0*const_kB*T_CMB0                        //  4.47378e-34 T27^4 g cm^-3
+          *pow(const_kB*T_CMB0/(const_hbar*const_cl), 3)/pow(const_cl, 2);
 
-    rho_g_gr=rho_g/const_me_gr;
+    //in unit of electron mass
+    rho_g_gr=rho_g/const_me_gr; // me cm^-3
 
-    // relativistic contributions
+    // Omega photons and relativistic contributions
     O_g=rho_g/rho_c; O_gh2=O_g*h2;
     O_rel=O_g*g_rel; O_relh2=O_rel*h2;
     // matter contributions

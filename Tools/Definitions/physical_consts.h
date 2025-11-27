@@ -40,13 +40,13 @@ const double const_HeII_A2s_1s = 526.57;          // Helium II 2s-1s two-photon 
 //-------------------------------------------------------------------------------------------------------
 // most fundamental constants
 //-------------------------------------------------------------------------------------------------------
-const double const_alpha   = 1.0/137.035999679;   //       | NIST 2008, error 6.8e-10, old: 1.0/137.03599976;
-const double const_cl      = 2.99792458e+10;      // cm/sec| NIST 2008, exact, old: same
-const double const_kB_J    = 1.3806504e-23;       // J/K   | NIST 2008, error 1.7e-6, old: 1.3806503e-23;
-const double const_kB      = const_kB_J*1.0e+7;   // erg/K
-const double const_e       = 1.602176487e-12;     // erg/V | NIST 2008, error 2.5e-8, old: 1.60217733e-12;
+const double const_alpha   = 1.0/137.035999679;   //       | NIST 2008, error 6.8e-10, old: 1.0/137.03599976; 
+const double const_cl      = 2.99792458e+10;      // cm/sec| NIST 2008, exact, old: same (speed of light)
+const double const_kB_J    = 1.3806504e-23;       // J/K   | NIST 2008, error 1.7e-6, old: 1.3806503e-23; 
+const double const_kB      = const_kB_J*1.0e+7;   // erg/K 
+const double const_e       = 1.602176487e-12;     // erg/V | NIST 2008, error 2.5e-8, old: 1.60217733e-12; (elementary charge)
 
-const double const_h       = 6.62606896e-27;      // erg sec | NIST 2008, error 5.0e-8, old: 6.62606876e-27;
+const double const_h       = 6.62606896e-27;      // erg sec | NIST 2008, error 5.0e-8, old: 6.62606876e-27; 
 const double const_hbar    = 1.054571628e-27;     // erg sec | NIST 2008, error 5.0e-8, old: h/(2.0*PI);
 const double const_h_GeV   = const_h/const_e/1.0e+9;
 const double const_hbar_GeV= const_hbar/const_e/1.0e+9;
@@ -156,7 +156,7 @@ const double fac_mHemH=const_mHe4_mH/4.0;        // Wong, Moss, Scott, 2008 --> 
 // Mega-parsec
 //-------------------------------------------------------------------------------------------------------
 //const double const_Mpc     =3.0856775807e+24;    // cm | some book
-const double const_Mpc     =3.08568025e+24;      // June 2010; from web
+const double const_Mpc     =3.08568025e+24;      // Mpc to cm, June 2010; from web
 
 //-------------------------------------------------------------------------------------------------------
 // for conversions
