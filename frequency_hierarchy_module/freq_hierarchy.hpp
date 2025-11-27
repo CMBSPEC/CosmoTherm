@@ -374,7 +374,7 @@ public:
 
 class Decay_heating final : public Heating_function
 {
-private:
+protected:
 
     double fdm, Gamma_X;
 
@@ -383,11 +383,17 @@ public:
     Decay_heating(const double& fdm, const double& Gamma_X): fdm{fdm}, Gamma_X{Gamma_X} {}
     ~Decay_heating() = default;
 
+    double energy_injection_rate(const bg_quantities& bg) const
+    {
+        double dQ_dt = 4.85e+3*fdm*Gamma_X*exp(-Gamma_X*bg.tcos)/(1.0+bg.zv);
+        return dQ_dt;
+    }
+
     void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override
     {
         std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);
 
-        double dQ_dt = 4.85e+3*fdm*Gamma_X*exp(-Gamma_X*bg.tcos)/(1.0+bg.zv);
+        double dQ_dt = energy_injection_rate(bg);
         heat_coeffs[1] = dQ_dt/(bg.Hz*(1.0+bg.zv)); // JC: '-' not there per definition...
     }
 
@@ -399,17 +405,19 @@ public:
     }
 };
 
-class Dp_p_conversion : public Heating_function
+class Dp_p_conversion final : public Heating_function
 {
 private:
 
-    double fdm, Gamma_X; 
     vector<vector<double>> coefs; // coefficients precomputed with Mathematica. 
                                   // Decomposition of the Dark Photon spectrum into the Yn basis (excluding the temperature shift because is negligible). 
+    
+    // Composition: use Decay_heating for energy injection calculation
+    Decay_heating energy_injector;
 
 public:
 
-    Dp_p_conversion(const double& fdm, const double& Gamma_X): fdm{fdm}, Gamma_X{Gamma_X} {
+    Dp_p_conversion(const double& fdm, const double& Gamma_X): energy_injector(fdm, Gamma_X){
         string Jbb_filename="./frequency_hierarchy_module/Dp_conv_coefs.dat";
         coefs = load_data_from_file(Jbb_filename, 15, true); // Enable verbose output to see which file is failing
     }
@@ -417,17 +425,17 @@ public:
 
     void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override
     {
-        int lenght = heat_coeffs.size();
+        int length = heat_coeffs.size();
         int row;
 
-        if (lenght == 3) row = 0;
-        else row = (lenght - 2)/2; // only odd values of yn are allowed and included in the file, except for y0. 
-                                   //we map the lenght of the vector to the corresponding row: 2*row + 2 = lenght of heat_coeffs
-        for (int i=0; i<lenght; ++i) {
+        if (length == 3) row = 0;
+        else row = (length - 2)/2; // only odd values of yn are allowed and included in the file, except for y0. 
+                                   //we map the length of the vector to the corresponding row: 2*row + 2 = length of heat_coeffs
+        for (int i=0; i<length; ++i) {
             heat_coeffs[i] = coefs[row][i];
         }
 
-        double dQ_dt = 4.85e+3*fdm*Gamma_X*exp(-Gamma_X*bg.tcos)/(1.0+bg.zv);
+        double dQ_dt = energy_injector.energy_injection_rate(bg);
         heat_coeffs[1] = dQ_dt/(bg.Hz*(1.0+bg.zv)); // JC: '-' not there per definition...
     }
 

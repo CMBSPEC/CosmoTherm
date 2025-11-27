@@ -333,8 +333,8 @@ public:
     {
         double H0=100.0*h100*(1.0e+3*1.0e+2)/const_Mpc;
         double a=PI*PI/15.0*const_kB*TCMB0*pow(const_kB*TCMB0/(const_hbar*const_cl), 3)
-                      /pow(const_cl, 2);
-        double b=3.0*pow(H0, 2)/(8.0*PI*const_G);
+                      /pow(const_cl, 2);  //photon energy density
+        double b=3.0*pow(H0, 2)/(8.0*PI*const_G); //critical density
         return a/b*(1.0+Nnu*(7.0/8.0)*pow(4.0/11.0, 4.0/3.0));
     }
 
