@@ -1900,21 +1900,34 @@ double Cosmos :: x_gamma_crit_res(double z, string selection)
 //========================================================================================
 // Derivatives of the plasma mass useful for resonant conversions
 //========================================================================================
-double Cosmos :: dln_m_gamma_eV_2_dz(double z)
-{ return dln_m_gamma_eV_2_dz(z, omega_Plasma_eV(z)); }
 
+// Logarithmic derivative of squared effective photon mass: d(ln m_gamma^2)/dz
+// Uses plasma frequency defined in the class as photon energy by default
+double Cosmos :: dln_m_gamma_eV_2_dz(double z)
+{ 
+    return dln_m_gamma_eV_2_dz(z, omega_Plasma_eV(z)); 
+}
+
+// Logarithmic derivative of squared effective photon mass: d(ln m_gamma^2)/dz
+// For given photon energy omega_phot_eV [eV] - useful for frequency-dependent conversions
 double Cosmos :: dln_m_gamma_eV_2_dz(double z, double omega_phot_eV)
 {
-    double dz=z*1.0e-6;
+    double dz=z*1.0e-6;  // Small redshift step for numerical derivative
     return 2.0/m_gamma_eV(z, omega_phot_eV) * (m_gamma_eV(z+dz, omega_phot_eV)-m_gamma_eV(z-dz, omega_phot_eV))/(2.0*dz);
 }
 
+// Derivative of squared effective photon mass: d(m_gamma^2)/dz [eV^2]
+// Uses plasma frequency defined in the class as photon energy by default
 double Cosmos :: dm2_gamma_eV_dz(double z)
-{ return dm2_gamma_eV_dz(z, omega_Plasma_eV(z)); }
+{ 
+    return dm2_gamma_eV_dz(z, omega_Plasma_eV(z)); 
+}
 
+// Derivative of squared effective photon mass: d(m_gamma^2)/dz [eV^2] 
+// For given photon energy omega_phot_eV [eV] - useful for frequency-dependent conversions
 double Cosmos :: dm2_gamma_eV_dz(double z, double omega_phot_eV)
 {
-    double dz=z*1.0e-7;
+    double dz=z*1.0e-7;  // Smaller step for better accuracy of squared mass derivative
     return (m2_gamma_eV(z+dz, omega_phot_eV)-m2_gamma_eV(z-dz, omega_phot_eV))/(2.0*dz);
 }
 

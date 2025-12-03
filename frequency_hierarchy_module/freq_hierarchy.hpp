@@ -33,7 +33,7 @@ class No_heating;
 class Gaussian_heating;
 class Decay_heating;
 class Approx_acoustic_heating;
-class Dp_p_conversion;
+class p_dp_conversion;
 
 class FH_ODE_def;
 class yn_system;
@@ -346,6 +346,8 @@ public:
     }
 };
 
+//----------------------------------------------------------------------------//
+
 class Gaussian_heating final : public Heating_function
 {
 private:
@@ -358,12 +360,18 @@ public:
     Drho_rho{Drho_rho}, mean{mean}, std{std} {}
     ~Gaussian_heating() = default;
 
+    double energy_injection_rate(const bg_quantities& bg) const
+    {
+        double dQ_dt = 1.0/std/sqrt(TWOPI)*exp(-pow((bg.zv-mean)/std, 2.0)/2.0); //TWOPI= 2 * pi, defined in Definitions.h
+        return dQ_dt;
+    }
+
     void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override
     {
         std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);
 
-        double val = 1.0/std/sqrt(TWOPI)*exp(-pow((bg.zv-mean)/std, 2.0)/2.0); //TWOPI= 2 * pi, defined in Definitions.h
-        heat_coeffs[1] = (val > 1.0e-20) ? val*Drho_rho : 0.0;  // Store in y only, basis is assumed to be (theta,mu,y,y1,...,yn), 
+        double dQ_dt = energy_injection_rate(bg);
+        heat_coeffs[1] = (dQ_dt > 1.0e-20) ? dQ_dt*Drho_rho/4.0 : 0.0;  // Store in y only, basis is assumed to be (theta,mu,y,y1,...,yn), 
          // All the other entries are set to zero
     }
 
@@ -371,6 +379,8 @@ public:
         std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);  // No perturbations by definition
     }
 };
+
+//----------------------------------------------------------------------------//
 
 class Decay_heating final : public Heating_function
 {
@@ -394,51 +404,95 @@ public:
         std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);
 
         double dQ_dt = energy_injection_rate(bg);
-        heat_coeffs[1] = dQ_dt/(bg.Hz*(1.0+bg.zv)); // JC: '-' not there per definition...
+        heat_coeffs[1] = dQ_dt/(bg.Hz*(1.0+bg.zv))/4.0; // JC: '-' not there per definition...
+                                                        // Take into account the normalisation factor 1/4 
     }
 
     void eval_pert(const bg_quantities& bg, std::vector<double>& heat_coeffs, double delta_cdm) const override {
-        eval(bg, heat_coeffs);  // Fill with unperturbed heating
+        eval(bg, heat_coeffs);  // Fill with unperturbed heating (already includes /4.0 normalization)
         for (auto& coeff : heat_coeffs) {
-            coeff *= delta_cdm;  // Multiply all coefficients by delta_cdm
+            coeff *= delta_cdm;  // Multiply all coefficients by delta_cdm (no extra /4.0 needed)
         }
     }
 };
 
-class Dp_p_conversion final : public Heating_function
+//----------------------------------------------------------------------------//
+
+class p_dp_conversion final : public Heating_function
 {
 private:
 
     vector<vector<double>> coefs; // coefficients precomputed with Mathematica. 
-                                  // Decomposition of the Dark Photon spectrum into the Yn basis (excluding the temperature shift because is negligible). 
+                                  // Decomposition of the Dark Photon spectrum D(x) into the Yn basis 
+                                  //(excluding the temperature shift because is negligible). 
     
-    // Composition: use Decay_heating for energy injection calculation
-    Decay_heating energy_injector;
+    // Composition: use Gaussian_heating for energy injection calculation
+    Gaussian_heating energy_injector;
+    double Drho_rho, std; // Fractional energy injection
+
+    double m_dp, eps_dp, gamma_dp, zcon; // Dark photon mass, mixing parameter, conversion parameter and conversion redshift
 
 public:
 
-    Dp_p_conversion(const double& fdm, const double& Gamma_X): energy_injector(fdm, Gamma_X){
-        string Jbb_filename="./frequency_hierarchy_module/Dp_conv_coefs.dat";
-        coefs = load_data_from_file(Jbb_filename, 15, true); // Enable verbose output to see which file is failing
+    p_dp_conversion(const double& Drho_rho, const double& zcon, const double& std, 
+        const double& m_dp, const double& eps_dp, double& gamma_dp,  Cosmos& cosm): 
+        energy_injector(Drho_rho, zcon, std), m_dp{m_dp}, eps_dp{eps_dp}, gamma_dp{gamma_dp}, zcon{zcon}
+    {
+
+        //load precomputed coefficients from file
+        string Jbb_filename="./frequency_hierarchy_module/Dp_conv_coefs.dat"; 
+        coefs = load_data_from_file(Jbb_filename, 15, true); // Enable verbose output to see which file is failing  
+
+        //definition of gamma parameter if not provided
+        if (gamma_dp == 0.0) 
+        {
+            if(eps_dp==0.0 || m_dp==0.0) // invalid input
+            {
+                throw_error("Heating_function::p_dp_conversion", "first set main inputs", 1);
+
+            } else 
+            {
+                double H_z_con_eV = cosm.H(zcon)*const_hbar_GeV*1.0e+9; // converts into eV
+                double T_z_con_eV = cosm.Get_T_CMB_eV(zcon); //CMB temperature at conversion redshift in eV
+                double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon)/(m_dp*m_dp), -1) ); // | d ln omega^2 / dz |^-1 at resonance
+                                                                                          // using that at resonance omega = m_gamma (z_con) = m_dp
+                gamma_dp = PI*pow(m_dp * eps_dp, 2)/T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );  
+
+            }
+    
+        }
+
     }
-    ~Dp_p_conversion() = default;
+
+    ~p_dp_conversion() = default;
+
+    double energy_injection_rate(const bg_quantities& bg) const
+    {
+        double dQ_dt = energy_injector.energy_injection_rate(bg);
+        dQ_dt *= gamma_dp; // conversion efficiency factor
+        return dQ_dt;
+    }
+
 
     void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override
     {
         int length = heat_coeffs.size();
         int row;
 
+        double dQ_dt = energy_injector.energy_injection_rate(bg);
+
+        // we map the length of heat_coeffs to the corresponding row in the coefs matrix
         if (length == 3) row = 0;
         else row = (length - 2)/2; // only odd values of yn are allowed and included in the file, except for y0. 
                                    //we map the length of the vector to the corresponding row: 2*row + 2 = length of heat_coeffs
         for (int i=0; i<length; ++i) {
-            heat_coeffs[i] = coefs[row][i];
+            heat_coeffs[i] = coefs[row][i] * 1.845 * dQ_dt * Drho_rho; // 1.845 is normalization factor included here;
+                                                                                // JC: '-' not there per definition...
         }
 
-        double dQ_dt = energy_injector.energy_injection_rate(bg);
-        heat_coeffs[1] = dQ_dt/(bg.Hz*(1.0+bg.zv)); // JC: '-' not there per definition...
     }
 
+    //TODO; check here
     void eval_pert(const bg_quantities& bg, std::vector<double>& heat_coeffs, double delta_cdm) const override {
         eval(bg, heat_coeffs);  // Fill with unperturbed heating
         for (auto& coeff : heat_coeffs) {
@@ -448,7 +502,7 @@ public:
     
     
 };
-
+//----------------------------------------------------------------------------//
 class Approx_acoustic_heating final : public Heating_function
 {
 private:
@@ -463,7 +517,7 @@ public:
 
     void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override { 
         std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);
-        heat_coeffs[1] = aniso_obj.heat_approx(bg.zv);  // Store scalar result in y
+        heat_coeffs[1] = aniso_obj.heat_approx(bg.zv)/4.0;  // Store scalar result in y
     }
     
     void eval_pert(const bg_quantities&, std::vector<double>& heat_coeffs, double) const override { 

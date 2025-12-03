@@ -73,12 +73,48 @@ void yn_system::background_update(double z)
 }
 
 //============================================================================//
-void yn_system::def_ODE(int, double z, double* state, double *f, int col)
+void yn_system::def_ODE(int, double z, double* state, double *f, int col) 
 {
+    /*
+     * Defines the system of ODEs for the yn_system (non-anisotropic version).
+     * 
+     * This function computes the time derivatives of the spectral distortion parameters
+     * in the frequency hierarchy (FH) approach for cosmological thermalization.
+     * 
+     * STATE VECTOR COMPOSITION:
+     * state[0]           = theta_bg      (temperature distortion monopole)
+     * state[1...n_max+1] = y_0, y_1, ... y_n_max (spectral distortion coefficients)
+     * state[n_max+2]     = mu_bg         (chemical potential distortion monopole)
+     * 
+     * DERIVATIVE VECTOR f:
+     * f[i] = d(state[i])/dz where z is redshift (final output coordinate)
+     * Internally computed as d/deta (conformal time), then converted to d/dz at the end.
+     * This is NOT the output spectrum - it's the time evolution of distortion parameters.
+     * The actual spectrum is reconstructed from these coefficients elsewhere.
+     * 
+     * JACOBIAN COMPUTATION:
+     * - col < 0: Compute full ODE system (normal evolution)
+     * - col >= 0: Compute derivatives for Jacobian matrix construction
+     *   When col=j, compute d(f[i])/d(state[j]) for all i
+     *   This is used by adaptive ODE solvers for stability and accuracy.
+     * 
+     * Inputs:
+     *   - int: unused parameter (kept for interface compatibility)
+     *   - double z: current redshift
+     *   - double* state: current state vector [theta_bg, y_0, y_1, ..., y_n_max, mu_bg]
+     *   - double* f: output derivative vector d(state)/d(eta)
+     *   - int col: Jacobian column index (if >=0) or -1 for normal ODE evaluation
+     */
+
+    // Update background cosmological quantities at redshift z
     background_update(z);
 
+    // Initialize derivative vector to zero
     for (int i{0}; i<number_eqs; ++i) f[i] = 0.0;
 
+    // Set up evaluation vector for Jacobian computation
+    // For normal ODE (col<0): use actual state values
+    // For Jacobian (col>=0): use unit vector with 1 at position 'col', 0 elsewhere
     vector<double> eval_vec(number_eqs);
     for (int i{0}; i<number_eqs; ++i)
         eval_vec[i] = (col < 0) ? state[i] : (col == i) ? 1.0  : 0.0;
@@ -86,25 +122,38 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
     // dYi/dt = KYi = sum MIX_ij Yj
     int index = 0;
     for (const double& val : M_dot_V(mixing_matrix, eval_vec))
-        f[index++] += bg.dysc_deta*val;
+        f[index++] += bg.dysc_deta*val;  // bg.dysc_deta = dtau/deta * theta_CMB
 
-    // Photon injection
-    f[index_theta] += bg.aT *eval_vec.back();
-    f[index_mu   ] -= bg.amu*eval_vec.back();
+    // PHOTON INJECTION/ABSORPTION TERMS
+    // These couple the chemical potential (mu) to temperature (theta) evolution
+    // Represents double Compton emission/absorption and free-bound processes
+    f[index_theta] += bg.aT *eval_vec.back();   // aT = dtau/deta * x_c * gamma_T
+    f[index_mu   ] -= bg.amu*eval_vec.back();   // amu = dtau/deta * x_c * gamma_N
 
-    // Heating: eval fills a vector [theta, y0, y1, ..., yn, mu]
+    // EXTERNAL HEATING TERMS
+    // Energy injection from various sources (decay, annihilation, etc.)
+    // Only computed for full ODE evaluation, not Jacobian
     if (col < 0)
     {
-        static vector<double> heat_coeffs;   //Todo: check these lines
+        static vector<double> heat_coeffs;   // Static for efficiency
         if (static_cast<int>(heat_coeffs.size()) != number_eqs) heat_coeffs.resize(number_eqs);
+        
+        // Get heating coefficients in y_n basis from heating function
         heater->eval(bg, heat_coeffs);
+        
+        // Add heating contributions to all basis functions
         for (int i{0}; i<number_eqs; ++i)
-            f[i] += heat_coeffs[i];  //heating is injected through the whole basis not just y, for generality
-        // for (int i{0}; i<number_eqs; ++i)
-        //     f[i] += heat_coeffs[i]/(-bg.deta_dz)/4.0;  // TODO: check if normalization applies
+            f[i] += heat_coeffs[i]/(-bg.deta_dz);  // Convert heating from d/dz to d/deta: deta/dz = -1/H(z)/(1+z) 
+                                                   // the other physics terms are computed in d/deta
+                                                   // Heating is distributed across entire basis for generality
+                                                   // Normalization factor included in heating function (model-dependent)
     }
 
-    for (int i{0}; i<number_eqs; ++i)
+    // FINAL COORDINATE TRANSFORMATION
+    // Convert all physics terms from conformal time eta to redshift z coordinate
+    // dY/dz = (dY/deta) * (deta/dz) where deta/dz = -1/H(z)/(1+z)
+    // All physics (scattering, injection, heating) computed in d/deta, then converted to d/dz for ODE solver
+    for (int i{0}; i<number_eqs; ++i) 
         f[i] *= bg.deta_dz;
 
     return;
@@ -395,16 +444,17 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         }
 
         // heating terms, return a vector in Yn basis
+        // NOTE: heater->eval returns heating in d/dz coordinates
         heater->eval(bg, Q_vec_bg);
-        // Q_vec_bg[1] = Q_vec_bg[1]/(-bg.deta_dz)/4.0;  // TODO: check if normalization applies
+
         
         if(pars.perturbed_heating)
         {
             heater->eval_pert(bg, Q_vec, delta_dm+bg.psi);
-            // Q_vec[1] = Q_vec[1]/(-bg.deta_dz)/4.0;  // TODO: check if normalization applies
+            // Coordinate conversion will be done when adding to f[] in def_ODE_full
         }
     }
-    // distortion terms without condition
+    // distortion terms without condition, Jacobian evaluation
     else if(col==index_mu_bg)
     {
         dD_vec_bg[0]     =  bg.aT;
@@ -441,12 +491,12 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         if(col==index_delta_dm)
         {
             heater->eval_pert(bg, dQ_vec, 1.0);
-            // dQ_vec[1] = dQ_vec[1]/(-bg.deta_dz)/4.0;  // TODO: check if normalization applies
+            // Coordinate conversion will be done when adding to f[] in def_ODE_jac
         }
         else // only cases with dpsi!=0 will matter
         {
             heater->eval_pert(bg, dQ_vec, bg.dpsi);
-            // dQ_vec[1] = dQ_vec[1]/(-bg.deta_dz)/4.0;  // TODO: check if normalization applies
+            // Coordinate conversion will be done when adding to f[] in def_ODE_jac
         }
     }
     
@@ -674,8 +724,13 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f)
     f[index_theta_bg] += D_vec_bg[0];
     f[index_mu_bg   ] += D_vec_bg.back();
 
-    // Heating
-    f[index_y_bg] += Q_vec_bg[1]; // Q_vec_bg[0] <--> index_theta_bg equation
+    // Heating (convert from d/dz to d/dη coordinates like in yn_system)
+    // Apply heating only to background spectral distortion equations
+    // Q_vec_bg has same structure as simple yn_system: [theta_bg, y_0_bg, y_1_bg, ..., y_n_max_bg, mu_bg]
+    f[index_theta_bg] += Q_vec_bg[0]/(-bg.deta_dz);                    // theta_bg
+    for (int i{0}; i<pars.n_max+2; ++i)
+        f[index_y_bg+i] += Q_vec_bg[i+1]/(-bg.deta_dz);               // y_0_bg, y_1_bg, ..., y_n_max_bg  
+    f[index_mu_bg] += Q_vec_bg[pars.n_max+2]/(-bg.deta_dz);           // mu_bg
 
     //---------------------------------------------------------------------------
     // inhomogeneous part
@@ -699,10 +754,16 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f)
     }
 
     // Effects of D^(0) + D^(1) (photon injection, BR and DC physics)
-    f[index_mu+0] += D_vec.back();
+    f[index_mu] += D_vec.back();
 
-    // perturbed heating term (if set)
-    f[index_y+0] += Q_vec[1];
+    // perturbed heating term (if set) - convert from d/dz to d/dη coordinates  
+    // Apply heating only to perturbation equations, not background
+    // Q_vec[0] -> theta perturbations, Q_vec[1...n_max+1] -> y_n perturbations, Q_vec[n_max+2] -> mu perturbations
+    for (int i{0}; i<pars.n_max+2; ++i)
+    {
+        f[index_y + i*n_FH] += Q_vec[i+1]/(-bg.deta_dz); // Add to monopole of each y_n
+    }
+    f[index_mu] += Q_vec[pars.n_max+2]/(-bg.deta_dz); // Add to mu monopole
 
 //    // add corrections to standard system
 //    if(pars.corr_Theta)
@@ -863,10 +924,15 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
     // inhomogeneous part
     //---------------------------------------------------------------------------
     // Effects of D^(0) + D^(1) (photon injection, BR and DC physics)
-    f[index_mu+0] += dD_vec.back();
+    f[index_mu] += dD_vec.back();
 
-    // perturbed heating term (if set)
-    f[index_y+0] += dQ_vec[1];
+    // perturbed heating Jacobian terms (if set) - convert from d/dz to d/dη coordinates
+    // Add heating derivatives to monopole terms of spectral distortion equations
+    for (int i{0}; i<pars.n_max+2; ++i)  //TODO: just adding this to the monopole
+    {
+        f[index_y + i*n_FH] += dQ_vec[i+1]/(-bg.deta_dz);
+    }
+    f[index_mu] += dQ_vec[pars.n_max+2]/(-bg.deta_dz);
     
     //---------------------------------------------------------------------------
     // add corrections to standard system

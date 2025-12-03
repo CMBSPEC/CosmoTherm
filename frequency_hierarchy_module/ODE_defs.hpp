@@ -35,6 +35,7 @@ class Heating_function;
 class No_heating;
 class Gaussian_heating;
 class Decay_heating;
+class p_dp_conversion;
 class Approx_acoustic_heating;
 
 class FH_ODE_def;

@@ -940,6 +940,11 @@ void output_fz_functions(ofstream &file, double zs, double ze, Cosmos &cosm, var
 
     cout << "\n Computing some redshift dependent functions. I" << endl;
 
+   //Header to be fixed
+    file << "########################################################################" << endl;
+    file << "# columns are: z, H(z), DH/H, |DH/H|, rho_g, Drho/rho, |Drho/rho|, T_z, Teff/Tz-1, |Teff/Tz-1|, Te/Tz-1, |Te/Tz-1|, N1s/NH, NHeI/NH, NHeII/NH, NHeIII/NH, Xe, X1s, XHeI1s, XHeII1s, XeSaha_corr, Xe_total, omega_plasma_eV, x_plasma, m_gamma_eV, x_gamma" << endl;
+    file << "########################################################################" << endl;
+
     for(int k=0; k<np; k++)
     {
         double NH=cosm.NH(zarr[k]);

@@ -97,12 +97,13 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
             double Eint=cosm.Drho_rho_dec_tot_int(inp.FH.Gamma_X, inp.FH.zs, inp.FH.ze);
             inp.FH.fdm=inp.FH.Drho_rho/(Eint*4.85e+3);
         }
+
     }
     
     //==============================================================================================
     // photon conversion settings
     //==============================================================================================
-    if(dPDE.heating_mode==10)
+    if(dPDE.heating_mode==10) // TODO[SE]: check to recycle the functions
     {
         // Select parametrization using m_X when zcon == 0
         inp.SPDE_pars.def_PDE_vars.PCpars.zcon=cosm.m_X_to_zcon(dPDE.PCpars.m_X);
@@ -120,6 +121,25 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
         if(dPDE.PCpars.zcon>=dPDE.PCpars_m.zcon_crit) inp.SPDE_pars.zs=dPDE.PCpars.zcon;
         // otherwise start before the critical redshift
         else inp.SPDE_pars.zs=max(5.0e+4, dPDE.PCpars_m.zcon_crit*1.2);
+    }
+
+    if(inp.FH.heating_mode=="p_dp_conversion")
+    {
+        // Select parametrization using m_dp when zcon == 0
+        inp.FH.zcon=cosm.m_X_to_zcon(inp.FH.m_dp);
+        
+        // use direct analytic expression to convert to epsilon
+        if(inp.FH.gamma_dp>0)
+        {
+            inp.FH.eps_dp=convert_gamma_to_eps(inp.FH.gamma_dp,
+                                             inp.FH.zcon,
+                                             inp.FH.m_dp, cosm, "dark-photon");
+        }
+        
+        //if at high z use single conversion with initial condition TODO: I think it ia only for multiple conversions
+        // if(inp.FH.zcon>=inp.FH.zcon_crit) inp.SPDE_pars.zs=inp.FH.zcon;
+        // otherwise start before the critical redshift
+        // else inp.SPDE_pars.zs=max(5.0e+4, inp.FH.zcon_crit*1.2);
     }
     
     return;
@@ -435,6 +455,26 @@ void convert_entries(const struct file_content &pfc,
         parser_read(pfc, "FH: Gamma_X", dval, found, show_params);
         if(found) inp.FH.Gamma_X=dval;
     }
+    else if(inp.FH.heating_mode=="p_dp_conversion")
+    {
+        parser_read(pfc, "photon-conversion: m_dp", dval, found, show_params);
+        if(found) inp.FH.m_dp=dval;
+
+        parser_read(pfc, "photon-conversion: eps_dp", dval, found, show_params);
+        if(found) inp.FH.eps_dp=dval;
+
+        parser_read(pfc, "photon-conversion: gamma_X", dval, found, show_params);
+        if(found) inp.FH.gamma_dp=dval;
+
+        //parser_read(pfc, "photon-conversion: zcon_crit", dval, found, show_params);
+        //if(found) inp.FH.zcon_crit=dval;
+
+        parser_read(pfc, "FH: relative_width_heat", dval, found, show_params);
+        if(found) inp.FH.relative_width_heat=dval;
+
+    }
+
+    else throw_error("convert_entries", "heating_mode " + inp.FH.heating_mode + " not recognized!", 1);
 
     parser_read(pfc, "FH: include pol", ival, found, show_params);
     if(found) inp.FH.include_pol=ival;
@@ -861,10 +901,10 @@ void convert_entries(const struct file_content &pfc,
             parser_read(pfc, "photon-conversion: case", sval, found, show_params);
             if(found) vars.PCpars.con_case=vars.PCpars_m.con_case=sval;
 
-            parser_read(pfc, "photon-conversion: m_X", dval, found, show_params);
+            parser_read(pfc, "photon-conversion: m_dp", dval, found, show_params);
             if(found) vars.PCpars.m_X=vars.PCpars_m.m_X=dval;
 
-            parser_read(pfc, "photon-conversion: eps_X", dval, found, show_params);
+            parser_read(pfc, "photon-conversion: eps_dp", dval, found, show_params);
             if(found) vars.PCpars.eps_X=vars.PCpars_m.eps_X=dval;
 
             parser_read(pfc, "photon-conversion: gamma_X", dval, found, show_params);

@@ -13,19 +13,20 @@
 #include <gsl/gsl_sf_bessel.h>
 
 //==================================================================================================
-double P1_dark_photon(double zcon, double m_X, double eps_X, Cosmos &cosm)
+double P1_dark_photon(double zcon, double m_X, double eps_X, Cosmos &cosm) //single conversion, no frequency dependence
 {
     double H_z_con_eV = cosm.H(zcon)*const_hbar_GeV*1.0e+9; // converts into eV
     double T_z_con_eV = cosm.Get_T_CMB_eV(zcon);
-    double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon)/(m_X*m_X), -1) );
+    double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon)/(m_X*m_X), -1) ); // | d ln omega^2 / dz |^-1 at resonance
+                                                                                // using that at resonance omega = m_gamma (z_con) = m_X
 
     return PI*pow(m_X * eps_X, 2)/T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
 }
 
-double P1_dark_photon(double zcon, double m_X, double eps_X, double x_val, Cosmos &cosm)
+double P1_dark_photon(double zcon, double m_X, double eps_X, double x_val, Cosmos &cosm) // multiple conversion, frequency dependent
 {
     double H_z_con_eV = cosm.H(zcon)*const_hbar_GeV*1.0e+9; // converts into eV
-    double T_z_con_eV = cosm.Get_T_CMB_eV(zcon);
+    double T_z_con_eV = cosm.Get_T_CMB_eV(zcon); //CMB temperature at conversion redshift in eV
     double omega_eV = x_val*T_z_con_eV;
     double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon, omega_eV)/(m_X*m_X), -1) );
 
