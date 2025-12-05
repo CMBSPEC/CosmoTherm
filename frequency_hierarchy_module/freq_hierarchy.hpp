@@ -360,18 +360,12 @@ public:
     Drho_rho{Drho_rho}, mean{mean}, std{std} {}
     ~Gaussian_heating() = default;
 
-    double energy_injection_rate(const bg_quantities& bg) const
-    {
-        double dQ_dt = 1.0/std/sqrt(TWOPI)*exp(-pow((bg.zv-mean)/std, 2.0)/2.0); //TWOPI= 2 * pi, defined in Definitions.h
-        return dQ_dt;
-    }
-
     void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override
     {
         std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);
 
-        double dQ_dt = energy_injection_rate(bg);
-        heat_coeffs[1] = (dQ_dt > 1.0e-20) ? dQ_dt*Drho_rho/4.0 : 0.0;  // Store in y only, basis is assumed to be (theta,mu,y,y1,...,yn), 
+        double dQ_dz = Gaussian(bg.zv, mean, std)*Drho_rho; //TWOPI= 2 * pi, defined in Definitions.h
+        heat_coeffs[1] = (dQ_dz > 1.0e-20) ? dQ_dz/4.0 : 0.0;  // Store in y only, basis is assumed to be (theta,mu,y,y1,...,yn), 
          // All the other entries are set to zero
     }
 
@@ -393,18 +387,12 @@ public:
     Decay_heating(const double& fdm, const double& Gamma_X): fdm{fdm}, Gamma_X{Gamma_X} {}
     ~Decay_heating() = default;
 
-    double energy_injection_rate(const bg_quantities& bg) const
-    {
-        double dQ_dt = 4.85e+3*fdm*Gamma_X*exp(-Gamma_X*bg.tcos)/(1.0+bg.zv);
-        return dQ_dt;
-    }
-
     void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override
     {
         std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);
 
-        double dQ_dt = energy_injection_rate(bg);
-        heat_coeffs[1] = dQ_dt/(bg.Hz*(1.0+bg.zv))/4.0; // JC: '-' not there per definition...
+        double dQ_dz = 4.85e+3*fdm*Gamma_X*exp(-Gamma_X*bg.tcos)/(1.0+bg.zv);
+        heat_coeffs[1] = dQ_dz/(bg.Hz*(1.0+bg.zv))/4.0; // JC: '-' not there per definition...
                                                         // Take into account the normalisation factor 1/4 
     }
 
@@ -425,23 +413,27 @@ private:
     vector<vector<double>> coefs; // coefficients precomputed with Mathematica. 
                                   // Decomposition of the Dark Photon spectrum D(x) into the Yn basis 
                                   //(excluding the temperature shift because is negligible). 
-    
-    // Composition: use Gaussian_heating for energy injection calculation
-    Gaussian_heating energy_injector;
-    double Drho_rho, std; // Fractional energy injection
 
-    double m_dp, eps_dp, gamma_dp, zcon; // Dark photon mass, mixing parameter, conversion parameter and conversion redshift
+    double zcon, std, m_dp, eps_dp, gamma_dp; // Dark photon mass, mixing parameter, conversion parameter and conversion redshift
 
 public:
 
-    p_dp_conversion(const double& Drho_rho, const double& zcon, const double& std, 
+    p_dp_conversion(const double& zcon, const double& std, 
         const double& m_dp, const double& eps_dp, double& gamma_dp,  Cosmos& cosm): 
-        energy_injector(Drho_rho, zcon, std), m_dp{m_dp}, eps_dp{eps_dp}, gamma_dp{gamma_dp}, zcon{zcon}
+        zcon{zcon}, std{std}, m_dp{m_dp}, eps_dp{eps_dp}, gamma_dp{gamma_dp}
     {
 
         //load precomputed coefficients from file
-        string Jbb_filename="./frequency_hierarchy_module/Dp_conv_coefs.dat"; 
-        coefs = load_data_from_file(Jbb_filename, 15, true); // Enable verbose output to see which file is failing  
+        string Jbb_filename="./frequency_hierarchy_module/Dp_conv_coefs.dat";
+        //fprintf(stderr, "DEBUG: About to load file with 18 columns\n");
+        //fflush(stderr);
+        coefs = load_data_from_file(Jbb_filename, 18, true); // File has 18 columns
+        //fprintf(stderr, "DEBUG: File loaded, coefs.size()=%zu\n", coefs.size());
+        //for (size_t i = 0; i < coefs.size(); i++) {
+        //    fprintf(stderr, "DEBUG: Row %zu has %zu columns\n", i, coefs[i].size());
+        //}
+        //fflush(stderr);
+
 
         //definition of gamma parameter if not provided
         if (gamma_dp == 0.0) 
@@ -466,30 +458,35 @@ public:
 
     ~p_dp_conversion() = default;
 
-    double energy_injection_rate(const bg_quantities& bg) const
-    {
-        double dQ_dt = energy_injector.energy_injection_rate(bg);
-        dQ_dt *= gamma_dp; // conversion efficiency factor
-        return dQ_dt;
-    }
-
-
     void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override
     {
+
         int length = heat_coeffs.size();
         int row;
 
-        double dQ_dt = energy_injector.energy_injection_rate(bg);
+        double dQ_dz = 0.5421 * Gaussian(bg.zv, zcon, std)*gamma_dp; // energy normalisation coefficient * normalized Gaussian in redshift * conversion efficiency
+                                                                    // Drrho /rho * gaussian
 
         // we map the length of heat_coeffs to the corresponding row in the coefs matrix
         if (length == 3) row = 0;
         else row = (length - 2)/2; // only odd values of yn are allowed and included in the file, except for y0. 
                                    //we map the length of the vector to the corresponding row: 2*row + 2 = length of heat_coeffs
-        for (int i=0; i<length; ++i) {
-            heat_coeffs[i] = coefs[row][i] * 1.845 * dQ_dt * Drho_rho; // 1.845 is normalization factor included here;
-                                                                                // JC: '-' not there per definition...
+        
+        // Check if the requested row exists in the data file
+        if (row >= (int)coefs.size()) {
+            fprintf(stderr, "ERROR: Requested row %d but coefs only has %d rows. Using last available row %d.\n", 
+                   row, (int)coefs.size(), (int)coefs.size()-1);
+            row = (int)coefs.size() - 1;  // Use the last available row
         }
-
+        
+    
+        for (int i=0; i<length; ++i) {
+            
+            heat_coeffs[i] = ( coefs[row][i]  / 0.5421 ) * dQ_dz ; // multiplication of the energy injection rate by the energy normalised spectrum. 
+                                                               // The coefficient 0.5421 cancels out
+                                                               // JC: '-' not there per definition...
+        }
+        
     }
 
     //TODO; check here
@@ -502,7 +499,9 @@ public:
     
     
 };
+
 //----------------------------------------------------------------------------//
+
 class Approx_acoustic_heating final : public Heating_function
 {
 private:

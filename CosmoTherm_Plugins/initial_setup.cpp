@@ -123,7 +123,7 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
         else inp.SPDE_pars.zs=max(5.0e+4, dPDE.PCpars_m.zcon_crit*1.2);
     }
 
-    if(inp.FH.heating_mode=="p_dp_conversion")
+    if(inp.FH.heating_mode=="Dp_p_conversion")
     {
         // Select parametrization using m_dp when zcon == 0
         inp.FH.zcon=cosm.m_X_to_zcon(inp.FH.m_dp);
@@ -455,7 +455,7 @@ void convert_entries(const struct file_content &pfc,
         parser_read(pfc, "FH: Gamma_X", dval, found, show_params);
         if(found) inp.FH.Gamma_X=dval;
     }
-    else if(inp.FH.heating_mode=="p_dp_conversion")
+    else if(inp.FH.heating_mode=="Dp_p_conversion")
     {
         parser_read(pfc, "photon-conversion: m_dp", dval, found, show_params);
         if(found) inp.FH.m_dp=dval;

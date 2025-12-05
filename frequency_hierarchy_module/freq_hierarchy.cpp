@@ -399,8 +399,8 @@ Heating_function* create_heating_function(Parameters_from_initfile* params, Cosm
     if (params->FH.heating_mode == "Decay_heating")
         return new Decay_heating{params->FH.fdm, params->FH.Gamma_X};
 
-    if (params->FH.heating_mode == "p_dp_conversion")
-        return new p_dp_conversion{params->FH.Drho_rho, params->FH.zcon, 
+    if (params->FH.heating_mode == "Dp_p_conversion")
+        return new p_dp_conversion{ params->FH.zcon, 
             params->FH.relative_width_heat*params->FH.zcon, params->FH.m_dp, 
             params->FH.eps_dp, params->FH.gamma_dp,  *cosm}; 
             

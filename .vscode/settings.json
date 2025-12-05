@@ -39,7 +39,8 @@
         "typeinfo": "cpp",
         "variant": "cpp",
         "algorithm": "cpp",
-        "complex": "cpp"
+        "complex": "cpp",
+        "list": "cpp"
     },
     "makefile.configureOnOpen": false
 }

@@ -56,7 +56,7 @@ using namespace std;
 // Special functions
 //======================================================================================
 double Gaussian(double x, double x0, double sigma)         // simple normalized Gaussian
-{ return exp(-min(200.0, pow( (x-x0)/sigma, 2)/2.0))/sqrt(TWOPI)/sigma; }
+{ return exp(-min(200.0, pow( (x-x0)/sigma, 2)/2.0))/sqrt(TWOPI)/sigma; } // capped exponent to avoid overflow and numerical instability
 
 double tanh_switch(double x, double x0, double sigma)      // simple tanh-switch
 { return (1.0-tanh((x-x0)/sigma))/2.0; }                   // x << x0 --> 1
@@ -591,7 +591,7 @@ void show_spline_memory()
  * @note Empty lines or lines with fewer than 'cols' values may cause issues.
  * 
  */
-vector<vector<double> > load_data_from_file(string fname, int cols, bool showmess)
+vector<vector<double>> load_data_from_file(string fname, int cols, bool showmess)
 {
     if(showmess)
     {

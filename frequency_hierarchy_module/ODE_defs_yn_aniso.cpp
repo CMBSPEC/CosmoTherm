@@ -140,7 +140,7 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
         
         // Get heating coefficients in y_n basis from heating function
         heater->eval(bg, heat_coeffs);
-        
+       
         // Add heating contributions to all basis functions
         for (int i{0}; i<number_eqs; ++i)
             f[i] += heat_coeffs[i]/(-bg.deta_dz);  // Convert heating from d/dz to d/deta: deta/dz = -1/H(z)/(1+z) 
