@@ -87,12 +87,12 @@ void aniso_system_deltae::set_initial_conditions(double z, string sel)
     if(sel=="adiabatic")
     {
         double ktau = k_Mpc*splines->eta(z);
-        double R_Nu = cosm->R_Nu(z);
         
-        set_adiabatic_FH(ktau, R_Nu, number_eqs, index_phi[0],
-                         index_delta_dm[0], index_v_dm[0],
-                         index_delta_b[0], index_v_b[0],
-                         index_theta[0], index_neutrino[0], &_state.y[0]);
+        set_initial_conditions_all(ktau, z, cosm, index_phi[0],
+                                   index_delta_dm[0], index_v_dm[0],
+                                   index_delta_b[0], index_v_b[0],
+                                   index_theta[0], index_neutrino[0],
+                                   &_state.y[0], number_eqs, sel);
     }
     
     else throw_error("aniso_system::set_initial_conditions", "initial condition unknown", 1);

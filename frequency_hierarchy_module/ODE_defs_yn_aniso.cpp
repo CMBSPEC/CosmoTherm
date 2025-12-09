@@ -271,12 +271,12 @@ int yn_aniso_system::set_indices()
 void yn_aniso_system::set_adiabatic(double z)
 {
     double ktau = k_Mpc*splines->eta(z);
-    double R_Nu = cosm->R_Nu(z);
     
-    set_adiabatic_FH(ktau, R_Nu, number_eqs, index_phi,
-                     index_delta_dm, index_v_dm,
-                     index_delta_b, index_v_b,
-                     index_theta, index_neutrino, &_state.y[0]);
+    set_initial_conditions_all(ktau, z, cosm, index_phi,
+                               index_delta_dm, index_v_dm,
+                               index_delta_b, index_v_b,
+                               index_theta, index_neutrino,
+                               &_state.y[0], number_eqs, "adiabatic");
 }
 
 //============================================================================//

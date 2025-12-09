@@ -101,6 +101,7 @@ struct FH_info
     double ksing, kmin, kmax;
     double zs, ze;
     int kpts, zpts;
+    string pert_mode;       // "adiabatic", "baryon-iso", "CDM-iso", "nu-iso", "nuv-iso"
 
     //==============================================================================================
     // output parameters

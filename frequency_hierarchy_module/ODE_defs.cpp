@@ -21,6 +21,7 @@
 
 #include "Integration_routines.h"
 #include "freq_hierarchy.hpp"
+#include "Initial_conditions.h"
 
 //string Komp_data="frequency_hierarchy_module/matrices/";
 string Komp_data="frequency_hierarchy_module/matrices-v2.0/";
@@ -500,49 +501,6 @@ vector<double> compute_Lambda(double sigmae, aniso_system_deltae_pars &pars)
     //wait_f_r();
     
     return LAM;
-}
-
-//============================================================================//
-// adiabatic initial conditions
-//============================================================================//
-void set_adiabatic_FH(double ktau, double R_Nu,
-                      int neq, int index_phi,
-                      int index_delta_dm, int index_v_dm,
-                      int index_delta_b, int index_v_b,
-                      int index_theta, int index_neutrino,
-                      double* state)
-{
-    // reset everything
-    for (int i{0}; i<neq; ++i) state[i] = 0.0;
-
-    // Ma & Bertschinger -> C = 0.5
-    double A_zeta  =  1.0;
-    double psi     =  10.0/(15.0+4.0*R_Nu)*A_zeta;
-    double delta_g = -2.0*psi;
-    double theta_c =  ktau*psi/2.0;
-
-    // phi
-    state[index_phi     ] = -(1.0+2.0/5.0*R_Nu)*psi;
-    // delta_dm
-    state[index_delta_dm] = 3.0/4.0*delta_g;
-    // v_dm
-    state[index_v_dm    ] = theta_c;
-    // delta_b
-    state[index_delta_b ] = 3.0/4.0*delta_g;
-    // v_b
-    state[index_v_b     ] = theta_c;
-
-    // neutrino_0
-    state[index_neutrino+0] += delta_g/4.0;
-    // neutrino_1
-    state[index_neutrino+1] += theta_c/3.0;
-    // neutrino_2
-    state[index_neutrino+2] += ktau*theta_c/15.0;
-
-    // theta_0
-    state[index_theta+0] = delta_g/4.0;
-    // theta_1
-    state[index_theta+1] = theta_c/3.0;
 }
 
 //============================================================================//

@@ -448,6 +448,9 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "FH: ell_max_FH", ival, found, show_params);
     if(found) inp.FH.ell_max_FH=ival;
 
+    parser_read(pfc, "FH: pert_mode", sval, found, show_params);
+    if(found) inp.FH.pert_mode=sval;
+
     //==============================================================================================
     // modeling of electron fluctuations in anisotropy treatments
     //==============================================================================================

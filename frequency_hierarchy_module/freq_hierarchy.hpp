@@ -577,7 +577,8 @@ public:
     aniso_system(Cosmos*, double, aniso_system_pars pars);
     ~aniso_system() {}
 
-    void set_adiabatic(double z);
+    // type of perturbation: "adiabatic", "baryon-iso", "CDM-iso", "nu-iso", "nuv-iso"
+    void set_initial_conditions(double, string sel="adiabatic");
 
     vector<string> get_redshift_info_header();
     vector<double> get_redshift_info();

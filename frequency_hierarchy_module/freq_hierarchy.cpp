@@ -446,7 +446,7 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
 
         aniso_system* rval = new aniso_system{cosm, k_in, p};
         
-        rval->set_adiabatic(params->FH.zs);
+        rval->set_initial_conditions(params->FH.zs, params->FH.pert_mode);
         return rval;
     }
 

@@ -66,6 +66,7 @@ FH_info::FH_info()
     perturbed_heating=perturbed_therm_em=perturbed_therm_sc=1;
     Potential_driving=Doppler_driving=1;
     include_pol=1;
+    pert_mode="adiabatic";
 
     Drho_rho = z_heat = relative_width_heat = 0.0;
     
