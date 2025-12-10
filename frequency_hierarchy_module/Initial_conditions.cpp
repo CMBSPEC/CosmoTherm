@@ -218,9 +218,6 @@ void set_initial_conditions_all(double keta, double z, Cosmos *cosm,
                                 int index_theta, int index_neutrino,
                                 double* state, int neq, string pert_mode)
 {
-    cout << pert_mode << endl;
-    
-    // Ma & Bertschinger -> C = 0.5
     double A_zeta=1.0;   // to set amplitude of P_zeta(k)
 
     // reset everything

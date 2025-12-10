@@ -56,7 +56,7 @@ using namespace std;
 // Special functions
 //======================================================================================
 double Gaussian(double x, double x0, double sigma)         // simple normalized Gaussian
-{ return exp(-min(200.0, pow( (x-x0)/sigma, 2)/2.0))/sqrt(TWOPI)/sigma; }
+{ return exp(-min(200.0, pow( (x-x0)/sigma, 2)/2.0))/sqrt(TWOPI)/sigma; } // capped exponent to avoid overflow and numerical instability
 
 double tanh_switch(double x, double x0, double sigma)      // simple tanh-switch
 { return (1.0-tanh((x-x0)/sigma))/2.0; }                   // x << x0 --> 1
