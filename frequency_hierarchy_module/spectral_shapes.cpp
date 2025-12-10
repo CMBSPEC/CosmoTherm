@@ -182,6 +182,10 @@ vector<double> yspectrum_builder::calc_spectrum(const vector<double> &yi, bool a
     if(ymax>15 || ymax<0)
         throw_error("yspectrum_builder::get_spectrum", "ymax>15 || ymax<0", 1);
 
+    for (int j=0; j<=ymax && j<=3; ++j)
+        cerr << ", y_" << j << "=" << yi[1+j];
+    cerr << endl;
+
     vector<double> rval(npts, 0.0);
     
     for (int i=0; i<npts; ++i)

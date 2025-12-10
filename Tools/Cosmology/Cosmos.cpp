@@ -1943,6 +1943,7 @@ double func_m_X_to_zcon(double *lz, void *p)
     return d->c->m2_gamma_eV(z, d->val)/d->m2_dp-1.0;
 }
 
+
 vector<double> Cosmos :: m_X_to_zcon(double m_X, double omega_phot_eV)
 {
     Search_Dark_Phot_Conv_z d={m_X*m_X, 0.0, this};

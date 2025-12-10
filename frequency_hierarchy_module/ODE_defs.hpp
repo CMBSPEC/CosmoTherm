@@ -35,7 +35,7 @@ class Heating_function;
 class No_heating;
 class Gaussian_heating;
 class Decay_heating;
-class p_dp_conversion;
+class Photon_Darkphoton_conversion;
 class Approx_acoustic_heating;
 
 class FH_ODE_def;
@@ -216,6 +216,7 @@ private:
     double k_Mpc, kv;
     bg_quantities background;
     Heating_function* heater{ new No_heating{} };
+    Source_function * source;
     rdistortion_converter r_converter{};
     spline_cache* splines;
     xc_Imu_Jbb_treatment xc_functions;
@@ -292,6 +293,7 @@ public:
     void set_adiabatic(double z);
 
     void set_heating(Heating_function* heat_in) { delete heater; heater = heat_in; }
+    void set_source(Source_function* source_in) { delete source; source = source_in; }
 
     //vector<string> get_state_header() const;
 

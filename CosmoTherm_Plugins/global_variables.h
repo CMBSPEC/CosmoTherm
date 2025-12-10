@@ -58,7 +58,7 @@ struct Visibility_info : Greens_info
 //==================================================================================================
 struct FH_info
 {
-    string ode_def, heating_mode;
+    string ode_def, heating_mode, source_mode;
     int yn_max;
 
     bool normalize_Dlnrho;

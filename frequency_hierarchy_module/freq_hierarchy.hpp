@@ -33,7 +33,7 @@ class No_heating;
 class Gaussian_heating;
 class Decay_heating;
 class Approx_acoustic_heating;
-class p_dp_conversion;
+class Photon_Darkphoton_conversion;
 
 class FH_ODE_def;
 class yn_system;
@@ -406,7 +406,7 @@ public:
 
 //----------------------------------------------------------------------------//
 
-class p_dp_conversion final : public Heating_function
+class Photon_Darkphoton_conversion final : public Heating_function
 {
 private:
 
@@ -415,24 +415,19 @@ private:
                                   //(excluding the temperature shift because is negligible). 
 
     double zcon, std, m_dp, eps_dp, gamma_dp; // Dark photon mass, mixing parameter, conversion parameter and conversion redshift
+    //yspectrum_builder spec_builder;
 
 public:
 
-    p_dp_conversion(const double& zcon, const double& std, 
-        const double& m_dp, const double& eps_dp, double& gamma_dp,  Cosmos& cosm): 
-        zcon{zcon}, std{std}, m_dp{m_dp}, eps_dp{eps_dp}, gamma_dp{gamma_dp}
+    Photon_Darkphoton_conversion(const double& zcon, const double& std, 
+        const double& m, const double& eps, double& gamma,  Cosmos& cosm): 
+        zcon{zcon}, std{std}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma} //, spec_builder{"analytical"}
     {
 
         //load precomputed coefficients from file
-        string Jbb_filename="./frequency_hierarchy_module/Dp_conv_coefs.dat";
-        //fprintf(stderr, "DEBUG: About to load file with 18 columns\n");
-        //fflush(stderr);
-        coefs = load_data_from_file(Jbb_filename, 18, true); // File has 18 columns
-        //fprintf(stderr, "DEBUG: File loaded, coefs.size()=%zu\n", coefs.size());
-        //for (size_t i = 0; i < coefs.size(); i++) {
-        //    fprintf(stderr, "DEBUG: Row %zu has %zu columns\n", i, coefs[i].size());
-        //}
-        //fflush(stderr);
+        string Jbb_filename="./frequency_hierarchy_module/Photon-conversion-data/Dp_conv_coefs.dat";
+        coefs = load_data_from_file(Jbb_filename, 18, true); // File has 18 columns and 9 rows
+        
 
 
         //definition of gamma parameter if not provided
@@ -440,7 +435,7 @@ public:
         {
             if(eps_dp==0.0 || m_dp==0.0) // invalid input
             {
-                throw_error("Heating_function::p_dp_conversion", "first set main inputs", 1);
+                throw_error("Heating_function::Photon_Darkphoton_conversion", "first set main inputs", 1);
 
             } else 
             {
@@ -454,9 +449,25 @@ public:
     
         }
 
+        cout << "Photon-Dark Photon conversion heating function initialized with:\n";
+        cout << "  m_dp = " << m_dp << " eV\n";
+        cout << "  eps_dp = " << eps_dp << "\n";
+        cout << "  z_con = " << zcon << "\n";
+        cout << "  std = " << std << "\n";
+        cout << "  gamma_dp = " << gamma_dp << "\n";
+        // Debug: output distortion spectrum 
+        //ofstream MyFile("Dx.dat");
+        //vector<double> distortion = spec_builder.get_distortion(coefs[8]);
+        //for (size_t i=0; i<distortion.size(); ++i)
+        //{
+        //    MyFile << spec_builder.get_xvals()[i] << " " << distortion[i] << "\n";
+        //}
+        //MyFile.close();
+
+
     }
 
-    ~p_dp_conversion() = default;
+    ~Photon_Darkphoton_conversion() = default;
 
     void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override
     {
@@ -478,14 +489,14 @@ public:
                    row, (int)coefs.size(), (int)coefs.size()-1);
             row = (int)coefs.size() - 1;  // Use the last available row
         }
-        
-    
+
         for (int i=0; i<length; ++i) {
-            
+
             heat_coeffs[i] = ( coefs[row][i]  / 0.5421 ) * dQ_dz ; // multiplication of the energy injection rate by the energy normalised spectrum. 
                                                                // The coefficient 0.5421 cancels out
                                                                // JC: '-' not there per definition...
         }
+
         
     }
 
@@ -607,6 +618,7 @@ private:
     Cosmos* cosm;
     bg_quantities bg;
     Heating_function* heater;
+    Source_function * source;
     spline_cache* splines;
     xc_Imu_Jbb_treatment xc_functions;
     yn_system_pars pars;
@@ -624,6 +636,7 @@ public:
     ~yn_system() { delete heater; }
 
     void set_heating(Heating_function* heat_in) { delete heater; heater = heat_in; }
+    void set_source(Source_function* source_in) { delete source; source = source_in; }
 
     void def_ODE(int, double, double*, double*, int);
 };
@@ -844,6 +857,7 @@ private:
     yn_aniso_system_pars pars;
 
     Heating_function* heater{ new No_heating{} };
+    Source_function* source;
     
     rdistortion_converter r_converter{scattering_basis};
     
@@ -910,6 +924,7 @@ public:
 
     void set_adiabatic(double z);
     void set_heating(Heating_function* heat_in) { delete heater; heater = heat_in; }
+    void set_source(Source_function* source_in) { delete source; source = source_in; }
 
     vector<string> get_redshift_info_header();
     vector<double> get_redshift_info();
@@ -1230,6 +1245,7 @@ public:
 // FH macros for various runmodes
 //============================================================================//
 Heating_function* create_heating_function(Parameters_from_initfile*, Cosmos*);
+Source_function* create_source_function(Parameters_from_initfile*, Cosmos*, int);
 
 FH_ODE_def* create_ode_def(Parameters_from_initfile*, Cosmos*, double);
 FH_ODE_def* create_ode_def(Parameters_from_initfile*, Cosmos*);

@@ -105,8 +105,23 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
     //==============================================================================================
     if(dPDE.heating_mode==10) // TODO[SE]: check to recycle the functions
     {
-        // Select parametrization using m_X when zcon == 0
-        inp.SPDE_pars.def_PDE_vars.PCpars.zcon=cosm.m_X_to_zcon(dPDE.PCpars.m_X);
+        // If zcon is zero, compute it from m_X; otherwise use zcon to compute m_X
+        if (dPDE.PCpars.zcon == 0.0) {
+            if (dPDE.PCpars.m_X > 0.0) {
+                inp.SPDE_pars.def_PDE_vars.PCpars.zcon = cosm.m_X_to_zcon(dPDE.PCpars.m_X);
+            } else {
+                fprintf(stderr, "ERROR: Must provide either zcon or m_dp for photon-conversion\n");
+            }
+        } else {
+            // zcon is provided, use it to compute m_X
+            double m2_val = cosm.m2_gamma_eV(dPDE.PCpars.zcon, 0.0);
+            if (m2_val < 0.0) {
+                fprintf(stderr, "ERROR: m2_gamma_eV(zcon=%e) = %e (negative!). Check zcon value.\n", dPDE.PCpars.zcon, m2_val);
+                throw_error("initial_setup", "Invalid zcon for dark photon conversion", 1);
+            }
+            inp.SPDE_pars.def_PDE_vars.PCpars.m_X = sqrt(m2_val);
+            inp.SPDE_pars.def_PDE_vars.PCpars.zcon = dPDE.PCpars.zcon;
+        }
         
         // use direct analytic expression to convert to epsilon
         if(dPDE.PCpars.gamma_X>0)
@@ -123,10 +138,31 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
         else inp.SPDE_pars.zs=max(5.0e+4, dPDE.PCpars_m.zcon_crit*1.2);
     }
 
-    if(inp.FH.heating_mode=="Dp_p_conversion")
+    if(inp.FH.source_mode=="Dp_p_conversion")
     {
-        // Select parametrization using m_dp when zcon == 0
-        inp.FH.zcon=cosm.m_X_to_zcon(inp.FH.m_dp);
+        // Debug: print values before checking
+        
+        printf("DEBUG update_settings FH: zcon=%e, m_dp=%e, gamma_dp=%e\n", 
+                   inp.FH.zcon, inp.FH.m_dp, inp.FH.gamma_dp);
+        
+        
+        // If zcon is zero, compute it from m_dp; otherwise use zcon to compute m_dp
+        if (inp.FH.zcon == 0.0) {
+            if (inp.FH.m_dp > 0.0) {
+                inp.FH.zcon = cosm.m_X_to_zcon(inp.FH.m_dp);
+            } else {
+                fprintf(stderr, "ERROR: Must provide either zcon or m_dp for dark photon conversion\n");
+                //throw_error("initial_setup", "No conversion redshift or mass provided", 1);
+            }
+        } else {
+            // zcon is provided, use it to compute m_dp
+            double m2_val = cosm.m2_gamma_eV(inp.FH.zcon, 0.0);
+            if (m2_val < 0.0) {
+                fprintf(stderr, "ERROR: m2_gamma_eV(zcon=%e) = %e (negative!). Check zcon value.\n", inp.FH.zcon, m2_val);
+                throw_error("initial_setup", "Invalid zcon for dark photon conversion", 1);
+            }
+            inp.FH.m_dp = sqrt(m2_val);
+        }
         
         // use direct analytic expression to convert to epsilon
         if(inp.FH.gamma_dp>0)
@@ -454,8 +490,40 @@ void convert_entries(const struct file_content &pfc,
 
         parser_read(pfc, "FH: Gamma_X", dval, found, show_params);
         if(found) inp.FH.Gamma_X=dval;
+    }else throw_error("convert_entries", "heating_mode " + inp.FH.heating_mode + " not recognized!", 1);
+
+    if(inp.FH.source_mode!="no_heating") //[SE] : to be checked
+    {
+        parser_read(pfc, "FH: Drho_rho", dval, found, show_params);
+        if(found) inp.FH.Drho_rho=dval;
+
+        parser_read(pfc, "FH: normalize_Dlnrho", ival, found, show_params);
+        if(found) inp.FH.normalize_Dlnrho=ival;
+        if(inp.FH.normalize_Dlnrho && inp.FH.Drho_rho==0.0) inp.FH.Drho_rho=1.0e-5;
+
+        parser_read(pfc, "FH: perturbed heating", ival, found, show_params);
+        if(found) inp.FH.perturbed_heating=ival;
+
+        parser_read(pfc, "FH: perturbed therm em", ival, found, show_params);
+        if(found) inp.FH.perturbed_therm_em=ival;
+
+        parser_read(pfc, "FH: perturbed therm sc", ival, found, show_params);
+        if(found) inp.FH.perturbed_therm_sc=ival;
+
+        parser_read(pfc, "FH: Potential driving", ival, found, show_params);
+        if(found) inp.FH.Potential_driving=ival;
+
+        parser_read(pfc, "FH: Doppler driving", ival, found, show_params);
+        if(found) inp.FH.Doppler_driving=ival;
+
+        parser_read(pfc, "FH: xc treatment", sval, found, show_params);
+        if(found) inp.FH.xc_treatment=sval;
+
+        parser_read(pfc, "FH: M treatment", sval, found, show_params);
+        if(found) inp.FH.M_treatment=sval;
+
     }
-    else if(inp.FH.heating_mode=="Dp_p_conversion")
+    if(inp.FH.source_mode=="Dp_p_conversion")
     {
         parser_read(pfc, "photon-conversion: m_dp", dval, found, show_params);
         if(found) inp.FH.m_dp=dval;
@@ -469,12 +537,13 @@ void convert_entries(const struct file_content &pfc,
         //parser_read(pfc, "photon-conversion: zcon_crit", dval, found, show_params);
         //if(found) inp.FH.zcon_crit=dval;
 
+        parser_read(pfc, "photon-conversion: zcon", dval, found, show_params);
+        if(found) inp.FH.zcon=dval;
+
         parser_read(pfc, "FH: relative_width_heat", dval, found, show_params);
         if(found) inp.FH.relative_width_heat=dval;
-
-    }
-
-    else throw_error("convert_entries", "heating_mode " + inp.FH.heating_mode + " not recognized!", 1);
+        
+    }else throw_error("convert_entries", "source_mode " + inp.FH.source_mode + " not recognized!", 1);
 
     parser_read(pfc, "FH: include pol", ival, found, show_params);
     if(found) inp.FH.include_pol=ival;
@@ -912,6 +981,9 @@ void convert_entries(const struct file_content &pfc,
 
             parser_read(pfc, "photon-conversion: zcon_crit", dval, found, show_params);
             if(found) vars.PCpars_m.zcon_crit=dval;
+
+            parser_read(pfc, "photon-conversion: zcon", dval, found, show_params);
+            if(found) vars.PCpars.zcon=dval;
 
             parser_read(pfc, "photon-conversion: shift G2", ival, found, show_params);
             if(found) vars.PCpars_m.shift_G2=(bool)ival;
