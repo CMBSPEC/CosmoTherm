@@ -23,6 +23,7 @@
 #include "spectral_shapes.hpp"
 #include "Anisotropies.hpp"
 #include "freq_hierarchy.hpp"
+#include "Source_functions.hpp"
 
 #ifndef ODE_defs_hpp
 #define ODE_defs_hpp
@@ -141,6 +142,7 @@ private:
     Cosmos* cosm;
     bg_quantities background;
     Heating_function* heater;
+    Source_function * source;
     spline_cache* splines;
     xc_Imu_Jbb_treatment xc_functions;
     string xc_treatment;
@@ -156,7 +158,7 @@ private:
 
 public:
     yn_system(Cosmos*, int, string);
-    yn_system(Cosmos*, int, string, Heating_function*);
+    yn_system(Cosmos*, int, string, Heating_function*); // TODO: this is not initialised anywhere...
     ~yn_system() { delete heater; }
 
     void def_ODE(int, double, double*, double*, int);

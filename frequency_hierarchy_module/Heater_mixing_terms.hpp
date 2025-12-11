@@ -33,6 +33,7 @@
 #include "Cosmos.h"
 
 #include "freq_hierarchy.hpp"
+#include "Source_functions.hpp"
 
 //==================================================================================================
 // namespaces
@@ -42,7 +43,7 @@ using namespace std;
 //==================================================================================================
 // main heater class
 //==================================================================================================
-class Heater_mixing: public Heating_function
+class Heater_mixing: public Heating_function.  //TODO: check if it s compatible with new heating function interface
 {
 private:
     double k{0.01};                                               // heater at this large scale mode

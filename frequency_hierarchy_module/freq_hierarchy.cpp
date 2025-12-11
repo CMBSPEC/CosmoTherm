@@ -16,6 +16,7 @@
 #include <boost/random/uniform_int_distribution.hpp>
 
 #include "freq_hierarchy.hpp"
+#include "Source_functions.hpp"
 #include "spectral_shapes.hpp"
 #include "routines.h"
 #include "Integration_routines.h"
@@ -33,7 +34,8 @@ double kD_Mpc_from_z(double z)
     return 4.0e-6*pow(1.0+z, 3.0/2.0);
 }
 
-double z_from_kD_Mpc(double kD_Mpc)
+
+double z_from_kD_Mpc(double kD_Mpc) // kD damping scale in Mpc^-1
 {
     return pow(kD_Mpc/4.0e-6, 2.0/3.0);
 }

@@ -6,7 +6,7 @@
 //============================================================================//
 
 #include "freq_hierarchy.hpp"
-//#include "Source_functions.hpp"
+#include "Source_functions.hpp"
 
 //============================================================================//
 // yn setups
@@ -77,7 +77,7 @@ void yn_system::background_update(double z)
 void yn_system::def_ODE(int, double z, double* state, double *f, int col) 
 {
     /*
-     * Defines the system of ODEs for the yn_system (non-anisotropic version).
+     * Defines the system of ODEs for the yn_system.
      * 
      * This function computes the time derivatives of the spectral distortion parameters
      * in the frequency hierarchy (FH) approach for cosmological thermalization.
@@ -136,15 +136,15 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
     // Only computed for full ODE evaluation, not Jacobian
     if (col < 0)
     {
-        static vector<double> heat_coeffs;   // Static for efficiency
-        if (static_cast<int>(heat_coeffs.size()) != number_eqs) heat_coeffs.resize(number_eqs);
-        
-        // Get heating coefficients in y_n basis from heating function
-        heater->eval(bg, heat_coeffs);
+        //Heating term going into the Y component only
+        f[index_y] += heater->heat(bg)/(-bg.deta_dz);  
+
+        //Source terms, going into all components
+        vector<double> source_coeffs(number_eqs);  
+        source_coeffs = source->source(bg);
        
-        // Add heating contributions to all basis functions
         for (int i{0}; i<number_eqs; ++i)
-            f[i] += heat_coeffs[i]/(-bg.deta_dz);  // Convert heating from d/dz to d/deta: deta/dz = -1/H(z)/(1+z) 
+            f[i] += source_coeffs[i]/(-bg.deta_dz);  // Convert heating from d/dz to d/deta: deta/dz = -1/H(z)/(1+z) 
                                                    // the other physics terms are computed in d/deta
                                                    // Heating is distributed across entire basis for generality
                                                    // Normalization factor included in heating function (model-dependent)
@@ -444,15 +444,20 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
             D_vec.back()+= -bg.amu*state[index_mu_bg]*(delta_b + theta_0/2.0);
         }
 
-        // heating terms, return a vector in Yn basis
+        
+       
         // NOTE: heater->eval returns heating in d/dz coordinates
-        heater->eval(bg, Q_vec_bg);
-
+        // Coordinate conversion will be done when adding to f[] in def_ODE_full
+        // heating terms, Y only component
+        Q_vec_bg[y_index] = heater->heat(bg);
+       
+        //source terms, return a vector in Yn basis
+        Q_vec_bg =source->source(bg);
         
         if(pars.perturbed_heating)
         {
-            heater->eval_pert(bg, Q_vec, delta_dm+bg.psi);
-            // Coordinate conversion will be done when adding to f[] in def_ODE_full
+            Q_vec[y_index] = heater->heat_pert(bg, delta_dm+bg.psi);
+            Q_vec = heater->eval_pert(bg, delta_dm+bg.psi);
         }
     }
     // distortion terms without condition, Jacobian evaluation
@@ -491,12 +496,14 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
     {
         if(col==index_delta_dm)
         {
-            heater->eval_pert(bg, dQ_vec, 1.0);
+            dQ_vec = source->source_pert(bg, 1.0);
+            dQ_vec[y_index] = heater->heat_pert(bg,  1.0);
             // Coordinate conversion will be done when adding to f[] in def_ODE_jac
         }
         else // only cases with dpsi!=0 will matter
         {
-            heater->eval_pert(bg, dQ_vec, bg.dpsi);
+            dQ_vec = source->source_pert(bg, bg.dpsi);
+            dQ_vec[y_index] = heater->heat_pert(bg, bg.dpsi);
             // Coordinate conversion will be done when adding to f[] in def_ODE_jac
         }
     }
@@ -760,6 +767,7 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f)
     // perturbed heating term (if set) - convert from d/dz to d/dη coordinates  
     // Apply heating only to perturbation equations, not background
     // Q_vec[0] -> theta perturbations, Q_vec[1...n_max+1] -> y_n perturbations, Q_vec[n_max+2] -> mu perturbations
+    f[index_theta] += Q_vec[0]/(-bg.deta_dz); // Add to theta monopole
     for (int i{0}; i<pars.n_max+2; ++i)
     {
         f[index_y + i*n_FH] += Q_vec[i+1]/(-bg.deta_dz); // Add to monopole of each y_n
@@ -929,6 +937,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
 
     // perturbed heating Jacobian terms (if set) - convert from d/dz to d/dη coordinates
     // Add heating derivatives to monopole terms of spectral distortion equations
+    f[index_theta] += dQ_vec[0]/(-bg.deta_dz);  // add to theta monopole
     for (int i{0}; i<pars.n_max+2; ++i)  //TODO: just adding this to the monopole
     {
         f[index_y + i*n_FH] += dQ_vec[i+1]/(-bg.deta_dz);

@@ -28,12 +28,12 @@
 //============================================================================//
 struct bg_quantities;
 
-class Heating_function;
-class No_heating;
-class Gaussian_heating;
-class Decay_heating;
-class Approx_acoustic_heating;
-class Photon_Darkphoton_conversion;
+// class Heating_function;
+// class No_heating;
+// class Gaussian_heating;
+// class Decay_heating;
+// class Approx_acoustic_heating;
+// class Photon_Darkphoton_conversion;
 
 class FH_ODE_def;
 class yn_system;
@@ -312,228 +312,228 @@ public:
     double DNe_Ne(const double z, const double sigb);
 };
 
-//============================================================================//
-// Heating functions (implemented using the 'Strategy' design pattern)
-//============================================================================//
-class Heating_function
-{
-public:
+// //============================================================================//
+// // Heating functions (implemented using the 'Strategy' design pattern)
+// //============================================================================//
+// class Heating_function
+// {
+// public:
 
-    explicit Heating_function() = default;
-    virtual ~Heating_function() = default;
+//     explicit Heating_function() = default;
+//     virtual ~Heating_function() = default;
 
-    // Fill heat_coeffs with heating source term in Yn basis
-    // Coefficient layout: [theta, y0, y1, y2, ..., yn_max, mu]
-    virtual void eval(const bg_quantities&, std::vector<double>& heat_coeffs) const = 0;
+//     // Fill heat_coeffs with heating source term in Yn basis
+//     // Coefficient layout: [theta, y0, y1, y2, ..., yn_max, mu]
+//     virtual void eval(const bg_quantities&, std::vector<double>& heat_coeffs) const = 0;
     
-    // Evaluate perturbed heating
-    virtual void eval_pert(const bg_quantities&, std::vector<double>& heat_coeffs, double delta_cdm) const = 0;
-};
+//     // Evaluate perturbed heating
+//     virtual void eval_pert(const bg_quantities&, std::vector<double>& heat_coeffs, double delta_cdm) const = 0;
+// };
 
-class No_heating final : public Heating_function
-{
-public:
+// class No_heating final : public Heating_function
+// {
+// public:
 
-    No_heating() = default;
-    ~No_heating() = default;
+//     No_heating() = default;
+//     ~No_heating() = default;
 
-    void eval(const bg_quantities&, std::vector<double>& heat_coeffs) const override { 
-        std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);  // All entries zero (no heating)
-    }
+//     void eval(const bg_quantities&, std::vector<double>& heat_coeffs) const override { 
+//         std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);  // All entries zero (no heating)
+//     }
     
-    void eval_pert(const bg_quantities&, std::vector<double>& heat_coeffs, double) const override { 
-        std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);  // no heating
-    }
-};
+//     void eval_pert(const bg_quantities&, std::vector<double>& heat_coeffs, double) const override { 
+//         std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);  // no heating
+//     }
+// };
 
-//----------------------------------------------------------------------------//
+// //----------------------------------------------------------------------------//
 
-class Gaussian_heating final : public Heating_function
-{
-private:
+// class Gaussian_heating final : public Heating_function
+// {
+// private:
 
-    double Drho_rho, mean, std;
+//     double Drho_rho, mean, std;
 
-public:
+// public:
 
-    Gaussian_heating(const double& Drho_rho, const double& mean, const double& std):
-    Drho_rho{Drho_rho}, mean{mean}, std{std} {}
-    ~Gaussian_heating() = default;
+//     Gaussian_heating(const double& Drho_rho, const double& mean, const double& std):
+//     Drho_rho{Drho_rho}, mean{mean}, std{std} {}
+//     ~Gaussian_heating() = default;
 
-    void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override
-    {
-        std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);
+//     void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override
+//     {
+//         std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);
 
-        double dQ_dz = Gaussian(bg.zv, mean, std)*Drho_rho; //TWOPI= 2 * pi, defined in Definitions.h
-        heat_coeffs[1] = (dQ_dz > 1.0e-20) ? dQ_dz/4.0 : 0.0;  // Store in y only, basis is assumed to be (theta,mu,y,y1,...,yn), 
-         // All the other entries are set to zero
-    }
+//         double dQ_dz = Gaussian(bg.zv, mean, std)*Drho_rho; //TWOPI= 2 * pi, defined in Definitions.h
+//         heat_coeffs[1] = (dQ_dz > 1.0e-20) ? dQ_dz/4.0 : 0.0;  // Store in y only, basis is assumed to be (theta,mu,y,y1,...,yn), 
+//          // All the other entries are set to zero
+//     }
 
-    void eval_pert(const bg_quantities&, std::vector<double>& heat_coeffs, double) const override { 
-        std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);  // No perturbations by definition
-    }
-};
+//     void eval_pert(const bg_quantities&, std::vector<double>& heat_coeffs, double) const override { 
+//         std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);  // No perturbations by definition
+//     }
+// };
 
-//----------------------------------------------------------------------------//
+// //----------------------------------------------------------------------------//
 
-class Decay_heating final : public Heating_function
-{
-protected:
+// class Decay_heating final : public Heating_function
+// {
+// protected:
 
-    double fdm, Gamma_X;
+//     double fdm, Gamma_X;
 
-public:
+// public:
 
-    Decay_heating(const double& fdm, const double& Gamma_X): fdm{fdm}, Gamma_X{Gamma_X} {}
-    ~Decay_heating() = default;
+//     Decay_heating(const double& fdm, const double& Gamma_X): fdm{fdm}, Gamma_X{Gamma_X} {}
+//     ~Decay_heating() = default;
 
-    void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override
-    {
-        std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);
+//     void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override
+//     {
+//         std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);
 
-        double dQ_dz = 4.85e+3*fdm*Gamma_X*exp(-Gamma_X*bg.tcos)/(1.0+bg.zv);
-        heat_coeffs[1] = dQ_dz/(bg.Hz*(1.0+bg.zv))/4.0; // JC: '-' not there per definition...
-                                                        // Take into account the normalisation factor 1/4 
-    }
+//         double dQ_dz = 4.85e+3*fdm*Gamma_X*exp(-Gamma_X*bg.tcos)/(1.0+bg.zv);
+//         heat_coeffs[1] = dQ_dz/(bg.Hz*(1.0+bg.zv))/4.0; // JC: '-' not there per definition...
+//                                                         // Take into account the normalisation factor 1/4 
+//     }
 
-    void eval_pert(const bg_quantities& bg, std::vector<double>& heat_coeffs, double delta_cdm) const override {
-        eval(bg, heat_coeffs);  // Fill with unperturbed heating (already includes /4.0 normalization)
-        for (auto& coeff : heat_coeffs) {
-            coeff *= delta_cdm;  // Multiply all coefficients by delta_cdm (no extra /4.0 needed)
-        }
-    }
-};
+//     void eval_pert(const bg_quantities& bg, std::vector<double>& heat_coeffs, double delta_cdm) const override {
+//         eval(bg, heat_coeffs);  // Fill with unperturbed heating (already includes /4.0 normalization)
+//         for (auto& coeff : heat_coeffs) {
+//             coeff *= delta_cdm;  // Multiply all coefficients by delta_cdm (no extra /4.0 needed)
+//         }
+//     }
+// };
 
-//----------------------------------------------------------------------------//
+// //----------------------------------------------------------------------------//
 
-class Photon_Darkphoton_conversion final : public Heating_function
-{
-private:
+// class Photon_Darkphoton_conversion final : public Heating_function
+// {
+// private:
 
-    vector<vector<double>> coefs; // coefficients precomputed with Mathematica. 
-                                  // Decomposition of the Dark Photon spectrum D(x) into the Yn basis 
-                                  //(excluding the temperature shift because is negligible). 
+//     vector<vector<double>> coefs; // coefficients precomputed with Mathematica. 
+//                                   // Decomposition of the Dark Photon spectrum D(x) into the Yn basis 
+//                                   //(excluding the temperature shift because is negligible). 
 
-    double zcon, std, m_dp, eps_dp, gamma_dp; // Dark photon mass, mixing parameter, conversion parameter and conversion redshift
-    //yspectrum_builder spec_builder;
+//     double zcon, std, m_dp, eps_dp, gamma_dp; // Dark photon mass, mixing parameter, conversion parameter and conversion redshift
+//     //yspectrum_builder spec_builder;
 
-public:
+// public:
 
-    Photon_Darkphoton_conversion(const double& zcon, const double& std, 
-        const double& m, const double& eps, double& gamma,  Cosmos& cosm): 
-        zcon{zcon}, std{std}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma} //, spec_builder{"analytical"}
-    {
+//     Photon_Darkphoton_conversion(const double& zcon, const double& std, 
+//         const double& m, const double& eps, double& gamma,  Cosmos& cosm): 
+//         zcon{zcon}, std{std}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma} //, spec_builder{"analytical"}
+//     {
 
-        //load precomputed coefficients from file
-        string Jbb_filename="./frequency_hierarchy_module/Photon-conversion-data/Dp_conv_coefs.dat";
-        coefs = load_data_from_file(Jbb_filename, 18, true); // File has 18 columns and 9 rows
+//         //load precomputed coefficients from file
+//         string Jbb_filename="./frequency_hierarchy_module/Photon-conversion-data/Dp_conv_coefs.dat";
+//         coefs = load_data_from_file(Jbb_filename, 18, true); // File has 18 columns and 9 rows
         
 
 
-        //definition of gamma parameter if not provided
-        if (gamma_dp == 0.0) 
-        {
-            if(eps_dp==0.0 || m_dp==0.0) // invalid input
-            {
-                throw_error("Heating_function::Photon_Darkphoton_conversion", "first set main inputs", 1);
+//         //definition of gamma parameter if not provided
+//         if (gamma_dp == 0.0) 
+//         {
+//             if(eps_dp==0.0 || m_dp==0.0) // invalid input
+//             {
+//                 throw_error("Heating_function::Photon_Darkphoton_conversion", "first set main inputs", 1);
 
-            } else 
-            {
-                double H_z_con_eV = cosm.H(zcon)*const_hbar_GeV*1.0e+9; // converts into eV
-                double T_z_con_eV = cosm.Get_T_CMB_eV(zcon); //CMB temperature at conversion redshift in eV
-                double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon)/(m_dp*m_dp), -1) ); // | d ln omega^2 / dz |^-1 at resonance
-                                                                                          // using that at resonance omega = m_gamma (z_con) = m_dp
-                gamma_dp = PI*pow(m_dp * eps_dp, 2)/T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );  
+//             } else 
+//             {
+//                 double H_z_con_eV = cosm.H(zcon)*const_hbar_GeV*1.0e+9; // converts into eV
+//                 double T_z_con_eV = cosm.Get_T_CMB_eV(zcon); //CMB temperature at conversion redshift in eV
+//                 double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon)/(m_dp*m_dp), -1) ); // | d ln omega^2 / dz |^-1 at resonance
+//                                                                                           // using that at resonance omega = m_gamma (z_con) = m_dp
+//                 gamma_dp = PI*pow(m_dp * eps_dp, 2)/T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );  
 
-            }
+//             }
     
-        }
+//         }
 
-        cout << "Photon-Dark Photon conversion heating function initialized with:\n";
-        cout << "  m_dp = " << m_dp << " eV\n";
-        cout << "  eps_dp = " << eps_dp << "\n";
-        cout << "  z_con = " << zcon << "\n";
-        cout << "  std = " << std << "\n";
-        cout << "  gamma_dp = " << gamma_dp << "\n";
-        // Debug: output distortion spectrum 
-        //ofstream MyFile("Dx.dat");
-        //vector<double> distortion = spec_builder.get_distortion(coefs[8]);
-        //for (size_t i=0; i<distortion.size(); ++i)
-        //{
-        //    MyFile << spec_builder.get_xvals()[i] << " " << distortion[i] << "\n";
-        //}
-        //MyFile.close();
+//         cout << "Photon-Dark Photon conversion heating function initialized with:\n";
+//         cout << "  m_dp = " << m_dp << " eV\n";
+//         cout << "  eps_dp = " << eps_dp << "\n";
+//         cout << "  z_con = " << zcon << "\n";
+//         cout << "  std = " << std << "\n";
+//         cout << "  gamma_dp = " << gamma_dp << "\n";
+//         // Debug: output distortion spectrum 
+//         //ofstream MyFile("Dx.dat");
+//         //vector<double> distortion = spec_builder.get_distortion(coefs[8]);
+//         //for (size_t i=0; i<distortion.size(); ++i)
+//         //{
+//         //    MyFile << spec_builder.get_xvals()[i] << " " << distortion[i] << "\n";
+//         //}
+//         //MyFile.close();
 
 
-    }
+//     }
 
-    ~Photon_Darkphoton_conversion() = default;
+//     ~Photon_Darkphoton_conversion() = default;
 
-    void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override
-    {
+//     void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override
+//     {
 
-        int length = heat_coeffs.size();
-        int row;
+//         int length = heat_coeffs.size();
+//         int row;
 
-        double dQ_dz = 0.5421 * Gaussian(bg.zv, zcon, std)*gamma_dp; // energy normalisation coefficient * normalized Gaussian in redshift * conversion efficiency
-                                                                    // Drrho /rho * gaussian
+//         double dQ_dz = 0.5421 * Gaussian(bg.zv, zcon, std)*gamma_dp; // energy normalisation coefficient * normalized Gaussian in redshift * conversion efficiency
+//                                                                     // Drrho /rho * gaussian
 
-        // we map the length of heat_coeffs to the corresponding row in the coefs matrix
-        if (length == 3) row = 0;
-        else row = (length - 2)/2; // only odd values of yn are allowed and included in the file, except for y0. 
-                                   //we map the length of the vector to the corresponding row: 2*row + 2 = length of heat_coeffs
+//         // we map the length of heat_coeffs to the corresponding row in the coefs matrix
+//         if (length == 3) row = 0;
+//         else row = (length - 2)/2; // only odd values of yn are allowed and included in the file, except for y0. 
+//                                    //we map the length of the vector to the corresponding row: 2*row + 2 = length of heat_coeffs
         
-        // Check if the requested row exists in the data file
-        if (row >= (int)coefs.size()) {
-            fprintf(stderr, "ERROR: Requested row %d but coefs only has %d rows. Using last available row %d.\n", 
-                   row, (int)coefs.size(), (int)coefs.size()-1);
-            row = (int)coefs.size() - 1;  // Use the last available row
-        }
+//         // Check if the requested row exists in the data file
+//         if (row >= (int)coefs.size()) {
+//             fprintf(stderr, "ERROR: Requested row %d but coefs only has %d rows. Using last available row %d.\n", 
+//                    row, (int)coefs.size(), (int)coefs.size()-1);
+//             row = (int)coefs.size() - 1;  // Use the last available row
+//         }
 
-        for (int i=0; i<length; ++i) {
+//         for (int i=0; i<length; ++i) {
 
-            heat_coeffs[i] = ( coefs[row][i]  / 0.5421 ) * dQ_dz ; // multiplication of the energy injection rate by the energy normalised spectrum. 
-                                                               // The coefficient 0.5421 cancels out
-                                                               // JC: '-' not there per definition...
-        }
+//             heat_coeffs[i] = ( coefs[row][i]  / 0.5421 ) * dQ_dz ; // multiplication of the energy injection rate by the energy normalised spectrum. 
+//                                                                // The coefficient 0.5421 cancels out
+//                                                                // JC: '-' not there per definition...
+//         }
 
         
-    }
+//     }
 
-    //TODO; check here
-    void eval_pert(const bg_quantities& bg, std::vector<double>& heat_coeffs, double delta_cdm) const override {
-        eval(bg, heat_coeffs);  // Fill with unperturbed heating
-        for (auto& coeff : heat_coeffs) {
-            coeff *= delta_cdm;  // Multiply all coefficients by delta_cdm
-        }
-    }
+//     //TODO; check here
+//     void eval_pert(const bg_quantities& bg, std::vector<double>& heat_coeffs, double delta_cdm) const override {
+//         eval(bg, heat_coeffs);  // Fill with unperturbed heating
+//         for (auto& coeff : heat_coeffs) {
+//             coeff *= delta_cdm;  // Multiply all coefficients by delta_cdm
+//         }
+//     }
     
     
-};
+// };
 
-//----------------------------------------------------------------------------//
+// //----------------------------------------------------------------------------//
 
-class Approx_acoustic_heating final : public Heating_function
-{
-private:
+// class Approx_acoustic_heating final : public Heating_function
+// {
+// private:
 
-    mutable Anisotropies_approx aniso_obj; // to allow const eval function, in principle one should set heat_approx as const inseatd
+//     mutable Anisotropies_approx aniso_obj; // to allow const eval function, in principle one should set heat_approx as const inseatd
 
-public:
+// public:
 
-    Approx_acoustic_heating(Parameters_from_initfile* params_in, Cosmos *cosm_ptr):
-    aniso_obj{params_in, cosm_ptr} {}
-    ~Approx_acoustic_heating() = default;
+//     Approx_acoustic_heating(Parameters_from_initfile* params_in, Cosmos *cosm_ptr):
+//     aniso_obj{params_in, cosm_ptr} {}
+//     ~Approx_acoustic_heating() = default;
 
-    void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override { 
-        std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);
-        heat_coeffs[1] = aniso_obj.heat_approx(bg.zv)/4.0;  // Store scalar result in y
-    }
+//     void eval(const bg_quantities& bg, std::vector<double>& heat_coeffs) const override { 
+//         std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);
+//         heat_coeffs[1] = aniso_obj.heat_approx(bg.zv)/4.0;  // Store scalar result in y
+//     }
     
-    void eval_pert(const bg_quantities&, std::vector<double>& heat_coeffs, double) const override { 
-        std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);  // No perturbations
-    }
-};
+//     void eval_pert(const bg_quantities&, std::vector<double>& heat_coeffs, double) const override { 
+//         std::fill(heat_coeffs.begin(), heat_coeffs.end(), 0.0);  // No perturbations
+//     }
+// };
 
 
 //============================================================================//
