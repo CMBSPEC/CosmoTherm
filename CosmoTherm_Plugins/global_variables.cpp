@@ -56,8 +56,8 @@ void Visibility_info::show() const
 FH_info::FH_info()
 {
     ode_def = "aniso_system";
-    heating_mode = "No heating";
-    source_mode = "No_source";
+    heating_mode = "no_heating";
+    source_mode = "no_source";
     xc_treatment = "xc_dc+xc_br";
     M_treatment = "analytical";
 

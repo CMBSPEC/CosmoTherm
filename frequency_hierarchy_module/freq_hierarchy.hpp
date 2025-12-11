@@ -22,6 +22,7 @@
 #include "ODE_solver.h"
 #include "spectral_shapes.hpp"
 #include "Anisotropies.hpp"
+#include "Source_functions.hpp"
 
 //============================================================================//
 // Classes that will be made available below

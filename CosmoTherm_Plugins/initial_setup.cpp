@@ -441,6 +441,12 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "FH: heating_mode", sval, found, show_params);
     if(found) inp.FH.heating_mode=sval;
 
+    parser_read(pfc, "FH: heating_mode", sval, found, show_params);
+    if(found) inp.FH.heating_mode=sval;
+
+    parser_read(pfc, "FH: source_mode", sval, found, show_params);
+    if(found) inp.FH.source_mode=sval;
+
     parser_read(pfc, "FH: yn_max", ival, found, show_params);
     if(found) inp.FH.yn_max=ival;
 

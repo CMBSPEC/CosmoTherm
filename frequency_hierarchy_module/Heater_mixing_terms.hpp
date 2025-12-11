@@ -43,7 +43,7 @@ using namespace std;
 //==================================================================================================
 // main heater class
 //==================================================================================================
-class Heater_mixing: public Heating_function.  //TODO: check if it s compatible with new heating function interface
+class Heater_mixing: public Heating_function  
 {
 private:
     double k{0.01};                                               // heater at this large scale mode
@@ -89,8 +89,8 @@ public:
     int Get_nz(){ return z_arr.size(); }
     double Get_z(int iz){ return z_arr[iz]; }
     
-    void eval(const bg_quantities&, std::vector<double>& heat_coeffs) const override { }
-    void eval_pert(const bg_quantities&, std::vector<double>& heat_coeffs, double delta_cdm) const override { }
+    double heat(const bg_quantities&) const override { return 0.0; }
+    double heat_pert(const bg_quantities&, double delta_cdm) const override { return 0.0; }
 };
 
 //==================================================================================================

@@ -413,7 +413,7 @@ Heating_function* create_heating_function(Parameters_from_initfile* params, Cosm
 Source_function* create_source_function(Parameters_from_initfile* params, Cosmos* cosm, int yn_max)
 {
     if (params->FH.source_mode == "no_source")
-        return new No_source{yn};
+        return new No_Source{yn_max};
 
     if (params->FH.source_mode == "Dp_p_conversion")
         return new Photon_Darkphoton_conversion{ params->FH.zcon, 
@@ -511,7 +511,7 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         yn_aniso_system* rval = new yn_aniso_system{cosm, k_in, p};
 
         rval->set_heating(create_heating_function(params, cosm)); 
-        rval->set_source(create_source_function(params, cosm, p.nmax));
+        rval->set_source(create_source_function(params, cosm, p.n_max));
         rval->set_adiabatic(params->FH.zs);
         return rval;
     }

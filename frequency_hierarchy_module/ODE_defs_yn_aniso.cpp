@@ -449,15 +449,15 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         // NOTE: heater->eval returns heating in d/dz coordinates
         // Coordinate conversion will be done when adding to f[] in def_ODE_full
         // heating terms, Y only component
-        Q_vec_bg[y_index] = heater->heat(bg);
+        Q_vec_bg[index_y] = heater->heat(bg);
        
         //source terms, return a vector in Yn basis
         Q_vec_bg =source->source(bg);
         
         if(pars.perturbed_heating)
         {
-            Q_vec[y_index] = heater->heat_pert(bg, delta_dm+bg.psi);
-            Q_vec = heater->eval_pert(bg, delta_dm+bg.psi);
+            Q_vec[index_y] = heater->heat_pert(bg, delta_dm+bg.psi);
+            Q_vec = source->source_pert(bg, delta_dm+bg.psi);
         }
     }
     // distortion terms without condition, Jacobian evaluation
@@ -497,13 +497,13 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         if(col==index_delta_dm)
         {
             dQ_vec = source->source_pert(bg, 1.0);
-            dQ_vec[y_index] = heater->heat_pert(bg,  1.0);
+            dQ_vec[index_y] = heater->heat_pert(bg,  1.0);
             // Coordinate conversion will be done when adding to f[] in def_ODE_jac
         }
         else // only cases with dpsi!=0 will matter
         {
             dQ_vec = source->source_pert(bg, bg.dpsi);
-            dQ_vec[y_index] = heater->heat_pert(bg, bg.dpsi);
+            dQ_vec[index_y] = heater->heat_pert(bg, bg.dpsi);
             // Coordinate conversion will be done when adding to f[] in def_ODE_jac
         }
     }
