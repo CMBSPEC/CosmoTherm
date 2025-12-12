@@ -322,20 +322,24 @@ void Cosmos :: init_splines()
     return;
 }
 
-void Cosmos :: calc_dependent_consts()
-{
+void Cosmos :: calc_dependent_consts() // dependent constants
+{   
     h2=h100*h100; H0=100.0*h100*(1.0e+3*1.0e+2)/const_Mpc;  // H = h *100 * km/s/Mpc
                                                             //   = h *100 * 10^5  cm/s/Mpc
-    T27=T_CMB0/2.7; Theta_CMB0=TtoTheta(T_CMB0); Theta27=T27;
+    // T in units of 2.7K , Theta = kB T_CMB0 / (me c^2)
+    T27=T_CMB0/2.7; Theta_CMB0=TtoTheta(T_CMB0); Theta27=T27; 
 
+    //critical density
     rho_c=3.0*pow(H0, 2)/(8.0*PI*const_G);                  //  1.87882e-29 h2    g cm^-3
 
+    //photon energy density
     rho_g=PI*PI/15.0*const_kB*T_CMB0                        //  4.47378e-34 T27^4 g cm^-3
           *pow(const_kB*T_CMB0/(const_hbar*const_cl), 3)/pow(const_cl, 2);
 
-    rho_g_gr=rho_g/const_me_gr;
+    //in unit of electron mass
+    rho_g_gr=rho_g/const_me_gr; // me cm^-3
 
-    // relativistic contributions
+    // Omega photons and relativistic contributions
     O_g=rho_g/rho_c; O_gh2=O_g*h2;
     O_rel=O_g*g_rel; O_relh2=O_rel*h2;
     // matter contributions
@@ -1896,21 +1900,34 @@ double Cosmos :: x_gamma_crit_res(double z, string selection)
 //========================================================================================
 // Derivatives of the plasma mass useful for resonant conversions
 //========================================================================================
-double Cosmos :: dln_m_gamma_eV_2_dz(double z)
-{ return dln_m_gamma_eV_2_dz(z, omega_Plasma_eV(z)); }
 
+// Logarithmic derivative of squared effective photon mass: d(ln m_gamma^2)/dz
+// Uses plasma frequency defined in the class as photon energy by default
+double Cosmos :: dln_m_gamma_eV_2_dz(double z)
+{ 
+    return dln_m_gamma_eV_2_dz(z, omega_Plasma_eV(z)); 
+}
+
+// Logarithmic derivative of squared effective photon mass: d(ln m_gamma^2)/dz
+// For given photon energy omega_phot_eV [eV] - useful for frequency-dependent conversions
 double Cosmos :: dln_m_gamma_eV_2_dz(double z, double omega_phot_eV)
 {
-    double dz=z*1.0e-6;
+    double dz=z*1.0e-6;  // Small redshift step for numerical derivative
     return 2.0/m_gamma_eV(z, omega_phot_eV) * (m_gamma_eV(z+dz, omega_phot_eV)-m_gamma_eV(z-dz, omega_phot_eV))/(2.0*dz);
 }
 
+// Derivative of squared effective photon mass: d(m_gamma^2)/dz [eV^2]
+// Uses plasma frequency defined in the class as photon energy by default
 double Cosmos :: dm2_gamma_eV_dz(double z)
-{ return dm2_gamma_eV_dz(z, omega_Plasma_eV(z)); }
+{ 
+    return dm2_gamma_eV_dz(z, omega_Plasma_eV(z)); 
+}
 
+// Derivative of squared effective photon mass: d(m_gamma^2)/dz [eV^2] 
+// For given photon energy omega_phot_eV [eV] - useful for frequency-dependent conversions
 double Cosmos :: dm2_gamma_eV_dz(double z, double omega_phot_eV)
 {
-    double dz=z*1.0e-7;
+    double dz=z*1.0e-7;  // Smaller step for better accuracy of squared mass derivative
     return (m2_gamma_eV(z+dz, omega_phot_eV)-m2_gamma_eV(z-dz, omega_phot_eV))/(2.0*dz);
 }
 
@@ -1925,6 +1942,7 @@ double func_m_X_to_zcon(double *lz, void *p)
     double z=exp(*lz);
     return d->c->m2_gamma_eV(z, d->val)/d->m2_dp-1.0;
 }
+
 
 vector<double> Cosmos :: m_X_to_zcon(double m_X, double omega_phot_eV)
 {

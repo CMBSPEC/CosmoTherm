@@ -33,6 +33,7 @@
 #include "Cosmos.h"
 
 #include "freq_hierarchy.hpp"
+#include "Source_functions.hpp"
 
 //==================================================================================================
 // namespaces
@@ -42,7 +43,7 @@ using namespace std;
 //==================================================================================================
 // main heater class
 //==================================================================================================
-class Heater_mixing: public Heating_function
+class Heater_mixing: public Heating_function  
 {
 private:
     double k{0.01};                                               // heater at this large scale mode
@@ -88,8 +89,8 @@ public:
     int Get_nz(){ return z_arr.size(); }
     double Get_z(int iz){ return z_arr[iz]; }
     
-    double eval(const bg_quantities&) { return 0; }
-    double eval_pert(const bg_quantities&, double delta_cdm) { return 0; }
+    double heat(const bg_quantities&) const override { return 0.0; }
+    double heat_pert(const bg_quantities&, double delta_cdm) const override { return 0.0; }
 };
 
 //==================================================================================================

@@ -62,7 +62,7 @@ recombination_splines::~recombination_splines()
         free_spline_JC(spline_index[i], "recombination_splines::~recombination_splines");
         
     spline_index.clear();
-};
+}
 
 //============================================================================//
 void recombination_splines::initialise(string model)

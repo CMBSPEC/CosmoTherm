@@ -56,7 +56,8 @@ void Visibility_info::show() const
 FH_info::FH_info()
 {
     ode_def = "aniso_system";
-    heating_mode = "No heating";
+    heating_mode = "no_heating";
+    source_mode = "no_source";
     xc_treatment = "xc_dc+xc_br";
     M_treatment = "analytical";
 
@@ -69,6 +70,8 @@ FH_info::FH_info()
     pert_mode="adiabatic";
 
     Drho_rho = z_heat = relative_width_heat = 0.0;
+
+    m_dp = 0.0; eps_dp = 0.0; gamma_dp = 0.0; zcon_crit = 0.0; zcon = 0.0; //variables for p-dp conversion in FH
     
     fdm = 0.0; Gamma_X=1.0;
 
@@ -95,6 +98,7 @@ void FH_info::show() const
     cout << " ODE: " << ode_def << endl
          << " yn_max: " << yn_max << endl
          << " Heating: " << heating_mode << endl;
+    cout << " Source: " << source_mode << endl;
 
     cout << " normalize_Dlnrho  : " << normalize_Dlnrho << endl;
     cout << " perturbed heating : " << perturbed_heating << endl;
@@ -105,6 +109,11 @@ void FH_info::show() const
     cout << " xc treatment      : " << xc_treatment << endl;
     cout << " M treatment       : " << M_treatment << endl;
     cout << " include_pol       : " << include_pol << endl;
+
+    cout  << " m_dp: " << m_dp << "\t"
+          << "eps_dp: " << eps_dp << "\t"
+          << "gamma_dp: " << gamma_dp << "\t"
+          << "zcon: " << zcon << endl;
 
     cout << " Drho_rho: " << Drho_rho << "\t"
          << "z_heat: " << z_heat << "\t"

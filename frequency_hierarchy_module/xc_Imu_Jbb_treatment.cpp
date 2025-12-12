@@ -165,7 +165,7 @@ double xc_Imu_Jbb_treatment::get_x_crit(double z, string selection)
     // DC + BR relativistic
     else if(selection=="xc_dc+xc_br") xc=get_x_dcbr(z, 1);
     // DC*Imu at high redshift, DC+BR at low redshift
-    else if(selection=="x_corrected") xc=get_x_dc(z)*get_Imu(z);
+    else if(selection=="xc_corr") xc=get_x_dc(z)*get_Imu(z);
     // unknown case...
     else throw_error("compute_x_crit", "xc mode unknown", 2);
 
@@ -249,7 +249,7 @@ void xc_Imu_Jbb_treatment::output_all_info(string filename)
         double Imuz = get_Imu(z);
         double xc_dc= get_x_dc(z);
         double xc_dcbr= get_x_dcbr(z, 1);
-        double xc_corr=get_x_crit(z, "x_corrected");
+        double xc_corr=get_x_crit(z, "xc_corr");
 
         ofile << z << " " << Imuz << " " << xc_dc << " " << xc_dcbr << " " << xc_corr << endl;
     }
