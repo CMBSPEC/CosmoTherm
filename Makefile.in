@@ -1,15 +1,15 @@
 #===============================================================================
 # choose c++ compiler
 #===============================================================================
-#CC= g++
+CC= g++
 #CC= g++-12
 #CC= g++-mp-10
-CC=/opt/homebrew/bin/g++-15
+#CC=/opt/homebrew/bin/g++-15
 
 #===============================================================================
 # compiler flags
 #===============================================================================
-CXXFLAGS = -Wall -pedantic -std=c++17 
+CXXFLAGS = -Wall -pedantic -O2 -std=c++17
 #CXXFLAGS = -Wall -pedantic -O2 -std=c++11 -fsanitize=undefined
 #CXXFLAGS = -Wall -pedantic -pg -O2 -std=c++17
 #CXXFLAGS = -Wall -pedantic -g -O1
@@ -17,18 +17,18 @@ CXXFLAGS = -Wall -pedantic -std=c++17
 #===============================================================================
 # linker flags
 #===============================================================================
-LXXFLAGS = 
+LXXFLAGS =
 #LXXFLAGS = -pg
 
 #===============================================================================
 # GSL lib
 #===============================================================================
 GSL          = gsl
-#GSL_INC_PATH = /lib/local/include/
-#GSL_LIB_PATH = /lib/local/lib/
+GSL_INC_PATH = /lib/local/include/
+GSL_LIB_PATH = /lib/local/lib/
 
-GSL_INC_PATH = /opt/local/include/
-GSL_LIB_PATH = /opt/local/lib/
+#GSL_INC_PATH = /opt/local/include/
+#GSL_LIB_PATH = /opt/local/lib/
 #GSL_INC_PATH = /opt/homebrew/include/
 #GSL_LIB_PATH = /opt/homebrew/lib/
 #GSL_INC_PATH = /opt/homebrew/Cellar/gsl/2.7.1/include/
@@ -38,13 +38,13 @@ LIBSGSL = -L$(GSL_LIB_PATH) -l$(GSL) -lgslcblas
 #===============================================================================
 # BOOST lib
 #===============================================================================
-#BOOST_INC_PATH = /home/sara/boost_1_82_0/
-#BOOST_LIB_PATH = /home/sara/boost_1_82_0/
+BOOST_INC_PATH = /home/sara/boost_1_82_0/
+BOOST_LIB_PATH = /home/sara/boost_1_82_0/
 
 #BOOST_INC_PATH = /opt/local/include/
 #BOOST_LIB_PATH = /opt/local/lib/
-BOOST_INC_PATH = /opt/homebrew/include/
-BOOST_LIB_PATH = /opt/homebrew/lib/
+#BOOST_INC_PATH = /opt/homebrew/include/
+#BOOST_LIB_PATH = /opt/homebrew/lib/
 #BOOST_INC_PATH = /opt/homebrew/Cellar/boost/1.79.0_1/include/
 #BOOST_LIB_PATH = /opt/homebrew/Cellar/boost/1.79.0_1/lib/
 LIBSBOOST = -L$(BOOST_LIB_PATH)
@@ -61,10 +61,10 @@ ifeq ($(USE_GRACE),-D GRACE_DEFINED)
     GR          = grace_np
 #    GR_INC_PATH = /opt/local/include/
 #    GR_LIB_PATH = /opt/local/lib/
-#    GR_INC_PATH = /opt/homebrew/include/
-#    GR_LIB_PATH = /opt/homebrew/lib/
-    GR_INC_PATH = /opt/homebrew/Cellar/grace/5.1.25_5/include/
-    GR_LIB_PATH = /opt/homebrew/Cellar/grace/5.1.25_5/lib/
+    GR_INC_PATH = /opt/homebrew/include/
+    GR_LIB_PATH = /opt/homebrew/lib/
+#    GR_INC_PATH = /opt/homebrew/Cellar/grace/5.1.25_3/include/
+#    GR_LIB_PATH = /opt/homebrew/Cellar/grace/5.1.25_3/lib/
     LIBSGR  = -L$(GR_LIB_PATH) -l$(GR)
 endif
 
@@ -130,9 +130,8 @@ OBJSCS = $(TOOLS_DIR)/CSpack/CSpack_functions.o \
 #===============================================================================
 # Required external libs
 #===============================================================================
-# LIBS    = -L/usr/local/lib/ -L/opt/local/lib/ \
-#            $(LIBSGSL) $(LIBSBOOST) $(LIBSGR) $(LIBOPENMI) $(LIBSCS) -lm
-LIBS    = $(LIBSGSL) $(LIBSBOOST) $(LIBSGR) $(LIBOPENMI) $(LIBSCS) -lm
+LIBS    = -L/usr/local/lib/ -L/opt/local/lib/ \
+           $(LIBSGSL) $(LIBSBOOST) $(LIBSGR) $(LIBOPENMI) $(LIBSCS) -lm
 
 #===============================================================================
 # object files

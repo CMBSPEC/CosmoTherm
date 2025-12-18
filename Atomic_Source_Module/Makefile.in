@@ -26,10 +26,8 @@ CXXFLAGS = -Wall -pedantic -O3
 GSL=gsl
 #GSL_INC_PATH = /usr/local/include/
 #GSL_LIB_PATH = /usr/local/lib/
-#GSL_INC_PATH = /opt/local/include/
-#GSL_LIB_PATH = /opt/local/lib/
-GSL_INC_PATH = /opt/homebrew/include/
-GSL_LIB_PATH = /opt/homebrew/lib/
+GSL_INC_PATH = /opt/local/include/
+GSL_LIB_PATH = /opt/local/lib/
 
 GSL_LIB = $(GSL_LIB_PATH)/lib$(GSL).a 
 LIB_GSL = $(GSL)
