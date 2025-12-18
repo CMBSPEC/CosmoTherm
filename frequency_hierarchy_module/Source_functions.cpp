@@ -8,8 +8,8 @@
 #include "Source_functions.hpp"
 #include "freq_hierarchy.hpp"  // For bg_quantities definition
 #include "Anisotropies.hpp"    // For Anisotropies_approx
-#include "routines.h"            // For Gaussian function
-#include "Cosmos.h"           // For Cosmos class
+#include "routines.h"          // For Gaussian function
+#include "Cosmos.h"            // For Cosmos class
 
 //============================================================================//
 // Gaussian_heating implementation
@@ -26,7 +26,7 @@ double Gaussian_heating::heat(const bg_quantities& bg) const
 double Decay_heating::heat(const bg_quantities& bg) const
 {
     double dQ_dz = 4.85e+3 * fdm * Gamma_X * exp(-Gamma_X * bg.tcos) / (1.0 + bg.zv);
-    return dQ_dz / (bg.Hz * (1.0 + bg.zv)) / 4.0; // JC: '-' not there per definition...
+    return dQ_dz / (bg.Hz * (1.0 + bg.zv)) / 4.0;  // JC: '-' not there per definition...
                                                    // Take into account the normalisation factor 1/4
 }
 
@@ -47,7 +47,8 @@ double Approx_acoustic_heating::heat(const bg_quantities& bg) const
 // Photon_Darkphoton_conversion implementation
 //============================================================================//
 Photon_Darkphoton_conversion::Photon_Darkphoton_conversion(const double& zcon, const double& std, 
-        const double& m, const double& eps, double& gamma,  Cosmos& cosm, int ynmax_in): 
+                                                           const double& m, const double& eps,
+                                                           double& gamma, Cosmos& cosm, int ynmax_in):
         zcon{zcon}, std{std}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
     {
 

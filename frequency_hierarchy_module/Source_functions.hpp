@@ -5,21 +5,10 @@
 // All rights reserved.
 //========================================================================================
 // December 2025: Sara Evangelista added Photon_Darkphoton_conversion heating function
-// and modified the return type of eval_pert functions to void (previously std::vector<double>)
+// and modified the return type of eval_pert functions to void (previously vector<double>)
 
-
-//============================================================================//
-// Includes
-//============================================================================//
-//#include <list>
-//#include <fstream>
-//#include <utility>
-//#include <unordered_map>
-//#include <functional>
-//#include "ODE_solver.h"
-//#include "spectral_shapes.hpp"
-
-//#include <boost/math/interpolators/cardinal_cubic_b_spline.hpp>
+#ifndef SOURCE_H
+#define SOURCE_H
 
 #include "Cosmos.h"
 #include "Anisotropies.hpp"
@@ -32,12 +21,9 @@ struct bg_quantities;
 //============================================================================//
 // Heating functions (implemented using the 'Strategy' design pattern)
 //============================================================================//
-//    We asume the enrgy is injected into the electrons first, which in turn
-//   heat the photons via Compton scattering, leading to y-type distortions.
-//===========================================================================//
-#ifndef SOURCE_H
-#define SOURCE_H
-
+// We asume the enrgy is injected into the electrons first, which in turn
+// heat the photons via Compton scattering, leading to y-type distortions.
+//============================================================================//
 class Heating_function
 {
 public:
@@ -52,6 +38,7 @@ public:
     virtual double heat_pert(const bg_quantities& bg, double delta_cdm) const = 0;
 };
 
+//----------------------------------------------------------------------------//
 class No_heating final : public Heating_function
 {
 public:
@@ -59,17 +46,16 @@ public:
     No_heating() = default;
     ~No_heating() = default;
 
-    double heat(const bg_quantities& bg) const override { 
+    double heat(const bg_quantities& bg) const override {
         return 0.0;  // no heating
     }
     
-    double heat_pert(const bg_quantities& bg, double delta_cdm) const override { 
+    double heat_pert(const bg_quantities& bg, double delta_cdm) const override {
         return 0.0;  // no heating
     }
 };
 
 //----------------------------------------------------------------------------//
-
 class Gaussian_heating final : public Heating_function
 {
 private:
@@ -84,13 +70,12 @@ public:
 
     double heat(const bg_quantities& bg) const override;
 
-    double heat_pert(const bg_quantities& bg, double delta_cdm) const override { 
+    double heat_pert(const bg_quantities& bg, double delta_cdm) const override {
         return 0.0;  // No perturbations by definition
     }
 };
 
 //----------------------------------------------------------------------------//
-
 class Decay_heating final : public Heating_function
 {
 protected:
@@ -107,7 +92,6 @@ public:
 };
 
 //----------------------------------------------------------------------------//
-
 class Approx_acoustic_heating final : public Heating_function
 {
 private:
@@ -122,7 +106,7 @@ public:
 
     double heat(const bg_quantities& bg) const override;
     
-    double heat_pert(const bg_quantities&, double) const override { 
+    double heat_pert(const bg_quantities&, double) const override {
         return 0;  // No perturbations
     }
 };
@@ -133,7 +117,6 @@ public:
 // Photons are directly injected into the CMB, the spectrum is not 
 // just a Y distortion anymore but a superposition of Yn basis functions.
 //============================================================================//
-
 class Source_function
 {
 protected:  // variables can be accessed by derived classes
@@ -155,7 +138,6 @@ public:
 };
 
 //----------------------------------------------------------------------------//
-
 class No_Source final : public Source_function
 {
 public:
@@ -177,7 +159,6 @@ public:
 };
 
 //----------------------------------------------------------------------------//
-
 class Photon_Darkphoton_conversion final : public Source_function
 {
 private:
