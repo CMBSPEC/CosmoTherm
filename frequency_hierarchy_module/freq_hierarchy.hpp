@@ -387,8 +387,9 @@ class yn_system: public FH_ODE_def
 private:
     Cosmos* cosm;
     bg_quantities bg;
-    Heating_function* heater;
-    Source_function * source;
+    // Comment JC: we delete sources below so need to make sure they are set
+    Heating_function* heater{ new No_heating{} };
+    Source_function* source{ new No_Source{0} };
     spline_cache* splines;
     xc_Imu_Jbb_treatment xc_functions;
     yn_system_pars pars;
@@ -627,8 +628,9 @@ private:
     bg_quantities bg;
     yn_aniso_system_pars pars;
 
+    // Comment JC: we delete sources below so need to make sure they are set
     Heating_function* heater{ new No_heating{} };
-    Source_function* source;
+    Source_function* source{ new No_Source{0} };
     
     rdistortion_converter r_converter{scattering_basis};
     

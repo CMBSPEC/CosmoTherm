@@ -34,7 +34,6 @@ double kD_Mpc_from_z(double z)
     return 4.0e-6*pow(1.0+z, 3.0/2.0);
 }
 
-
 double z_from_kD_Mpc(double kD_Mpc) // kD damping scale in Mpc^-1
 {
     return pow(kD_Mpc/4.0e-6, 2.0/3.0);
@@ -400,7 +399,7 @@ Heating_function* create_heating_function(Parameters_from_initfile* params, Cosm
 
     if (params->FH.heating_mode == "Decay_heating")
         return new Decay_heating{params->FH.fdm, params->FH.Gamma_X};
-            
+
     if (params->FH.heating_mode == "Approx_acoustic_heating")
         return new Approx_acoustic_heating{params, cosm};
 
@@ -421,7 +420,6 @@ Source_function* create_source_function(Parameters_from_initfile* params, Cosmos
             params->FH.eps_dp, params->FH.gamma_dp,  *cosm, yn_max }; 
     
     throw_error("FH_module: create_source_function", "Source mode not recognised");
-
 }
 
 FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm)
