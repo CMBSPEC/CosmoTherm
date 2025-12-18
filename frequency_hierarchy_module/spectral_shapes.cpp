@@ -178,14 +178,9 @@ yspectrum_builder::~yspectrum_builder() //TO DO: clear the spline?
 
 vector<double> yspectrum_builder::calc_spectrum(const vector<double> &yi, bool add_G)
 {
-    //DEBUG
-    // int ymax=yi.size()-3;
-    // if(ymax>15 || ymax<0)
-    //     throw_error("yspectrum_builder::get_spectrum", "ymax>15 || ymax<0", 1);
-
-    // for (int j=0; j<=ymax; ++j)
-    //     cerr << ", y_" << j << "=" << yi[1+j];
-    // cerr << endl;
+    int ymax=yi.size()-3;
+    if(ymax>15 || ymax<0)
+        throw_error("yspectrum_builder::get_spectrum", "ymax>15 || ymax<0", 1);
 
     vector<double> rval(npts, 0.0);
     
