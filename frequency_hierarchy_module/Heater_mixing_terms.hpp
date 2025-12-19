@@ -89,8 +89,8 @@ public:
     int Get_nz(){ return z_arr.size(); }
     double Get_z(int iz){ return z_arr[iz]; }
     
-    double heat(const bg_quantities&) const override { return 0.0; }
-    double heat_pert(const bg_quantities&, double delta_cdm) const override { return 0.0; }
+    double eval(const bg_quantities&) const override { return 0.0; }
+    double eval_pert(const bg_quantities&, double delta_cdm) const override { return 0.0; }
 };
 
 //==================================================================================================

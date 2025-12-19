@@ -32,10 +32,10 @@ public:
     virtual ~Heating_function() = default;
 
     // Return the heting term which goes into the Y component only
-    virtual double heat(const bg_quantities& bg) const = 0;
+    virtual double eval(const bg_quantities& bg) const = 0;
     
     // Evaluate perturbed heating
-    virtual double heat_pert(const bg_quantities& bg, double delta_cdm) const = 0;
+    virtual double eval_pert(const bg_quantities& bg, double delta_cdm) const = 0;
 };
 
 //----------------------------------------------------------------------------//
@@ -46,11 +46,11 @@ public:
     No_heating() = default;
     ~No_heating() = default;
 
-    double heat(const bg_quantities& bg) const override {
+    double eval(const bg_quantities& bg) const override {
         return 0.0;  // no heating
     }
     
-    double heat_pert(const bg_quantities& bg, double delta_cdm) const override {
+    double eval_pert(const bg_quantities& bg, double delta_cdm) const override {
         return 0.0;  // no heating
     }
 };
@@ -68,9 +68,9 @@ public:
     Drho_rho{Drho_rho}, mean{mean}, std{std} {}
     ~Gaussian_heating() = default;
 
-    double heat(const bg_quantities& bg) const override;
+    double eval(const bg_quantities& bg) const override;
 
-    double heat_pert(const bg_quantities& bg, double delta_cdm) const override {
+    double eval_pert(const bg_quantities& bg, double delta_cdm) const override {
         return 0.0;  // No perturbations by definition
     }
 };
@@ -87,8 +87,8 @@ public:
     Decay_heating(const double& fdm, const double& Gamma_X): fdm{fdm}, Gamma_X{Gamma_X} {}
     ~Decay_heating() = default;
 
-    double heat(const bg_quantities& bg) const override;
-    double heat_pert(const bg_quantities& bg, double delta_cdm) const override;
+    double eval(const bg_quantities& bg) const override;
+    double eval_pert(const bg_quantities& bg, double delta_cdm) const override;
 };
 
 //----------------------------------------------------------------------------//
@@ -104,9 +104,9 @@ public:
     aniso_obj{params_in, cosm_ptr} {}
     ~Approx_acoustic_heating() = default;
 
-    double heat(const bg_quantities& bg) const override;
+    double eval(const bg_quantities& bg) const override;
     
-    double heat_pert(const bg_quantities&, double) const override {
+    double eval_pert(const bg_quantities&, double) const override {
         return 0;  // No perturbations
     }
 };
@@ -131,10 +131,10 @@ public:
 
     // Return the source term in Yn basis
     // Coefficient layout: [theta, y0, y1, y2, ..., yn_max, mu]
-    virtual vector<double> source(const bg_quantities& bg) const = 0;   // return by value, optimiised in latest C++ versions
+    virtual vector<double> eval(const bg_quantities& bg) const = 0;   // return by value, optimiised in latest C++ versions
     
     // Evaluate perturbed heating
-    virtual vector<double> source_pert(const bg_quantities& bg, double delta_cdm) const = 0;
+    virtual vector<double> eval_pert(const bg_quantities& bg, double delta_cdm) const = 0;
 };
 
 //----------------------------------------------------------------------------//
@@ -149,11 +149,11 @@ public:
     }
     ~No_Source() = default;
 
-    vector<double> source(const bg_quantities&) const override { 
+    vector<double> eval(const bg_quantities&) const override { 
         return coeffs; // All entries zero (no heating)
     }
     
-    vector<double> source_pert(const bg_quantities&, double) const override { 
+    vector<double> eval_pert(const bg_quantities&, double) const override { 
         return coeffs; // no heating
     }
 };
@@ -172,8 +172,8 @@ public:
 
     ~Photon_Darkphoton_conversion() = default;
 
-    vector<double> source(const bg_quantities& bg) const override;
-    vector<double> source_pert(const bg_quantities& bg, double delta_cdm) const override;
+    vector<double> eval(const bg_quantities& bg) const override;
+    vector<double> eval_pert(const bg_quantities& bg, double delta_cdm) const override;
     
     
 };
