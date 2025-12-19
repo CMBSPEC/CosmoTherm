@@ -71,7 +71,7 @@ FH_info::FH_info()
 
     Drho_rho = z_heat = relative_width_heat = 0.0;
 
-    m_dp = 0.0; eps_dp = 0.0; gamma_dp = 0.0; zcon_crit = 0.0; zcon = 0.0; //variables for p-dp conversion in FH
+    m_dp = 0.0; eps_dp = 0.0; gamma_dp = 0.0; zcon_crit = 0.0; zcon = 0.0; // variables for p-dp conversion in FH
     
     fdm = 0.0; Gamma_X=1.0;
 
