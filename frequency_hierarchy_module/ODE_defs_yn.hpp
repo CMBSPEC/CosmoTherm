@@ -13,11 +13,6 @@
 #include "freq_hierarchy.hpp"
 #include "xc_Imu_Jbb_treatment.hpp"
 
-// Forward declarations
-class FH_ODE_def;
-struct bg_quantities;
-class spline_cache;
-
 //============================================================================//
 // Greens function ODE definition
 //============================================================================//

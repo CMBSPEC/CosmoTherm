@@ -195,6 +195,8 @@ OBJSFREQ = ./frequency_hierarchy_module/freq_hierarchy.o \
            ./frequency_hierarchy_module/xc_Imu_Jbb_treatment.o \
            ./frequency_hierarchy_module/Initial_conditions.o \
            ./frequency_hierarchy_module/ODE_defs.o \
+           ./frequency_hierarchy_module/ODE_defs_aniso.o \
+           ./frequency_hierarchy_module/ODE_defs_aniso_deltae.o \
            ./frequency_hierarchy_module/ODE_defs_yn.o \
            ./frequency_hierarchy_module/ODE_defs_yn_aniso.o \
            ./frequency_hierarchy_module/observers.o \
@@ -287,10 +289,6 @@ Sourcetermlib:
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_cosmic_strings.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_photon_sources.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_photon_conversion.cpp
-
-./frequency_hierarchy_module/ODE_defs.o: ./frequency_hierarchy_module/ODE_defs_aniso.cpp \
-              ./frequency_hierarchy_module/ODE_defs_aniso_deltae.cpp \
-              ./frequency_hierarchy_module/ODE_defs_yn_aniso.cpp
 
 #===============================================================================
 # rules

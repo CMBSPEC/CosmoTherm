@@ -7,16 +7,24 @@
 #ifndef ODE_defs_hpp
 #define ODE_defs_hpp
 
+#include "Cosmos.h"
+#include "freq_hierarchy.hpp"
+#include "ODE_defs_aniso.hpp"
+#include "ODE_defs_aniso_deltae.hpp"
+
+//============================================================================//
+// delta_e variations
+//============================================================================//
+void update_deltae_terms(double z, Cosmos &cosm,
+                         bg_quantities &bg,
+                         aniso_system_pars &pars,
+                         recombination_splines &rec);
+
+vector<double> compute_Lambda(double sigmae, aniso_system_deltae_pars &pars);
+
 //============================================================================//
 // Helper functions used by multiple ODE systems
 //============================================================================//
-void set_adiabatic_FH(double ktau, double R_Nu,
-                      int neq, int index_phi,
-                      int index_delta_dm, int index_v_dm,
-                      int index_delta_b, int index_v_b,
-                      int index_theta, int index_neutrino,
-                      double* state);
-
 void algebraic_update_FH(double z, double kv, bg_quantities &bg,
                          int index_phi, int index_delta_dm, int index_delta_b,
                          int index_v_b, int index_theta, int index_neutrino,

@@ -21,7 +21,8 @@
 
 #include "Integration_routines.h"
 #include "freq_hierarchy.hpp"
-#include "Initial_conditions.h"
+#include "ODE_defs_aniso.hpp"
+#include "ODE_defs_aniso_deltae.hpp"
 
 //============================================================================//
 // general FH ODE definitions
@@ -710,20 +711,6 @@ void add_Thomson_jac_terms_SD(double dtau_deta,
     
     return;
 }
-
-//============================================================================//
-//
-// Aniso setup
-//
-//============================================================================//
-#include "ODE_defs_aniso.cpp"
-
-//============================================================================//
-//
-// system treating electron density fluctuations
-//
-//============================================================================//
-#include "ODE_defs_aniso_deltae.cpp"
 
 //============================================================================//
 //============================================================================//

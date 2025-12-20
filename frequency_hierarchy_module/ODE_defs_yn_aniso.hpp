@@ -9,15 +9,10 @@
 
 #include "Cosmos.h"
 #include "Source_functions.hpp"
-#include "ODE_defs_yn.hpp"
 #include "freq_hierarchy.hpp"
+#include "ODE_defs_aniso.hpp"
+#include "ODE_defs_yn.hpp"
 #include "xc_Imu_Jbb_treatment.hpp"
-
-// Forward declarations
-class FH_ODE_def;
-struct bg_quantities;
-class spline_cache;
-class xc_Imu_Jbb_treatment;
 
 //============================================================================//
 // extended Boltzmann hierarchy definition

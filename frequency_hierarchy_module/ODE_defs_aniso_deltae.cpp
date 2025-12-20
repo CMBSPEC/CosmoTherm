@@ -5,6 +5,13 @@
 // All rights reserved.
 //============================================================================//
 
+#include "freq_hierarchy.hpp"
+#include "Initial_conditions.h"
+#include "ODE_defs.hpp"
+#include "ODE_defs_aniso.hpp"
+#include "ODE_defs_aniso_deltae.hpp"
+#include "Cosmos.h"
+
 //============================================================================//
 // standard anisotropy definition with electron fluctuations
 //============================================================================//
