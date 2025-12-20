@@ -14,7 +14,7 @@
 //============================================================================//
 // Gaussian_heating implementation
 //============================================================================//
-double Gaussian_heating::heat(const bg_quantities& bg) const
+double Gaussian_heating::eval(const bg_quantities& bg) const
 {
     double dQ_dz = Gaussian(bg.zv, mean, std) * Drho_rho; // TWOPI= 2 * pi, defined in Definitions.h
     return dQ_dz;
@@ -23,21 +23,21 @@ double Gaussian_heating::heat(const bg_quantities& bg) const
 //============================================================================//
 // Decay_heating implementation
 //============================================================================//
-double Decay_heating::heat(const bg_quantities& bg) const
+double Decay_heating::eval(const bg_quantities& bg) const
 {
     double dQ_dz = 4.85e+3 * fdm * Gamma_X * exp(-Gamma_X * bg.tcos) / (1.0 + bg.zv);
     return dQ_dz / (bg.Hz * (1.0 + bg.zv));  // JC: '-' not there per definition...
 }
 
-double Decay_heating::heat_pert(const bg_quantities& bg, double delta_cdm) const
+double Decay_heating::eval_pert(const bg_quantities& bg, double delta_cdm) const
 {
-    return heat(bg) * delta_cdm;  // Multiply all coefficients by delta_cdm (no extra /4.0 needed)
+    return eval(bg) * delta_cdm;  // Multiply all coefficients by delta_cdm (no extra /4.0 needed)
 }
 
 //============================================================================//
 // Approx_acoustic_heating implementation
 //============================================================================//
-double Approx_acoustic_heating::heat(const bg_quantities& bg) const
+double Approx_acoustic_heating::eval(const bg_quantities& bg) const
 {
     return aniso_obj.heat_approx(bg.zv);  // Store scalar result in y
 }
@@ -94,7 +94,7 @@ Photon_Darkphoton_conversion::Photon_Darkphoton_conversion(const double& zcon, c
 
     }
 
-vector<double> Photon_Darkphoton_conversion::source(const bg_quantities& bg) const
+vector<double> Photon_Darkphoton_conversion::eval(const bg_quantities& bg) const
 {
     vector<double> Source = coeffs;  // Copy template coefficients
     double dS_dz = 0.5421 * Gaussian(bg.zv, zcon, std) * gamma_dp; // energy normalisation coefficient * normalized Gaussian in redshift * conversion efficiency
@@ -108,9 +108,9 @@ vector<double> Photon_Darkphoton_conversion::source(const bg_quantities& bg) con
     return Source;
 }
 
-vector<double> Photon_Darkphoton_conversion::source_pert(const bg_quantities& bg, double delta_cdm) const
+vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg, double delta_cdm) const
 {
-    vector<double> Source = source(bg);  // Get unperturbed heating
+    vector<double> Source = eval(bg);  // Get unperturbed heating
     for (int i = 0; i < number_eqs; ++i) {
         Source[i] *= delta_cdm;  // Multiply all coefficients by delta_cdm
     }

@@ -462,8 +462,8 @@ void convert_entries(const struct file_content &pfc,
     //==============================================================================================
     // heating modes
     //==============================================================================================
-    if(inp.FH.heating_mode=="no_heating") continue;
-    
+    if(inp.FH.heating_mode=="no_heating")
+    {}
     else if(inp.FH.heating_mode=="Gaussian_heating")
     {
         parser_read(pfc, "FH: z_heat", dval, found, show_params);
@@ -485,8 +485,8 @@ void convert_entries(const struct file_content &pfc,
     //==============================================================================================
     // source modes
     //==============================================================================================
-    if(inp.FH.source_mode=="no_source") continue;
-    
+    if(inp.FH.source_mode=="no_source")
+    {}
     else if(inp.FH.source_mode=="Dp_p_conversion")
     {
         parser_read(pfc, "photon-conversion: m_X", dval, found, show_params);
