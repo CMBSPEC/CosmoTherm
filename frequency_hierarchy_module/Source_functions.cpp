@@ -17,7 +17,7 @@
 double Gaussian_heating::eval(const bg_quantities& bg) const
 {
     double dQ_dz = Gaussian(bg.zv, mean, std) * Drho_rho; // TWOPI= 2 * pi, defined in Definitions.h
-    return dQ_dz;
+    return dQ_dz; // normalised in redshift
 }
 
 //============================================================================//
@@ -45,60 +45,69 @@ double Approx_acoustic_heating::eval(const bg_quantities& bg) const
 //============================================================================//
 // Photon_Darkphoton_conversion implementation
 //============================================================================//
-Photon_Darkphoton_conversion::Photon_Darkphoton_conversion(const double& zcon, const double& std, 
-                                                           const double& m, const double& eps,
-                                                           double& gamma, Cosmos& cosm, int ynmax_in):
-        zcon{zcon}, std{std}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
-    {
+Photon_Darkphoton_conversion::Photon_Darkphoton_conversion(const double& zcon, const double& m,
+                                                           const double& eps, double& gamma,
+                                                           Cosmos& cosm, int ynmax_in):
+zcon{zcon}, sig{0.05}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
+{
 
-        number_eqs = ynmax_in + 3; // Basis size from parameter file
+    number_eqs = ynmax_in + 3; // Basis size from parameter file
 
-        //load coefficients precomputed with Mathematica from file
-        // Decomposition of the Dark Photon spectrum D(x) into the Yn basis 
-        //(excluding the temperature shift because is negligible). 
+    //load coefficients precomputed with Mathematica from file
+    // Decomposition of the Dark Photon spectrum D(x) into the Yn basis
+    //(excluding the temperature shift because is negligible).
 
-        string Jbb_filename="./frequency_hierarchy_module/Photon-conversion-data/Dp_conv_coefs.dat";
-        vector<vector<double>> data = load_data_from_file(Jbb_filename, 18, true); // File has 18 columns
-        // we map the length of heat_coeffs to the corresponding row in the coefs matrix
-        int row = (number_eqs == 3) ? 0 : (number_eqs - 2)/2; // only odd values of yn are allowed and included in the file, except for y0. 
-                                                     // 2*row + 2 = length of heat_coeffs
+    string Jbb_filename="./frequency_hierarchy_module/Photon-conversion-data/Dp_conv_coefs.dat";
+    vector<vector<double>> data = load_data_from_file(Jbb_filename, 18, true); // File has 18 columns
+    // we map the length of heat_coeffs to the corresponding row in the coefs matrix
+    int row = (number_eqs == 3) ? 0 : (number_eqs - 2)/2; // only odd values of yn are allowed and included in the file, except for y0.
+                                                 // 2*row + 2 = length of heat_coeffs
 
-        // Check if the requested row exists in the data file
-        if (row >= (int)data.size()) {
-            throw_error("Photon_Darkphoton_conversion", 
-                       "Requested row out of bounds in coefficient data file", 1);
-        }
-
-        coeffs.resize(number_eqs, 0.0); // Resize coeffs to hold all data columns
-        for (int i=0; i<number_eqs; ++i) {
-            coeffs[i] = data[row][i]; // Fill coeffs with the corresponding row from data
-        }
-        
-        //definition of gamma parameter if not provided
-        if (gamma_dp == 0.0) 
-        {
-            if(eps_dp==0.0 || m_dp==0.0) // invalid input
-            {
-                throw_error("Source_function::Photon_Darkphoton_conversion", "first set main inputs", 1);
-
-            } else 
-            {
-                double H_z_con_eV = cosm.H(zcon)*const_hbar_GeV*1.0e+9; // converts into eV
-                double T_z_con_eV = cosm.Get_T_CMB_eV(zcon); //CMB temperature at conversion redshift in eV
-                double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon)/(m_dp*m_dp), -1) ); // | d ln omega^2 / dz |^-1 at resonance
-                                                                                          // using that at resonance omega = m_gamma (z_con) = m_dp
-                gamma_dp = PI*pow(m_dp * eps_dp, 2)/T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
-            }
-    
-        }
-
+    // Check if the requested row exists in the data file
+    if (row >= (int)data.size()) {
+        throw_error("Photon_Darkphoton_conversion",
+                   "Requested row out of bounds in coefficient data file", 1);
     }
+
+    coeffs.resize(number_eqs, 0.0); // Resize coeffs to hold all data columns
+    for (int i=0; i<number_eqs; ++i) {
+        coeffs[i] = data[row][i]; // Fill coeffs with the corresponding row from data
+    }
+
+    //definition of gamma parameter if not provided
+    if (gamma_dp == 0.0)
+    {
+        if(eps_dp==0.0 || m_dp==0.0) // invalid input
+        {
+            throw_error("Source_function::Photon_Darkphoton_conversion", "first set main inputs", 1);
+
+        } else
+        {
+            double H_z_con_eV = cosm.H(zcon)*const_hbar_GeV*1.0e+9; // converts into eV
+            double T_z_con_eV = cosm.Get_T_CMB_eV(zcon); //CMB temperature at conversion redshift in eV
+            double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon)/(m_dp*m_dp), -1) ); // | d ln omega^2 / dz |^-1 at resonance
+                                                                                      // using that at resonance omega = m_gamma (z_con) = m_dp
+            gamma_dp = PI*pow(m_dp * eps_dp, 2)/T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
+        }
+
+        show();
+    }
+}
+
+void Photon_Darkphoton_conversion::show()
+{
+    cout << " Photon-Dark photon conversion parameters: " << endl;
+    cout << " m_dp = " << m_dp << " eV " << endl;
+    cout << " eps_dp = " << eps_dp << endl;
+    cout << " gamma_dp = " << gamma_dp << endl;
+    cout << " zcon = " << zcon << " sig = " << sig << endl;
+}
 
 vector<double> Photon_Darkphoton_conversion::eval(const bg_quantities& bg) const
 {
     vector<double> Source = coeffs;  // Copy template coefficients
-    double dS_dz = 0.5421 * Gaussian(bg.zv, zcon, std) * gamma_dp; // energy normalisation coefficient * normalized Gaussian in redshift * conversion efficiency
-                                                                    // Drrho /rho * gaussian
+    double dS_dz = 0.5421 * Gaussian(bg.zv, zcon, sig*zcon) * gamma_dp; // energy normalisation coefficient * normalized Gaussian in
+                                                                        // redshift * conversion efficiency Drho /rho * gaussian
     
     for (int i = 0; i < number_eqs; ++i) {
         Source[i] = (Source[i] / 0.5421) * dS_dz; // multiplication by the energy normalised spectrum. 

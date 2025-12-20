@@ -31,6 +31,8 @@ public:
     Heating_function() = default;
     virtual ~Heating_function() = default;
 
+    // double g_heat(double Xp, double ZHe, double fHe, string treatment) const; how to acess al these data? DEF.cosm
+
     // Return the heting term which goes into the Y component only
     virtual double eval(const bg_quantities& bg) const = 0;
     
@@ -77,6 +79,7 @@ public:
 
 //----------------------------------------------------------------------------//
 class Decay_heating final : public Heating_function
+// TODO: defined differently in define_PDE_heating.cpp
 {
 protected:
 
@@ -131,7 +134,7 @@ public:
 
     // Return the source term in Yn basis
     // Coefficient layout: [theta, y0, y1, y2, ..., yn_max, mu]
-    virtual vector<double> eval(const bg_quantities& bg) const = 0;   // return by value, optimiised in latest C++ versions
+    virtual vector<double> eval(const bg_quantities& bg) const = 0; // return by value, optimised in latest C++ versions
     
     // Evaluate perturbed heating
     virtual vector<double> eval_pert(const bg_quantities& bg, double delta_cdm) const = 0;
@@ -163,21 +166,23 @@ class Photon_Darkphoton_conversion final : public Source_function
 {
 private:
 
-    double zcon, std, m_dp, eps_dp, gamma_dp; // Dark photon mass, mixing parameter, conversion parameter and conversion redshift
+    double zcon, sig;              // conversion redshift and width
+    double m_dp, eps_dp, gamma_dp; // Dark photon mass, mixing parameter, conversion parameter and conversion redshift
 
 public:
 
-    Photon_Darkphoton_conversion(const double& zcon, const double& std, 
-        const double& m, const double& eps, double& gamma,  Cosmos& cosm, int ynmax_in);
+    Photon_Darkphoton_conversion(const double& zcon, const double& m,
+                                 const double& eps, double& gamma,
+                                 Cosmos& cosm, int ynmax_in);
 
     ~Photon_Darkphoton_conversion() = default;
 
     vector<double> eval(const bg_quantities& bg) const override;
     vector<double> eval_pert(const bg_quantities& bg, double delta_cdm) const override;
     
-    
+    void show();
 };
 
 //----------------------------------------------------------------------------//
-
+//----------------------------------------------------------------------------//
 #endif // SOURCE_H

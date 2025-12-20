@@ -192,8 +192,11 @@ OBJSSOURCE = ./Atomic_Source_Module/Collisional_cross_sections.o \
 OBJSFREQ = ./frequency_hierarchy_module/freq_hierarchy.o \
 		   ./frequency_hierarchy_module/spectral_shapes.o \
 		   ./frequency_hierarchy_module/Source_functions.o \
-		   ./frequency_hierarchy_module/ODE_defs.o \
+           ./frequency_hierarchy_module/xc_Imu_Jbb_treatment.o \
            ./frequency_hierarchy_module/Initial_conditions.o \
+           ./frequency_hierarchy_module/ODE_defs.o \
+           ./frequency_hierarchy_module/ODE_defs_yn.o \
+           ./frequency_hierarchy_module/ODE_defs_yn_aniso.o \
            ./frequency_hierarchy_module/observers.o \
            ./frequency_hierarchy_module/Heater_mixing_terms.o
            

@@ -1,0 +1,68 @@
+//============================================================================//
+// Author: Tom Kite and Jens Chluba (April 2022)
+// Last modification: August 2022
+// University of Manchester
+// All rights reserved.
+//============================================================================//
+
+#ifndef YN_H
+#define YN_H
+
+#include "Cosmos.h"
+#include "Source_functions.hpp"
+#include "freq_hierarchy.hpp"
+#include "xc_Imu_Jbb_treatment.hpp"
+
+// Forward declarations
+class FH_ODE_def;
+struct bg_quantities;
+class spline_cache;
+
+//============================================================================//
+// Greens function ODE definition
+//============================================================================//
+struct yn_system_pars
+{
+    int n_max;              // nmax in yn hierarchy [==0, 1, 3,..., 13, 15]
+    string xc_treatment;    // "xc_dc"       : DC only (non-relativistic)
+                            // "xc_dc_rel"   : DC only (relativistic)
+                            // "xc_br"       : BR only
+                            // "xc_dc+xc_br" : DC + BR relativistic
+                            // "xc_corr" : DC*Imu at high redshift, DC+BR at low redshift
+    
+    yn_system_pars(){ n_max=0; xc_treatment="xc_dc+xc_br"; }
+};
+
+//============================================================================//
+class yn_system: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    bg_quantities bg;
+    Heating_function* heater;
+    Source_function* source;
+    spline_cache* splines;
+    xc_Imu_Jbb_treatment xc_functions;
+    yn_system_pars pars;
+    
+    vector<vector<double>> mixing_matrix;
+
+    int index_y{-1}, index_mu{-1}, index_theta{-1};
+
+    int set_indices();
+
+    void background_update(double);
+
+public:
+    yn_system(Cosmos*, yn_system_pars pars);
+    ~yn_system() { delete heater; delete source; }
+
+    void set_heating(Heating_function* heat_in) { delete heater; heater = heat_in; }
+    void set_source(Source_function* source_in) { delete source; source = source_in; }
+
+    void def_ODE(int, double, double*, double*, int);
+};
+
+//============================================================================//
+//============================================================================//
+#endif

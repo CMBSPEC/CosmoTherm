@@ -18,13 +18,14 @@
 #include "freq_hierarchy.hpp"
 #include "Source_functions.hpp"
 #include "spectral_shapes.hpp"
+
+// Global path for frequency hierarchy matrices (single definition)
+std::string Komp_data = "frequency_hierarchy_module/matrices-v2.0/";
+
+#include "ODE_defs_yn.hpp"
+#include "ODE_defs_yn_aniso.hpp"
 #include "routines.h"
 #include "Integration_routines.h"
-
-//============================================================================//
-// class for treating xc, Imu and Jbb treatment
-//============================================================================//
-#include "xc_Imu_Jbb_treatment.cpp"
 
 //============================================================================//
 // Helper functions
@@ -415,11 +416,12 @@ Source_function* create_source_function(Parameters_from_initfile* params, Cosmos
         return new No_Source{yn_max};
 
     if (params->FH.source_mode == "Dp_p_conversion")
-        return new Photon_Darkphoton_conversion{ params->FH.zcon, 
-            params->FH.relative_width_heat*params->FH.zcon, params->FH.m_dp, 
-            params->FH.eps_dp, params->FH.gamma_dp,  *cosm, yn_max }; 
+        return new Photon_Darkphoton_conversion{ params->FH.zcon, params->FH.m_dp,
+                                                 params->FH.eps_dp, params->FH.gamma_dp,
+                                                 *cosm, yn_max };
     
     throw_error("FH_module: create_source_function", "Source mode not recognised");
+    return nullptr;  // Never reached, but silences compiler warning
 }
 
 FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm)

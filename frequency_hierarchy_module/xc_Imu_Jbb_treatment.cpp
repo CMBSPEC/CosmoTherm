@@ -6,6 +6,11 @@
 // Authors       : Sara Evangelista and Jens Chluba
 // Implementation: Sept - Dec 2024
 //============================================================================//
+#include <string>
+#include <vector>
+#include "xc_Imu_Jbb_treatment.hpp"
+#include "freq_hierarchy.hpp"
+
 void xc_Imu_Jbb_treatment::init(Cosmos &cosm, string selection)
 {
     string Jbb_filename="./frequency_hierarchy_module/Jbb-data/Jbb_heat.dat";

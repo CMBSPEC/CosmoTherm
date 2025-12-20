@@ -92,10 +92,10 @@ void output_spec_file(string fname,
     
     for (int ix=0; ix<(int)xs.size(); ix++)
     {
-        ofile << xs[ix] << " ";
+        ofile << left << setw(12) << setprecision(8) << xs[ix] << " ";
 
         for(int id=0; id<(int)data.size(); id++)
-            ofile << I0*data[id][ix] << " ";
+            ofile << left << setw(12) << setprecision(8) << I0*data[id][ix] << " ";
         
         ofile << endl;
     }
@@ -188,9 +188,9 @@ subject{fs}, connected{true}
     selected_vars.push_back(index_map.at("theta_1")+1);
     selected_vars.push_back(index_map.at("theta_2")+1);
 
-    ofile << "# a" << left << setw(14) << setprecision(5) << " ";
+    ofile << "# a" << left << setw(14) << setprecision(6) << " ";
     for(int i=0; i<(int)selected_vars.size(); i++)
-      ofile << left << setw(14) << setprecision(5) << subject->get_state_header()[selected_vars[i]] << " ";
+      ofile << left << setw(14) << setprecision(6) << subject->get_state_header()[selected_vars[i]] << " ";
     ofile << endl;
 }
 
@@ -230,7 +230,7 @@ void FH_custom_output::write_file()
     for (; data_it<data.end(); ++data_it)
     {
         for (auto& val : *(data_it))
-            ofile << left << setw(14) << setprecision(5) << val << " ";
+            ofile << left << setw(14) << setprecision(6) << val << " ";
         ofile << endl;
     }
 }
