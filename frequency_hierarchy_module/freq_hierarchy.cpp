@@ -593,7 +593,7 @@ void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
     init_xarr(params->FH.kmin, params->FH.kmax, kvec, params->FH.kpts, 1, 0);
 
     vector<FH_solver*> solvers;
-    vector<FH_custom_output*> observers;
+    vector<FH_Observer*> observers;
 
     string path=params->path+"./FH/";
     create_directory_if_it_does_not_exist(path, 1);
@@ -604,8 +604,9 @@ void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
         if (params->FH.state_file)
         {
-            string fname=path + "custom_output_" + int_to_string(i, 4) + params->addname;
-            observers.push_back(new FH_custom_output{solvers[i], fname});
+            string add="_" + int_to_string(i, 4) + params->addname;
+            //observers.push_back(new FH_full_state_observer{solvers[i], path + "full_state" + add});
+            observers.push_back(new FH_custom_state_observer{solvers[i], path, "", add, params->FH.custom_outputs});
         }
     }
 
@@ -622,7 +623,7 @@ void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
 #pragma omp barrier
 #endif
 
-    string fname=path + "custom_all_final" + params->addname;
+    string fname=path + "custom_all_final" + params->addname + ".dat";
     ofstream ofile(fname.c_str());
     ofile.precision(6);
 
