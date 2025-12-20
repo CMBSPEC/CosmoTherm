@@ -16,7 +16,7 @@
 //============================================================================//
 double Gaussian_heating::heat(const bg_quantities& bg) const
 {
-    double dQ_dz = Gaussian(bg.zv, mean, std) * Drho_rho; //TWOPI= 2 * pi, defined in Definitions.h
+    double dQ_dz = Gaussian(bg.zv, mean, std) * Drho_rho; // TWOPI= 2 * pi, defined in Definitions.h
     return dQ_dz;
 }
 
@@ -26,8 +26,7 @@ double Gaussian_heating::heat(const bg_quantities& bg) const
 double Decay_heating::heat(const bg_quantities& bg) const
 {
     double dQ_dz = 4.85e+3 * fdm * Gamma_X * exp(-Gamma_X * bg.tcos) / (1.0 + bg.zv);
-    return dQ_dz / (bg.Hz * (1.0 + bg.zv)) / 4.0;  // JC: '-' not there per definition...
-                                                   // Take into account the normalisation factor 1/4
+    return dQ_dz / (bg.Hz * (1.0 + bg.zv));  // JC: '-' not there per definition...
 }
 
 double Decay_heating::heat_pert(const bg_quantities& bg, double delta_cdm) const
@@ -40,7 +39,7 @@ double Decay_heating::heat_pert(const bg_quantities& bg, double delta_cdm) const
 //============================================================================//
 double Approx_acoustic_heating::heat(const bg_quantities& bg) const
 {
-    return aniso_obj.heat_approx(bg.zv) / 4.0;  // Store scalar result in y
+    return aniso_obj.heat_approx(bg.zv);  // Store scalar result in y
 }
 
 //============================================================================//
@@ -88,8 +87,7 @@ Photon_Darkphoton_conversion::Photon_Darkphoton_conversion(const double& zcon, c
                 double T_z_con_eV = cosm.Get_T_CMB_eV(zcon); //CMB temperature at conversion redshift in eV
                 double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon)/(m_dp*m_dp), -1) ); // | d ln omega^2 / dz |^-1 at resonance
                                                                                           // using that at resonance omega = m_gamma (z_con) = m_dp
-                gamma_dp = PI*pow(m_dp * eps_dp, 2)/T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );  
-
+                gamma_dp = PI*pow(m_dp * eps_dp, 2)/T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
             }
     
         }
@@ -118,3 +116,6 @@ vector<double> Photon_Darkphoton_conversion::source_pert(const bg_quantities& bg
     }
     return Source;
 }
+
+//========================================================================================
+//========================================================================================
