@@ -512,9 +512,13 @@ enum FH_events { solver_start, solver_step, solver_finished, solver_destroyed };
 
 class FH_Observer
 {
+private:
+    vector<double> dum;
+    
 public:
     virtual ~FH_Observer(){};
     virtual void update(size_t, const FH_events&) = 0;
+    virtual const vector<double>& Get_last_observation(){ return dum; }
 };
 
 class FH_Subject
@@ -673,6 +677,7 @@ public:
     ~FH_full_state_observer();
 
     void update(size_t, const FH_events&);
+    const vector<double>& Get_last_observation() { return data.back(); }
 };
 
 //============================================================================//
@@ -701,6 +706,7 @@ public:
     ~FH_custom_state_observer();
 
     void update(size_t, const FH_events&);
+    const vector<double>& Get_last_observation() { return data.back(); }
 };
 
 //============================================================================//
