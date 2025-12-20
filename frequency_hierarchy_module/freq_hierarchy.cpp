@@ -19,9 +19,6 @@
 #include "Source_functions.hpp"
 #include "spectral_shapes.hpp"
 
-// Global path for frequency hierarchy matrices (single definition)
-std::string Komp_data = "frequency_hierarchy_module/matrices-v2.0/";
-
 #include "ODE_defs_aniso.hpp"
 #include "ODE_defs_aniso_deltae.hpp"
 #include "ODE_defs_yn.hpp"

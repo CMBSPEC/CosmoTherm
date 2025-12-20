@@ -11,6 +11,9 @@
 #include "ODE_defs_yn.hpp"
 #include "Cosmos.h"
 
+// Global path for frequency hierarchy matrices (single definition)
+std::string Komp_data = "frequency_hierarchy_module/matrices-v2.0/";
+
 //============================================================================//
 // yn setups
 //============================================================================//

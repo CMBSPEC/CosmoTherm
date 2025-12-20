@@ -29,9 +29,6 @@
 //============================================================================//
 struct bg_quantities;
 
-// Global path for frequency hierarchy matrices
-extern std::string Komp_data;
-
 class FH_ODE_def;
 class FH_Observer;
 class FH_solver;
