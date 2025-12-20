@@ -593,7 +593,7 @@ void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
     init_xarr(params->FH.kmin, params->FH.kmax, kvec, params->FH.kpts, 1, 0);
 
     vector<FH_solver*> solvers;
-    vector<FH_Observer*> observers;
+    vector<vector<FH_Observer*>> observers(params->FH.kpts);
 
     string path=params->path+"./FH/";
     create_directory_if_it_does_not_exist(path, 1);
@@ -602,12 +602,12 @@ void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
     {
         solvers.push_back(new FH_solver{create_ode_def(params, cosm, kvec[i])});
 
+        string add="_" + int_to_string(i, 4) + params->addname;
+
         if (params->FH.state_file)
-        {
-            string add="_" + int_to_string(i, 4) + params->addname;
-            //observers.push_back(new FH_full_state_observer{solvers[i], path + "full_state" + add});
-            observers.push_back(new FH_custom_state_observer{solvers[i], path, "", add, params->FH.custom_outputs});
-        }
+            observers[i].push_back(new FH_full_state_observer{solvers[i], path + "full_state" + add});
+            
+        observers[i].push_back(new FH_custom_state_observer{solvers[i], path, "", add, params->FH.custom_outputs});
     }
 
 #ifdef OPENMP_ACTIVATED
@@ -631,8 +631,8 @@ void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
     {
         ofile << kvec[i] << " ";
 
-        for(int k=1; k<(int)observers[i]->Get_last_observation().size(); k++)
-            ofile << observers[i]->Get_last_observation()[k] << " ";
+        for(int k=1; k<(int)observers[i].back()->Get_last_observation().size(); k++)
+            ofile << observers[i].back()->Get_last_observation()[k] << " ";
 
         ofile << endl;
     }
@@ -644,8 +644,10 @@ void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
         delete s;
     solvers.clear();
 
-    for (auto o : observers)
-        delete o;
+    for (int i=0; i<params->FH.kpts; ++i)
+        for (auto o : observers[i])
+            delete o;
+    
     observers.clear();
 }
 
