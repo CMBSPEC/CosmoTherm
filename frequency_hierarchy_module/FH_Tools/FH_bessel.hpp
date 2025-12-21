@@ -28,8 +28,8 @@ using namespace std;
 //============================================================================//
 namespace FH_bessel
 {
-    constexpr int ellmax = 4000;
-    constexpr int Dl_high= 10;
+    constexpr int ellmax = 4000;  // highest ell required
+    constexpr int Dl_high= 20;    // at ell > Dl_high skip outputs by Dl_high
 
     vector<int> ell_generator();
 
@@ -42,8 +42,8 @@ namespace FH_bessel
 class bessel_cache
 {
 private:
-    const string path{"./FH_bessel_data/"};
-    const string filename{"bessel_data_default.dat"};
+    const string path{(string)THERMALIZEPATH+"./frequency_hierarchy_module/FH_Tools/FH_bessel_data/"};
+    const string filename{"bessel_data_Dl_20.dat"};
 
     constexpr static double keta_max = 7500.0;
     constexpr static double keta_min = 0.0;
@@ -62,8 +62,8 @@ private:
 
 public:
     static bessel_cache& get_instance(){ static bessel_cache instance; return instance; }
-    void initialise();
-    void initialise_old();
+    void initialise();           // initialize using database setup
+    void initialise_explicit();  // full setup every time
     boost::math::interpolators::cardinal_cubic_b_spline<double>& operator[](int ell){ return cache[ell]; }
 
     void verify();

@@ -82,6 +82,8 @@ int bessel_cache::check_for_file()
 //============================================================================//
 int bessel_cache::create_file(vector<vector<double>> &ketavec)
 {
+    cout << " bessel_cache:: creating bessel database. This is done only once unless settings change." << endl;
+    
     // open file for output
     string file=path+filename;
     ofstream ofile;
@@ -136,7 +138,7 @@ int bessel_cache::create_file(vector<vector<double>> &ketavec)
             ofile << ell << " ";
             
             for(int i=0; i<steps; ++i)
-                ofile << ketavec[ell][i] << " ";
+                ofile << scientific << ketavec[ell][i] << " ";
             
             ofile << endl;
         }
@@ -148,6 +150,8 @@ int bessel_cache::create_file(vector<vector<double>> &ketavec)
 //============================================================================//
 int bessel_cache::read_file(vector<vector<double>> &ketavec)
 {
+    cout << " bessel_cache:: reading bessel database..." << endl;
+    
     // open file for output
     string file=path+filename, line;
     ifstream ifile;
@@ -173,6 +177,9 @@ int bessel_cache::read_file(vector<vector<double>> &ketavec)
     
     return 0;
 }
+
+//============================================================================//
+// initialize using database setup
 //============================================================================//
 void bessel_cache::initialise()
 {
@@ -182,8 +189,6 @@ void bessel_cache::initialise()
     if(flag!=0) create_file(ketavec);
     else read_file(ketavec);
     
-    exit(1);
-    
     unordered_set<int> ells;
     vector<int> ellvec;
     
@@ -195,31 +200,23 @@ void bessel_cache::initialise()
     
     for (int ell : ells) ellvec.push_back(ell);
     ells.clear();
+    
+    cout << " bessel_cache:: setting up splines..." << endl;
 
-#ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(ellvec)
-#endif
     for (int ell : ellvec)
     {
         if (is_in(ell, cache)) continue;
-
-        vector<double> ketavec;
-        for (int i=0; i<steps; ++i)
-        {
-            double x = keta_min + (double)i*stepsize;
-            ketavec.push_back(boost::math::sph_bessel(ell, x));
-        }
         
-        boost::math::interpolators::cardinal_cubic_b_spline<double> spl(ketavec.begin(), ketavec.end(), keta_min, stepsize);
+        boost::math::interpolators::cardinal_cubic_b_spline<double> spl(ketavec[ell].begin(), ketavec[ell].end(), keta_min, stepsize);
 
-#ifdef OPENMP_ACTIVATED
-#pragma omp critical
-#endif
         cache[ell] = spl;
     }
 }
 
-void bessel_cache::initialise_old()
+//============================================================================//
+// full setup every time
+//============================================================================//
+void bessel_cache::initialise_explicit()
 {
     unordered_set<int> ells;
     vector<int> ellvec;
@@ -256,6 +253,9 @@ void bessel_cache::initialise_old()
     }
 }
 
+//============================================================================//
+// verify setup
+//============================================================================//
 void bessel_cache::verify()
 {
     boost::random::mt19937 gen;
