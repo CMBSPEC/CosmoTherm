@@ -519,6 +519,14 @@ public:
 //============================================================================//
 // LOS helper class
 //============================================================================//
+namespace FH_LOS_settings
+{
+    constexpr int k_chebyshev_power = 13;   // 12 is ok at the ~10% level
+    constexpr int keta_chebyshev_power = 10;
+    constexpr double zmax = 2000;
+    constexpr double zmin = 1.0e-3;
+}
+
 class FH_LOS_mediator: public FH_Observer
 {
 private:

@@ -578,8 +578,8 @@ void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
     //========================================================================//
     cout << "Creating all the containers" << endl;
 
-    vector<int> all_ells = FH_bessel::ell_generator(20);
-    vector<double> kvals = get_chebyshev_spacing(params->FH.kmin, params->FH.kmax, FH_bessel::k_chebyshev_power);
+    vector<int> all_ells = FH_bessel::ell_generator();
+    vector<double> kvals = get_chebyshev_spacing(params->FH.kmin, params->FH.kmax, FH_LOS_settings::k_chebyshev_power);
 
     unordered_map<int, vector<double>> T_ell_k;
     unordered_map<int, vector<double>> E_ell_k;
@@ -680,11 +680,11 @@ void FH_power_spectrum_macro(Parameters_from_initfile* params, Cosmos* cosm)
         //====================================================================//
         cout << "Building sources" << endl;
         
-        double eta_min = cosm->eta(FH_bessel::zmax)/const_Mpc;
-        double eta_max = cosm->eta(FH_bessel::zmin)/const_Mpc;
+        double eta_min = cosm->eta(FH_LOS_settings::zmax)/const_Mpc;
+        double eta_max = cosm->eta(FH_LOS_settings::zmin)/const_Mpc;
         double eta0    = cosm->eta(0.0)/const_Mpc;
         
-        vector<double> eta_samples = get_chebyshev_spacing(eta_min, eta_max, FH_bessel::keta_chebyshev_power);
+        vector<double> eta_samples = get_chebyshev_spacing(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power);
 
         vector<vector<double>> j00_vals(kvals.size()), j10_vals(kvals.size()), j20_vals(kvals.size()), j22_vals(kvals.size());
 
@@ -731,22 +731,22 @@ shared(cout, request, data, kvals, all_ells, eta_min, eta_max, eta0, eta_samples
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = j00_vals[kk][i]*FH_bessel::j_ell(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1, 0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1, 0);
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = j10_vals[kk][i]*FH_bessel::j_ell_10(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1, 0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1, 0);
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = j20_vals[kk][i]*FH_bessel::j_ell_20(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1, 0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1, 0);
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = j22_vals[kk][i]*FH_bessel::j_ell_22(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1, 0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1, 0);
             }
         }
         cout << endl;
@@ -811,7 +811,7 @@ shared(cout, request, data, kvals, all_ells, eta_min, eta_max, eta0, eta_samples
                 auto integrand = [](double lk, void* p)->double{ pair<int, vector<double>> *d = (pair<int, vector<double>> *)p; return d->second[++d->first]; };
                 
                 double C_TT_ell = chebyshev_in_regs(params->FH.kmin, params->FH.kmax,
-                                                    FH_bessel::k_chebyshev_power,
+                                                    FH_LOS_settings::k_chebyshev_power,
                                                     integrand, &integrand_data, 1, 0);
                 
                 double muK2=pow(cosm->TCMB(0)*1.0e+6, 2);
@@ -852,7 +852,7 @@ void FH_power_spectrum_macro_II(Parameters_from_initfile* params, Cosmos* cosm)
     
     int source_spl_nk = 500;
     vector<int> all_ells = FH_bessel::ell_generator();
-    vector<double> k_dense = get_chebyshev_spacing(params->FH.kmin, params->FH.kmax, FH_bessel::k_chebyshev_power);
+    vector<double> k_dense = get_chebyshev_spacing(params->FH.kmin, params->FH.kmax, FH_LOS_settings::k_chebyshev_power);
     vector<double> lkvec;
     {
         double high = log(*max_element(k_dense.begin(), k_dense.end()));
@@ -958,10 +958,10 @@ void FH_power_spectrum_macro_II(Parameters_from_initfile* params, Cosmos* cosm)
         cout << "Building sources" << endl;
         
         using bspline  = boost::math::interpolators::cardinal_cubic_b_spline<double>;
-        double eta_min = cosm->eta(FH_bessel::zmax)/const_Mpc;
-        double eta_max = cosm->eta(FH_bessel::zmin)/const_Mpc;
+        double eta_min = cosm->eta(FH_LOS_settings::zmax)/const_Mpc;
+        double eta_max = cosm->eta(FH_LOS_settings::zmin)/const_Mpc;
         double eta0    = cosm->eta(0.0)/const_Mpc;
-        vector<double> eta_samples = get_chebyshev_spacing(eta_min, eta_max, FH_bessel::keta_chebyshev_power);
+        vector<double> eta_samples = get_chebyshev_spacing(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power);
 
         vector<double> letavec;
         vector<vector<double>> j00_vals(lkvec.size()), j10_vals(lkvec.size()), j20_vals(lkvec.size()), j22_vals(lkvec.size());
@@ -1027,22 +1027,22 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = j00_spline[i](lk)*FH_bessel::j_ell(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = j10_spline[i](lk)*FH_bessel::j_ell_10(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = j20_spline[i](lk)*FH_bessel::j_ell_20(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = j22_spline[i](lk)*FH_bessel::j_ell_22(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
 
             }
         }
@@ -1109,7 +1109,7 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
                 auto integrand = [](double lk, void* p)->double{ pair<int, vector<double>> *d = (pair<int, vector<double>> *)p; return d->second[++d->first]; };
                 
                 double C_TT_ell = chebyshev_in_regs(params->FH.kmin, params->FH.kmax,
-                                                    FH_bessel::k_chebyshev_power,
+                                                    FH_LOS_settings::k_chebyshev_power,
                                                     integrand, &integrand_data, 1, 0);
 
                 double muK2=pow(cosm->TCMB(0)*1.0e+6, 2);
@@ -1154,7 +1154,7 @@ void FH_power_spectrum_macro_TK(Parameters_from_initfile* params, Cosmos* cosm)
     int source_spl_nk   = 300; // 500
     int source_spl_neta = 500; // 1000
     vector<int> all_ells = FH_bessel::ell_generator();
-    vector<double> k_dense = get_chebyshev_spacing(params->FH.kmin, params->FH.kmax, FH_bessel::k_chebyshev_power);
+    vector<double> k_dense = get_chebyshev_spacing(params->FH.kmin, params->FH.kmax, FH_LOS_settings::k_chebyshev_power);
     vector<double> lkvec;
     {
         double high = log(*max_element(k_dense.begin(), k_dense.end()));
@@ -1257,10 +1257,10 @@ void FH_power_spectrum_macro_TK(Parameters_from_initfile* params, Cosmos* cosm)
         //====================================================================//
         cout << "Building sources" << endl;
         using bspline  = boost::math::interpolators::cardinal_cubic_b_spline<double>;
-        double eta_min = cosm->eta(FH_bessel::zmax)/const_Mpc;
-        double eta_max = cosm->eta(FH_bessel::zmin)/const_Mpc;
+        double eta_min = cosm->eta(FH_LOS_settings::zmax)/const_Mpc;
+        double eta_max = cosm->eta(FH_LOS_settings::zmin)/const_Mpc;
         double eta0    = cosm->eta(0.0)/const_Mpc;
-        vector<double> eta_samples = get_chebyshev_spacing(eta_min, eta_max, FH_bessel::keta_chebyshev_power);
+        vector<double> eta_samples = get_chebyshev_spacing(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power);
 
         vector<double> letavec;
         vector<vector<double>> j00_vals(lkvec.size()), j10_vals(lkvec.size()), j20_vals(lkvec.size()), j22_vals(lkvec.size());
@@ -1319,22 +1319,22 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = local_j00_spline(log(eta_samples[i]))*FH_bessel::j_ell(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = local_j10_spline(log(eta_samples[i]))*FH_bessel::j_ell_10(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = local_j20_spline(log(eta_samples[i]))*FH_bessel::j_ell_20(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = local_j22_spline(log(eta_samples[i]))*FH_bessel::j_ell_22(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
 
             }
         }
@@ -1399,7 +1399,7 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
                 auto integrand = [](double lk, void* p)->double{ pair<int, vector<double>> *d = (pair<int, vector<double>> *)p; return d->second[++d->first]; };
                 
                 double C_TT_ell = chebyshev_in_regs(params->FH.kmin, params->FH.kmax,
-                                                    FH_bessel::k_chebyshev_power,
+                                                    FH_LOS_settings::k_chebyshev_power,
                                                     integrand, &integrand_data, 1, 0);
 
                 double muK2=pow(cosm->TCMB(0)*1.0e+6, 2);
@@ -1448,7 +1448,7 @@ void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile* params, Cosmos* co
     int source_spl_neta = 500; // 1000
     vector<int> all_ells = FH_bessel::ell_generator();
     
-    vector<double> k_dense = get_chebyshev_spacing(params->FH.kmin, params->FH.kmax, FH_bessel::k_chebyshev_power);
+    vector<double> k_dense = get_chebyshev_spacing(params->FH.kmin, params->FH.kmax, FH_LOS_settings::k_chebyshev_power);
     vector<double> lkvec;
     double high = log(*max_element(k_dense.begin(), k_dense.end()));
     double low  = log(*min_element(k_dense.begin(), k_dense.end()));
@@ -1547,10 +1547,10 @@ void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile* params, Cosmos* co
     if (LOS_mediator_objects[0]->has_variable(r5)) requests.push_back({r5, r5_ell_k});
 
     using bspline  = boost::math::interpolators::cardinal_cubic_b_spline<double>;
-    double eta_min = cosm->eta(FH_bessel::zmax)/const_Mpc;
-    double eta_max = cosm->eta(FH_bessel::zmin)/const_Mpc;
+    double eta_min = cosm->eta(FH_LOS_settings::zmax)/const_Mpc;
+    double eta_max = cosm->eta(FH_LOS_settings::zmin)/const_Mpc;
     double eta0    = cosm->eta(0.0)/const_Mpc;
-    vector<double> eta_samples = get_chebyshev_spacing(eta_min, eta_max, FH_bessel::keta_chebyshev_power);
+    vector<double> eta_samples = get_chebyshev_spacing(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power);
 
     for (auto& [request, data] : requests)
     {
@@ -1615,22 +1615,22 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = local_j00_spline(log(eta_samples[i]))*FH_bessel::j_ell(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = local_j10_spline(log(eta_samples[i]))*FH_bessel::j_ell_10(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = local_j20_spline(log(eta_samples[i]))*FH_bessel::j_ell_20(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = local_j22_spline(log(eta_samples[i]))*FH_bessel::j_ell_22(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
             }
         }
         
@@ -1704,7 +1704,7 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
                 auto integrand = [](double lk, void* p)->double{ pair<int, vector<double>> *d = (pair<int, vector<double>> *)p; return d->second[++d->first]; };
                 
                 double C_TT_ell = chebyshev_in_regs(params->FH.kmin, params->FH.kmax,
-                                                    FH_bessel::k_chebyshev_power,
+                                                    FH_LOS_settings::k_chebyshev_power,
                                                     integrand, &integrand_data, 1, 0);
 
                 double muK2=pow(cosm->TCMB(0)*1.0e+6, 2);
@@ -1859,10 +1859,10 @@ void FH_power_spectrum_macro_JC(Parameters_from_initfile* params, Cosmos* cosm)
         //====================================================================//
         cout << "Building sources" << endl;
         using bspline  = boost::math::interpolators::cardinal_cubic_b_spline<double>;
-        double eta_min = cosm->eta(FH_bessel::zmax)/const_Mpc;
-        double eta_max = cosm->eta(FH_bessel::zmin)/const_Mpc;
+        double eta_min = cosm->eta(FH_LOS_settings::zmax)/const_Mpc;
+        double eta_max = cosm->eta(FH_LOS_settings::zmin)/const_Mpc;
         double eta0    = cosm->eta(0.0)/const_Mpc;
-        vector<double> eta_samples = get_chebyshev_spacing(eta_min, eta_max, FH_bessel::keta_chebyshev_power);
+        vector<double> eta_samples = get_chebyshev_spacing(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power);
 
         vector<double> letavec;
         vector<vector<double>> j00_vals(lkvec.size()), j10_vals(lkvec.size()), j20_vals(lkvec.size()), j22_vals(lkvec.size());
@@ -1922,22 +1922,22 @@ shared(cout, request, data, lk_dense, all_ells, eta_min, eta_max, eta0, eta_samp
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = local_j00_spline(log(eta_samples[i]))*FH_bessel::j_ell(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = local_j10_spline(log(eta_samples[i]))*FH_bessel::j_ell_10(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = local_j20_spline(log(eta_samples[i]))*FH_bessel::j_ell_20(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
                     integrand_samples[i] = local_j22_spline(log(eta_samples[i]))*FH_bessel::j_ell_22(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
-                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_bessel::keta_chebyshev_power, integrand, &samples, 1,  0);
+                data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
 
             }
         }

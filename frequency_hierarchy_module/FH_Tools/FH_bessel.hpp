@@ -28,15 +28,10 @@ using namespace std;
 //============================================================================//
 namespace FH_bessel
 {
-    constexpr int k_chebyshev_power = 13;   // 12 is ok at the ~10% level
-    constexpr int keta_chebyshev_power = 10;
-
     constexpr int ellmax = 4000;
+    constexpr int Dl_high= 10;
 
-    constexpr double zmax = 2000;
-    constexpr double zmin = 1.0e-3;
-
-    vector<int> ell_generator(int Dl_high=10);
+    vector<int> ell_generator();
 
     double j_ell   (int, double);
     double j_ell_10(int, double);
@@ -47,23 +42,28 @@ namespace FH_bessel
 class bessel_cache
 {
 private:
+    const string path{"./FH_bessel_data/"};
+    const string filename{"bessel_data_default.dat"};
+
     constexpr static double keta_max = 7500.0;
     constexpr static double keta_min = 0.0;
     constexpr static int    steps    = 12000;
     constexpr static double stepsize = (keta_max - keta_min)/(double)steps;
     
-    const string path{"./FH_bessel_data/"};
-    const string file{"bessel_data_default.dat"};
-
     unordered_map<int, boost::math::interpolators::cardinal_cubic_b_spline<double>> cache;
 
     bessel_cache() {}
     bessel_cache(bessel_cache const&) = delete;
     void operator=(bessel_cache const&) = delete;
+    
+    int check_for_file();
+    int create_file(vector<vector<double>> &ketavec);
+    int read_file(vector<vector<double>> &ketavec);
 
 public:
     static bessel_cache& get_instance(){ static bessel_cache instance; return instance; }
     void initialise();
+    void initialise_old();
     boost::math::interpolators::cardinal_cubic_b_spline<double>& operator[](int ell){ return cache[ell]; }
 
     void verify();

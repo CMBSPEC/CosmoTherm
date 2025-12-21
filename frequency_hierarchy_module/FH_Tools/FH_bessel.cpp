@@ -10,6 +10,9 @@
 #include <algorithm>
 #include <utility>
 #include <unordered_set>
+#include <stdlib.h>
+#include <fstream>
+#include <string>
 
 #include <boost/math/special_functions/bessel.hpp>
 #include <boost/math/interpolators/cardinal_cubic_b_spline.hpp>
@@ -20,9 +23,9 @@
 #include "FH_bessel.hpp"
 
 //============================================================================//
-// Bessel constants
+// Bessel ell spacing
 //============================================================================//
-vector<int> FH_bessel::ell_generator(int Dl_high)
+vector<int> FH_bessel::ell_generator()
 {
     vector<int> rval;
     int val = 2;
@@ -36,35 +39,151 @@ vector<int> FH_bessel::ell_generator(int Dl_high)
     return rval;
 }
 
-double FH_bessel::j_ell(int ell, double x)
+//============================================================================//
+// setup
+//============================================================================//
+int bessel_cache::check_for_file()
 {
-    return bessel_cache::get_instance()[ell](x);
-    //return boost::math::sph_bessel(ell, x);
+    // first check if directory is there
+    bool dir_ok=check_if_dir_exists(path);
+    if(!dir_ok)
+    {
+        create_directory_if_it_does_not_exist(path);
+        return 1;
+    }
+    
+    // check file
+    string file=path+filename;
+    ifstream ifile;
+    ifile.open(file);
+    if(!ifile) return 2;
+    
+    // check settings
+    string sdum;
+    int idum;
+    double dum;
+
+    ifile >> sdum;  // skip '#'
+    ifile >> idum;
+    if(FH_bessel::ellmax!=idum) return 3;
+    ifile >> idum;
+    if(FH_bessel::Dl_high!=idum) return 3;
+    
+    ifile >> dum;
+    if(keta_min!=dum) return 3;
+    ifile >> dum;
+    if(keta_max!=dum) return 3;
+    ifile >> idum;
+    if(steps!=idum) return 3;
+
+    return 0;
 }
 
-double FH_bessel::j_ell_10(int ell, double x) // == d_x j_ell(x)
+//============================================================================//
+int bessel_cache::create_file(vector<vector<double>> &ketavec)
 {
-    double dell = 1.0*ell;
-    return -bessel_cache::get_instance()[ell+1](x) + dell/x*bessel_cache::get_instance()[ell](x);
-    //return -boost::math::sph_bessel(ell+1, x) + dell/x*boost::math::sph_bessel(ell, x);
+    // open file for output
+    string file=path+filename;
+    ofstream ofile;
+    ofile.open(file);
+    ofile.precision(16);
+    
+    // save settings
+    ofile << "# ";
+    ofile << FH_bessel::ellmax << " ";
+    ofile << FH_bessel::Dl_high << " ";
+    ofile << keta_min << " ";
+    ofile << keta_max << " ";
+    ofile << steps << endl;
+    
+    // memory for storing all the results; some will not be used
+    ketavec.clear();
+    ketavec.resize(FH_bessel::ellmax+4);
+    vector<int> ellvec = FH_bessel::ell_generator();
+    
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(ellvec), shared(ketavec)
+#endif
+    for(int i=0; i<(int)ellvec.size(); i++)
+    {
+        vector<int> do_ells;
+        do_ells.push_back(ellvec[i]);
+        // need to make sure to have pairs ell, ell+1 for each ell in request
+        if(i==(int)ellvec.size()-1) do_ells.push_back(ellvec[i]+1);
+        else if(ellvec[i+1]!=ellvec[i]+1) do_ells.push_back(ellvec[i]+1);
+        
+        for(int ell : do_ells)
+        {
+            for (int i=0; i<steps; ++i)
+            {
+                double x = keta_min + (double)i*stepsize;
+                ketavec[ell].push_back(boost::math::sph_bessel(ell, x));
+            }
+        }
+    }
+#ifdef OPENMP_ACTIVATED
+#pragma omp barrier
+#endif
+    
+    // output database in serial
+    for(int ell=0; ell<(int)ketavec.size(); ell++)
+    {
+        // check if data set
+        if(ketavec[ell].size()==0) continue;
+        // output data that is set
+        else
+        {
+            ofile << ell << " ";
+            
+            for(int i=0; i<steps; ++i)
+                ofile << ketavec[ell][i] << " ";
+            
+            ofile << endl;
+        }
+    }
+    
+    return 0;
 }
 
-double FH_bessel::j_ell_20(int ell, double x) // == (3 d^2_x j_ell(x) + j_ell(x))/2
+//============================================================================//
+int bessel_cache::read_file(vector<vector<double>> &ketavec)
 {
-    double dell = 1.0*ell;
-    return (3.0*dell*(dell-1.0)/2.0/x/x-1.0)*bessel_cache::get_instance()[ell](x) + 3.0/x*bessel_cache::get_instance()[ell+1](x);
-    //return (3.0*dell*(dell-1.0)/2.0/x/x-1.0)*boost::math::sph_bessel(ell, x) + 3.0/x*boost::math::sph_bessel(ell+1, x);
-}
+    // open file for output
+    string file=path+filename, line;
+    ifstream ifile;
+    ifile.open(file);
 
-double FH_bessel::j_ell_22(int ell, double x) // see Hu & White, 1997
-{
-    double dell = 1.0*ell;
-    double fac = (dell+2.0)*(dell+1.0)*(dell)*(dell-1.0);
-    return pow(3.0/8.0*fac, 0.5)/x/x*bessel_cache::get_instance()[ell](x);
-}
+    getline(ifile, line); // skip header
+    
+    // memory for storing all the results; some will not be used
+    ketavec.clear();
+    ketavec.resize(FH_bessel::ellmax+4);
+    
+    // read database in serial
+    double dum;
+    int ell;
+    do{
+        getline(ifile, line);
+        istringstream ss(line);
 
+        if(ss >> ell)
+            while(ss >> dum) ketavec[ell].push_back(dum);
+    }
+    while(ifile.eof()==0);
+    
+    return 0;
+}
+//============================================================================//
 void bessel_cache::initialise()
 {
+    int flag=check_for_file();
+    
+    vector<vector<double>> ketavec;
+    if(flag!=0) create_file(ketavec);
+    else read_file(ketavec);
+    
+    exit(1);
+    
     unordered_set<int> ells;
     vector<int> ellvec;
     
@@ -77,17 +196,42 @@ void bessel_cache::initialise()
     for (int ell : ells) ellvec.push_back(ell);
     ells.clear();
 
-//    constexpr int k_chebyshev_power = 13;   // 12 is ok at the ~10% level
-//    constexpr int keta_chebyshev_power = 10;
-//
-//    constexpr int ellmax = 4000;
-//
-//    constexpr double zmax = 2000;
-//    constexpr double zmin = 1.0e-3;
-//
-//    constexpr static double keta_max = 7500.0;
-//    constexpr static double keta_min = 0.0;
-//    constexpr static int    steps    = 12000;
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(ellvec)
+#endif
+    for (int ell : ellvec)
+    {
+        if (is_in(ell, cache)) continue;
+
+        vector<double> ketavec;
+        for (int i=0; i<steps; ++i)
+        {
+            double x = keta_min + (double)i*stepsize;
+            ketavec.push_back(boost::math::sph_bessel(ell, x));
+        }
+        
+        boost::math::interpolators::cardinal_cubic_b_spline<double> spl(ketavec.begin(), ketavec.end(), keta_min, stepsize);
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp critical
+#endif
+        cache[ell] = spl;
+    }
+}
+
+void bessel_cache::initialise_old()
+{
+    unordered_set<int> ells;
+    vector<int> ellvec;
+    
+    for (int ell : FH_bessel::ell_generator())
+    {
+        ells.insert(ell);
+        ells.insert(ell+1);
+    }
+    
+    for (int ell : ells) ellvec.push_back(ell);
+    ells.clear();
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(ellvec)
@@ -125,3 +269,36 @@ void bessel_cache::verify()
         }
     }
 }
+
+//============================================================================//
+// Bessel functions
+//============================================================================//
+double FH_bessel::j_ell(int ell, double x)
+{
+    return bessel_cache::get_instance()[ell](x);
+    //return boost::math::sph_bessel(ell, x);
+}
+
+double FH_bessel::j_ell_10(int ell, double x) // == d_x j_ell(x)
+{
+    double dell = 1.0*ell;
+    return -bessel_cache::get_instance()[ell+1](x) + dell/x*bessel_cache::get_instance()[ell](x);
+    //return -boost::math::sph_bessel(ell+1, x) + dell/x*boost::math::sph_bessel(ell, x);
+}
+
+double FH_bessel::j_ell_20(int ell, double x) // == (3 d^2_x j_ell(x) + j_ell(x))/2
+{
+    double dell = 1.0*ell;
+    return (3.0*dell*(dell-1.0)/2.0/x/x-1.0)*bessel_cache::get_instance()[ell](x) + 3.0/x*bessel_cache::get_instance()[ell+1](x);
+    //return (3.0*dell*(dell-1.0)/2.0/x/x-1.0)*boost::math::sph_bessel(ell, x) + 3.0/x*boost::math::sph_bessel(ell+1, x);
+}
+
+double FH_bessel::j_ell_22(int ell, double x) // see Hu & White, 1997
+{
+    double dell = 1.0*ell;
+    double fac = (dell+2.0)*(dell+1.0)*(dell)*(dell-1.0);
+    return pow(3.0/8.0*fac, 0.5)/x/x*bessel_cache::get_instance()[ell](x);
+}
+
+//============================================================================//
+//============================================================================//

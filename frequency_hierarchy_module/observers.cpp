@@ -850,7 +850,7 @@ void FH_LOS_mediator::update(size_t, const FH_events& event)
     else if (event == solver_step)
     {
         double z = subject->get_state()[0];
-        if (FH_bessel::zmax > z && z > FH_bessel::zmin)
+        if (FH_LOS_settings::zmax > z && z > FH_LOS_settings::zmin)
         {
             eta_store.push_back(subject->get_eta(z));
 
