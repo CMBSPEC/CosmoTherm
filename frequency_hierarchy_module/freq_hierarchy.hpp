@@ -20,6 +20,9 @@
 
 #include "Cosmos.h"
 #include "ODE_solver.h"
+
+#include "FH_bessel.hpp"
+#include "FH_splines.hpp"
 #include "spectral_shapes.hpp"
 #include "Anisotropies.hpp"
 #include "Source_functions.hpp"
@@ -59,6 +62,9 @@ bool is_in(const K& key, const unordered_map<K, V>& dict)
     return dict.find(key) != dict.end();
 }
 
+enum PS_request { T, E, y, mu, r1, r2, r3, r4, r5 };
+string PS_request_to_string(PS_request);
+
 //============================================================================//
 // FH constants
 //============================================================================//
@@ -80,92 +86,10 @@ namespace FH_constants
 }
 
 //============================================================================//
-// FH bessel routines
-//============================================================================//
-namespace FH_bessel
-{
-    constexpr int k_chebyshev_power = 13;   // 12 is ok at the ~10% level
-    constexpr int keta_chebyshev_power = 10;
-
-    constexpr int ellmax = 4000;
-
-    constexpr double zmax = 2000;
-    constexpr double zmin = 1.0e-3;
-
-    vector<int> ell_generator(int Dl_high=10);
-
-    double j_ell   (int, double);
-    double j_ell_10(int, double);
-    double j_ell_20(int, double);
-    double j_ell_22(int, double);
-}
-
-class bessel_cache
-{
-public:
-    static bessel_cache& get_instance(){ static bessel_cache instance; return instance; }
-    void initialise();
-    boost::math::interpolators::cardinal_cubic_b_spline<double>& operator[](int ell){ return cache[ell]; }
-
-    void verify();
-
-private:
-    constexpr static double keta_max = 7500.0;
-    constexpr static double keta_min = 0.0;
-    constexpr static int    steps    = 12000;
-    constexpr static double stepsize = (keta_max - keta_min)/(double)steps;
-
-    unordered_map<int, boost::math::interpolators::cardinal_cubic_b_spline<double>> cache;
-
-    bessel_cache() {}
-    bessel_cache(bessel_cache const&) = delete;
-    void operator=(bessel_cache const&) = delete;
-};
-
-class spline_cache
-{
-public:
-    using bspline = boost::math::interpolators::cardinal_cubic_b_spline<double>;
-    static spline_cache& get_instance(){ static spline_cache instance; return instance; }
-    bool check_initialised(){ return is_initialised; }
-    void initialise(Cosmos&);
-    void verify(Cosmos&);
-
-    inline double eta_to_z(const double& eta){ return splines["eta_to_z"](log(eta)); }
-    inline double eta(const double& z){ return splines["eta"](log(z)); }
-    inline double tcos(const double& z){ return exp(splines["tcos"](log(z))); }
-    inline double tau(const double& z){ return exp(splines["tau"](log(z))); }
-    inline double dtau_deta(const double& z){ return exp(splines["dtau_deta"](log(z))); }
-    inline double r_s(const double& z){ return exp(splines["r_s"](log(z))); }
-    inline double f_visi(const double& z){ return exp(-tau(z))*const_Mpc; }
-    inline double g_visi(const double& z){ return dtau_deta(z)*exp(-tau(z)); }
-
-private:
-    constexpr static double lz_max = log(1.0e+12);
-    constexpr static double lz_min = log(1.0e-4);
-    constexpr static size_t points = 5000;
-    constexpr static double stepsize = (lz_max - lz_min)/(double)points;
-
-    bool is_initialised = false;
-
-    unordered_map<string, bspline> splines;
-
-    spline_cache() {}
-    spline_cache(bessel_cache const&) = delete;
-    void operator=(bessel_cache const&) = delete;
-};
-
-enum PS_request { T, E, y, mu, r1, r2, r3, r4, r5 };
-string PS_request_to_string(PS_request);
-
-//============================================================================//
 // Forward declarations
 //============================================================================//
-double kD_Mpc_from_z(double z);
-double z_from_kD_Mpc(double kD_Mpc);
 pair<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr);
 
-// TODO Make an FH namespace?
 vector<vector<double>> FH_read_matrix(string);
 void transpose_matrix_in_place(vector<vector<double>>&);
 vector<double> M_dot_V(const vector<vector<double>>&, const vector<double>&);

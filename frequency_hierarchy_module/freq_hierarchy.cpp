@@ -10,12 +10,18 @@
 #include <utility>
 #include <unordered_set>
 
-#include <boost/math/special_functions/bessel.hpp>
 #include <boost/math/interpolators/cardinal_cubic_b_spline.hpp>
 #include <boost/random/mersenne_twister.hpp>
 #include <boost/random/uniform_int_distribution.hpp>
 
+#include "Cosmos.h"
+#include "ODE_solver.h"
+#include "routines.h"
+#include "Integration_routines.h"
+
 #include "freq_hierarchy.hpp"
+#include "FH_bessel.hpp"
+#include "FH_splines.hpp"
 #include "Source_functions.hpp"
 #include "spectral_shapes.hpp"
 
@@ -23,8 +29,6 @@
 #include "ODE_defs_aniso_deltae.hpp"
 #include "ODE_defs_yn.hpp"
 #include "ODE_defs_yn_aniso.hpp"
-#include "routines.h"
-#include "Integration_routines.h"
 
 //============================================================================//
 // Helper functions
@@ -112,105 +116,6 @@ ostream& operator<<(ostream& os, const vector<vector<double>>& mat)
     return os;
 }
 
-//============================================================================//
-// Bessel constants
-//============================================================================//
-vector<int> FH_bessel::ell_generator(int Dl_high)
-{
-    vector<int> rval;
-    int val = 2;
-    while (val<ellmax)
-    {
-        rval.push_back(val);
-        val += 1 + min(Dl_high, (int)(val/10));
-    }
-
-    rval.push_back(ellmax);
-    return rval;
-}
-
-double FH_bessel::j_ell(int ell, double x)
-{
-    return bessel_cache::get_instance()[ell](x);
-    //return boost::math::sph_bessel(ell, x);
-}
-
-double FH_bessel::j_ell_10(int ell, double x) // == d_x j_ell(x)
-{
-    double dell = 1.0*ell;
-    return -bessel_cache::get_instance()[ell+1](x) + dell/x*bessel_cache::get_instance()[ell](x);
-    //return -boost::math::sph_bessel(ell+1, x) + dell/x*boost::math::sph_bessel(ell, x);
-}
-
-double FH_bessel::j_ell_20(int ell, double x) // == (3 d^2_x j_ell(x) + j_ell(x))/2
-{
-    double dell = 1.0*ell;
-    return (3.0*dell*(dell-1.0)/2.0/x/x-1.0)*bessel_cache::get_instance()[ell](x) + 3.0/x*bessel_cache::get_instance()[ell+1](x);
-    //return (3.0*dell*(dell-1.0)/2.0/x/x-1.0)*boost::math::sph_bessel(ell, x) + 3.0/x*boost::math::sph_bessel(ell+1, x);
-}
-
-double FH_bessel::j_ell_22(int ell, double x) // see Hu & White, 1997
-{
-    double dell = 1.0*ell;
-    double fac = (dell+2.0)*(dell+1.0)*(dell)*(dell-1.0);
-    return pow(3.0/8.0*fac, 0.5)/x/x*bessel_cache::get_instance()[ell](x);
-}
-
-void bessel_cache::initialise()
-{
-    //------------------------------------------------------------------------------------------
-    // TODO: one can save the j_ell(x) into a file for the first time this is called and then
-    // TODO: simply load the results for the next time. This should be a lot faster
-    //------------------------------------------------------------------------------------------
-    unordered_set<int> ells;
-    vector<int> ellvec;
-    
-    for (int ell : FH_bessel::ell_generator())
-    {
-        ells.insert(ell);
-        ells.insert(ell+1);
-    }
-    
-    for (int ell : ells) ellvec.push_back(ell);
-    ells.clear();
-
-#ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(ellvec)
-#endif
-    for (int ell : ellvec)
-    {
-        if (is_in(ell, cache)) continue;
-
-        vector<double> ketavec;
-        for (int i=0; i<steps; ++i)
-        {
-            double x = keta_min + (double)i*stepsize;
-            ketavec.push_back(boost::math::sph_bessel(ell, x));
-        }
-        
-        boost::math::interpolators::cardinal_cubic_b_spline<double> spl(ketavec.begin(), ketavec.end(), keta_min, stepsize);
-
-#ifdef OPENMP_ACTIVATED
-#pragma omp critical
-#endif
-        cache[ell] = spl;
-    }
-}
-
-void bessel_cache::verify()
-{
-    boost::random::mt19937 gen;
-    boost::random::uniform_int_distribution<> dist(0, 100'000);
-    for (auto k_v : cache)
-    {
-        for (int i=0; i<20; ++i)
-        {
-            double x = keta_min + dist(gen)/100'000.0*(keta_max-keta_min);
-            cout << k_v.second(x) << ",\t" << boost::math::sph_bessel(k_v.first, x) << endl;
-        }
-    }
-}
-
 string PS_request_to_string(PS_request r)
 {
 
@@ -226,96 +131,6 @@ string PS_request_to_string(PS_request r)
 
     throw_error("PS_request_to_string", "Request not names");
     return "";
-}
-
-//============================================================================//
-// spline_cache class
-//============================================================================//
-void spline_cache::initialise(Cosmos& cosm)
-{
-    //========================================================================//
-    // load information from cosmology object
-    //========================================================================//
-    vector<double> lz_vals(points, 0.0);
-    vector<double> eta_vals(points, 0.0);
-    vector<double> ltcos_vals(points, 0.0);
-    vector<double> ltau_C(points, 0.0);
-    vector<double> ldtau_C_deta(points, 0.0);
-    vector<double> lr_s(points, 0.0);
-
-    for (size_t i=0; i<points; ++i)
-    {
-        lz_vals[i] = lz_min + stepsize*(double)i;
-        double z = exp(lz_vals[i]);
-        eta_vals[i] = cosm.eta(z)/const_Mpc;
-        ltcos_vals[i] = log(cosm.t(z));
-        ltau_C[i] = log(cosm.tau_C(z));
-        ldtau_C_deta[i] = log(cosm.dtau_deta(z)*const_Mpc);
-        lr_s[i] = log(cosm.r_s(z));
-    }
-
-    splines["eta"] = bspline(eta_vals.begin(), eta_vals.end(), lz_min, stepsize);
-    splines["tcos"] = bspline(ltcos_vals.begin(), ltcos_vals.end(), lz_min, stepsize);
-    splines["tau"] = bspline(ltau_C.begin(), ltau_C.end(), lz_min, stepsize);
-    splines["dtau_deta"] = bspline(ldtau_C_deta.begin(), ldtau_C_deta.end(), lz_min, stepsize);
-    splines["r_s"] = bspline(lr_s.begin(), lr_s.end(), lz_min, stepsize);
-
-    vector<double> leta_vals(points, 0.0);
-    vector<double> z_vals(points, 0.0);
-    // Subtract some steps to avoid gsl boundary issues
-    double leta_min = log(cosm.eta(exp(lz_max-2.0*stepsize))/const_Mpc);
-    double leta_max = log(cosm.eta(exp(lz_min+2.0*stepsize))/const_Mpc);
-    double new_stepsize = (leta_max-leta_min)/(double)points;
-    gsl_loglin_interp_1d temp_interp;
-    temp_interp.update(reverse(eta_vals), reverse(lz_vals));
-    for (size_t i=0; i<points; ++i)
-    {
-        double leta = leta_min + new_stepsize*(double)i;
-        leta_vals[i] = leta;
-        z_vals[i] = exp(temp_interp.evaluate(exp(leta)));
-    }
-
-    splines["eta_to_z"] = bspline(z_vals.begin(), z_vals.end(), leta_min, new_stepsize);
-
-    is_initialised = true;
-
-    //verify(cosm);
-}
-
-void spline_cache::verify(Cosmos& cosm)
-{
-    boost::random::mt19937 gen;
-    boost::random::uniform_int_distribution<> dist(0, 100'000);
-
-    //for (int i=0; i<20; ++i)
-    //{
-    //    double z = exp(lz_min + dist(gen)/100'000.0*(lz_max-lz_min));
-    //    cout << eta_to_z(z) << ",\t" << cosm.eta(z)/const_Mpc << endl;
-    //}
-    cout << "eta:" << endl;
-    for (int i=0; i<20; ++i)
-    {
-        double z = exp(lz_min + dist(gen)/100'000.0*(lz_max-lz_min));
-        cout << "\t" << eta(z) << ",\t" << cosm.eta(z)/const_Mpc << endl;
-    }
-    cout << "tcos:" << endl;
-    for (int i=0; i<20; ++i)
-    {
-        double z = exp(lz_min + dist(gen)/100'000.0*(lz_max-lz_min));
-        cout << "\t" << tcos(z) << ",\t" << cosm.t(z) << endl;
-    }
-    cout << "tau:" << endl;
-    for (int i=0; i<20; ++i)
-    {
-        double z = exp(lz_min + dist(gen)/100'000.0*(lz_max-lz_min));
-        cout << "\t" << tau(z) << ",\t" << cosm.tau_C(z) << endl;
-    }
-    cout << "dtau_deta:" << endl;
-    for (int i=0; i<20; ++i)
-    {
-        double z = exp(lz_min + dist(gen)/100'000.0*(lz_max-lz_min));
-        cout << "\t" << dtau_deta(z) << ",\t" << cosm.dtau_deta(z)*const_Mpc << endl;
-    }
 }
 
 //============================================================================//

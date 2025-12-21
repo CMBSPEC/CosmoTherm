@@ -190,7 +190,9 @@ OBJSSOURCE = ./Atomic_Source_Module/Collisional_cross_sections.o \
              ./Thermalization_Module/define_PDE_Atomic_Source_term.o
 
 OBJSFREQ = ./frequency_hierarchy_module/freq_hierarchy.o \
-		   ./frequency_hierarchy_module/spectral_shapes.o \
+		   ./frequency_hierarchy_module/FH_Tools/FH_bessel.o \
+           ./frequency_hierarchy_module/FH_Tools/FH_splines.o \
+           ./frequency_hierarchy_module/spectral_shapes.o \
 		   ./frequency_hierarchy_module/Source_functions.o \
            ./frequency_hierarchy_module/xc_Imu_Jbb_treatment.o \
            ./frequency_hierarchy_module/Initial_conditions.o \
@@ -314,6 +316,7 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
 	   -I./Anisotropy_Module/T2_Module \
        -I./Anisotropy_Module/k-windows \
        -I./frequency_hierarchy_module \
+       -I./frequency_hierarchy_module/FH_Tools \
        -I./Atomic_Source_Module \
        -I./CosmoTherm_Plugins \
        -I./Measurements \

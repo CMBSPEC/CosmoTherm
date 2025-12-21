@@ -47,6 +47,7 @@ cleanPDE:
 
 cleanFH:
 	rm -f ./frequency_hierarchy_module/*.o ./frequency_hierarchy_module/*.~
+	rm -f ./frequency_hierarchy_module/FH_Tools/*.o ./frequency_hierarchy_module/FH_Tools/*.~
 
 cleanall:
 	rm -f *.o *.so *~ CosmoTherm libCosmoTherm.a
