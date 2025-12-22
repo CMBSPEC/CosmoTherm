@@ -159,11 +159,16 @@ int yn_aniso_system::set_indices()
     for (int ell{0}; ell<n_theta; ++ell)
         index_map["thetaP_" + to_string(ell)] = counter++;
 
+    //========================================================================//
+    // background distortion part ordered as [theta, y0, y1, ... ymax, mu]
+    // Comment: reorder background sequence to be able to simply loop
+    //========================================================================//
+    index_map["theta_bg"] = counter++;
+
     for (int n{0}; n<pars.n_max+1; ++n)
         index_map["y_" + to_string(n) + "_bg"] = counter++;
 
     index_map["mu_bg"] = counter++;
-    index_map["theta_bg"] = counter++;
 
     index_phi = index_map["phi"];
     index_delta_dm = index_map["delta_dm"];
@@ -175,9 +180,9 @@ int yn_aniso_system::set_indices()
     index_mu = index_map["mu_0"];
     index_theta = index_map["theta_0"];
     index_theta_P = index_map["thetaP_0"];
+    index_theta_bg = index_map["theta_bg"];
     index_y_bg = index_map["y_0_bg"];
     index_mu_bg = index_map["mu_bg"];
-    index_theta_bg = index_map["theta_bg"];
 
     return counter;
 }
@@ -261,7 +266,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
     {
         // SD vectors background and perturbed level
         y_bg_monopole  [0] = state[index_theta_bg];
-        y_pert_monopole[0] = state[index_theta];
+        y_pert_monopole[0] = state[index_theta   ];
         
         // get all monopole terms
         for (int n{0}; n<pars.n_max+2; ++n)
@@ -302,7 +307,8 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         // NOTE: heater->eval returns heating in dQ/dz coordinates
         // Coordinate conversion will be done when adding to f[] in def_ODE_full
         // heating terms, Y only component giving 1/4 for conversion
-        Q_vec_bg[index_y] = heater->eval(bg)/(-bg.deta_dz)/4.0;
+        // Comment: this is the y at background level and Q_vec && Q_vec_bg
+        Q_vec_bg[1] = heater->eval(bg)/(-bg.deta_dz)/4.0;
        
         //source terms, return a vector in Yn basis
         vector<double> dumv=source->eval(bg);
@@ -311,7 +317,8 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         
         if(pars.perturbed_heating)
         {
-            Q_vec[index_y] = heater->eval_pert(bg, delta_dm+bg.psi)/(-bg.deta_dz)/4.0;
+            cout << " perturbed heating / sourcing " << endl;
+            Q_vec[1] = heater->eval_pert(bg, delta_dm+bg.psi)/(-bg.deta_dz)/4.0;
 
             vector<double> dumv=source->eval_pert(bg, delta_dm+bg.psi);
             for (int i=0; i<(int)Q_vec.size(); i++)
@@ -354,7 +361,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
     {
         if(col==index_delta_dm)
         {
-            dQ_vec[index_y] = heater->eval_pert(bg, 1.0)/(-bg.deta_dz)/4.0;
+            dQ_vec[1] = heater->eval_pert(bg, 1.0)/(-bg.deta_dz)/4.0;
             
             vector<double> dumv=source->eval_pert(bg, 1.0);
             for (int i=0; i<(int)dQ_vec.size(); i++)
@@ -362,7 +369,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         }
         else if(bg.dpsi!=0.0)
         {
-            dQ_vec[index_y] = heater->eval_pert(bg, bg.dpsi)/(-bg.deta_dz)/4.0;
+            dQ_vec[1] = heater->eval_pert(bg, bg.dpsi)/(-bg.deta_dz)/4.0;
             
             vector<double> dumv=source->eval_pert(bg, bg.dpsi);
             for (int i=0; i<(int)dQ_vec.size(); i++)
@@ -595,8 +602,8 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f)
     f[index_mu_bg   ] += D_vec_bg.back();
 
     // Apply heating/source only to background spectral distortion equations
-    // Q_vec_bg has same structure as simple yn_system: [theta_bg, y_0_bg, y_1_bg, ..., y_n_max_bg, mu_bg]
-    for (int i{0}; i<pars.n_max+3; i++)
+    // Q_vec_bg has same structure as in simple yn_system: [theta_bg, y_0_bg, y_1_bg, ..., y_n_max_bg, mu_bg]
+    for (int i{0}; i<(int)Q_vec_bg.size(); i++)
         f[index_theta_bg+i] += Q_vec_bg[i];
 
     //---------------------------------------------------------------------------
@@ -632,7 +639,7 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f)
     // Q_vec.back() -> mu perturbations
     //---------------------------------------------------------------------------
     f[index_theta] += Q_vec[0];                    // Add to theta monopole
-    for (int i{0}; i<pars.n_max+2; ++i)
+    for (int i{0}; i<(int)Q_vec.size()-2; ++i)     // subtract theta and mu
         f[index_y + i*n_FH] += Q_vec[i+1];         // Add to monopole of each y_n
     f[index_mu] += Q_vec.back();                   // Add to mu monopole
 
@@ -803,7 +810,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
     // Add heating derivatives to monopole terms of spectral distortion equations
     //---------------------------------------------------------------------------
     f[index_theta] += dQ_vec[0];                   // Add to theta monopole
-    for (int i{0}; i<pars.n_max+2; ++i)
+    for (int i{0}; i<(int)dQ_vec.size()-2; ++i)    // subtract theta and mu
         f[index_y + i*n_FH] += dQ_vec[i+1];        // Add to monopole of each y_n
     f[index_mu] += dQ_vec.back();                  // Add to mu monopole
     
