@@ -45,7 +45,7 @@ private:
     
     vector<vector<double>> mixing_matrix;
 
-    int index_y{-1}, index_mu{-1}, index_theta{-1};
+    int index_theta_bg{-1}, index_y_bg{-1}, index_mu_bg{-1};
 
     int set_indices();
 

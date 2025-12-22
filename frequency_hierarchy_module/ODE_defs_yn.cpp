@@ -54,9 +54,9 @@ int yn_system::set_indices()
         index_map["y_" + to_string(i) + "_bg"] = counter++;
     index_map["mu_bg"] = counter++;
     
-    index_theta = index_map["theta_bg"];
-    index_y     = index_map["y_0_bg"];
-    index_mu    = index_map["mu_bg"];
+    index_theta_bg = index_map["theta_bg"];
+    index_y_bg     = index_map["y_0_bg"];
+    index_mu_bg    = index_map["mu_bg"];
     
     return counter;
 }
@@ -138,8 +138,8 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
     // These couple the chemical potential (mu) to temperature (theta) evolution
     // Represents double Compton emission/absorption and free-bound processes
     //========================================================================//
-    f[index_theta] += bg.aT *eval_vec.back();   // aT  == dtau/deta * x_c * gamma_T
-    f[index_mu   ] -= bg.amu*eval_vec.back();   // amu == dtau/deta * x_c * gamma_N
+    f[index_theta_bg] += bg.aT *eval_vec.back();   // aT  == dtau/deta * x_c * gamma_T
+    f[index_mu_bg   ] -= bg.amu*eval_vec.back();   // amu == dtau/deta * x_c * gamma_N
 
     //========================================================================//
     // EXTERNAL HEATING AND SOURCE TERMS
@@ -152,7 +152,7 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
         // Heating term going into the Y component only
         // Comment: convert heating from d/dz to d/deta: deta/dz = -1/H(z)/(1+z)
         // Comment: 1/4 for conversion to Y source
-        f[index_y] += heater->eval(bg)/(-bg.deta_dz)/4.0;
+        f[index_y_bg] += heater->eval(bg)/(-bg.deta_dz)/4.0;
 
         // Source terms, going into all components
         vector<double> source_coeffs = source->eval(bg);
