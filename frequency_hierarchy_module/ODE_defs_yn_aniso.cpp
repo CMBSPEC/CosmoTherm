@@ -253,6 +253,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
     // always reset all jacobian terms
     for(int i=0; i<pars.n_max+3; i++)
     {
+        Q_vec_bg[i]=Q_vec[i]=0.0;
         dD_vec_bg[i]=dD_vec[i]=0.0;
         dQ_vec[i]=0.0;
         dDb_vec_p[i]=dDb_vec_v[i]=0.0;
