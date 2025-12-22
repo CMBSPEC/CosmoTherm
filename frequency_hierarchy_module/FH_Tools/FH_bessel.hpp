@@ -59,11 +59,12 @@ private:
     int check_for_file();
     int create_file(vector<vector<double>> &ketavec);
     int read_file(vector<vector<double>> &ketavec);
+    void initialise_database();  // initialize using database setup
+    void initialise_explicit();  // full setup every time
 
 public:
     static bessel_cache& get_instance(){ static bessel_cache instance; return instance; }
-    void initialise();           // initialize using database setup
-    void initialise_explicit();  // full setup every time
+    void initialise();
     boost::math::interpolators::cardinal_cubic_b_spline<double>& operator[](int ell){ return cache[ell]; }
 
     void verify();

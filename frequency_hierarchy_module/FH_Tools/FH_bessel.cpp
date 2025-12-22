@@ -181,7 +181,7 @@ int bessel_cache::read_file(vector<vector<double>> &ketavec)
 //============================================================================//
 // initialize using database setup
 //============================================================================//
-void bessel_cache::initialise()
+void bessel_cache::initialise_database()
 {
     int flag=check_for_file();
     
@@ -251,6 +251,15 @@ void bessel_cache::initialise_explicit()
 #endif
         cache[ell] = spl;
     }
+}
+
+//============================================================================//
+// initialize with chosen setup
+//============================================================================//
+void bessel_cache::initialise()
+{
+    //initialise_database();
+    initialise_explicit();
 }
 
 //============================================================================//
