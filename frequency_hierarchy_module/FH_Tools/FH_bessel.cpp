@@ -258,8 +258,8 @@ void bessel_cache::initialise_explicit()
 //============================================================================//
 void bessel_cache::initialise()
 {
-    //initialise_database();
-    initialise_explicit();
+    initialise_database();
+    //initialise_explicit();
 }
 
 //============================================================================//
