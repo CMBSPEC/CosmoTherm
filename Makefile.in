@@ -19,30 +19,28 @@ LXXFLAGS =
 #LXXFLAGS = -pg
 
 #===============================================================================
+# default lib path
+#===============================================================================
+#DEF_INC_PATH = /usr/local/include/
+#DEF_LIB_PATH = /usr/local/lib/
+#DEF_INC_PATH = /opt/local/include/
+#DEF_LIB_PATH = /opt/local/lib/
+DEF_INC_PATH = /opt/homebrew/include/
+DEF_LIB_PATH = /opt/homebrew/lib/
+
+#===============================================================================
 # GSL lib
 #===============================================================================
-GSL          = gsl
-#GSL_INC_PATH = /lib/local/include/
-#GSL_LIB_PATH = /lib/local/lib/
-#GSL_INC_PATH = /opt/local/include/
-#GSL_LIB_PATH = /opt/local/lib/
-GSL_INC_PATH = /opt/homebrew/include/
-GSL_LIB_PATH = /opt/homebrew/lib/
-
-LIBSGSL = -L$(GSL_LIB_PATH) -l$(GSL) -lgslcblas
+GSL_INC_PATH = $(DEF_INC_PATH)
+GSL_LIB_PATH = $(DEF_LIB_PATH)
+LIBSGSL = -L$(GSL_LIB_PATH) -lgsl -lgslcblas
 
 #===============================================================================
 # BOOST lib
 #===============================================================================
-BOOST          = boost
-#BOOST_INC_PATH = /lib/local/include/
-#BOOST_LIB_PATH = /lib/local/lib/
-#BOOST_INC_PATH = /opt/local/include/
-#BOOST_LIB_PATH = /opt/local/lib/
-BOOST_INC_PATH = /opt/homebrew/include/
-BOOST_LIB_PATH = /opt/homebrew/lib/
-
-LIBSBOOST = -L$(BOOST_LIB_PATH) -l$(BOOST)
+BOOST_INC_PATH = $(DEF_INC_PATH)
+BOOST_LIB_PATH = $(DEF_LIB_PATH)
+LIBSBOOST = -L$(BOOST_LIB_PATH)
 
 #===============================================================================
 # grace lib (for outputs with xmgrace from the diffusion modules)
@@ -53,14 +51,9 @@ LIBSBOOST = -L$(BOOST_LIB_PATH) -l$(BOOST)
 USE_GRACE   = -D GRACE_DEFINED
 
 ifeq ($(USE_GRACE),-D GRACE_DEFINED)
-    GR          = grace_np
-#    GR_INC_PATH = /usr/local/include/
-#    GR_LIB_PATH = /usr/local/lib/
-#    GR_INC_PATH = /opt/local/include/
-#    GR_LIB_PATH = /opt/local/lib/
-    GR_INC_PATH = /opt/homebrew/include/
-    GR_LIB_PATH = /opt/homebrew/lib/
-    LIBSGR  = -L$(GR_LIB_PATH) -l$(GR)
+    GR_INC_PATH = $(DEF_INC_PATH)
+    GR_LIB_PATH = $(DEF_LIB_PATH)
+    LIBSGR  = -L$(GR_LIB_PATH) -lgrace_np
 endif
 
 #===============================================================================
@@ -125,8 +118,7 @@ OBJSCS = $(TOOLS_DIR)/CSpack/CSpack_functions.o \
 #===============================================================================
 # Required external libs
 #===============================================================================
-LIBS    = -L/usr/local/lib/ -L/opt/local/lib/ \
-           $(LIBSGSL) $(LIBSBOOST) $(LIBSGR) $(LIBOPENMI) $(LIBSCS) -lm
+LIBS    = $(LIBSGSL) $(LIBSBOOST) $(LIBSGR) $(LIBOPENMI) $(LIBSCS) -lm
 
 #===============================================================================
 # object files
@@ -315,7 +307,6 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
        -I./Atomic_Source_Module \
        -I./CosmoTherm_Plugins \
        -I./Measurements \
-       -I/usr/local/include/ -I/opt/local/include/ \
 	   $(RF_INC_PATH) -I$(GSL_INC_PATH) -I$(BOOST_INC_PATH) -I$(GR_INC_PATH) -I.
 
 .cpp.o:
