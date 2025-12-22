@@ -1,10 +1,8 @@
 #===============================================================================
 # choose c++ compiler
 #===============================================================================
-CC= g++
-#CC= g++-12
-#CC= g++-mp-10
-#CC=/opt/homebrew/bin/g++-15
+#CC= g++
+CC=/opt/homebrew/bin/g++-15
 
 #===============================================================================
 # compiler flags
@@ -24,30 +22,27 @@ LXXFLAGS =
 # GSL lib
 #===============================================================================
 GSL          = gsl
-GSL_INC_PATH = /lib/local/include/
-GSL_LIB_PATH = /lib/local/lib/
-
+#GSL_INC_PATH = /lib/local/include/
+#GSL_LIB_PATH = /lib/local/lib/
 #GSL_INC_PATH = /opt/local/include/
 #GSL_LIB_PATH = /opt/local/lib/
-#GSL_INC_PATH = /opt/homebrew/include/
-#GSL_LIB_PATH = /opt/homebrew/lib/
-#GSL_INC_PATH = /opt/homebrew/Cellar/gsl/2.7.1/include/
-#GSL_LIB_PATH = /opt/homebrew/Cellar/gsl/2.7.1/lib/
+GSL_INC_PATH = /opt/homebrew/include/
+GSL_LIB_PATH = /opt/homebrew/lib/
+
 LIBSGSL = -L$(GSL_LIB_PATH) -l$(GSL) -lgslcblas
 
 #===============================================================================
 # BOOST lib
 #===============================================================================
-BOOST_INC_PATH = /home/sara/boost_1_82_0/
-BOOST_LIB_PATH = /home/sara/boost_1_82_0/
-
+BOOST          = boost
+#BOOST_INC_PATH = /lib/local/include/
+#BOOST_LIB_PATH = /lib/local/lib/
 #BOOST_INC_PATH = /opt/local/include/
 #BOOST_LIB_PATH = /opt/local/lib/
-#BOOST_INC_PATH = /opt/homebrew/include/
-#BOOST_LIB_PATH = /opt/homebrew/lib/
-#BOOST_INC_PATH = /opt/homebrew/Cellar/boost/1.79.0_1/include/
-#BOOST_LIB_PATH = /opt/homebrew/Cellar/boost/1.79.0_1/lib/
-LIBSBOOST = -L$(BOOST_LIB_PATH)
+BOOST_INC_PATH = /opt/homebrew/include/
+BOOST_LIB_PATH = /opt/homebrew/lib/
+
+LIBSBOOST = -L$(BOOST_LIB_PATH) -l$(BOOST)
 
 #===============================================================================
 # grace lib (for outputs with xmgrace from the diffusion modules)
@@ -59,12 +54,12 @@ USE_GRACE   = -D GRACE_DEFINED
 
 ifeq ($(USE_GRACE),-D GRACE_DEFINED)
     GR          = grace_np
+#    GR_INC_PATH = /usr/local/include/
+#    GR_LIB_PATH = /usr/local/lib/
 #    GR_INC_PATH = /opt/local/include/
 #    GR_LIB_PATH = /opt/local/lib/
     GR_INC_PATH = /opt/homebrew/include/
     GR_LIB_PATH = /opt/homebrew/lib/
-#    GR_INC_PATH = /opt/homebrew/Cellar/grace/5.1.25_3/include/
-#    GR_LIB_PATH = /opt/homebrew/Cellar/grace/5.1.25_3/lib/
     LIBSGR  = -L$(GR_LIB_PATH) -l$(GR)
 endif
 
