@@ -696,6 +696,8 @@ void FH_full_spectrum_observer::write_files()
             {
                 vector<double> yvec=get_y_vec(row, index_map, addon, 1);
                 
+                //cout << " distortion " << addon << " " << yvec[1] << " " << yvec.back() << endl;
+
                 if (addon=="_bg")
                     DIx=b->get_distortion(yvec);   //SE correction to get the full spectrum with temperature shift
                 else

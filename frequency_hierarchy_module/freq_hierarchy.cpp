@@ -350,7 +350,7 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
     create_directory_if_it_does_not_exist(path, 1);
     
     // set labels according to case
-    string label="_ymax"+int_to_string(params->FH.yn_max);
+    string label="";
 
     if(params->FH.ode_def=="aniso_system")
     {
@@ -366,8 +366,22 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
               "_pmax"+int_to_string(params->FH.p_max_moments);
 
         if(params->FH.delta_e_model!="none")
-            label+="."+params->FH.delta_e_model;
+            label+="_"+params->FH.delta_e_model;
     }
+
+    if(params->FH.ode_def=="yn_system")
+    {
+        label="_ymax"+int_to_string(params->FH.yn_max);
+    }
+        
+    if(params->FH.ode_def=="yn_aniso_system")
+    {
+        label ="_ymax"+int_to_string(params->FH.yn_max);
+        label+="_lmax"+int_to_string(params->FH.ell_max_theta);
+    }
+
+    // add info about initial conditions for all anisotropic cases
+    if(params->FH.ode_def!="yn_system") label+="_"+params->FH.pert_mode;
 
     // prepare outputs
     if (params->FH.screen_print)
