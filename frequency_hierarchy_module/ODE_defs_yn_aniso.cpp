@@ -318,7 +318,6 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         
         if(pars.perturbed_heating)
         {
-            cout << " perturbed heating / sourcing " << endl;
             Q_vec[1] = heater->eval_pert(bg, delta_dm+bg.psi)/(-bg.deta_dz)/4.0;
 
             vector<double> dumv=source->eval_pert(bg, delta_dm+bg.psi);
