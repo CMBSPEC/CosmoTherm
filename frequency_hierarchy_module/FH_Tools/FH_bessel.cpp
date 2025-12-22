@@ -42,6 +42,9 @@ vector<int> FH_bessel::ell_generator()
 //============================================================================//
 // setup
 //============================================================================//
+string bessel_cache::generate_filename()
+{ return path+filename+"_lmax_"+int_to_string(FH_bessel::ellmax)+"_Dl_high_"+int_to_string(FH_bessel::Dl_high)+filename_add; }
+
 int bessel_cache::check_for_file()
 {
     // first check if directory is there
@@ -53,7 +56,7 @@ int bessel_cache::check_for_file()
     }
     
     // check file
-    string file=path+filename;
+    string file=generate_filename();
     ifstream ifile;
     ifile.open(file);
     if(!ifile) return 2;
@@ -85,7 +88,7 @@ int bessel_cache::create_file(vector<vector<double>> &ketavec)
     cout << " bessel_cache:: creating bessel database. This is done only once unless settings change." << endl;
     
     // open file for output
-    string file=path+filename;
+    string file=generate_filename();
     ofstream ofile;
     ofile.open(file);
     ofile.precision(16);
@@ -153,7 +156,7 @@ int bessel_cache::read_file(vector<vector<double>> &ketavec)
     cout << " bessel_cache:: reading bessel database..." << endl;
     
     // open file for output
-    string file=path+filename, line;
+    string file=generate_filename(), line;
     ifstream ifile;
     ifile.open(file);
 

@@ -43,8 +43,11 @@ class bessel_cache
 {
 private:
     const string path{(string)THERMALIZEPATH+"./frequency_hierarchy_module/FH_Tools/FH_bessel_data/"};
-    const string filename{"bessel_data_Dl_20.dat"};
+    const string filename{"bessel_data"};
+    const string filename_add{".dat"};
 
+    string generate_filename();
+    
     constexpr static double keta_max = 7500.0;
     constexpr static double keta_min = 0.0;
     constexpr static int    steps    = 12000;
