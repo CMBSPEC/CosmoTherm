@@ -428,7 +428,7 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "FH: yn_max", ival, found, show_params);
     if(found) inp.FH.yn_max=ival;
 
-    if(inp.FH.heating_mode!="no_heating")
+    if(inp.FH.heating_mode!="no_heating" || inp.FH.source_mode!="no_source")
     {
         parser_read(pfc, "FH: Drho_rho", dval, found, show_params);
         if(found) inp.FH.Drho_rho=dval;
