@@ -54,17 +54,17 @@ vector<vector<double>> FH_read_matrix(string fname)
 vector<vector<double>> FH_read_MK_matrix(int n_max)
 {
     // reading matrix
-    vector<vector<double>> mixing_matrix = FH_read_matrix(Komp_data+"Y" + to_string(n_max) + "/MkF.dat");
+    vector<vector<double>> Kompaneets_matrix = FH_read_matrix(Komp_data+"Y" + to_string(n_max) + "/MkF.dat");
     
     // adding col/rows of nulls for theta and mu
-    mixing_matrix.insert(mixing_matrix.begin(), 1, vector<double>(mixing_matrix[0].size(), 0.0));
-    for (vector<double>& row : mixing_matrix)
+    Kompaneets_matrix.insert(Kompaneets_matrix.begin(), 1, vector<double>(Kompaneets_matrix[0].size(), 0.0));
+    for (vector<double>& row : Kompaneets_matrix)
     {
         row.insert(row.begin(), 1, 0.0);
         row.push_back(0.0);
     }
     
-    return mixing_matrix;
+    return Kompaneets_matrix;
 }
 
 //====================================================================================================================================//

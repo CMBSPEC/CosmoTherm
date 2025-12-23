@@ -40,7 +40,7 @@ private:
     xc_Imu_Jbb_treatment xc_functions;
     yn_system_pars pars;
     
-    vector<vector<double>> mixing_matrix;
+    vector<vector<double>> Kompaneets_matrix;
 
     int index_theta_bg{-1}, index_y_bg{-1}, index_mu_bg{-1};
 

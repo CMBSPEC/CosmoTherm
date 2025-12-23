@@ -22,7 +22,8 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     source = new No_Source{};
     
     // Reading mixing matrix
-    mixing_matrix = FH_read_MK_matrix(pars.n_max);
+    Kompaneets_matrix = FH_read_MK_matrix(pars.n_max);
+    Thermalization_matrix=Kompaneets_matrix;
 
     splines = &(spline_cache::get_instance());
     if (!splines->check_initialised())
@@ -121,7 +122,7 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
 
     // dYi/dt = KYi = sum MIX_ij Yj
     int index = 0;
-    for (const double& val : M_dot_V(mixing_matrix, eval_vec))
+    for (const double& val : M_dot_V(Kompaneets_matrix, eval_vec))
         f[index++] += bg.dysc_deta*val;  // bg.dysc_deta == dtau/deta * theta_CMB
 
     //========================================================================//

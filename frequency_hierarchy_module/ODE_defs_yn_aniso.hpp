@@ -73,9 +73,10 @@ private:
     double j_update_z{-1.0};
 
     vector<double> y_bg_monopole, y_pert_monopole;  // These include theta
-    vector<double> Mk_y00_th, Mk_y10_th;            // These include theta
+    vector<double> Mk_y00_th, Mk_y10_th, MD_y00_th; // These include theta
     vector<double> D_vec_bg, D_vec;                 // These include theta
     vector<double> Q_vec_bg, Q_vec;                 // These include theta
+    vector<double> S, dS;                           // for perturbed scattering
     
     // driving terms: Db terms do not include 'usual' Theta terms
     vector<double> Db_vec_p, Db_vec_v;              // These include theta
@@ -88,8 +89,7 @@ private:
     
     vector<double> j00_source_vec, j10_source_vec, j20_source_vec; // In the r basis
 
-    vector<vector<double>> Kompaneet_matrix, boost_matrix;
-    vector<vector<double>> Kompaneet_matrix, Boost_matrix, Doppler_matrix;
+    vector<vector<double>> Kompaneets_matrix, Boost_matrix, Doppler_matrix;
 
     void clear_all_vectors();
     
