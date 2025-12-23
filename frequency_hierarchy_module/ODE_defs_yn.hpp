@@ -41,7 +41,9 @@ private:
     yn_system_pars pars;
     
     vector<vector<double>> Kompaneets_matrix;
-
+    vector<vector<double>> Thermalization_matrix;   // models MK + DC&BR terms
+    vector<double> source_coeffs;
+    
     int index_theta_bg{-1}, index_y_bg{-1}, index_mu_bg{-1};
 
     int set_indices();
@@ -50,7 +52,7 @@ private:
 
 public:
     yn_system(Cosmos*, yn_system_pars pars);
-    ~yn_system() { delete heater; delete source; }
+    ~yn_system();
 
     void set_heating(Heating_function* heat_in) { delete heater; heater = heat_in; }
     void set_source(Source_function* source_in) { delete source; source = source_in; }

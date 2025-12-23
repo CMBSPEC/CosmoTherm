@@ -22,8 +22,8 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     source = new No_Source{};
     
     // Reading mixing matrix
-    Kompaneets_matrix = FH_read_MK_matrix(pars.n_max);
-    Thermalization_matrix=Kompaneets_matrix;
+    Kompaneets_matrix     = FH_read_MK_matrix(pars.n_max);
+    Thermalization_matrix = Kompaneets_matrix;
 
     splines = &(spline_cache::get_instance());
     if (!splines->check_initialised())
@@ -36,6 +36,14 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     // Initialise the ODE_def parent class
     FH_ODE_def::set_neq(neq);
     FH_ODE_def::initialise();
+}
+
+~yn_system()
+{
+    Kompaneets_matrix.clear();
+    Thermalization_matrix.clear();
+    delete heater;
+    delete source;
 }
 
 //============================================================================//
@@ -66,11 +74,18 @@ void yn_system::background_update(double z)
     bg.theta_cmb = cosm->ThetaCMB(z);
     bg.dtau_deta = cosm->dtau_deta(z);
     bg.dysc_deta = bg.dtau_deta*bg.theta_cmb;
-    bg.deta_dz = cosm->deta_dz(z);
+    bg.deta_dz   = cosm->deta_dz(z);
 
     bg.xc   = xc_functions.get_x_crit(z);
-    bg.aT   = bg.dysc_deta*bg.xc*FH_constants::gamma_T;
-    bg.amu  = bg.dysc_deta*bg.xc*FH_constants::gamma_N;
+    bg.aT   = bg.xc*FH_constants::gamma_T;
+    bg.amu  = bg.xc*FH_constants::gamma_N;
+    
+    // only update modified terms
+    Thermalization_matrix    [0].back()=Kompaneets_matrix    [0].back()+bg.aT ;
+    Thermalization_matrix.back().back()=Kompaneets_matrix.back().back()-bg.amu;
+    
+    // update photon source term
+    source_coeffs=source->eval(bg);
 }
 
 //============================================================================//
@@ -120,19 +135,10 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
     for (int i{0}; i<number_eqs; ++i)
         eval_vec[i] = (col < 0) ? state[i] : (col == i) ? 1.0  : 0.0;
 
-    // dYi/dt = KYi = sum MIX_ij Yj
+    // dYi/dt = MK yj + Di
     int index = 0;
-    for (const double& val : M_dot_V(Kompaneets_matrix, eval_vec))
+    for (const double& val : M_dot_V(Thermalization_matrix, eval_vec))
         f[index++] += bg.dysc_deta*val;  // bg.dysc_deta == dtau/deta * theta_CMB
-
-    //========================================================================//
-    // PHOTON THERMALIZATION TERMS
-    //========================================================================//
-    // These couple the chemical potential (mu) to temperature (theta) evolution
-    // Represents double Compton emission/absorption and free-bound processes
-    //========================================================================//
-    f[index_theta_bg] += bg.aT *eval_vec.back();   // aT  == dtau/deta * x_c * gamma_T
-    f[index_mu_bg   ] -= bg.amu*eval_vec.back();   // amu == dtau/deta * x_c * gamma_N
 
     //========================================================================//
     // EXTERNAL HEATING AND SOURCE TERMS
@@ -143,18 +149,14 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
     if (col < 0)
     {
         // Heating term going into the Y component only
-        // Comment: convert heating from d/dz to d/deta: deta/dz = -1/H(z)/(1+z)
+        // Comment: convert heating from d/dz to d/deta: deta/dz = -1/H(z)
         // Comment: 1/4 for conversion to Y source
         f[index_y_bg] += heater->eval(bg)/(-bg.deta_dz)/4.0;
 
-        // Source terms, going into all components
-        vector<double> source_coeffs = source->eval(bg);
-       
         // the other physics terms are computed in d/deta
-        // Heating is distributed across entire basis for generality
-        // Normalization factor included in heating function (model-dependent)
-        for (int i{0}; i<number_eqs; ++i)
-            f[i] += source_coeffs[i]/(-bg.deta_dz);
+        // Source is distributed across entire basis for generality
+        // Normalization factor included in source function (model-dependent)
+        for (int i{0}; i<number_eqs; ++i) f[i] += source_coeffs[i]/(-bg.deta_dz);
     }
 
     //========================================================================//
