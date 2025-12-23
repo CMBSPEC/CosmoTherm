@@ -183,11 +183,12 @@ void FH_solver::solve_system(const double& z_start, const double& z_end, const i
     notify(solver_start);
     for (int i{1}; i<zpts; ++i)
     {
-        ODE_Solver_Solve_history_PDE_ODE_OAE(z_vals[i-1], z_vals[i], z_vals[i]/dz_max_fac,
-                                             dz_min_fac*fabs(z_vals[i-1] - z_vals[i]),
-                                             dz_max_fac*fabs(z_vals[i-1] - z_vals[i]),
-                                             ode_def->_state, ODE_Solver_info,
-                                             ode_def->number_eqs-ode_def->nOAE, ode_def->nOAE, maxorder);
+        if(!check_stop())
+            ODE_Solver_Solve_history_PDE_ODE_OAE(z_vals[i-1], z_vals[i], z_vals[i]/dz_max_fac,
+                                                 dz_min_fac*fabs(z_vals[i-1] - z_vals[i]),
+                                                 dz_max_fac*fabs(z_vals[i-1] - z_vals[i]),
+                                                 ode_def->_state, ODE_Solver_info,
+                                                 ode_def->number_eqs-ode_def->nOAE, ode_def->nOAE, maxorder);
 
         notify(solver_step);
     }

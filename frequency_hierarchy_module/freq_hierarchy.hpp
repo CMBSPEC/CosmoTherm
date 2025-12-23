@@ -200,6 +200,7 @@ protected:
     double tol_abs{ 1.0e-12 };
     double tol_rel{ 1.0e-4 };
     vector<double> dum_state_vector;
+    vector<double> y_initial;        // to save initial condition
 
     unordered_map<string, int> index_map{};
 
@@ -241,6 +242,7 @@ public:
     virtual vector<string> get_redshift_info_header() { return {}; }
     virtual vector<double> get_redshift_info() { return {}; }
     virtual double get_eta(double z){ throw_error("get_eta", "forgot setting function!", 10); return 0.0; }
+    virtual bool check_stop() { return 0; }  // check if ODE_def_signals stop
 
     virtual void def_ODE(int, double, double*, double*, int) = 0;
 };
@@ -317,6 +319,7 @@ public:
     double get_j_20_source(PS_request req) { return ode_def->get_j_20_source(req); };
     double get_j_22_source(PS_request req) { return ode_def->get_j_22_source(req); };
     double get_eta(double z){ return ode_def->get_eta(z); };
+    bool check_stop() { return ode_def->check_stop(); }  // check if ODE_def_signals stop
 
     // Run solver //
     void solve_system(const double&, const double&, const int&);

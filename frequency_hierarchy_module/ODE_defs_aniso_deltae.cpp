@@ -103,6 +103,9 @@ void aniso_system_deltae::set_initial_conditions(double z, string sel)
     }
     
     else throw_error("aniso_system::set_initial_conditions", "initial condition unknown", 1);
+    
+    // for checking stop criterion
+    y_initial=_state.y;
 }
 
 //============================================================================//

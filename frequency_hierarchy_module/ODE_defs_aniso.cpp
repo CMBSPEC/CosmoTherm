@@ -145,6 +145,9 @@ void aniso_system::set_initial_conditions(double z, string sel)
                                index_delta_b, index_v_b,
                                index_theta, index_neutrino,
                                &_state.y[0], number_eqs, sel);
+    
+    // for checking stop criterion
+    y_initial=_state.y;
 }
 
 //============================================================================//

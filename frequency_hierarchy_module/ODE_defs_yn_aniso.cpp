@@ -197,6 +197,9 @@ void yn_aniso_system::set_adiabatic(double z)
                                index_delta_b, index_v_b,
                                index_theta, index_neutrino,
                                &_state.y[0], number_eqs, "adiabatic");
+    
+    // for checking stop criterion
+    y_initial=_state.y;
 }
 
 //============================================================================//
