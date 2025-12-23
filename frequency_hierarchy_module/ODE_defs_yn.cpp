@@ -22,7 +22,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     source = new No_Source{};
     
     // Reading mixing matrix
-    mixing_matrix = FH_read_Mk_matrix(pars.n_max);
+    mixing_matrix = FH_read_MK_matrix(pars.n_max);
 
     splines = &(spline_cache::get_instance());
     if (!splines->check_initialised())

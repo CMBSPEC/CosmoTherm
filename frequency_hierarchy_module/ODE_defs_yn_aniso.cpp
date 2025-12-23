@@ -49,33 +49,12 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     //========================================================================//
     // load precomputed mixing matrices
     //========================================================================//
-    homogeneous_matrix = FH_read_matrix(Komp_data+"Y" + to_string(pars.n_max) + "/MkF.dat");
-    boost_matrix = transpose_matrix(FH_read_matrix(Komp_data+"Y" + to_string(pars.n_max) + "/OF.dat"));
+    Kompaneet_matrix = FH_read_MK_matrix(pars.n_max);
+    //FH_show_matrix(Kompaneet_matrix);
 
-    // Add row to scattering matrix
-    homogeneous_matrix = transpose_matrix(homogeneous_matrix);
-    homogeneous_matrix.push_back(vector<double>(homogeneous_matrix[0].size(), 0.0));
-    homogeneous_matrix = transpose_matrix(homogeneous_matrix);
-
-    homogeneous_matrix_th.push_back(vector<double>(homogeneous_matrix[0].size(), 0.0));
-    for (vector<double> row : transpose_matrix(homogeneous_matrix))
-            homogeneous_matrix_th.push_back(row);
-    homogeneous_matrix_th = transpose_matrix(homogeneous_matrix_th);
-    homogeneous_matrix_th.insert(homogeneous_matrix_th.begin(), 1,
-                                 vector<double>(homogeneous_matrix_th[0].size(), 0.0));
-
-    boost_matrix_th.push_back(vector<double>(homogeneous_matrix[0].size(), 0.0));
-    for (vector<double> row : transpose_matrix(boost_matrix))
-        boost_matrix_th.push_back(row);
-    boost_matrix_th = transpose_matrix(boost_matrix_th);
-    boost_matrix_th.insert(boost_matrix_th.begin(), 1,
-                           vector<double>(boost_matrix_th[0].size(), 0.0));
+    boost_matrix = FH_read_MB_matrix(pars.n_max, pars.corr_Theta);
+    //FH_show_matrix(boost_matrix);
     
-    // this is the effect of boosting on the theta_bg term
-    if(pars.corr_Theta) boost_matrix_th[0][0] = 3.0;
-    // always include Y-sourcing
-    boost_matrix_th[1][0] = 1.0;
-
     //========================================================================//
     // other memory
     //========================================================================//
@@ -129,8 +108,7 @@ void yn_aniso_system::clear_all_vectors()
     
     j00_source_vec.clear(); j10_source_vec.clear(); j20_source_vec.clear();
 
-    homogeneous_matrix.clear(); boost_matrix.clear();
-    homogeneous_matrix_th.clear(); boost_matrix_th.clear();
+    Kompaneet_matrix.clear(); boost_matrix.clear();
 }
 
 //============================================================================//
@@ -268,32 +246,37 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
 
     if(col<0)
     {
-        // SD vectors background and perturbed level
+        // SD vectors background and perturbed level [made it independent of ordering JC]
         y_bg_monopole  [0] = state[index_theta_bg];
         y_pert_monopole[0] = state[index_theta   ];
         
-        // get all monopole terms
-        for (int n{0}; n<pars.n_max+2; ++n)
+        // get all yn monopole terms
+        for (int n{0}; n<pars.n_max+1; ++n)
         {
             y_bg_monopole  [n+1] = state[index_y_bg + n];
             y_pert_monopole[n+1] = state[index_y + n*n_FH];
         }
+        
+        // get mu monopoles
+        y_bg_monopole  .back()=state[index_mu_bg];
+        y_pert_monopole.back()=state[index_mu   ];
 
         // compute boosting terms
         if(pars.Potential_driving || pars.Doppler_driving)
         {
-            vector<double> Mb_y00_th = M_dot_V(boost_matrix_th, y_bg_monopole);
+            vector<double> Mb_y00_th = M_dot_V(boost_matrix, y_bg_monopole);
         
             if(pars.Potential_driving) Db_vec_p=Mb_y00_th;
             if(pars.Doppler_driving  ) Db_vec_v=Mb_y00_th;
         }
         
+        // this adds the standard temperature and potential driving terms
         b_vec_p=Db_vec_p; b_vec_p[0]+=1.0;
         b_vec_v=Db_vec_v; b_vec_v[0]+=1.0;
 
         // Kompaneets matrix terms [the Theta terms do not add here]
-        Mk_y00_th = M_dot_V(homogeneous_matrix_th, y_bg_monopole);
-        Mk_y10_th = M_dot_V(homogeneous_matrix_th, y_pert_monopole);
+        Mk_y00_th = M_dot_V(Kompaneet_matrix, y_bg_monopole  );
+        Mk_y10_th = M_dot_V(Kompaneet_matrix, y_pert_monopole);
 
         // DC and BR emission terms
         D_vec_bg[0]     =  bg.aT *state[index_mu_bg];
@@ -345,8 +328,8 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         // this only has two non-zero entries
         for (int i{0}; i<2; ++i)
         {
-            if(pars.Potential_driving) dDb_vec_p[i]=boost_matrix_th[i][0];
-            if(pars.Doppler_driving  ) dDb_vec_v[i]=boost_matrix_th[i][0];
+            if(pars.Potential_driving) dDb_vec_p[i]=boost_matrix[i][0];
+            if(pars.Doppler_driving  ) dDb_vec_v[i]=boost_matrix[i][0];
         }
     }
     else if (col>=index_y_bg && col<index_y_bg+pars.n_max+2)
@@ -355,8 +338,8 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         
         for (int i{0}; i<pars.n_max+2; ++i)
         {
-            if(pars.Potential_driving) dDb_vec_p[i+1]=boost_matrix_th[i+1][icol+1];
-            if(pars.Doppler_driving  ) dDb_vec_v[i+1]=boost_matrix_th[i+1][icol+1];
+            if(pars.Potential_driving) dDb_vec_p[i+1]=boost_matrix[i+1][icol+1];
+            if(pars.Doppler_driving  ) dDb_vec_v[i+1]=boost_matrix[i+1][icol+1];
         }
     }
    
@@ -427,6 +410,7 @@ void yn_aniso_system::j_source_update()
         j00_source_vec[n] += (bg.psi + (psi_prime - phi_prime)/bg.dtau_deta)*b_vec_p[n];
         
         // new terms from scattering
+        // TODO: this does not look like the complete / correct source term
         j00_source_vec[n] += bg.theta_cmb*(Mk_y10_th[n] + D_vec[n]
                                            + delta_b*(Mk_y00_th[n] + D_vec_bg[n])
                                            + theta_0/2.0*D_vec_bg[n]) + Q_vec[n];
@@ -604,7 +588,7 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f)
     f[index_theta_bg] += D_vec_bg[0];
     f[index_mu_bg   ] += D_vec_bg.back();
 
-    // Apply heating/source only to background spectral distortion equations
+    // add heating/source to background spectral distortion equations
     // Q_vec_bg has same structure as in simple yn_system: [theta_bg, y_0_bg, y_1_bg, ..., y_n_max_bg, mu_bg]
     for (int i{0}; i<(int)Q_vec_bg.size(); i++)
         f[index_theta_bg+i] += Q_vec_bg[i];
@@ -620,7 +604,8 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f)
         add_Liouville_terms(kv, bg.eta, state, f, SD_index, n_FH);
         add_Thomson_terms_SD(bg.dtau_deta, state, f, SD_index, n_FH);
 
-        // Kompaneets terms for yn
+        // TODO: this does not look like the complete / correct source term
+        // Kompaneets terms for yn monopole
         f[SD_index+0] += bg.dysc_deta*Mk_y10_th[index+1];
 
         if(pars.perturbed_therm_sc)
@@ -747,7 +732,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         // Kompaneets terms for yn
         for (int i{0}; i<pars.n_max+2; ++i)
         {
-            f[index_y_bg+i] += bg.dysc_deta*homogeneous_matrix_th[i+1][icol+1];
+            f[index_y_bg+i] += bg.dysc_deta*Kompaneet_matrix[i+1][icol+1];
         }
 
         //-----------------------------------------------------------------------
@@ -766,7 +751,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
             int SD_index = index_y + index*n_FH;
             
             if(pars.perturbed_therm_sc)
-                f[SD_index+0] += bg.dysc_deta*homogeneous_matrix_th[index+1][icol+1]*delta_b;
+                f[SD_index+0] += bg.dysc_deta*Kompaneet_matrix[index+1][icol+1]*delta_b;
 
             // Doppler driving term [comment: Db_vec[0] is for temperature equation, JC]
             f[SD_index+1] += bg.dtau_deta*dDb_vec_v[index+1]*vt_b/3.0;
@@ -787,7 +772,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
             for (int irow{0}; irow<pars.n_max+2; ++irow)
             {
                 int SD_row = index_y + irow*n_FH;
-                f[SD_row+0] += bg.dysc_deta*homogeneous_matrix_th[irow+1][index+1];
+                f[SD_row+0] += bg.dysc_deta*Kompaneet_matrix[irow+1][index+1];
             }
         }
     }
@@ -836,7 +821,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
 //
 //        else if(col==index_theta_bg)
 //        {
-//            double dDb_vec_v=(pars.Doppler_driving ? boost_matrix_th[0][0] : 0.0);
+//            double dDb_vec_v=(pars.Doppler_driving ? boost_matrix[0][0] : 0.0);
 //
 //            if(pars.Potential_driving) Db_vec_p=Mb_y00_th;
 //            if(pars.Doppler_driving  ) Db_vec_v=Mb_y00_th;

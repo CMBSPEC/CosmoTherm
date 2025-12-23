@@ -18,10 +18,9 @@
 using namespace std;
 
 vector<vector<double>> FH_read_matrix(string);
+vector<vector<double>> FH_read_MK_matrix(int n_max);
+vector<vector<double>> FH_read_MB_matrix(int n_max, bool corr_Theta, bool prune=1);
 
-vector<vector<double>> FH_read_Mk_matrix(int n_max);
-
-void transpose_matrix_in_place(vector<vector<double>>&);
 vector<double> M_dot_V(const vector<vector<double>>&, const vector<double>&);
 ostream& operator<<(ostream& os, const vector<vector<double>>& mat);
 void FH_show_matrix(const vector<vector<double>>& mat);

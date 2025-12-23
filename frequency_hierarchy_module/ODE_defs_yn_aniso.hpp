@@ -88,8 +88,7 @@ private:
     
     vector<double> j00_source_vec, j10_source_vec, j20_source_vec; // In the r basis
 
-    vector<vector<double>> homogeneous_matrix, boost_matrix;
-    vector<vector<double>> homogeneous_matrix_th, boost_matrix_th;
+    vector<vector<double>> Kompaneet_matrix, boost_matrix;
 
     void clear_all_vectors();
     
