@@ -583,11 +583,8 @@ void FH_final_k_macro(Parameters_from_initfile*, Cosmos*);
 
 void FH_batch_macro(Parameters_from_initfile*, Cosmos*);
 
-void FH_power_spectrum_macro_TK(Parameters_from_initfile*, Cosmos*);
 void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile*, Cosmos*);
-void FH_power_spectrum_macro_JC(Parameters_from_initfile*, Cosmos*);
-void FH_power_spectrum_macro(Parameters_from_initfile*, Cosmos*);
-void FH_power_spectrum_macro_II(Parameters_from_initfile* params, Cosmos* cosm);
+void FH_power_spectrum_macro_adaptive(Parameters_from_initfile*, Cosmos*);
 
 //============================================================================//
 //============================================================================//

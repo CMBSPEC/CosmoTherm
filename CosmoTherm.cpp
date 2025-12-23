@@ -1373,7 +1373,8 @@ int main(int narg, char *args[])
     else if(parameters.runmode=="Freq_hierarchy_power_spectrum")
     {
         parameters.FH.show();
-        FH_power_spectrum_macro_TK_mod(&parameters, &cosmos);
+        //FH_power_spectrum_macro_TK_mod(&parameters, &cosmos);
+        FH_power_spectrum_macro_adaptive(&parameters, &cosmos);
     }
 
     else if(parameters.runmode=="Freq_hierarchy_HR")

@@ -91,7 +91,7 @@ void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile* params, Cosmos* co
     //========================================================================//
     cout << "Running solvers" << endl;
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic), \
+#pragma omp parallel for ordered default(none), schedule(dynamic, 1), \
         shared(cout, params, lkvec, cosm, solvers, LOS_mediator_objects)
 #endif
     for (size_t i=0; i<lkvec.size(); i++)
@@ -105,11 +105,11 @@ void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile* params, Cosmos* co
             solvers[i]->solve_system(params->FH.zs, 500.0, params->FH.zpts);
     }
 
-    for (FH_solver* s : solvers) delete s;
-    solvers.clear();
-    
     for (auto o : observers) delete o;
     observers.clear();
+    
+    for (FH_solver* s : solvers) delete s;
+    solvers.clear();
     
     cout << "Done!" << endl << endl;
     //========================================================================//
@@ -337,15 +337,7 @@ void FH_power_spectrum_macro_adaptive(Parameters_from_initfile* params, Cosmos* 
     vector<int> all_ells = FH_bessel::ell_generator();
     
     vector<double> lkvec;
-    //init_xarr(double x0, double xm, vector<double> &xarr,
-    //              int npts, int method_flag, bool mess);
-    
-    vector<double> k_dense = get_chebyshev_spacing(params->FH.kmin, params->FH.kmax, FH_LOS_settings::k_chebyshev_power);
-    double high = log(*max_element(k_dense.begin(), k_dense.end()));
-    double low  = log(*min_element(k_dense.begin(), k_dense.end()));
-    double step = (high-low)/(double)source_spl_nk;
-    for (int i=0; i<source_spl_nk; ++i) lkvec.push_back(low + (double)i*step);
-    sort(lkvec.begin(), lkvec.end());
+    init_xarr(log(params->FH.kmin), log(params->FH.kmax), lkvec, source_spl_nk, 0, 0);
     
     unordered_map<int, vector<double>> T_ell_k;
     unordered_map<int, vector<double>> E_ell_k;
@@ -353,13 +345,10 @@ void FH_power_spectrum_macro_adaptive(Parameters_from_initfile* params, Cosmos* 
     unordered_map<int, vector<double>> y_ell_k;
     unordered_map<int, vector<double>> r1_ell_k;
     unordered_map<int, vector<double>> r2_ell_k;
-    unordered_map<int, vector<double>> r3_ell_k;
-    unordered_map<int, vector<double>> r4_ell_k;
-    unordered_map<int, vector<double>> r5_ell_k;
     
     for (int ell : all_ells)
     {
-        vector<double> nulls(k_dense.size(), 0.0);
+        vector<double> nulls(lkvec.size(), 0.0);
         
         T_ell_k [ell] = nulls;
         E_ell_k [ell] = nulls;
@@ -367,9 +356,6 @@ void FH_power_spectrum_macro_adaptive(Parameters_from_initfile* params, Cosmos* 
         y_ell_k [ell] = nulls;
         r1_ell_k[ell] = nulls;
         r2_ell_k[ell] = nulls;
-        r3_ell_k[ell] = nulls;
-        r4_ell_k[ell] = nulls;
-        r5_ell_k[ell] = nulls;
     }
     
     cout << "Done!" << endl << endl;;
@@ -390,7 +376,7 @@ void FH_power_spectrum_macro_adaptive(Parameters_from_initfile* params, Cosmos* 
     //========================================================================//
     
     //========================================================================//
-    // adding output of specific redshift info from one one the modes
+    // adding output of specific redshift info from one of the modes
     //========================================================================//
     vector<FH_Observer*> observers;
     vector<string> custom_outputs;
@@ -398,14 +384,14 @@ void FH_power_spectrum_macro_adaptive(Parameters_from_initfile* params, Cosmos* 
     
     //========================================================================//
     cout << "Running solvers" << endl;
+
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic), \
+#pragma omp parallel for ordered default(none), schedule(dynamic, 1), \
 shared(cout, params, lkvec, cosm, solvers, LOS_mediator_objects)
 #endif
     for (size_t i=0; i<lkvec.size(); i++)
     {
-        if ((i+1)%100 == 0)
-            cout << i+1 << "/" << lkvec.size() << endl;
+        if ((i+1)%100 == 0) cout << i+1 << "/" << lkvec.size() << endl;
         
         if (exp(lkvec[i]) < 0.25) // TODO: implement better k-dependent zend setup
             solvers[i]->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
@@ -421,7 +407,7 @@ shared(cout, params, lkvec, cosm, solvers, LOS_mediator_objects)
     
     cout << "Done!" << endl << endl;
     //========================================================================//
-    
+/*
     //========================================================================//
     // Loop over variables
     //========================================================================//
@@ -475,6 +461,6 @@ shared(cout, params, lkvec, cosm, solvers, LOS_mediator_objects)
         bspline_2D j20_spline(j20_vals, lkvec[0], lkvec[1]-lkvec[0], letavec[0], letavec[1]-letavec[0]);
         bspline_2D j22_spline(j22_vals, lkvec[0], lkvec[1]-lkvec[0], letavec[0], letavec[1]-letavec[0]);
     }
- 
+*/
     return;
 }
