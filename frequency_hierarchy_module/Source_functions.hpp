@@ -146,17 +146,20 @@ class No_Source final : public Source_function
 public:
 
     No_Source() = default;
-    No_Source(int ynmax){
-        number_eqs=ynmax+3; // Basis size from parameter file
+    No_Source(int ynmax)
+    {
+        number_eqs=ynmax+3;             // Basis size from parameter file
         coeffs.resize(number_eqs, 0.0); // Default size, can be changed in derived classes
     }
     ~No_Source() = default;
 
-    vector<double> eval(const bg_quantities&) const override { 
+    vector<double> eval(const bg_quantities&) const override
+    {
         return coeffs; // All entries zero (no heating)
     }
     
-    vector<double> eval_pert(const bg_quantities&, double) const override { 
+    vector<double> eval_pert(const bg_quantities&, double) const override
+    { 
         return coeffs; // no heating
     }
 };

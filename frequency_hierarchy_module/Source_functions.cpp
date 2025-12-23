@@ -50,7 +50,8 @@ Photon_Darkphoton_conversion::Photon_Darkphoton_conversion(const double& zcon, c
                                                            Cosmos& cosm, int ynmax_in):
 zcon{zcon}, sig{0.05}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
 {
-
+    bool verbose=0;
+    
     number_eqs = ynmax_in + 3; // Basis size from parameter file
 
     //load coefficients precomputed with Mathematica from file
@@ -58,7 +59,7 @@ zcon{zcon}, sig{0.05}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
     //(excluding the temperature shift because is negligible).
 
     string Jbb_filename="./frequency_hierarchy_module/Photon-conversion-data/Dp_conv_coefs.dat";
-    vector<vector<double>> data = load_data_from_file(Jbb_filename, 18, true); // File has 18 columns
+    vector<vector<double>> data = load_data_from_file(Jbb_filename, 18, verbose); // File has 18 columns
     // we map the length of heat_coeffs to the corresponding row in the coefs matrix
     int row = (number_eqs == 3) ? 0 : (number_eqs - 2)/2; // only odd values of yn are allowed and included in the file, except for y0.
                                                  // 2*row + 2 = length of heat_coeffs
@@ -90,7 +91,7 @@ zcon{zcon}, sig{0.05}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
             gamma_dp = PI*pow(m_dp * eps_dp, 2)/T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
         }
 
-        show();
+        if(verbose) show();
     }
 }
 
