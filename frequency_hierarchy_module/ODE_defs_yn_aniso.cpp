@@ -237,6 +237,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         Q_vec_bg[i]=Q_vec[i]=0.0;
         dD_vec_bg[i]=dD_vec[i]=0.0;
         dQ_vec[i]=0.0;
+        Db_vec_p[i]=Db_vec_v[i]=0.0;
         dDb_vec_p[i]=dDb_vec_v[i]=0.0;
     }
     
@@ -264,7 +265,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         // compute boosting terms
         if(pars.Potential_driving || pars.Doppler_driving)
         {
-            vector<double> Mb_y00_th = M_dot_V(boost_matrix, y_bg_monopole);
+            vector<double> Mb_y00_th = M_dot_V(boost_matrix, y_bg_monopole); // == MB * y^(0)
         
             if(pars.Potential_driving) Db_vec_p=Mb_y00_th;
             if(pars.Doppler_driving  ) Db_vec_v=Mb_y00_th;
@@ -287,8 +288,11 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         
         if(pars.perturbed_therm_em)
         {
-            D_vec[0]    +=  bg.aT *state[index_mu_bg]*(delta_b + theta_0/2.0);
-            D_vec.back()+= -bg.amu*state[index_mu_bg]*(delta_b + theta_0/2.0);
+            //D_vec[0]    +=  bg.aT *state[index_mu_bg]*(delta_b + theta_0/2.0);
+            //D_vec.back()+= -bg.amu*state[index_mu_bg]*(delta_b + theta_0/2.0);
+            // corrected terms [JC]
+            D_vec[0]    +=  bg.aT *state[index_mu_bg]*(delta_b + bg.psi + theta_0);
+            D_vec.back()+= -bg.amu*state[index_mu_bg]*(delta_b + bg.psi + theta_0);
         }
 
         // NOTE: heater->eval returns heating in dQ/dz coordinates
@@ -325,7 +329,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
     // driving term derivatives
     else if(col==index_theta_bg)
     {
-        // this only has two non-zero entries
+        // this maximally has two non-zero entries
         for (int i{0}; i<2; ++i)
         {
             if(pars.Potential_driving) dDb_vec_p[i]=boost_matrix[i][0];
@@ -363,6 +367,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         }
     }
     
+    // these are related to the terms (delta_b + psi + theta_0) D^(0)
     if(pars.perturbed_therm_em)
     {
         if(col==index_delta_b)
@@ -372,14 +377,20 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         }
         else if(col==index_theta)
         {
-            dD_vec[0]    +=  bg.aT *state[index_mu_bg]/2.0;
-            dD_vec.back()+= -bg.amu*state[index_mu_bg]/2.0;
+            //dD_vec[0]    +=  bg.aT *state[index_mu_bg]/2.0;
+            //dD_vec.back()+= -bg.amu*state[index_mu_bg]/2.0;
+            // corrected terms [JC]
+            dD_vec[0]    +=  bg.aT *state[index_mu_bg];
+            dD_vec.back()+= -bg.amu*state[index_mu_bg];
         }
         else if(col==index_mu_bg)
         {
-            dD_vec[0]    +=  bg.aT *(delta_b + theta_0/2.0);
-            dD_vec.back()+= -bg.amu*(delta_b + theta_0/2.0);
+            dD_vec[0]    +=  bg.aT *(delta_b + bg.psi + theta_0);
+            dD_vec.back()+= -bg.amu*(delta_b + bg.psi + theta_0);
         }
+        // psi depends on phi, theta_2 and theta_nu_2; dpsi=0 otherwise
+        dD_vec[0]    +=  bg.aT * bg.dpsi * state[index_mu_bg];
+        dD_vec.back()+= -bg.amu* bg.dpsi * state[index_mu_bg];
     }
 }
 
@@ -782,14 +793,14 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
     //---------------------------------------------------------------------------
     // Homogeneous part
     //---------------------------------------------------------------------------
-    // Background D^(0) vector (photon injection, BR and DC physics)
+    // Background D^(0) vector [BR and DC physics]
     f[index_theta_bg] += dD_vec_bg[0];
     f[index_mu_bg   ] += dD_vec_bg.back();
 
     //---------------------------------------------------------------------------
     // inhomogeneous part
     //---------------------------------------------------------------------------
-    // Effects of D^(0) + D^(1) (photon injection, BR and DC physics)
+    // Effects of D^(1) and (delta_b + psi + theta_0) D^(0) [BR and DC physics]
     f[index_mu] += dD_vec.back();
 
     //---------------------------------------------------------------------------

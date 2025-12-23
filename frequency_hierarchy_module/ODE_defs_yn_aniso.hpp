@@ -77,7 +77,7 @@ private:
     vector<double> D_vec_bg, D_vec;                 // These include theta
     vector<double> Q_vec_bg, Q_vec;                 // These include theta
     
-    // driving terms: Db terms do not include usual Theta terms
+    // driving terms: Db terms do not include 'usual' Theta terms
     vector<double> Db_vec_p, Db_vec_v;              // These include theta
     vector<double> b_vec_p, b_vec_v;                // These include theta
 
