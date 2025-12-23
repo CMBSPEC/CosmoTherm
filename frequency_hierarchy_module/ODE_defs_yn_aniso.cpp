@@ -288,9 +288,6 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         
         if(pars.perturbed_therm_em)
         {
-            //D_vec[0]    +=  bg.aT *state[index_mu_bg]*(delta_b + theta_0/2.0);
-            //D_vec.back()+= -bg.amu*state[index_mu_bg]*(delta_b + theta_0/2.0);
-            // corrected terms [JC]
             D_vec[0]    +=  bg.aT *state[index_mu_bg]*(delta_b + bg.psi + theta_0);
             D_vec.back()+= -bg.amu*state[index_mu_bg]*(delta_b + bg.psi + theta_0);
         }
@@ -432,10 +429,8 @@ void yn_aniso_system::j_source_update()
         // new terms from scattering
         //---------------------------------------------------------------------------------------
         // scattering of the present distortions [will be small at relevant times...]
+        // COMMENT: D_vec already includes (!) the perturbed emission terms is they are set [JC]
         j00_source_vec[n] += bg.theta_cmb * (Mk_y10_th[n] + D_vec[n]);
-        // perturbed emission terms
-        if(pars.perturbed_therm_em)
-            j00_source_vec[n] += bg.theta_cmb * (delta_b + bg.psi + theta_0) * D_vec_bg[n];
         // perturbed scattering terms TODO: need to add MD and S and check perturbed Q term
         if(pars.perturbed_therm_sc)
             j00_source_vec[n] += bg.theta_cmb * ( (delta_b + bg.psi) * Mk_y00_th[n] ) + Q_vec[n];
@@ -613,7 +608,7 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f)
     for (int i{0}; i<pars.n_max+2; ++i)
         f[index_y_bg+i] += bg.dysc_deta*Mk_y00_th[i+1];
 
-    // Background D^(0) vector (photon injection, BR and DC physics)
+    // Background D^(0) vector [BR and DC physics]
     f[index_theta_bg] += D_vec_bg[0];
     f[index_mu_bg   ] += D_vec_bg.back();
 
@@ -644,7 +639,7 @@ void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f)
         f[SD_index+1] += bg.dtau_deta*Db_vec_v[index+1]*vt_b/3.0;
     }
 
-    // Effects of D^(0) + D^(1) (photon injection, BR and DC physics)
+    // Effects of D^(1) and (delta_b + psi + theta_0) D^(0) [BR and DC physics]
     f[index_mu] += D_vec.back();
 
     //---------------------------------------------------------------------------
