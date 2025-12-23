@@ -954,9 +954,6 @@ void convert_entries(const struct file_content &pfc,
             parser_read(pfc, "photon-conversion: m_X", dval, found, show_params);
             if(found) vars.PCpars.m_X=vars.PCpars_m.m_X=dval;
 
-            cout << vars.PCpars.m_X << endl;
-            wait_f_r();
-            
             parser_read(pfc, "photon-conversion: eps_X", dval, found, show_params);
             if(found) vars.PCpars.eps_X=vars.PCpars_m.eps_X=dval;
 

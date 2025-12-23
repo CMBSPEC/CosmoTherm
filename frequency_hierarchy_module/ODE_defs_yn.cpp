@@ -38,7 +38,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     FH_ODE_def::initialise();
 }
 
-~yn_system()
+yn_system::~yn_system()
 {
     Kompaneets_matrix.clear();
     Thermalization_matrix.clear();

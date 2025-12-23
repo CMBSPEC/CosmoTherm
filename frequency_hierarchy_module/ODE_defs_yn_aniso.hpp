@@ -90,6 +90,7 @@ private:
     vector<double> j00_source_vec, j10_source_vec, j20_source_vec; // In the r basis
 
     vector<vector<double>> Kompaneets_matrix, Boost_matrix, Doppler_matrix;
+    vector<vector<double>> Thermalization_matrix;   // models MK + DC&BR terms
 
     void clear_all_vectors();
     

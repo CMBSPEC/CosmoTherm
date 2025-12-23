@@ -14,6 +14,21 @@
 #include "Cosmos.h"
 
 //============================================================================//
+// distortion energy integrals according to Eq. (2.9) of https://arxiv.org/abs/2210.09327
+//============================================================================//
+const vector<double> FH_eta_S=
+{ 1.0000000000000000, 5.3996232391327225, 7.8245761440243128, 10.874021754667309,
+  14.674039247579290, 19.390281988986294, 25.247565278182984, 32.547064051278447,
+  41.674774454552236, 53.101867889114172, 67.391251923721124, 85.233227817766770,
+  107.51654396877434, 135.39645694835540, 170.29973509741420, 213.89544219705301,
+  268.23144111626821, 0.4561442592067352};
+
+const vector<double> FH_epsilon_S=
+{4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0,
+ 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0,
+ 4.0, 0.7139505015007930};
+
+//============================================================================//
 //
 // yn aniso setup
 //
@@ -133,6 +148,7 @@ void yn_aniso_system::clear_all_vectors()
     j00_source_vec.clear(); j10_source_vec.clear(); j20_source_vec.clear();
 
     Kompaneets_matrix.clear(); Boost_matrix.clear(); Doppler_matrix.clear();
+    Thermalization_matrix.clear();
 }
 
 //============================================================================//
@@ -237,6 +253,10 @@ void yn_aniso_system::background_update(double z)
     bg.xc   = xc_functions.get_x_crit(z);
     bg.aT   = bg.dysc_deta*bg.xc*FH_constants::gamma_T;
     bg.amu  = bg.dysc_deta*bg.xc*FH_constants::gamma_N;
+    
+    // only update modified terms
+    Thermalization_matrix        [0][0]=Kompaneets_matrix        [0][0]+bg.aT;
+    Thermalization_matrix.back().back()=Kompaneets_matrix.back().back()-bg.aT;
 }
 
 //============================================================================//
@@ -497,7 +517,7 @@ void yn_aniso_system::j_source_update()
         // perturbed scattering terms
         if(pars.perturbed_therm_sc)
             j00_source_vec[n] += bg.theta_cmb * ( (delta_b + bg.psi) * Mk_y00_th[n]
-                                                 + theta0 * (MD_y00_th[n] - S[n]) );
+                                                 + theta_0 * (MD_y00_th[n] - S[n]) );
         
         // perturbed heating / sourcing
         if(pars.perturbed_heating) j00_source_vec[n] += Q_vec[n];
