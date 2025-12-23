@@ -420,194 +420,197 @@ void convert_entries(const struct file_content &pfc,
     //==============================================================================================
     // Freq_hierarchy mode
     //==============================================================================================
-    parser_read(pfc, "FH: ode_def", sval, found, show_params);
-    if(found) inp.FH.ode_def=sval;
-
-    parser_read(pfc, "FH: heating_mode", sval, found, show_params);
-    if(found) inp.FH.heating_mode=sval;
-
-    parser_read(pfc, "FH: heating_mode", sval, found, show_params);
-    if(found) inp.FH.heating_mode=sval;
-
-    parser_read(pfc, "FH: source_mode", sval, found, show_params);
-    if(found) inp.FH.source_mode=sval;
-
-    parser_read(pfc, "FH: yn_max", ival, found, show_params);
-    if(found) inp.FH.yn_max=ival;
-
-    if(inp.FH.heating_mode!="no_heating" || inp.FH.source_mode!="no_source")
+    else if(inp.runmode.compare(0, 14, "Freq_hierarchy")==0)
     {
-        parser_read(pfc, "FH: Drho_rho", dval, found, show_params);
-        if(found) inp.FH.Drho_rho=dval;
-
-        parser_read(pfc, "FH: normalize_Dlnrho", ival, found, show_params);
-        if(found) inp.FH.normalize_Dlnrho=ival;
-        if(inp.FH.normalize_Dlnrho && inp.FH.Drho_rho==0.0) inp.FH.Drho_rho=1.0e-5;
-
-        parser_read(pfc, "FH: perturbed heating", ival, found, show_params);
-        if(found) inp.FH.perturbed_heating=ival;
-
-        parser_read(pfc, "FH: perturbed therm em", ival, found, show_params);
-        if(found) inp.FH.perturbed_therm_em=ival;
-
-        parser_read(pfc, "FH: perturbed therm sc", ival, found, show_params);
-        if(found) inp.FH.perturbed_therm_sc=ival;
-
-        parser_read(pfc, "FH: Potential driving", ival, found, show_params);
-        if(found) inp.FH.Potential_driving=ival;
-
-        parser_read(pfc, "FH: Doppler driving", ival, found, show_params);
-        if(found) inp.FH.Doppler_driving=ival;
-
-        parser_read(pfc, "FH: xc treatment", sval, found, show_params);
-        if(found) inp.FH.xc_treatment=sval;
-
-        parser_read(pfc, "FH: M treatment", sval, found, show_params);
-        if(found) inp.FH.M_treatment=sval;
+        parser_read(pfc, "FH: ode_def", sval, found, show_params);
+        if(found) inp.FH.ode_def=sval;
+        
+        parser_read(pfc, "FH: heating_mode", sval, found, show_params);
+        if(found) inp.FH.heating_mode=sval;
+        
+        parser_read(pfc, "FH: heating_mode", sval, found, show_params);
+        if(found) inp.FH.heating_mode=sval;
+        
+        parser_read(pfc, "FH: source_mode", sval, found, show_params);
+        if(found) inp.FH.source_mode=sval;
+        
+        parser_read(pfc, "FH: yn_max", ival, found, show_params);
+        if(found) inp.FH.yn_max=ival;
+        
+        if(inp.FH.heating_mode!="no_heating" || inp.FH.source_mode!="no_source")
+        {
+            parser_read(pfc, "FH: Drho_rho", dval, found, show_params);
+            if(found) inp.FH.Drho_rho=dval;
+            
+            parser_read(pfc, "FH: normalize_Dlnrho", ival, found, show_params);
+            if(found) inp.FH.normalize_Dlnrho=ival;
+            if(inp.FH.normalize_Dlnrho && inp.FH.Drho_rho==0.0) inp.FH.Drho_rho=1.0e-5;
+            
+            parser_read(pfc, "FH: perturbed heating", ival, found, show_params);
+            if(found) inp.FH.perturbed_heating=ival;
+            
+            parser_read(pfc, "FH: perturbed therm em", ival, found, show_params);
+            if(found) inp.FH.perturbed_therm_em=ival;
+            
+            parser_read(pfc, "FH: perturbed therm sc", ival, found, show_params);
+            if(found) inp.FH.perturbed_therm_sc=ival;
+            
+            parser_read(pfc, "FH: Potential driving", ival, found, show_params);
+            if(found) inp.FH.Potential_driving=ival;
+            
+            parser_read(pfc, "FH: Doppler driving", ival, found, show_params);
+            if(found) inp.FH.Doppler_driving=ival;
+            
+            parser_read(pfc, "FH: xc treatment", sval, found, show_params);
+            if(found) inp.FH.xc_treatment=sval;
+            
+            parser_read(pfc, "FH: M treatment", sval, found, show_params);
+            if(found) inp.FH.M_treatment=sval;
+        }
+        
+        //==============================================================================================
+        // heating modes
+        //==============================================================================================
+        if(inp.FH.heating_mode=="no_heating")
+        {}
+        else if(inp.FH.heating_mode=="Gaussian_heating")
+        {
+            parser_read(pfc, "FH: z_heat", dval, found, show_params);
+            if(found) inp.FH.z_heat=dval;
+            
+            parser_read(pfc, "FH: relative_width_heat", dval, found, show_params);
+            if(found) inp.FH.relative_width_heat=dval;
+        }
+        else if(inp.FH.heating_mode=="Decay_heating")
+        {
+            parser_read(pfc, "FH: fdm", dval, found, show_params);
+            if(found) inp.FH.fdm=dval;
+            
+            parser_read(pfc, "FH: Gamma_X", dval, found, show_params);
+            if(found) inp.FH.Gamma_X=dval;
+        }
+        else throw_error("convert_entries", "heating_mode " + inp.FH.heating_mode + " not recognized!", 1);
+        
+        //==============================================================================================
+        // source modes
+        //==============================================================================================
+        if(inp.FH.source_mode=="no_source")
+        {}
+        else if(inp.FH.source_mode=="Dp_p_conversion")
+        {
+            parser_read(pfc, "photon-conversion: m_X", dval, found, show_params);
+            if(found) inp.FH.m_dp=dval;
+            
+            parser_read(pfc, "photon-conversion: eps_X", dval, found, show_params);
+            if(found) inp.FH.eps_dp=dval;
+            
+            parser_read(pfc, "photon-conversion: gamma_X", dval, found, show_params);
+            if(found) inp.FH.gamma_dp=dval;
+            
+            //parser_read(pfc, "photon-conversion: zcon_crit", dval, found, show_params);
+            //if(found) inp.FH.zcon_crit=dval;
+            
+            parser_read(pfc, "photon-conversion: zcon", dval, found, show_params);
+            if(found) inp.FH.zcon=dval;
+            
+            parser_read(pfc, "FH: relative_width_heat", dval, found, show_params);
+            if(found) inp.FH.relative_width_heat=dval;
+        }
+        else throw_error("convert_entries", "source_mode " + inp.FH.heating_mode + " not recognized!", 1);
+        
+        //==============================================================================================
+        // settings for neutrino and photon hierarchy
+        //==============================================================================================
+        parser_read(pfc, "FH: include pol", ival, found, show_params);
+        if(found) inp.FH.include_pol=ival;
+        
+        parser_read(pfc, "FH: ell_max_neutrino", ival, found, show_params);
+        if(found) inp.FH.ell_max_neutrino=ival;
+        
+        parser_read(pfc, "FH: ell_max_theta", ival, found, show_params);
+        if(found) inp.FH.ell_max_theta=ival;
+        
+        parser_read(pfc, "FH: ell_max_FH", ival, found, show_params);
+        if(found) inp.FH.ell_max_FH=ival;
+        
+        parser_read(pfc, "FH: pert_mode", sval, found, show_params);
+        if(found) inp.FH.pert_mode=sval;
+        
+        //==============================================================================================
+        // modeling of electron fluctuations in anisotropy treatments
+        //==============================================================================================
+        parser_read(pfc, "FH: delta_e_model", sval, found, show_params);
+        if(found) inp.FH.delta_e_model=sval;
+        
+        parser_read(pfc, "FH: stat_model", sval, found, show_params);
+        if(found) inp.FH.stat_model=sval;
+        
+        parser_read(pfc, "FH: zeta_r", dval, found, show_params);
+        if(found) inp.FH.zeta_r=dval;
+        
+        parser_read(pfc, "FH: Deta_r", dval, found, show_params);
+        if(found) inp.FH.Deta_r=dval;
+        
+        parser_read(pfc, "FH: Deta_r_rs", dval, found, show_params);
+        if(found) inp.FH.Deta_r_rs=dval;
+        
+        parser_read(pfc, "FH: tau_r", dval, found, show_params);
+        if(found) inp.FH.tau_r=dval;
+        
+        parser_read(pfc, "FH: sigma_r", dval, found, show_params);
+        if(found) inp.FH.sigma_r=dval;
+        
+        parser_read(pfc, "FH: gamma", dval, found, show_params);
+        if(found) inp.FH.gamma=dval;
+        
+        parser_read(pfc, "FH: p_max_moments", ival, found, show_params);
+        if(found) inp.FH.p_max_moments=ival;
+        
+        parser_read(pfc, "FH: moment_model", sval, found, show_params);
+        if(found) inp.FH.moment_model=sval;
+        
+        parser_read(pfc, "FH: include_DXe", ival, found, show_params);
+        if(found) inp.FH.include_DXe=ival;
+        
+        //==============================================================================================
+        // mode parameters
+        //==============================================================================================
+        parser_read(pfc, "FH: ksing", dval, found, show_params);
+        if(found) inp.FH.ksing=dval;
+        
+        parser_read(pfc, "FH: kmin", dval, found, show_params);
+        if(found) inp.FH.kmin=dval;
+        
+        parser_read(pfc, "FH: kmax", dval, found, show_params);
+        if(found) inp.FH.kmax=dval;
+        
+        parser_read(pfc, "FH: zstart", dval, found, show_params);
+        if(found) inp.FH.zs=dval;
+        
+        parser_read(pfc, "FH: zend", dval, found, show_params);
+        if(found) inp.FH.ze=dval;
+        
+        parser_read(pfc, "FH: kpts", ival, found, show_params);
+        if(found) inp.FH.kpts=ival;
+        
+        parser_read(pfc, "FH: zpts", ival, found, show_params);
+        if(found) inp.FH.zpts=ival;
+        
+        //==============================================================================================
+        // output parameters
+        //==============================================================================================
+        parser_read(pfc, "FH: screen_print", ival, found, show_params);
+        if(found) inp.FH.screen_print=ival;
+        
+        parser_read(pfc, "FH: state_file", ival, found, show_params);
+        if(found) inp.FH.state_file=ival;
+        
+        parser_read(pfc, "FH: spectrum_file", ival, found, show_params);
+        if(found) inp.FH.spectrum_file=ival;
+        
+        parser_read(pfc, "FH: requested outputs", svals, found, show_params);
+        if(found) inp.FH.custom_outputs=svals;
     }
-
-    //==============================================================================================
-    // heating modes
-    //==============================================================================================
-    if(inp.FH.heating_mode=="no_heating")
-    {}
-    else if(inp.FH.heating_mode=="Gaussian_heating")
-    {
-        parser_read(pfc, "FH: z_heat", dval, found, show_params);
-        if(found) inp.FH.z_heat=dval;
-
-        parser_read(pfc, "FH: relative_width_heat", dval, found, show_params);
-        if(found) inp.FH.relative_width_heat=dval;
-    }
-    else if(inp.FH.heating_mode=="Decay_heating")
-    {
-        parser_read(pfc, "FH: fdm", dval, found, show_params);
-        if(found) inp.FH.fdm=dval;
-
-        parser_read(pfc, "FH: Gamma_X", dval, found, show_params);
-        if(found) inp.FH.Gamma_X=dval;
-    }
-    else throw_error("convert_entries", "heating_mode " + inp.FH.heating_mode + " not recognized!", 1);
-    
-    //==============================================================================================
-    // source modes
-    //==============================================================================================
-    if(inp.FH.source_mode=="no_source")
-    {}
-    else if(inp.FH.source_mode=="Dp_p_conversion")
-    {
-        parser_read(pfc, "photon-conversion: m_X", dval, found, show_params);
-        if(found) inp.FH.m_dp=dval;
-
-        parser_read(pfc, "photon-conversion: eps_X", dval, found, show_params);
-        if(found) inp.FH.eps_dp=dval;
-
-        parser_read(pfc, "photon-conversion: gamma_X", dval, found, show_params);
-        if(found) inp.FH.gamma_dp=dval;
-
-        //parser_read(pfc, "photon-conversion: zcon_crit", dval, found, show_params);
-        //if(found) inp.FH.zcon_crit=dval;
-
-        parser_read(pfc, "photon-conversion: zcon", dval, found, show_params);
-        if(found) inp.FH.zcon=dval;
-
-        parser_read(pfc, "FH: relative_width_heat", dval, found, show_params);
-        if(found) inp.FH.relative_width_heat=dval;
-    }
-    else throw_error("convert_entries", "source_mode " + inp.FH.heating_mode + " not recognized!", 1);
-
-    //==============================================================================================
-    // settings for neutrino and photon hierarchy
-    //==============================================================================================
-    parser_read(pfc, "FH: include pol", ival, found, show_params);
-    if(found) inp.FH.include_pol=ival;
-
-    parser_read(pfc, "FH: ell_max_neutrino", ival, found, show_params);
-    if(found) inp.FH.ell_max_neutrino=ival;
-
-    parser_read(pfc, "FH: ell_max_theta", ival, found, show_params);
-    if(found) inp.FH.ell_max_theta=ival;
-
-    parser_read(pfc, "FH: ell_max_FH", ival, found, show_params);
-    if(found) inp.FH.ell_max_FH=ival;
-
-    parser_read(pfc, "FH: pert_mode", sval, found, show_params);
-    if(found) inp.FH.pert_mode=sval;
-
-    //==============================================================================================
-    // modeling of electron fluctuations in anisotropy treatments
-    //==============================================================================================
-    parser_read(pfc, "FH: delta_e_model", sval, found, show_params);
-    if(found) inp.FH.delta_e_model=sval;
-
-    parser_read(pfc, "FH: stat_model", sval, found, show_params);
-    if(found) inp.FH.stat_model=sval;
-
-    parser_read(pfc, "FH: zeta_r", dval, found, show_params);
-    if(found) inp.FH.zeta_r=dval;
-
-    parser_read(pfc, "FH: Deta_r", dval, found, show_params);
-    if(found) inp.FH.Deta_r=dval;
-
-    parser_read(pfc, "FH: Deta_r_rs", dval, found, show_params);
-    if(found) inp.FH.Deta_r_rs=dval;
-    
-    parser_read(pfc, "FH: tau_r", dval, found, show_params);
-    if(found) inp.FH.tau_r=dval;
-
-    parser_read(pfc, "FH: sigma_r", dval, found, show_params);
-    if(found) inp.FH.sigma_r=dval;
-
-    parser_read(pfc, "FH: gamma", dval, found, show_params);
-    if(found) inp.FH.gamma=dval;
-    
-    parser_read(pfc, "FH: p_max_moments", ival, found, show_params);
-    if(found) inp.FH.p_max_moments=ival;
-
-    parser_read(pfc, "FH: moment_model", sval, found, show_params);
-    if(found) inp.FH.moment_model=sval;
-
-    parser_read(pfc, "FH: include_DXe", ival, found, show_params);
-    if(found) inp.FH.include_DXe=ival;
-
-    //==============================================================================================
-    // mode parameters
-    //==============================================================================================
-    parser_read(pfc, "FH: ksing", dval, found, show_params);
-    if(found) inp.FH.ksing=dval;
-
-    parser_read(pfc, "FH: kmin", dval, found, show_params);
-    if(found) inp.FH.kmin=dval;
-
-    parser_read(pfc, "FH: kmax", dval, found, show_params);
-    if(found) inp.FH.kmax=dval;
-
-    parser_read(pfc, "FH: zstart", dval, found, show_params);
-    if(found) inp.FH.zs=dval;
-
-    parser_read(pfc, "FH: zend", dval, found, show_params);
-    if(found) inp.FH.ze=dval;
-
-    parser_read(pfc, "FH: kpts", ival, found, show_params);
-    if(found) inp.FH.kpts=ival;
-
-    parser_read(pfc, "FH: zpts", ival, found, show_params);
-    if(found) inp.FH.zpts=ival;
-
-    //==============================================================================================
-    // output parameters
-    //==============================================================================================
-    parser_read(pfc, "FH: screen_print", ival, found, show_params);
-    if(found) inp.FH.screen_print=ival;
-
-    parser_read(pfc, "FH: state_file", ival, found, show_params);
-    if(found) inp.FH.state_file=ival;
-
-    parser_read(pfc, "FH: spectrum_file", ival, found, show_params);
-    if(found) inp.FH.spectrum_file=ival;
-
-    parser_read(pfc, "FH: requested outputs", svals, found, show_params);
-    if(found) inp.FH.custom_outputs=svals;
 
     //==============================================================================================
     // cosmological parameters
