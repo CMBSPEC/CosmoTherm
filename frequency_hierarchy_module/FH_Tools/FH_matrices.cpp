@@ -78,35 +78,35 @@ vector<vector<double>> FH_read_MB_matrix(int n_max, bool corr_Theta, bool prune)
 {
     // reading matrix
     // Comment: for the transposed matrix was stored... [TK/JC]
-    vector<vector<double>> boost_matrix_temp = transpose_matrix(FH_read_matrix(Komp_data+"Y" + to_string(n_max) + "/OF.dat"));
+    vector<vector<double>> Boost_matrix_temp = transpose_matrix(FH_read_matrix(Komp_data+"Y" + to_string(n_max) + "/OF.dat"));
 
     vector<double> row(n_max+2, 0);
-    vector<vector<double>> boost_matrix(n_max+2, row);
+    vector<vector<double>> Boost_matrix(n_max+2, row);
 
     if(prune)
     {
         // copy only mu and y_n coefficient to prune all the small entries that should be == 0
-        for(int i=0; i<n_max; i++) boost_matrix[i+1][i]=boost_matrix_temp[i+1][i];
+        for(int i=0; i<n_max; i++) Boost_matrix[i+1][i]=Boost_matrix_temp[i+1][i];
         for(int i=0; i<n_max+2; i++)
         {
-            boost_matrix[i][n_max]=boost_matrix_temp[i][n_max];
-            boost_matrix[i][n_max+1]=boost_matrix_temp[i][n_max+1];
+            Boost_matrix[i][n_max]=Boost_matrix_temp[i][n_max];
+            Boost_matrix[i][n_max+1]=Boost_matrix_temp[i][n_max+1];
         }
     }
     // using full matrix
-    else boost_matrix=boost_matrix_temp;
+    else Boost_matrix=Boost_matrix_temp;
         
     // adding col/rows of nulls for theta and mu
-    boost_matrix.insert(boost_matrix.begin(), 1, vector<double>(boost_matrix[0].size(), 0.0));
-    for (vector<double>& row : boost_matrix)
+    Boost_matrix.insert(Boost_matrix.begin(), 1, vector<double>(Boost_matrix[0].size(), 0.0));
+    for (vector<double>& row : Boost_matrix)
         row.insert(row.begin(), 1, 0.0);
     
     // this is the effect of boosting on the theta_bg term
-    if(corr_Theta) boost_matrix[0][0] = 3.0;
+    if(corr_Theta) Boost_matrix[0][0] = 3.0;
     // always include Y-sourcing
-    boost_matrix[1][0] = 1.0;
+    Boost_matrix[1][0] = 1.0;
 
-    return boost_matrix;
+    return Boost_matrix;
 }
 
 //====================================================================================================================================//

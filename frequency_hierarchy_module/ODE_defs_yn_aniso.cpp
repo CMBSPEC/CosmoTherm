@@ -52,9 +52,30 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     Kompaneet_matrix = FH_read_MK_matrix(pars.n_max);
     //FH_show_matrix(Kompaneet_matrix);
 
-    boost_matrix = FH_read_MB_matrix(pars.n_max, pars.corr_Theta);
-    //FH_show_matrix(boost_matrix);
+    Boost_matrix = FH_read_MB_matrix(pars.n_max, pars.corr_Theta);
+    //FH_show_matrix(Boost_matrix);
     
+    // MD=MB(MB-3)
+    Doppler_matrix=Boost_matrix;
+    vector<double> MBc(pars.n_max+3); // col of MB
+    // MB*MB
+    for(int c=0; c<pars.n_max+3; c++)
+    {
+        for(int r=0; r<pars.n_max+3; r++)
+            MBc[r]=Boost_matrix[r][c];
+        
+        vector<double> dumv=M_dot_V(Boost_matrix, MBc);
+        
+        for(int r=0; r<pars.n_max+3; r++) Doppler_matrix[r][c]=dumv[r];
+    }
+    // subtract -3MB
+    for(int r=0; r<pars.n_max+3; r++)
+        for(int c=0; c<pars.n_max+3; c++)
+            Doppler_matrix[r][c]=-3.0*Boost_matrix[r][c];
+   
+    //FH_show_matrix(Doppler_matrix);
+    //wait_f_r();
+                                              
     //========================================================================//
     // other memory
     //========================================================================//
@@ -108,7 +129,7 @@ void yn_aniso_system::clear_all_vectors()
     
     j00_source_vec.clear(); j10_source_vec.clear(); j20_source_vec.clear();
 
-    Kompaneet_matrix.clear(); boost_matrix.clear();
+    Kompaneet_matrix.clear(); Boost_matrix.clear(); Doppler_matrix.clear();
 }
 
 //============================================================================//
@@ -265,7 +286,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         // compute boosting terms
         if(pars.Potential_driving || pars.Doppler_driving)
         {
-            vector<double> Mb_y00_th = M_dot_V(boost_matrix, y_bg_monopole); // == MB * y^(0)
+            vector<double> Mb_y00_th = M_dot_V(Boost_matrix, y_bg_monopole); // == MB * y^(0)
         
             if(pars.Potential_driving) Db_vec_p=Mb_y00_th;
             if(pars.Doppler_driving  ) Db_vec_v=Mb_y00_th;
@@ -329,8 +350,8 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         // this maximally has two non-zero entries
         for (int i{0}; i<2; ++i)
         {
-            if(pars.Potential_driving) dDb_vec_p[i]=boost_matrix[i][0];
-            if(pars.Doppler_driving  ) dDb_vec_v[i]=boost_matrix[i][0];
+            if(pars.Potential_driving) dDb_vec_p[i]=Boost_matrix[i][0];
+            if(pars.Doppler_driving  ) dDb_vec_v[i]=Boost_matrix[i][0];
         }
     }
     else if (col>=index_y_bg && col<index_y_bg+pars.n_max+2)
@@ -339,8 +360,8 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         
         for (int i{0}; i<pars.n_max+2; ++i)
         {
-            if(pars.Potential_driving) dDb_vec_p[i+1]=boost_matrix[i+1][icol+1];
-            if(pars.Doppler_driving  ) dDb_vec_v[i+1]=boost_matrix[i+1][icol+1];
+            if(pars.Potential_driving) dDb_vec_p[i+1]=Boost_matrix[i+1][icol+1];
+            if(pars.Doppler_driving  ) dDb_vec_v[i+1]=Boost_matrix[i+1][icol+1];
         }
     }
    
@@ -845,7 +866,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
 //
 //        else if(col==index_theta_bg)
 //        {
-//            double dDb_vec_v=(pars.Doppler_driving ? boost_matrix[0][0] : 0.0);
+//            double dDb_vec_v=(pars.Doppler_driving ? Boost_matrix[0][0] : 0.0);
 //
 //            if(pars.Potential_driving) Db_vec_p=Mb_y00_th;
 //            if(pars.Doppler_driving  ) Db_vec_v=Mb_y00_th;
