@@ -397,8 +397,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
 //============================================================================//
 void yn_aniso_system::j_source_update()
 {
-    if (j_update_z == _state.z)
-        return;
+    if (j_update_z == _state.z) return;
     
     j_update_z = _state.z;
 
@@ -416,20 +415,39 @@ void yn_aniso_system::j_source_update()
     // all source vectors are being set here. No need to reset them
     for (int n{0}; n<pars.n_max+3; ++n)
     {
+        //---------------------------------------------------------------------------------------
         // standard terms but with generalized potential driving
+        //---------------------------------------------------------------------------------------
         j00_source_vec[n] = y_pert_monopole[n];
         j00_source_vec[n] += (bg.psi + (psi_prime - phi_prime)/bg.dtau_deta)*b_vec_p[n];
         
-        // new terms from scattering
-        // TODO: this does not look like the complete / correct source term
-        j00_source_vec[n] += bg.theta_cmb*(Mk_y10_th[n] + D_vec[n]
-                                           + delta_b*(Mk_y00_th[n] + D_vec_bg[n])
-                                           + theta_0/2.0*D_vec_bg[n]) + Q_vec[n];
+        //---------------------------------------------------------------------------------------
+        // new terms from scattering (Comment: does not include all terms [JC])
+        //---------------------------------------------------------------------------------------
+        //j00_source_vec[n] += bg.theta_cmb*(Mk_y10_th[n] + D_vec[n]
+        //                                   + delta_b*(Mk_y00_th[n] + D_vec_bg[n])
+        //                                   + theta_0/2.0*D_vec_bg[n]) + Q_vec[n];
 
+        //---------------------------------------------------------------------------------------
+        // new terms from scattering
+        //---------------------------------------------------------------------------------------
+        // scattering of the present distortions [will be small at relevant times...]
+        j00_source_vec[n] += bg.theta_cmb * (Mk_y10_th[n] + D_vec[n]);
+        // perturbed emission terms
+        if(pars.perturbed_therm_em)
+            j00_source_vec[n] += bg.theta_cmb * (delta_b + bg.psi + theta_0) * D_vec_bg[n];
+        // perturbed scattering terms TODO: need to add MD and S and check perturbed Q term
+        if(pars.perturbed_therm_sc)
+            j00_source_vec[n] += bg.theta_cmb * ( (delta_b + bg.psi) * Mk_y00_th[n] ) + Q_vec[n];
+
+        //---------------------------------------------------------------------------------------
         // standard terms but with generalized Doppler driving
+        //---------------------------------------------------------------------------------------
         j10_source_vec[n] = _state.y[index_v_b]*b_vec_v[n];
 
+        //---------------------------------------------------------------------------------------
         // This is correct: 1/10*(T2+G0+G2) is the term that gives --> 1/2*(T2+G0+G2)
+        //---------------------------------------------------------------------------------------
         if ( n==0 )
             j20_source_vec[n] = (_state.y[index_theta+2]
                                + _state.y[index_theta_P]
