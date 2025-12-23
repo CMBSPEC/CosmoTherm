@@ -94,6 +94,7 @@ vector<vector<double>> FH_read_matrix(string);
 void transpose_matrix_in_place(vector<vector<double>>&);
 vector<double> M_dot_V(const vector<vector<double>>&, const vector<double>&);
 ostream& operator<<(ostream& os, const vector<vector<double>>& mat);
+void show_matrix(const vector<vector<double>>& mat);
 
 template<class T>
 ostream& operator<<(ostream& os, const vector<T>& vec)

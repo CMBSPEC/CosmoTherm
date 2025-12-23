@@ -116,6 +116,21 @@ ostream& operator<<(ostream& os, const vector<vector<double>>& mat)
     return os;
 }
 
+void show_matrix(const vector<vector<double>>& mat)
+{
+    for(int row=0; row<(int)mat.size(); row++)
+    {
+        cout << " row = " << row << " ";
+        
+        for(int col=0; col<(int)mat[row].size(); col++)
+            cout << mat[row][col] << " ";
+        
+        cout << endl;
+    }
+
+    return;
+}
+
 string PS_request_to_string(PS_request r)
 {
 

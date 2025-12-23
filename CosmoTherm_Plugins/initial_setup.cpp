@@ -136,7 +136,8 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
             else inp.SPDE_pars.zs=max(5.0e+4, dPDE.PCpars_m.zcon_crit*1.2);
         }
     }
-    else if(inp.runmode.compare(0, 14, "Freq_hierarchy")==0)
+    
+    if(inp.runmode.compare(0, 14, "Freq_hierarchy")==0)
     {
         if(inp.FH.source_mode=="Dp_p_conversion")
         {
@@ -420,7 +421,7 @@ void convert_entries(const struct file_content &pfc,
     //==============================================================================================
     // Freq_hierarchy mode
     //==============================================================================================
-    else if(inp.runmode.compare(0, 14, "Freq_hierarchy")==0)
+    if(inp.runmode.compare(0, 14, "Freq_hierarchy")==0)
     {
         parser_read(pfc, "FH: ode_def", sval, found, show_params);
         if(found) inp.FH.ode_def=sval;
