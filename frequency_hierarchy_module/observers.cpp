@@ -428,7 +428,7 @@ void FH_full_state_observer::write_file()
     rdistortion_converter converter(scattering_basis);
     string basis_type=converter.Get_basis_type();
     
-    for (string addon : {"_bg", "_0", "_1", "_2", "_3", "_4", "_5"})
+    for (string addon : {"_bg", "_0", "_1", "_2"})
     {
         if (!is_in("theta"s + addon, index_map)) continue;
         if (!is_in("mu"s + addon, index_map)) continue;
