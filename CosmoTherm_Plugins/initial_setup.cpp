@@ -102,58 +102,65 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
     //==============================================================================================
     // photon conversion settings
     //==============================================================================================
-    if(dPDE.heating_mode==10)
+    if(inp.runmode.compare(0, 7, "default")==0)
     {
-        // prefer m_X setting over zcon
-        if(dPDE.PCpars.m_X > 0.0) inp.SPDE_pars.def_PDE_vars.PCpars.zcon = cosm.m_X_to_zcon(dPDE.PCpars.m_X);
-        // If m_X is not set, use given zcon
-        else if(dPDE.PCpars.zcon > 0.0)
+        if(dPDE.heating_mode==10)
         {
-            double m2_val = cosm.m2_gamma_eV(dPDE.PCpars.zcon, 0.0);
-            if (m2_val < 0.0) throw_error("initial_setup", "Invalid zcon for dark photon conversion", 1);
-
-            inp.SPDE_pars.def_PDE_vars.PCpars.m_X = sqrt(m2_val);
-            inp.SPDE_pars.def_PDE_vars.PCpars.zcon = dPDE.PCpars.zcon;
+            cout << dPDE.PCpars.m_X << " " << dPDE.PCpars.zcon << endl;
+            
+            // prefer m_X setting over zcon
+            if(dPDE.PCpars.m_X > 0.0) inp.SPDE_pars.def_PDE_vars.PCpars.zcon = cosm.m_X_to_zcon(dPDE.PCpars.m_X);
+            // If m_X is not set, use given zcon
+            else if(dPDE.PCpars.zcon > 0.0)
+            {
+                double m2_val = cosm.m2_gamma_eV(dPDE.PCpars.zcon, 0.0);
+                if (m2_val < 0.0) throw_error("initial_setup", "Invalid zcon for dark photon conversion", 1);
+                
+                inp.SPDE_pars.def_PDE_vars.PCpars.m_X = sqrt(m2_val);
+                inp.SPDE_pars.def_PDE_vars.PCpars.zcon = dPDE.PCpars.zcon;
+            }
+            else throw_error("initial_setup", "give zcon or m_X", 1);
+            
+            // use direct analytic expression to convert to epsilon
+            if(dPDE.PCpars.gamma_X>0)
+            {
+                inp.SPDE_pars.def_PDE_vars.PCpars.eps_X=convert_gamma_to_eps(dPDE.PCpars.gamma_X,
+                                                                             inp.SPDE_pars.def_PDE_vars.PCpars.zcon,
+                                                                             dPDE.PCpars.m_X, cosm, dPDE.PCpars.con_case);
+                inp.SPDE_pars.def_PDE_vars.PCpars_m.eps_X=inp.SPDE_pars.def_PDE_vars.PCpars.eps_X;
+            }
+            
+            // if at high z use single conversion with initial condition
+            if(dPDE.PCpars.zcon>=dPDE.PCpars_m.zcon_crit) inp.SPDE_pars.zs=dPDE.PCpars.zcon;
+            // otherwise start before the critical redshift
+            else inp.SPDE_pars.zs=max(5.0e+4, dPDE.PCpars_m.zcon_crit*1.2);
         }
-        else throw_error("initial_setup", "give zcon or m_X", 1);
-        
-        // use direct analytic expression to convert to epsilon
-        if(dPDE.PCpars.gamma_X>0)
-        {
-            inp.SPDE_pars.def_PDE_vars.PCpars.eps_X=convert_gamma_to_eps(dPDE.PCpars.gamma_X,
-                                                                         inp.SPDE_pars.def_PDE_vars.PCpars.zcon,
-                                                                         dPDE.PCpars.m_X, cosm, dPDE.PCpars.con_case);
-            inp.SPDE_pars.def_PDE_vars.PCpars_m.eps_X=inp.SPDE_pars.def_PDE_vars.PCpars.eps_X;
-        }
-        
-        // if at high z use single conversion with initial condition
-        if(dPDE.PCpars.zcon>=dPDE.PCpars_m.zcon_crit) inp.SPDE_pars.zs=dPDE.PCpars.zcon;
-        // otherwise start before the critical redshift
-        else inp.SPDE_pars.zs=max(5.0e+4, dPDE.PCpars_m.zcon_crit*1.2);
     }
-
-    if(inp.FH.source_mode=="Dp_p_conversion")
+    else if(inp.runmode.compare(0, 14, "Freq_hierarchy")==0)
     {
-        // prefer m_dp setting over zcon
-        if(inp.FH.m_dp > 0.0) inp.FH.zcon = cosm.m_X_to_zcon(inp.FH.m_dp);
-        // If m_dp is not set, use given zcon
-        else if(inp.FH.zcon > 0.0)
+        if(inp.FH.source_mode=="Dp_p_conversion")
         {
-            double m2_val = cosm.m2_gamma_eV(inp.FH.zcon, 0.0);
-            if (m2_val < 0.0) throw_error("initial_setup", "Invalid zcon for dark photon conversion", 1);
-
-            inp.FH.m_dp = sqrt(m2_val);
+            // prefer m_dp setting over zcon
+            if(inp.FH.m_dp > 0.0) inp.FH.zcon = cosm.m_X_to_zcon(inp.FH.m_dp);
+            // If m_dp is not set, use given zcon
+            else if(inp.FH.zcon > 0.0)
+            {
+                double m2_val = cosm.m2_gamma_eV(inp.FH.zcon, 0.0);
+                if (m2_val < 0.0) throw_error("initial_setup", "Invalid zcon for dark photon conversion", 1);
+                
+                inp.FH.m_dp = sqrt(m2_val);
+            }
+            else throw_error("initial_setup", "give zcon or m_dp", 1);
+            
+            // use direct analytic expression to convert to epsilon
+            if(inp.FH.gamma_dp>0)
+                inp.FH.eps_dp=convert_gamma_to_eps(inp.FH.gamma_dp, inp.FH.zcon, inp.FH.m_dp, cosm, "dark-photon");
+            
+            // if at high z use single conversion with initial condition TODO: I think it ia only for multiple conversions
+            // if(inp.FH.zcon>=inp.FH.zcon_crit) inp.SPDE_pars.zs=inp.FH.zcon;
+            // otherwise start before the critical redshift
+            // else inp.SPDE_pars.zs=max(5.0e+4, inp.FH.zcon_crit*1.2);
         }
-        else throw_error("initial_setup", "give zcon or m_dp", 1);
-        
-        // use direct analytic expression to convert to epsilon
-        if(inp.FH.gamma_dp>0)
-            inp.FH.eps_dp=convert_gamma_to_eps(inp.FH.gamma_dp, inp.FH.zcon, inp.FH.m_dp, cosm, "dark-photon");
-        
-        // if at high z use single conversion with initial condition TODO: I think it ia only for multiple conversions
-        // if(inp.FH.zcon>=inp.FH.zcon_crit) inp.SPDE_pars.zs=inp.FH.zcon;
-        // otherwise start before the critical redshift
-        // else inp.SPDE_pars.zs=max(5.0e+4, inp.FH.zcon_crit*1.2);
     }
     
     return;
@@ -943,6 +950,9 @@ void convert_entries(const struct file_content &pfc,
             parser_read(pfc, "photon-conversion: m_X", dval, found, show_params);
             if(found) vars.PCpars.m_X=vars.PCpars_m.m_X=dval;
 
+            cout << vars.PCpars.m_X << endl;
+            wait_f_r();
+            
             parser_read(pfc, "photon-conversion: eps_X", dval, found, show_params);
             if(found) vars.PCpars.eps_X=vars.PCpars_m.eps_X=dval;
 
