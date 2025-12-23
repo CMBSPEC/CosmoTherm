@@ -13,9 +13,6 @@
 #include "freq_hierarchy.hpp"
 #include "xc_Imu_Jbb_treatment.hpp"
 
-// Global path for frequency hierarchy matrices
-extern std::string Komp_data;
-
 //============================================================================//
 // Greens function ODE definition
 //============================================================================//

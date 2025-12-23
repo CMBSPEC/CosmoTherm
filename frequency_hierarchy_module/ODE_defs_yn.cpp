@@ -11,9 +11,6 @@
 #include "ODE_defs_yn.hpp"
 #include "Cosmos.h"
 
-// Global path for frequency hierarchy matrices (single definition)
-std::string Komp_data = "frequency_hierarchy_module/matrices-v2.0/";
-
 //============================================================================//
 // yn setups
 //============================================================================//
@@ -24,13 +21,8 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     heater = new No_heating{};
     source = new No_Source{};
     
-    mixing_matrix = FH_read_matrix(Komp_data+"Y" + to_string(pars.n_max) + "/MkF.dat");
-    mixing_matrix.insert(mixing_matrix.begin(), 1, vector<double>(mixing_matrix[0].size(), 0.0));
-    for (vector<double>& row : mixing_matrix)
-    {
-        row.insert(row.begin(), 1, 0.0);
-        row.push_back(0.0);
-    }
+    // Reading mixing matrix
+    mixing_matrix = FH_read_Mk_matrix(pars.n_max);
 
     splines = &(spline_cache::get_instance());
     if (!splines->check_initialised())

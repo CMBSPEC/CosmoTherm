@@ -20,8 +20,6 @@
 #include "Integration_routines.h"
 
 #include "freq_hierarchy.hpp"
-#include "FH_bessel.hpp"
-#include "FH_splines.hpp"
 #include "Source_functions.hpp"
 #include "spectral_shapes.hpp"
 
@@ -55,80 +53,6 @@ pair<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr)
     double ze = z_from_kD_Mpc(k_Mpc/10.0);
     if (k_Mpc < 0.1) ze = 0.01;
     return make_pair(zs, ze);
-}
-
-vector<vector<double>> FH_read_matrix(string fname)
-{
-    ifstream ifile{ fname.c_str() };
-    if(!ifile) throw_error("FH_read_matrix", "Unable to open input file " + fname, 1);
-
-    vector<vector<double>> rval;
-
-    string line;
-    while (getline(ifile, line))
-    {
-        stringstream ss{line};
-        double temp;
-        vector<double> row;
-        while (ss >> temp)
-            row.push_back(temp);
-        rval.push_back(row);
-    }
-
-    ifile.close();
-    return rval;
-}
-
-vector<double> M_dot_V(const vector<vector<double>>& mat, const vector<double>& vec)
-{
-    //if (mat[0].size() != vec.size())
-    //    throw_error("", "This happened", 1);
-
-    vector<double> rval(mat.size(), 0.0);
-    for (size_t i{0}; i<mat.size(); ++i)
-    {
-        for (size_t j{0}; j<mat[i].size(); ++j)
-        {
-            rval[i] += mat[i][j] * vec[j];
-        }
-    }
-
-    return rval;
-}
-
-ostream& operator<<(ostream& os, const vector<vector<double>>& mat)
-{
-    for (size_t i{0}; i<mat.size(); ++i)
-    {
-        if (i == 0) os << " / ";
-        else if (i+1 == mat.size()) os << " \\ ";
-        else os << "|  ";
-
-        for (size_t j{0}; j<mat[i].size(); ++j)
-            os << left << setw(14) << setprecision(8) << mat[i][j];
-
-        if (i == 0) os << "\\ ";
-        else if (i+1 == mat.size()) os << "/ ";
-        else os << " |";
-
-        if (i+1!=mat.size()) os << endl;
-    }
-    return os;
-}
-
-void show_matrix(const vector<vector<double>>& mat)
-{
-    for(int row=0; row<(int)mat.size(); row++)
-    {
-        cout << " row = " << row << " ";
-        
-        for(int col=0; col<(int)mat[row].size(); col++)
-            cout << mat[row][col] << " ";
-        
-        cout << endl;
-    }
-
-    return;
 }
 
 string PS_request_to_string(PS_request r)

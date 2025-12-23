@@ -177,6 +177,7 @@ OBJSSOURCE = ./Atomic_Source_Module/Collisional_cross_sections.o \
              ./Thermalization_Module/define_PDE_Atomic_Source_term.o
 
 OBJSFREQ = ./frequency_hierarchy_module/freq_hierarchy.o \
+           ./frequency_hierarchy_module/FH_Tools/FH_matrices.o \
 		   ./frequency_hierarchy_module/FH_Tools/FH_bessel.o \
            ./frequency_hierarchy_module/FH_Tools/FH_splines.o \
            ./frequency_hierarchy_module/spectral_shapes.o \

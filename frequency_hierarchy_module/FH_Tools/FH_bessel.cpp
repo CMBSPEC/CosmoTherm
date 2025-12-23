@@ -20,7 +20,6 @@
 #include <boost/random/uniform_int_distribution.hpp>
 
 #include "freq_hierarchy.hpp"
-#include "FH_bessel.hpp"
 
 //============================================================================//
 // Bessel ell spacing

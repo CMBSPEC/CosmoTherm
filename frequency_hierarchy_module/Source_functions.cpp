@@ -58,7 +58,7 @@ zcon{zcon}, sig{0.05}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
     // Decomposition of the Dark Photon spectrum D(x) into the Yn basis
     //(excluding the temperature shift because is negligible).
 
-    string Jbb_filename="./frequency_hierarchy_module/Photon-conversion-data/Dp_conv_coefs.dat";
+    string Jbb_filename=(string)THERMALIZEPATH+"./frequency_hierarchy_module/Photon-conversion-data/Dp_conv_coefs.dat";
     vector<vector<double>> data = load_data_from_file(Jbb_filename, 18, verbose); // File has 18 columns
     // we map the length of heat_coeffs to the corresponding row in the coefs matrix
     int row = (number_eqs == 3) ? 0 : (number_eqs - 2)/2; // only odd values of yn are allowed and included in the file, except for y0.

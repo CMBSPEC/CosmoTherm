@@ -21,11 +21,15 @@
 #include "Cosmos.h"
 #include "ODE_solver.h"
 
+#include "FH_matrices.hpp"
 #include "FH_bessel.hpp"
 #include "FH_splines.hpp"
 #include "spectral_shapes.hpp"
 #include "Anisotropies.hpp"
 #include "Source_functions.hpp"
+
+// Global path for frequency hierarchy matrices
+extern std::string Komp_data;
 
 //============================================================================//
 // Classes that will be made available below
@@ -89,12 +93,6 @@ namespace FH_constants
 // Forward declarations
 //============================================================================//
 pair<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr);
-
-vector<vector<double>> FH_read_matrix(string);
-void transpose_matrix_in_place(vector<vector<double>>&);
-vector<double> M_dot_V(const vector<vector<double>>&, const vector<double>&);
-ostream& operator<<(ostream& os, const vector<vector<double>>& mat);
-void show_matrix(const vector<vector<double>>& mat);
 
 template<class T>
 ostream& operator<<(ostream& os, const vector<T>& vec)
