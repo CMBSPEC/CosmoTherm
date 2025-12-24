@@ -438,36 +438,36 @@ void convert_entries(const struct file_content &pfc,
         parser_read(pfc, "FH: yn_max", ival, found, show_params);
         if(found) inp.FH.yn_max=ival;
         
-        if(inp.FH.heating_mode!="no_heating" || inp.FH.source_mode!="no_source")
-        {
-            parser_read(pfc, "FH: Drho_rho", dval, found, show_params);
-            if(found) inp.FH.Drho_rho=dval;
-            
-            parser_read(pfc, "FH: normalize_Dlnrho", ival, found, show_params);
-            if(found) inp.FH.normalize_Dlnrho=ival;
-            if(inp.FH.normalize_Dlnrho && inp.FH.Drho_rho==0.0) inp.FH.Drho_rho=1.0e-5;
-            
-            parser_read(pfc, "FH: perturbed heating", ival, found, show_params);
-            if(found) inp.FH.perturbed_heating=ival;
-            
-            parser_read(pfc, "FH: perturbed therm em", ival, found, show_params);
-            if(found) inp.FH.perturbed_therm_em=ival;
-            
-            parser_read(pfc, "FH: perturbed therm sc", ival, found, show_params);
-            if(found) inp.FH.perturbed_therm_sc=ival;
-            
-            parser_read(pfc, "FH: Potential driving", ival, found, show_params);
-            if(found) inp.FH.Potential_driving=ival;
-            
-            parser_read(pfc, "FH: Doppler driving", ival, found, show_params);
-            if(found) inp.FH.Doppler_driving=ival;
-            
-            parser_read(pfc, "FH: xc treatment", sval, found, show_params);
-            if(found) inp.FH.xc_treatment=sval;
-            
-            parser_read(pfc, "FH: M treatment", sval, found, show_params);
-            if(found) inp.FH.M_treatment=sval;
-        }
+        //==========================================================================================
+        // always load settings as they also include other physics or may be required for testing
+        //==========================================================================================
+        parser_read(pfc, "FH: Drho_rho", dval, found, show_params);
+        if(found) inp.FH.Drho_rho=dval;
+        
+        parser_read(pfc, "FH: normalize_Dlnrho", ival, found, show_params);
+        if(found) inp.FH.normalize_Dlnrho=ival;
+        if(inp.FH.normalize_Dlnrho && inp.FH.Drho_rho==0.0) inp.FH.Drho_rho=1.0e-5;
+        
+        parser_read(pfc, "FH: perturbed heating", ival, found, show_params);
+        if(found) inp.FH.perturbed_heating=ival;
+        
+        parser_read(pfc, "FH: perturbed therm em", ival, found, show_params);
+        if(found) inp.FH.perturbed_therm_em=ival;
+        
+        parser_read(pfc, "FH: perturbed therm sc", ival, found, show_params);
+        if(found) inp.FH.perturbed_therm_sc=ival;
+        
+        parser_read(pfc, "FH: Potential driving", ival, found, show_params);
+        if(found) inp.FH.Potential_driving=ival;
+        
+        parser_read(pfc, "FH: Doppler driving", ival, found, show_params);
+        if(found) inp.FH.Doppler_driving=ival;
+        
+        parser_read(pfc, "FH: xc treatment", sval, found, show_params);
+        if(found) inp.FH.xc_treatment=sval;
+        
+        parser_read(pfc, "FH: M treatment", sval, found, show_params);
+        if(found) inp.FH.M_treatment=sval;
         
         //==============================================================================================
         // heating modes
