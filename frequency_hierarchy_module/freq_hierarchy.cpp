@@ -91,6 +91,7 @@ void FH_solver::solve_system(const double& z_start, const double& z_end, const i
     ODE_solver::ODE_Solver_data ODE_Solver_info;
     ODE_Solver_info.p = ode_def;
     ODE_Solver_info.LA_solver="Gaussian";
+    //ODE_Solver_info.LA_solver="Gaussian-GSL";
     //ODE_Solver_info.LA_solver="BICG";
     
     //========================================================================//

@@ -98,7 +98,7 @@ void FH_info::show() const
     cout << " ODE: " << ode_def << endl
          << " yn_max: " << yn_max << endl
          << " Heating: " << heating_mode << endl;
-    cout << " Source: " << source_mode << endl;
+    cout << " Source : " << source_mode << endl;
 
     cout << " normalize_Dlnrho  : " << normalize_Dlnrho << endl;
     cout << " perturbed heating : " << perturbed_heating << endl;
