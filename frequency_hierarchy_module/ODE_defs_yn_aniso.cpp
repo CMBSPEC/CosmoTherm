@@ -315,18 +315,23 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
     // always reset all jacobian terms
     for(int i=0; i<pars.n_max+3; i++)
     {
-        b_vec_p[i]=b_vec_v[i]=0.0;
         db_vec_p[i]=db_vec_v[i]=0.0;
-        Q0_vec[i]=0.0;
-        Q1_vec[i]=dQ1_vec[i]=0.0;
-        MDS_y00[i]=dMDS_y00[i]=0.0;
+        dQ1_vec[i]=0.0;
+        dMDS_y00[i]=0.0;
     }
-     D0[0]= D0.back()=0.0;
     dD0[0]=dD0.back()=0.0;
 
     // update all required SD related terms
     if(col<0)
     {
+        // always reset all source vectors
+        for(int i=0; i<pars.n_max+3; i++)
+        {
+            b_vec_p[i]=b_vec_v[i]=0.0;
+            Q0_vec[i]=Q1_vec[i]=0.0;
+            D0[i]=0.0;
+        }
+
         // SD vectors background and perturbed level
         Get_y00_y01(state, y00, y01);
         
@@ -383,7 +388,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         Q0_vec[1] = dQ_dz/(-bg.deta_dz)/4.0;
         
         //source terms, return a vector in Yn basis
-        for (int i=0; i<(int)Q0_vec.size(); i++)
+        for (int i=0; i<(int)dS_dz.size(); i++)
             Q0_vec[i]+=dS_dz[i]/(-bg.deta_dz);
         
         if(pars.perturbed_heating)
@@ -395,7 +400,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
             Q1_vec[1] = heater->eval_pert(bg, delta_dm+bg.psi)/(-bg.deta_dz)/4.0;
             
             vector<double> dumv=source->eval_pert(bg, delta_dm+bg.psi);
-            for (int i=0; i<(int)Q1_vec.size(); i++)
+            for (int i=0; i<(int)dumv.size(); i++)
                 Q1_vec[i]+=dumv[i]/(-bg.deta_dz);
         }
     }
