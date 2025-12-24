@@ -36,7 +36,7 @@ const vector<double> FH_epsilon_S=
 yn_aniso_system::yn_aniso_system(Cosmos* cosm_ptr, double k_in, yn_aniso_system_pars pars):
 FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
 {
-    num_jac = 0;
+    num_jac = 1;
     heater = new No_heating{};
     source = new No_Source{};
 
@@ -109,7 +109,6 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     dD0=D0;
     
     // perturbed scattering source
-    MD_y00.resize(pars.n_max+3, 0.0);
     MDS_y00.resize(pars.n_max+3, 0.0);
     dMDS_y00.resize(pars.n_max+3, 0.0);
 
@@ -312,9 +311,11 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         db_vec_p[i]=db_vec_v[i]=0.0;
         Q0_vec[i]=0.0;
         Q1_vec[i]=dQ1_vec[i]=0.0;
-        dD0[0]=dD0.back()=0.0;
+        MDS_y00[i]=dMDS_y00[i]=0.0;
     }
-    
+     D0[0]= D0.back()=0.0;
+    dD0[0]=dD0.back()=0.0;
+
     // update all required SD related terms
     if(col<0)
     {
@@ -346,22 +347,25 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         
         if(pars.perturbed_therm_sc)
         {
-            MK_y00 = M_dot_V(Kompaneets_matrix, y00);
-            MD_y00 = M_dot_V(Doppler_matrix   , y00);
+            MK_y00  = M_dot_V(Kompaneets_matrix, y00);
+            MDS_y00 = M_dot_V(Doppler_matrix   , y00);
             
             double delta_g_0=0.0, thetae_eq=0.0;
             for (int n{0}; n<pars.n_max+3; ++n)
             {
-                delta_g_0+= FH_epsilon_S[n]*y00[n];
-                thetae_eq+= FH_eta_S    [n]*y00[n];
+                int in=(n==pars.n_max+2 ? 17 : n);
+                delta_g_0+= FH_epsilon_S[in]*y00[n];
+                thetae_eq+= FH_eta_S    [in]*y00[n];
             }
             
             // Comment: heater gives -dQ/dz / rho_g
             double Qdot_kappa=dQ_dz/(-4.0*bg.dysc_deta*bg.deta_dz);
             double thetae=thetae_eq+Qdot_kappa;
             
-            MDS_y00[1]+=delta_g_0+4.0*thetae;
-            if(pars.n_max>0) MDS_y00[2]+=-4.0*thetae;
+            //cout << delta_g_0 << " " << thetae_eq << " " << Qdot_kappa << " " << delta_g_0+4.0*thetae << endl;
+            
+            MDS_y00[1]-=delta_g_0+4.0*thetae;
+            if(pars.n_max>0) MDS_y00[2]-=-4.0*thetae;
         }
         
         // NOTE: heater->eval returns heating in dQ/dz coordinates
@@ -413,11 +417,11 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
                 dMDS_y00[i]=Doppler_matrix[i][icol];
             
             double ddelta_g_0=0.0, dthetae=0.0;
-            ddelta_g_0=FH_epsilon_S[icol];
-            dthetae   =FH_eta_S    [icol];
+            int in=(icol==pars.n_max+2 ? 17 : icol);
+            ddelta_g_0=FH_epsilon_S[in];
             
-            dMDS_y00[1]+=ddelta_g_0+4.0*dthetae;
-            if(pars.n_max>0) dMDS_y00[2]+=-4.0*dthetae;
+            dMDS_y00[1]-=ddelta_g_0+4.0*dthetae;
+            if(pars.n_max>0) dMDS_y00[2]-=-4.0*dthetae;
         }
     }
         
