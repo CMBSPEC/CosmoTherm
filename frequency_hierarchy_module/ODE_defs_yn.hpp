@@ -34,15 +34,20 @@ class yn_system: public FH_ODE_def
 private:
     Cosmos* cosm;
     bg_quantities bg;
-    Heating_function* heater;
-    Source_function* source;
     spline_cache* splines;
     xc_Imu_Jbb_treatment xc_functions;
     yn_system_pars pars;
     
-    vector<vector<double>> Kompaneets_matrix;
+    vector<vector<double>> Kompaneets_matrix;       // Kompaneets matrix
     vector<vector<double>> Thermalization_matrix;   // models MK + DC&BR terms
-    vector<double> source_coeffs;
+    
+    vector<double> y00, MT_y00;                     // y0^(0) and MT y0^(0)
+
+    Heating_function* heater;
+    double dQ_dz;
+
+    Source_function* source;
+    vector<double> dS_dz;
     
     int index_theta_bg{-1}, index_y_bg{-1}, index_mu_bg{-1};
 
