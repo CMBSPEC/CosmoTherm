@@ -159,6 +159,21 @@ void yn_aniso_system::clear_all_vectors()
 int yn_aniso_system::set_indices()
 {
     int counter = 0;
+
+    //========================================================================//
+    // background distortion part ordered as [theta, y0, y1, ... ymax, mu]
+    // Comment: reorder background sequence to be able to simply loop
+    //========================================================================//
+    index_map["theta_bg"] = counter++;
+
+    for (int n{0}; n<pars.n_max+1; ++n)
+        index_map["y_" + to_string(n) + "_bg"] = counter++;
+
+    index_map["mu_bg"] = counter++;
+
+    //========================================================================//
+    // perturbed variables
+    //========================================================================//
     index_map["phi"] = counter++;
     index_map["delta_dm"] = counter++;
     index_map["v_dm"] = counter++;
@@ -182,15 +197,11 @@ int yn_aniso_system::set_indices()
         index_map["thetaP_" + to_string(ell)] = counter++;
 
     //========================================================================//
-    // background distortion part ordered as [theta, y0, y1, ... ymax, mu]
-    // Comment: reorder background sequence to be able to simply loop
+    // save indices
     //========================================================================//
-    index_map["theta_bg"] = counter++;
-
-    for (int n{0}; n<pars.n_max+1; ++n)
-        index_map["y_" + to_string(n) + "_bg"] = counter++;
-
-    index_map["mu_bg"] = counter++;
+    index_theta_bg = index_map["theta_bg"];
+    index_y_bg = index_map["y_0_bg"];
+    index_mu_bg = index_map["mu_bg"];
 
     index_phi = index_map["phi"];
     index_delta_dm = index_map["delta_dm"];
@@ -202,9 +213,6 @@ int yn_aniso_system::set_indices()
     index_mu = index_map["mu_0"];
     index_theta = index_map["theta_0"];
     index_theta_P = index_map["thetaP_0"];
-    index_theta_bg = index_map["theta_bg"];
-    index_y_bg = index_map["y_0_bg"];
-    index_mu_bg = index_map["mu_bg"];
 
     return counter;
 }
@@ -287,8 +295,8 @@ void yn_aniso_system::Get_y00_y01(double* state, vector<double> &y00, vector<dou
     // get all yn monopole terms
     for (int n{0}; n<pars.n_max+1; ++n)
     {
-        y00[n+1] = state[index_y_bg + n];
-        y01[n+1] = state[index_y + n*n_FH];
+        y00[n+1] = state[index_y_bg + n     ];
+        y01[n+1] = state[index_y    + n*n_FH];
     }
     
     // get mu monopoles
