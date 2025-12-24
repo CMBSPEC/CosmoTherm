@@ -812,16 +812,12 @@ void yn_aniso_system::def_ODE(int neq, double z, double* state, double *f, int c
     algebraic_update(z, state, col);
     SD_vector_update(z, state, col);
 
-    for (int i{0}; i<number_eqs; ++i)
-        f[i] = 0.0;
+    for (int i{0}; i<number_eqs; ++i) f[i] = 0.0;
 
-    if (col < 0 || num_jac == 1)
-        def_ODE_full(neq, z, state, f);
-    else
-        def_ODE_jac(neq, z, state, f, col);
+    if (col < 0 || num_jac == 1) def_ODE_full(neq, z, state, f);
+    else def_ODE_jac(neq, z, state, f, col);
 
-    for (int i{0}; i<number_eqs; ++i)
-        f[i] *= bg.deta_dz;
+    for (int i{0}; i<number_eqs; ++i) f[i] *= bg.deta_dz;
 }
 
 //============================================================================//
