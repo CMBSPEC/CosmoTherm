@@ -72,25 +72,27 @@ private:
     int SD_update_col{-10};
     double j_update_z{-1.0};
 
-    vector<double> y_bg_monopole, y_pert_monopole;  // These include theta
-    vector<double> Mk_y00_th, Mk_y10_th, MD_y00_th; // These include theta
-    vector<double> D_vec_bg, D_vec;                 // These include theta
-    vector<double> Q_vec_bg, Q_vec;                 // These include theta
-    vector<double> S, dS;                           // for perturbed scattering
-    
-    // driving terms: Db terms do not include 'usual' Theta terms
-    vector<double> Db_vec_p, Db_vec_v;              // These include theta
-    vector<double> b_vec_p, b_vec_v;                // These include theta
+    vector<double> y00, y01;                        // y0^(0) and y0^(1)
+    vector<double> MT_y00, MT_y01;                  // MT y0^(0) and MT y0^(1)
+    vector<double> MB_y00, MK_y00;                  // MB y0^(0) and MK y0^(0)
+    vector<double> D0, dD0;                         // for perturbed emission
+    vector<double> MD_y00, MDS_y00, dMDS_y00;       // MDS y0^(0) and dMDS_y00
 
-    // for jacobian evaluations
-    vector<double> dD_vec_bg, dD_vec;               // These include theta
-    vector<double> dQ_vec;                          // These include theta
-    vector<double> dDb_vec_p, dDb_vec_v;            // These include theta
+    // potential and Doppler driving terms
+    vector<double> b_vec_p, db_vec_p;               // These include theta
+    vector<double> b_vec_v, db_vec_v;               // These include theta
+
+    // sourcing terms [both heating and photon injection]
+    vector<double> Q0_vec;
+    vector<double> Q1_vec, dQ1_vec;                   // These include theta
     
     vector<double> j00_source_vec, j10_source_vec, j20_source_vec; // In the r basis
 
     vector<vector<double>> Kompaneets_matrix, Boost_matrix, Doppler_matrix;
     vector<vector<double>> Thermalization_matrix;   // models MK + DC&BR terms
+    
+    double dQ_dz;
+    vector<double> dS_dz;
 
     void clear_all_vectors();
     
@@ -98,15 +100,13 @@ private:
 
     void background_update(double);
     void algebraic_update(double, double*, int);
+    void Get_y00_y01(double* state, vector<double> &y00, vector<double> &y01);
     void SD_vector_update(double, double*, int);
     void j_source_update();
 
-    void add_Psi_terms_T(double Psi, double *f);
-    void add_Psi_terms_SD(double Psi, const vector<double> &Db, double *f);
-    void add_Psi_terms(double Psi, const vector<double> &Db, double *f);
-    void add_Phidot_terms_T(double Phidot, double *f);
-    void add_Phidot_terms_SD(double Phidot, const vector<double> &Db, double *f);
-    void add_Phidot_terms(double Phidot, const vector<double> &Db, double *f);
+    void add_potential_terms_SD(double val, const vector<double> &b, double *f);
+    void add_Psi_terms(double Psi, const vector<double> &b, double *f);
+    void add_Phidot_terms(double Phidot, const vector<double> &b, double *f);
     void def_ODE_full(int, double, double*, double*);
     void def_ODE_jac(int, double, double*, double*, int);
 
