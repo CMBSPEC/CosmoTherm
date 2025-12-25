@@ -36,7 +36,7 @@ const vector<double> FH_epsilon_S=
 yn_aniso_system::yn_aniso_system(Cosmos* cosm_ptr, double k_in, yn_aniso_system_pars pars):
 FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
 {
-    num_jac = 1;
+    num_jac = 0;
     pars.include_pol=1;         // currently always assumes polarization is added
     heater = new No_heating{};
     source = new No_Source{};
@@ -809,28 +809,22 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
     //---------------------------------------------------------------------------
     // inhomogeneous derivatives for distortion variables
     //---------------------------------------------------------------------------
-    for(int i{0}; i<pars.n_max+2; ++i)
+    for (int i{0}; i<pars.n_max+2; ++i)
     {
         int iy01=i+1;
         int SD_index = index_y + i*n_FH;
 
-        // which yn1 does col correspond to
-        int ell, iyn1=0;
-        for(; iyn1<pars.n_max+2; ++iyn1)
-        {
-            ell=col-(index_y + iyn1*n_FH);
-            if(ell>=0 && ell<n_FH) break;
-        }
+        // normal propagation and Thomson terms [comment: col is checked internally]
+        add_Liouville_jac_terms(kv, bg.eta, f, SD_index, n_FH, col);
+        add_Thomson_jac_terms_SD(bg.dtau_deta, state, f, SD_index, n_FH, col);
 
-        // only if 0<=ell<n_FH will this be a meaningful case
-        if(ell>=0 && ell<n_FH)
+        // check which yn1 does col correspond to
+        for(int j=0; j<pars.n_max+2; j++)
         {
-            // normal propagation and Thomson terms [comment: col is check again internally]
-            add_Liouville_jac_terms(kv, bg.eta, f, SD_index, n_FH, col);
-            add_Thomson_jac_terms_SD(bg.dtau_deta, state, f, SD_index, n_FH, col);
-
-            if(ell==0)
-                f[SD_index+0] += bg.dysc_deta*Thermalization_matrix[iy01][iyn1];
+            int iyn1=j+1;
+            int ell=col-(index_y + j*n_FH);
+            // only if ell == 0 --> do derivative
+            if(ell==0) f[SD_index+0] += bg.dysc_deta*Thermalization_matrix[iy01][iyn1];
         }
     }
 
