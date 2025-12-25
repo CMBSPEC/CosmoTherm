@@ -68,8 +68,6 @@ private:
     int index_theta{-1}, index_theta_P{-1}, index_neutrino{-1}, index_mu{-1}, index_y{-1};
     int index_theta_bg{-1}, index_y_bg{-1}, index_mu_bg{-1};
 
-    double SD_update_z{-1.0};
-    int SD_update_col{-10};
     double j_update_z{-1.0};
 
     vector<double> y00, y01;                        // y0^(0) and y0^(1)

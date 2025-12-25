@@ -349,11 +349,6 @@ void yn_aniso_system::Get_y00_y01(double* state, vector<double> &y00, vector<dou
 //============================================================================//
 void yn_aniso_system::SD_vector_update(double z, double* state, int col)
 {
-    if (SD_update_z == z && SD_update_col == col) return;
-    
-    SD_update_z   = z;
-    SD_update_col = col;
-    
     // always reset all jacobian terms
     for(int i=0; i<pars.n_max+3; i++)
     {
@@ -558,7 +553,7 @@ void yn_aniso_system::add_Phidot_terms(double Phidot,
 //============================================================================//
 // main ODE setup
 //============================================================================//
-void yn_aniso_system::def_ODE_full(int, double z, double* state, double *f)
+void yn_aniso_system::def_ODE_full(int neq, double z, double* state, double *f)
 {
     double Phi     = state[index_phi];
     double vt_dm   = state[index_v_dm];
