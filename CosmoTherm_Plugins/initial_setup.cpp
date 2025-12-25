@@ -33,7 +33,7 @@ void set_cosmology(const Cosmos_parameters &cosm_pars, Cosmos &cosm, int mess)
              << " Nnu= " << cosm_pars.Nnu << endl;
         cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << cosm_pars.h100 << endl;
         cout << " Fudge factor for H recombination: " << cosm_pars.Rec.F << endl << endl;
-        cout << " Baryon density enhancement: " << cosm_pars.Fb << endl << endl;
+        cout << " Baryon density enhancement: " << cosm_pars.Fb << endl;
         cout << " Baryon density variance: " << cosm_pars.sigma_b << endl << endl;
     }
     
