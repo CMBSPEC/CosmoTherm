@@ -37,7 +37,10 @@ public:
     virtual double eval(const bg_quantities& bg) const = 0;
     
     // Evaluate perturbed heating
-    virtual double eval_pert(const bg_quantities& bg, double delta_cdm) const = 0;
+    virtual double eval_pert(const bg_quantities& bg,
+                             double delta_cdm,
+                             double delta_b,
+                             double psi) const = 0;
 };
 
 //----------------------------------------------------------------------------//
@@ -48,13 +51,13 @@ public:
     No_heating() = default;
     ~No_heating() = default;
 
-    double eval(const bg_quantities& bg) const override {
-        return 0.0;  // no heating
-    }
+    double eval(const bg_quantities& bg) const override { return 0.0; } // no heating
     
-    double eval_pert(const bg_quantities& bg, double delta_cdm) const override {
-        return 0.0;  // no heating
-    }
+    double eval_pert(const bg_quantities& bg,
+                     double delta_cdm,
+                     double delta_b,
+                     double psi) const override
+    { return 0.0; } // no pert heating
 };
 
 //----------------------------------------------------------------------------//
@@ -72,9 +75,10 @@ public:
 
     double eval(const bg_quantities& bg) const override;
 
-    double eval_pert(const bg_quantities& bg, double delta_cdm) const override {
-        return 0.0;  // No perturbations by definition
-    }
+    double eval_pert(const bg_quantities& bg,
+                     double delta_cdm,
+                     double delta_b,
+                     double psi) const override;
 };
 
 //----------------------------------------------------------------------------//
@@ -91,7 +95,10 @@ public:
     ~Decay_heating() = default;
 
     double eval(const bg_quantities& bg) const override;
-    double eval_pert(const bg_quantities& bg, double delta_cdm) const override;
+    double eval_pert(const bg_quantities& bg,
+                     double delta_cdm,
+                     double delta_b,
+                     double psi) const override;
 };
 
 //----------------------------------------------------------------------------//
@@ -109,9 +116,11 @@ public:
 
     double eval(const bg_quantities& bg) const override;
     
-    double eval_pert(const bg_quantities&, double) const override {
-        return 0;  // No perturbations
-    }
+    double eval_pert(const bg_quantities& bg,
+                     double delta_cdm,
+                     double delta_b,
+                     double psi) const override
+    { return 0; } // No perturbations
 };
 
 //============================================================================//
@@ -137,7 +146,10 @@ public:
     virtual vector<double> eval(const bg_quantities& bg) const = 0; // return by value, optimised in latest C++ versions
     
     // Evaluate perturbed heating
-    virtual vector<double> eval_pert(const bg_quantities& bg, double delta_cdm) const = 0;
+    virtual vector<double> eval_pert(const bg_quantities& bg,
+                                     double delta_cdm,
+                                     double delta_b,
+                                     double psi) const = 0;
 };
 
 //----------------------------------------------------------------------------//
@@ -158,8 +170,11 @@ public:
         return coeffs; // All entries zero (no heating)
     }
     
-    vector<double> eval_pert(const bg_quantities&, double) const override
-    { 
+    vector<double> eval_pert(const bg_quantities& bg,
+                             double delta_cdm,
+                             double delta_b,
+                             double psi) const override
+    {
         return coeffs; // no heating
     }
 };
@@ -181,7 +196,10 @@ public:
     ~Photon_Darkphoton_conversion() = default;
 
     vector<double> eval(const bg_quantities& bg) const override;
-    vector<double> eval_pert(const bg_quantities& bg, double delta_cdm) const override;
+    vector<double> eval_pert(const bg_quantities& bg,
+                             double delta_cdm,
+                             double delta_b,
+                             double psi) const override;
     
     void show();
 };

@@ -16,8 +16,17 @@
 //============================================================================//
 double Gaussian_heating::eval(const bg_quantities& bg) const
 {
-    double dQ_dz = Gaussian(bg.zv, mean, std) * Drho_rho; // TWOPI= 2 * pi, defined in Definitions.h
+    double dQ_dz = Gaussian(bg.zv, mean, std) * Drho_rho;
     return dQ_dz; // normalised in redshift
+}
+
+double Gaussian_heating::eval_pert(const bg_quantities& bg,
+                                   double delta_cdm,
+                                   double delta_b,
+                                   double psi) const
+{
+    // include change in timing
+    return eval(bg) * psi;
 }
 
 //============================================================================//
@@ -26,12 +35,16 @@ double Gaussian_heating::eval(const bg_quantities& bg) const
 double Decay_heating::eval(const bg_quantities& bg) const
 {
     double dQ_dz = 4.85e+3 * fdm * Gamma_X * exp(-Gamma_X * bg.tcos) / (1.0 + bg.zv);
-    return dQ_dz / (bg.Hz * (1.0 + bg.zv));  // JC: '-' not there per definition...
+    return dQ_dz / (bg.Hz * (1.0 + bg.zv));
 }
 
-double Decay_heating::eval_pert(const bg_quantities& bg, double delta_cdm) const
+double Decay_heating::eval_pert(const bg_quantities& bg,
+                                double delta_cdm,
+                                double delta_b,
+                                double psi) const
 {
-    return eval(bg) * delta_cdm;  // Multiply all coefficients by delta_cdm (no extra /4.0 needed)
+    // Multiply all coefficients by delta_cdm (no extra /4.0 needed)
+    return eval(bg) * (delta_cdm + psi);
 }
 
 //============================================================================//
@@ -118,7 +131,10 @@ vector<double> Photon_Darkphoton_conversion::eval(const bg_quantities& bg) const
     return Source;
 }
 
-vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg, double delta_cdm) const
+vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg,
+                                                       double delta_cdm,
+                                                       double delta_b,
+                                                       double psi) const
 {
     vector<double> Source = eval(bg);  // Get unperturbed heating
     for (int i = 0; i < number_eqs; ++i) {
