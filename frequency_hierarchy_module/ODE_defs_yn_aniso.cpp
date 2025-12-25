@@ -60,6 +60,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     // Initialise the ODE_def parent class
     FH_ODE_def::set_neq(neq);
     FH_ODE_def::initialise();
+    set_solver_acc(); // improved settings for solver precision
 
     //========================================================================//
     // load precomputed mixing matrices
@@ -215,6 +216,48 @@ int yn_aniso_system::set_indices()
     index_theta_P = index_map["thetaP_0"];
 
     return counter;
+}
+
+//============================================================================//
+void yn_aniso_system::set_solver_acc()
+{
+    for(int i=0; i<number_eqs; i++)
+    {
+        FH_ODE_def::set_abs_tol(i, 1.0e-3);
+        FH_ODE_def::set_rel_tol(i, 1.0e-4);
+    }
+    
+    // main distortion parts with absolute precision
+    FH_ODE_def::set_abs_tol(index_theta_bg, 1.0e-10);
+    FH_ODE_def::set_abs_tol(index_y_bg, 1.0e-10);
+    FH_ODE_def::set_abs_tol(index_mu_bg, 1.0e-10);
+
+    // potential, delta and v parts
+    FH_ODE_def::set_abs_tol(index_phi,      1.0e-5);
+    FH_ODE_def::set_abs_tol(index_delta_dm, 1.0e-5);
+    FH_ODE_def::set_abs_tol(index_v_dm,     1.0e-5);
+    FH_ODE_def::set_abs_tol(index_delta_b,  1.0e-5);
+    FH_ODE_def::set_abs_tol(index_v_b,      1.0e-5);
+
+    // main photon parts
+    for(int ell=0; ell<=min(2, n_theta); ell++)
+    {
+        FH_ODE_def::set_abs_tol(index_theta  +ell, 1.0e-5);
+        FH_ODE_def::set_abs_tol(index_theta_P+ell, 1.0e-5);
+    }
+
+    // main neutrino parts
+    for(int ell=0; ell<=min(2, n_neutrino); ell++)
+    {
+        FH_ODE_def::set_abs_tol(index_neutrino  +ell, 1.0e-5);
+    }
+
+    // main distortion parts
+    for(int ell=0; ell<=min(2, n_FH); ell++)
+    {
+        FH_ODE_def::set_abs_tol(index_y +ell, 1.0e-10);
+        FH_ODE_def::set_abs_tol(index_mu+ell, 1.0e-10);
+    }
 }
 
 //============================================================================//
@@ -812,12 +855,12 @@ void yn_aniso_system::def_ODE(int neq, double z, double* state, double *f, int c
     algebraic_update(z, state, col);
     SD_vector_update(z, state, col);
 
-    for (int i{0}; i<number_eqs; ++i) f[i] = 0.0;
+    for (int i{0}; i<neq; ++i) f[i] = 0.0;
 
     if (col < 0 || num_jac == 1) def_ODE_full(neq, z, state, f);
     else def_ODE_jac(neq, z, state, f, col);
 
-    for (int i{0}; i<number_eqs; ++i) f[i] *= bg.deta_dz;
+    for (int i{0}; i<neq; ++i) f[i] *= bg.deta_dz;
 }
 
 //============================================================================//

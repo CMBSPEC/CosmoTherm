@@ -97,6 +97,7 @@ private:
     void clear_all_vectors();
     
     int set_indices();
+    void set_solver_acc();
 
     void background_update(double);
     void algebraic_update(double, double*, int);

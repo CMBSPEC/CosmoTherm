@@ -232,8 +232,10 @@ public:
     FH_ODE_def() {};
     virtual ~FH_ODE_def(){};
 
-    void set_abs_tol(const double& tol) { tol_abs = tol; set_abs_tol(); }
-    void set_rel_tol(const double& tol) { tol_rel = tol; set_rel_tol(); }
+    void set_abs_tol(const double& atol) { tol_abs = atol; set_abs_tol(); }
+    void set_abs_tol(int i, const double& atol) { tolerance.abs[i] = atol; }
+    void set_rel_tol(const double& rtol) { tol_rel = rtol; set_rel_tol(); }
+    void set_rel_tol(int i, const double& rtol) { tolerance.rel[i] = rtol; }
     unordered_map<string, int> get_index_map() { return index_map; }
     void set_state(int index, double val) { _state.y[index] = val; }
     
