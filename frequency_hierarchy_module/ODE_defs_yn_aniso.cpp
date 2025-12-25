@@ -354,9 +354,8 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
     {
         db_vec_p[i]=db_vec_v[i]=0.0;
         dQ1_vec[i]=0.0;
-        dMDS_y00[i]=0.0;
+        dD0[i]=dMDS_y00[i]=0.0;
     }
-    dD0[0]=dD0.back()=0.0;
 
     // update all required SD related terms
     if(col<0)
@@ -431,12 +430,11 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         if(pars.perturbed_heating)
         {
             double delta_dm = state[index_delta_dm];
+            double delta_b  = state[index_delta_b ];
+
+            Q1_vec[1] = heater->eval_pert(bg, delta_dm, delta_b, bg.psi)/(-bg.deta_dz)/4.0;
             
-            cout << " pert heating needs checking " << endl;
-            
-            Q1_vec[1] = heater->eval_pert(bg, delta_dm+bg.psi)/(-bg.deta_dz)/4.0;
-            
-            vector<double> dumv=source->eval_pert(bg, delta_dm+bg.psi);
+            vector<double> dumv=source->eval_pert(bg, delta_dm, delta_b, bg.psi);
             for (int i=0; i<(int)dumv.size(); i++)
                 Q1_vec[i]+=dumv[i]/(-bg.deta_dz);
         }
@@ -478,24 +476,30 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
     // jacobian for perturbed sourcing term
     if(pars.perturbed_heating)
     {
-        cout << " pert heating needs checking " << endl;
-
+        double dQ1_dz=0.0;
+        vector<double> dumv(dQ1_vec.size(), 0.0);
+        
         if(col==index_delta_dm)
         {
-            dQ1_vec[1] = heater->eval_pert(bg, 1.0)/(-bg.deta_dz)/4.0;
-            
-            vector<double> dumv=source->eval_pert(bg, 1.0);
-            for (int i=0; i<(int)dQ1_vec.size(); i++)
-                dQ1_vec[i]+=dumv[i]/(-bg.deta_dz);
+            dQ1_dz = heater->eval_pert(bg, 1.0, 0, 0);
+            dumv=source->eval_pert(bg, 1.0, 0, 0);
+        }
+        else if(col==index_delta_b)
+        {
+            dQ1_dz = heater->eval_pert(bg, 0, 1.0, 0);
+            dumv=source->eval_pert(bg, 0, 1.0, 0);
         }
         else if(bg.dpsi!=0.0)
         {
-            dQ1_vec[1] = heater->eval_pert(bg, bg.dpsi)/(-bg.deta_dz)/4.0;
-            
-            vector<double> dumv=source->eval_pert(bg, bg.dpsi);
-            for (int i=0; i<(int)dQ1_vec.size(); i++)
-                dQ1_vec[i]+=dumv[i]/(-bg.deta_dz);
+            dQ1_dz = heater->eval_pert(bg, 0, 0, bg.dpsi);
+            dumv=source->eval_pert(bg, 0, 0, bg.dpsi);
         }
+        
+        // copy source into required vector
+        dQ1_vec[1]=dQ1_dz/(-bg.deta_dz)/4.0;
+
+        for (int i=0; i<(int)dQ1_vec.size(); i++)
+            dQ1_vec[i]+=dumv[i]/(-bg.deta_dz);
     }
 }
 
@@ -783,16 +787,23 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
             f[SD_index+1] += bg.dtau_deta*b_vec_v[iy01]/3.0;
 
         if(pars.perturbed_therm_em) // == (delta_b+psi+theta0) D^(0)
-            if(col==index_theta || col==index_delta_b || bg.dpsi!=0.0)
+        {
+            if(col==index_theta || col==index_delta_b)
                 f[SD_index+0] += bg.dysc_deta * D0[iy01];
-        
+            
+            if(bg.dpsi!=0.0)
+                f[SD_index+0] += bg.dysc_deta * bg.dpsi * D0[iy01];
+        }
         if(pars.perturbed_therm_sc)  // == (delta_b+psi) MK y^(0) + theta0 * (MD y^(0) - S^(0))
         {
             if(col==index_theta)
                 f[SD_index+0] += bg.dysc_deta * MDS_y00[iy01];
             
-            if(col==index_delta_b || bg.dpsi!=0.0)
+            if(col==index_delta_b)
                 f[SD_index+0] += bg.dysc_deta * MK_y00 [iy01];
+
+            if(bg.dpsi!=0.0)
+                f[SD_index+0] += bg.dysc_deta * bg.dpsi * MK_y00 [iy01];
         }
         
         //---------------------------------------------------------------------------
