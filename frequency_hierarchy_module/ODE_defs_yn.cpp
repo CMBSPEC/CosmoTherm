@@ -24,6 +24,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     // Reading matrices
     Kompaneets_matrix     = FH_read_MK_matrix(pars.n_max);
     Thermalization_matrix = Kompaneets_matrix;
+    //FH_show_matrix(Kompaneets_matrix); wait_f_r();
 
     splines = &(spline_cache::get_instance());
     if (!splines->check_initialised())
@@ -59,8 +60,8 @@ int yn_system::set_indices()
 {
     int counter = 0;
     index_map["theta_bg"] = counter++;
-    for (int i{0}; i<=pars.n_max; ++i)
-        index_map["y_" + to_string(i) + "_bg"] = counter++;
+    for (int n{0}; n<=pars.n_max; ++n)
+        index_map["y_" + to_string(n) + "_bg"] = counter++;
     index_map["mu_bg"] = counter++;
     
     index_theta_bg = index_map["theta_bg"];
@@ -91,7 +92,8 @@ void yn_system::background_update(double z)
     // only update modified terms
     Thermalization_matrix    [0].back()=Kompaneets_matrix    [0].back()+bg.aT ;
     Thermalization_matrix.back().back()=Kompaneets_matrix.back().back()-bg.amu;
-    
+    //FH_show_matrix(Thermalization_matrix); wait_f_r();
+
     // update heating term
     dQ_dz=heater->eval(bg);
     
