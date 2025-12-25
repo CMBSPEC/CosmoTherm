@@ -37,6 +37,7 @@ yn_aniso_system::yn_aniso_system(Cosmos* cosm_ptr, double k_in, yn_aniso_system_
 FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
 {
     num_jac = 1;
+    pars.include_pol=1;         // currently always assumes polarization is added
     heater = new No_heating{};
     source = new No_Source{};
 
@@ -90,8 +91,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
         for(int c=0; c<pars.n_max+3; c++)
             Doppler_matrix[r][c]=-3.0*Boost_matrix[r][c];
    
-    //FH_show_matrix(Doppler_matrix);
-    //wait_f_r();
+    //FH_show_matrix(Doppler_matrix); wait_f_r();
                            
     //========================================================================//
     // other memory
@@ -166,10 +166,8 @@ int yn_aniso_system::set_indices()
     // Comment: reorder background sequence to be able to simply loop
     //========================================================================//
     index_map["theta_bg"] = counter++;
-
-    for (int n{0}; n<pars.n_max+1; ++n)
+    for (int n{0}; n<=pars.n_max; ++n)
         index_map["y_" + to_string(n) + "_bg"] = counter++;
-
     index_map["mu_bg"] = counter++;
 
     //========================================================================//
@@ -184,7 +182,7 @@ int yn_aniso_system::set_indices()
     for (int i{0}; i<n_neutrino; ++i)
         index_map["nu_" + to_string(i)] = counter++;
 
-    for (int n{0}; n<pars.n_max+1; ++n)
+    for (int n{0}; n<=pars.n_max; ++n)
         for (int ell{0}; ell<n_FH; ++ell)
             index_map["y_" + to_string(n) + "_" + to_string(ell)] = counter++;
 
@@ -310,8 +308,9 @@ void yn_aniso_system::background_update(double z)
     bg.amu  = bg.xc*FH_constants::gamma_N;
     
     // only update modified terms
-    Thermalization_matrix    [0].back()=Kompaneets_matrix    [0].back()+bg.aT ;
-    Thermalization_matrix.back().back()=Kompaneets_matrix.back().back()-bg.amu;
+    Thermalization_matrix    [0].back()=Kompaneets_matrix    [0].back()+0*bg.aT ;
+    Thermalization_matrix.back().back()=Kompaneets_matrix.back().back()-0*bg.amu;    
+    //FH_show_matrix(Thermalization_matrix); wait_f_r();
     
     // update heating term
     dQ_dz=heater->eval(bg);
