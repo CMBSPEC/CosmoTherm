@@ -782,21 +782,16 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         if(col==index_v_b)
             f[SD_index+1] += bg.dtau_deta*b_vec_v[iy01]/3.0;
 
-        if(col==index_theta)
-        {
-            if(pars.perturbed_therm_em) // == (delta_b+psi+theta0) D^(0)
+        if(pars.perturbed_therm_em) // == (delta_b+psi+theta0) D^(0)
+            if(col==index_theta || col==index_delta_b || bg.dpsi!=0.0)
                 f[SD_index+0] += bg.dysc_deta * D0[iy01];
-            
-            if(pars.perturbed_therm_sc)  // == (delta_b+psi) MK y^(0) + theta0 * (MD y^(0) - S^(0))
+        
+        if(pars.perturbed_therm_sc)  // == (delta_b+psi) MK y^(0) + theta0 * (MD y^(0) - S^(0))
+        {
+            if(col==index_theta)
                 f[SD_index+0] += bg.dysc_deta * MDS_y00[iy01];
-        }
-
-        if(col==index_delta_b || bg.dpsi!=0.0)
-        {
-            if(pars.perturbed_therm_em) // == (delta_b+psi+theta0) D^(0)
-                f[SD_index+0] += bg.dysc_deta * D0[iy01];
-
-            if(pars.perturbed_therm_sc)  // == (delta_b+psi) MK y^(0) + theta0 * (MD y^(0) - S^(0))
+            
+            if(col==index_delta_b || bg.dpsi!=0.0)
                 f[SD_index+0] += bg.dysc_deta * MK_y00 [iy01];
         }
         
