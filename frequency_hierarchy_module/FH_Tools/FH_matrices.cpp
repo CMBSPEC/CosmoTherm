@@ -74,7 +74,7 @@ vector<vector<double>> FH_read_MK_matrix(int n_max)
 // The matrix has n_max+2 columns and rows [y0, y1,..., ynmax, mu]
 // To complete the matrix one has to add col/rows for the coupling to theta [see Eq. 2.9 in https://arxiv.org/abs/2210.15308]
 //====================================================================================================================================//
-vector<vector<double>> FH_read_MB_matrix(int n_max, bool corr_Theta, bool prune)
+vector<vector<double>> FH_read_MB_matrix(int n_max, bool prune)
 {
     // reading matrix
     // Comment: for the transposed matrix was stored... [TK/JC]
@@ -102,7 +102,7 @@ vector<vector<double>> FH_read_MB_matrix(int n_max, bool corr_Theta, bool prune)
         row.insert(row.begin(), 1, 0.0);
     
     // this is the effect of boosting on the theta_bg term
-    if(corr_Theta) Boost_matrix[0][0] = 3.0;
+    Boost_matrix[0][0] = 3.0;
     // always include Y-sourcing
     Boost_matrix[1][0] = 1.0;
 
@@ -114,7 +114,7 @@ vector<vector<double>> FH_read_MB_matrix(int n_max, bool corr_Theta, bool prune)
 //====================================================================================================================================//
 vector<vector<double>> FH_read_MD_matrix(int n_max, bool prune)
 {
-    vector<vector<double>> Boost_matrix = FH_read_MB_matrix(n_max, 1, prune);
+    vector<vector<double>> Boost_matrix = FH_read_MB_matrix(n_max, prune);
     vector<vector<double>> Doppler_matrix = Boost_matrix;
     
     vector<double> MBc(n_max+3, 0.0); // col of MB

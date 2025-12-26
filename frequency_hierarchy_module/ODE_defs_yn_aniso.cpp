@@ -70,7 +70,8 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     Thermalization_matrix=Kompaneets_matrix;
     //FH_show_matrix(Kompaneets_matrix);
 
-    Boost_matrix = FH_read_MB_matrix(pars.n_max, pars.corr_Theta);
+    Boost_matrix = FH_read_MB_matrix(pars.n_max);
+    if(!pars.corr_Theta) Boost_matrix[0][0] = 0.0;
     //FH_show_matrix(Boost_matrix);
     
     // MD=MB(MB-3)
