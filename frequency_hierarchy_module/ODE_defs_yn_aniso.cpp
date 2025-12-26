@@ -677,9 +677,9 @@ void yn_aniso_system::def_ODE_full(int neq, double z, double* state, double *f)
     //---------------------------------------------------------------------------
     // add corrections to standard system
     //---------------------------------------------------------------------------
-//    if(pars.corr_Theta)
-//    {
-//        throw_error("yn_aniso_system::def_ODE_full", "need to check!", 10);
+    if(pars.corr_Theta)
+    {
+        throw_error("yn_aniso_system::def_ODE_full", "need to check!", 10);
 //
 //        // Thermalization terms theta0
 //        f[index_theta+0] += bg.dysc_deta*MT_y01[0];
@@ -687,9 +687,9 @@ void yn_aniso_system::def_ODE_full(int neq, double z, double* state, double *f)
 //        // correction to velocity equation to balance corresponding source
 //        f[index_v_b] += bg.dtau_deta/bg.R*(-4.0*b_vec_v[0]/3.0*vt_b);
 //
-//        // sourcing corrections
+//        // possible sourcing corrections
 //        f[index_theta] += Q1_vec[0];
-//    }
+    }
     
     return;
 }
