@@ -422,26 +422,29 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
             if(pars.n_max>0) MDS_y00[2]-=-4.0*thetae;
         }
         
-        // NOTE: heater->eval returns heating in dQ/dz coordinates
-        // Coordinate conversion will be done when adding to f[] in def_ODE_full
-        // heating terms, Y only component giving 1/4 for conversion
-        // Comment: this is the y at background level and Q1_vec && Q0_vec
-        Q0_vec[1] = dQ_dz/(-bg.deta_dz)/4.0;
+        //----------------------------------------------------------------------
+        // Heating term going into the Y component only
+        //----------------------------------------------------------------------
+        // Comment: '-' from convention of heater / source terms
+        // Comment: convert heating from d/dz to d/deta
+        // Comment: 1/4 for conversion to Y source
+        //----------------------------------------------------------------------
+        Q0_vec[1] = -dQ_dz/bg.deta_dz/4.0;
         
         //source terms, return a vector in Yn basis
         for (int i=0; i<(int)dS_dz.size(); i++)
-            Q0_vec[i]+=dS_dz[i]/(-bg.deta_dz);
+            Q0_vec[i]+=-dS_dz[i]/bg.deta_dz;
         
         if(pars.perturbed_heating)
         {
             double delta_dm = state[index_delta_dm];
             double delta_b  = state[index_delta_b ];
 
-            Q1_vec[1] = heater->eval_pert(bg, delta_dm, delta_b, bg.psi)/(-bg.deta_dz)/4.0;
+            Q1_vec[1] = -heater->eval_pert(bg, delta_dm, delta_b, bg.psi)/bg.deta_dz/4.0;
             
-            vector<double> dumv=source->eval_pert(bg, delta_dm, delta_b, bg.psi);
-            for (int i=0; i<(int)dumv.size(); i++)
-                Q1_vec[i]+=dumv[i]/(-bg.deta_dz);
+            vector<double> dS1_dz=source->eval_pert(bg, delta_dm, delta_b, bg.psi);
+            for (int i=0; i<(int)dS1_dz.size(); i++)
+                Q1_vec[i]+=-dS1_dz[i]/bg.deta_dz;
         }
     }
     // jacobian derivative terms relating to background sources only
@@ -482,29 +485,29 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
     if(pars.perturbed_heating)
     {
         double dQ1_dz=0.0;
-        vector<double> dumv(dQ1_vec.size(), 0.0);
+        vector<double> dS1_dz;
         
         if(col==index_delta_dm)
         {
             dQ1_dz = heater->eval_pert(bg, 1.0, 0, 0);
-            dumv=source->eval_pert(bg, 1.0, 0, 0);
+            dS1_dz = source->eval_pert(bg, 1.0, 0, 0);
         }
         else if(col==index_delta_b)
         {
             dQ1_dz = heater->eval_pert(bg, 0, 1.0, 0);
-            dumv=source->eval_pert(bg, 0, 1.0, 0);
+            dS1_dz = source->eval_pert(bg, 0, 1.0, 0);
         }
         else if(bg.dpsi!=0.0)
         {
             dQ1_dz = heater->eval_pert(bg, 0, 0, bg.dpsi);
-            dumv=source->eval_pert(bg, 0, 0, bg.dpsi);
+            dS1_dz = source->eval_pert(bg, 0, 0, bg.dpsi);
         }
         
         // copy source into required vector
-        dQ1_vec[1]=dQ1_dz/(-bg.deta_dz)/4.0;
+        dQ1_vec[1]=-dQ1_dz/bg.deta_dz/4.0;
 
-        for (int i=0; i<(int)dQ1_vec.size(); i++)
-            dQ1_vec[i]+=dumv[i]/(-bg.deta_dz);
+        for (int i=0; i<(int)dS1_dz.size(); i++)
+            dQ1_vec[i]+=-dS1_dz[i]/bg.deta_dz;
     }
 }
 
