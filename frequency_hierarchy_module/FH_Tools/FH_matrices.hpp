@@ -20,6 +20,7 @@ using namespace std;
 vector<vector<double>> FH_read_matrix(string);
 vector<vector<double>> FH_read_MK_matrix(int n_max);
 vector<vector<double>> FH_read_MB_matrix(int n_max, bool corr_Theta, bool prune=1);
+vector<vector<double>> FH_read_MD_matrix(int n_max, bool prune=1);
 
 vector<double> M_dot_V(const vector<vector<double>>&, const vector<double>&);
 ostream& operator<<(ostream& os, const vector<vector<double>>& mat);

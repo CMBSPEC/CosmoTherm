@@ -100,6 +100,8 @@ private:
     void background_update(double);
     void algebraic_update(double, double*, int);
     void Get_y00_y01(double* state, vector<double> &y00, vector<double> &y01);
+    double Get_delta_g_0(double z, const vector<double> &y00, int col);
+    double Get_theta_eq(double z, const vector<double> &y00, int col);
     void SD_vector_update(double, double*, int);
     void j_source_update();
 

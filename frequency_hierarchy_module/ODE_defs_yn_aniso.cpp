@@ -73,26 +73,10 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     Boost_matrix = FH_read_MB_matrix(pars.n_max, pars.corr_Theta);
     //FH_show_matrix(Boost_matrix);
     
-    // MD=MB(MB-3) [comment: the theta terms in MB depend on choice]
-    Doppler_matrix=Boost_matrix;
-    vector<double> MBc(pars.n_max+3, 0.0); // col of MB
-    // MB*MB
-    for(int c=0; c<pars.n_max+3; c++)
-    {
-        for(int r=0; r<pars.n_max+3; r++)
-            MBc[r]=Boost_matrix[r][c];
-        
-        vector<double> dumv=M_dot_V(Boost_matrix, MBc);
-        
-        for(int r=0; r<pars.n_max+3; r++) Doppler_matrix[r][c]=dumv[r];
-    }
-    // subtract -3MB
-    for(int r=0; r<pars.n_max+3; r++)
-        for(int c=0; c<pars.n_max+3; c++)
-            Doppler_matrix[r][c]=-3.0*Boost_matrix[r][c];
-   
+    // MD=MB(MB-3)
+    Doppler_matrix=FH_read_MD_matrix(pars.n_max);
     //FH_show_matrix(Doppler_matrix); wait_f_r();
-                           
+
     //========================================================================//
     // other memory
     //========================================================================//
@@ -352,6 +336,44 @@ void yn_aniso_system::Get_y00_y01(double* state, vector<double> &y00, vector<dou
 }
 
 //============================================================================//
+double yn_aniso_system::Get_delta_g_0(double z, const vector<double> &y00, int col)
+{
+    double delta_g_0=0.0;
+    
+    if(col<0)
+    {
+        // all theta and yn contributions
+        for (int n{0}; n<(int)y00.size()-1; ++n)
+            delta_g_0+= FH_epsilon_S[n]*y00[n];
+        
+        // contribution from mu_bg
+        delta_g_0+= FH_epsilon_S.back()*y00.back();
+    }
+    else delta_g_0=FH_epsilon_S[col];
+    
+    return delta_g_0;
+}
+
+//============================================================================//
+double yn_aniso_system::Get_theta_eq(double z, const vector<double> &y00, int col)
+{
+    double thetae_eq=0.0;
+    
+    if(col<0)
+    {
+        // all theta and yn contributions
+        for (int n{0}; n<(int)y00.size()-1; ++n)
+            thetae_eq+= FH_eta_S[n]*y00[n];
+        
+        // contribution from mu_bg
+        thetae_eq+= FH_eta_S.back()*y00.back();
+    }
+    else thetae_eq=FH_eta_S[col];
+
+    return thetae_eq;
+}
+
+//============================================================================//
 void yn_aniso_system::SD_vector_update(double z, double* state, int col)
 {
     // always reset all jacobian terms
@@ -404,18 +426,10 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
             MK_y00  = M_dot_V(Kompaneets_matrix, y00);
             MDS_y00 = M_dot_V(Doppler_matrix   , y00);
             
-            double delta_g_0=0.0, thetae_eq=0.0;
-            for (int n{0}; n<pars.n_max+3; ++n)
-            {
-                int in=(n==pars.n_max+2 ? 17 : n);
-                delta_g_0+= FH_epsilon_S[in]*y00[n];
-                thetae_eq+= FH_eta_S    [in]*y00[n];
-            }
-            
-            // Comment: heater gives -dQ/dz / rho_g
-            double Qdot_kappa=dQ_dz/(-4.0*bg.dysc_deta*bg.deta_dz);
+            double delta_g_0=Get_delta_g_0(z, y00, -1);
+            double thetae_eq=Get_theta_eq(z, y00, -1);
+            double Qdot_kappa=-dQ_dz/(4.0*bg.dysc_deta*bg.deta_dz);
             double thetae=thetae_eq+Qdot_kappa;
-            
             //cout << delta_g_0 << " " << thetae_eq << " " << Qdot_kappa << " " << delta_g_0+4.0*thetae << endl;
             
             MDS_y00[1]-=delta_g_0+4.0*thetae;
@@ -472,12 +486,12 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
             for(int i{0}; i<pars.n_max+3; ++i)
                 dMDS_y00[i]=Doppler_matrix[i][icol];
             
-            double ddelta_g_0=0.0, dthetae=0.0;
-            int in=(icol==pars.n_max+2 ? 17 : icol);
-            ddelta_g_0=FH_epsilon_S[in];
-            
-            dMDS_y00[1]-=ddelta_g_0+4.0*dthetae;
-            if(pars.n_max>0) dMDS_y00[2]-=-4.0*dthetae;
+            // comment: the heating terms drops out
+            double ddelta_g_0=Get_delta_g_0(z, y00, icol);
+            double dthetae_eq=Get_theta_eq(z, y00, icol);
+
+            dMDS_y00[1]-=ddelta_g_0+4.0*dthetae_eq;
+            if(pars.n_max>0) dMDS_y00[2]-=-4.0*dthetae_eq;
         }
     }
         

@@ -110,6 +110,32 @@ vector<vector<double>> FH_read_MB_matrix(int n_max, bool corr_Theta, bool prune)
 }
 
 //====================================================================================================================================//
+// read Doppler matrix MD = MB (MB-3)
+//====================================================================================================================================//
+vector<vector<double>> FH_read_MD_matrix(int n_max, bool prune)
+{
+    vector<vector<double>> Boost_matrix = FH_read_MB_matrix(n_max, 1, prune);
+    vector<vector<double>> Doppler_matrix = Boost_matrix;
+    
+    vector<double> MBc(n_max+3, 0.0); // col of MB
+    // MB*MB
+    for(int c=0; c<n_max+3; c++)
+    {
+        for(int r=0; r<n_max+3; r++)
+            MBc[r]=Boost_matrix[r][c];
+        
+        vector<double> dumv=M_dot_V(Boost_matrix, MBc);
+        for(int r=0; r<n_max+3; r++) Doppler_matrix[r][c]=dumv[r];
+    }
+    // subtract -3MB
+    for(int r=0; r<n_max+3; r++)
+        for(int c=0; c<n_max+3; c++)
+            Doppler_matrix[r][c]+=-3.0*Boost_matrix[r][c];
+
+    return Doppler_matrix;
+}
+
+//====================================================================================================================================//
 vector<double> M_dot_V(const vector<vector<double>>& mat, const vector<double>& vec)
 {
     //if (mat[0].size() != vec.size()) throw_error("", "This happened", 1);
