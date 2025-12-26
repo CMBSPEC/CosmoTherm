@@ -431,7 +431,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
             double thetae_eq=Get_theta_eq(z, y00, -1);
             double Qdot_kappa=-dQ_dz/(4.0*bg.dysc_deta*bg.deta_dz);
             double thetae=thetae_eq+Qdot_kappa;
-            //cout << delta_g_0 << " " << thetae_eq << " " << Qdot_kappa << " " << delta_g_0+4.0*thetae << endl;
+            //cout << delta_g_0 << " " << thetae_eq << " " << Qdot_kappa << " " << thetae << endl;
             
             MDS_y00[1]-=delta_g_0+4.0*thetae;
             if(pars.n_max>0) MDS_y00[2]-=-4.0*thetae;
