@@ -538,7 +538,7 @@ void yn_aniso_system::add_potential_terms_SD(double val, int ell,
     {
         int SD_index = index_y + i*n_FH;
 
-        f[SD_index+1] += b[i+1]*val;
+        f[SD_index+ell] += b[i+1]*val;
     }
 
     return;
