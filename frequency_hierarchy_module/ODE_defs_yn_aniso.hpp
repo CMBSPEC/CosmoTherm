@@ -105,7 +105,7 @@ private:
     void SD_vector_update(double, double*, int);
     void j_source_update();
 
-    void add_potential_terms_SD(double val, const vector<double> &b, double *f);
+    void add_potential_terms_SD(double val, int ell, const vector<double> &b, double *f);
     void add_Psi_terms(double Psi, const vector<double> &b, double *f);
     void add_Phidot_terms(double Phidot, const vector<double> &b, double *f);
     void def_ODE_full(int, double, double*, double*);

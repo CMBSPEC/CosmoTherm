@@ -529,7 +529,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
 //============================================================================//
 // general function for adding potential terms
 //============================================================================//
-void yn_aniso_system::add_potential_terms_SD(double val,
+void yn_aniso_system::add_potential_terms_SD(double val, int ell, 
                                              const vector<double> &b,
                                              double *f)
 {
@@ -559,7 +559,7 @@ void yn_aniso_system::add_Psi_terms(double Psi,
     f[index_neutrino+1] += kv/3.0*Psi;
     f[index_theta   +1] += kv/3.0*Psi*b[0]; // b[0]==1.0 if correction excluded
 
-    add_potential_terms_SD(kv/3.0*Psi, b, f);
+    add_potential_terms_SD(kv/3.0*Psi, 1, b, f);
 }
     
 //============================================================================//
@@ -574,7 +574,7 @@ void yn_aniso_system::add_Phidot_terms(double Phidot,
     f[index_neutrino+0] += -Phidot;
     f[index_theta   +0] += -Phidot*b[0];    // b[0]==1.0 if correction excluded
     
-    add_potential_terms_SD(-Phidot, b, f);
+    add_potential_terms_SD(-Phidot, 0, b, f);
 }
 
 //============================================================================//
