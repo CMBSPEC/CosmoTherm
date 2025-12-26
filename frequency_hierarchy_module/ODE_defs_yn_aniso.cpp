@@ -307,11 +307,16 @@ void yn_aniso_system::background_update(double z)
     bg.aT   = bg.xc*FH_constants::gamma_T;
     bg.amu  = bg.xc*FH_constants::gamma_N;
     
+    //----------------------------------------------------------------------
     // only update modified terms
+    //----------------------------------------------------------------------
     Thermalization_matrix    [0].back()=Kompaneets_matrix    [0].back()+bg.aT ;
     Thermalization_matrix.back().back()=Kompaneets_matrix.back().back()-bg.amu;
     //FH_show_matrix(Thermalization_matrix); wait_f_r();
     
+    //----------------------------------------------------------------------
+    // update sources
+    //----------------------------------------------------------------------
     // update heating term
     dQ_dz=heater->eval(bg);
     

@@ -83,17 +83,22 @@ void yn_system::background_update(double z)
     bg.theta_cmb = cosm->ThetaCMB(z);
     bg.dtau_deta = cosm->dtau_deta(z);
     bg.dysc_deta = bg.dtau_deta*bg.theta_cmb;
-    bg.deta_dz   = cosm->deta_dz(z);
+    bg.deta_dz   = cosm->deta_dz(z);            // deta/dz = -1/H(z)
 
     bg.xc   = xc_functions.get_x_crit(z);
     bg.aT   = bg.xc*FH_constants::gamma_T;
     bg.amu  = bg.xc*FH_constants::gamma_N;
     
+    //----------------------------------------------------------------------
     // only update modified terms
+    //----------------------------------------------------------------------
     Thermalization_matrix    [0].back()=Kompaneets_matrix    [0].back()+bg.aT ;
     Thermalization_matrix.back().back()=Kompaneets_matrix.back().back()-bg.amu;
     //FH_show_matrix(Thermalization_matrix); wait_f_r();
 
+    //----------------------------------------------------------------------
+    // update sources
+    //----------------------------------------------------------------------
     // update heating term
     dQ_dz=heater->eval(bg);
     
@@ -157,23 +162,22 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
         //----------------------------------------------------------------------
         // dy0^(0)/deta with conversion dysc_deta == dtau/deta * theta_CMB
         //----------------------------------------------------------------------
-        for(int i{0}; i<(int)MT_y00.size(); ++i)
-            f[i] += bg.dysc_deta*MT_y00[i];
+        for(int i{0}; i<(int)MT_y00.size(); ++i) f[i] += bg.dysc_deta*MT_y00[i];
 
         //----------------------------------------------------------------------
         // Heating term going into the Y component only
         //----------------------------------------------------------------------
-        // Comment: convert heating from d/dz to d/deta: deta/dz = -1/H(z)
+        // Comment: '-' from convention of heater / source terms
+        // Comment: convert heating from d/dz to d/deta
         // Comment: 1/4 for conversion to Y source
         //----------------------------------------------------------------------
-        f[index_y_bg] += dQ_dz/(-bg.deta_dz)/4.0;
+        f[index_y_bg] += -dQ_dz/bg.deta_dz/4.0;
 
         //----------------------------------------------------------------------
         // Source is distributed across entire basis for generality
         // Normalization factor included in source function (model-dependent)
         //----------------------------------------------------------------------
-        for (int i{0}; i<(int)dS_dz.size(); ++i)
-            f[i] += dS_dz[i]/(-bg.deta_dz);
+        for (int i{0}; i<(int)dS_dz.size(); ++i) f[i] += -dS_dz[i]/bg.deta_dz;
     }
     //--------------------------------------------------------------------------
     // evaluate Jacobian
