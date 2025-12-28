@@ -643,10 +643,6 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
         {
             file_counter++;
 
-#ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic,1), \
-shared(i, j, requests, lk_dense, all_ells, XY_ell_data, lkmin, lkmax, PSd, cosm)
-#endif
             for (int ell : all_ells)
             {
                 vector<double> vals;
@@ -670,9 +666,6 @@ shared(i, j, requests, lk_dense, all_ells, XY_ell_data, lkmin, lkmax, PSd, cosm)
                 double muK2=pow(cosm->TCMB(0)*1.0e+6, 2);
                 XY_ell_data[ell]=muK2*ell*(ell+1)*C_TT_ell/TWOPI;
             }
-#ifdef OPENMP_ACTIVATED
-#pragma omp barrier
-#endif
             
             // copy data over
             for (int ell : all_ells)
