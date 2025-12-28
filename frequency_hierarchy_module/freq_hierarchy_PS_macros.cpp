@@ -145,11 +145,11 @@ void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile* params, Cosmos* co
     unordered_map<int, vector<double>> E_ell_k;
     unordered_map<int, vector<double>> mu_ell_k;
     unordered_map<int, vector<double>> y_ell_k;
-    unordered_map<int, vector<double>> r1_ell_k;
-    unordered_map<int, vector<double>> r2_ell_k;
-    unordered_map<int, vector<double>> r3_ell_k;
-    unordered_map<int, vector<double>> r4_ell_k;
-    unordered_map<int, vector<double>> r5_ell_k;
+    //unordered_map<int, vector<double>> r1_ell_k;
+    //unordered_map<int, vector<double>> r2_ell_k;
+    //unordered_map<int, vector<double>> r3_ell_k;
+    //unordered_map<int, vector<double>> r4_ell_k;
+    //unordered_map<int, vector<double>> r5_ell_k;
     
     for (int ell : all_ells)
     {
@@ -159,11 +159,11 @@ void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile* params, Cosmos* co
         E_ell_k [ell] = nulls;
         mu_ell_k[ell] = nulls;
         y_ell_k [ell] = nulls;
-        r1_ell_k[ell] = nulls;
-        r2_ell_k[ell] = nulls;
-        r3_ell_k[ell] = nulls;
-        r4_ell_k[ell] = nulls;
-        r5_ell_k[ell] = nulls;
+        //r1_ell_k[ell] = nulls;
+        //r2_ell_k[ell] = nulls;
+        //r3_ell_k[ell] = nulls;
+        //r4_ell_k[ell] = nulls;
+        //r5_ell_k[ell] = nulls;
     }
     
     cout << "Done!" << endl << endl;;
@@ -225,11 +225,11 @@ void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile* params, Cosmos* co
     if (LOS_mediator_objects[0]->has_variable(E) ) requests.push_back({E , E_ell_k });
     if (LOS_mediator_objects[0]->has_variable(mu)) requests.push_back({mu, mu_ell_k});
     if (LOS_mediator_objects[0]->has_variable(y) ) requests.push_back({y , y_ell_k });
-    if (LOS_mediator_objects[0]->has_variable(r1)) requests.push_back({r1, r1_ell_k});
-    if (LOS_mediator_objects[0]->has_variable(r2)) requests.push_back({r2, r2_ell_k});
-    if (LOS_mediator_objects[0]->has_variable(r3)) requests.push_back({r3, r3_ell_k});
-    if (LOS_mediator_objects[0]->has_variable(r4)) requests.push_back({r4, r4_ell_k});
-    if (LOS_mediator_objects[0]->has_variable(r5)) requests.push_back({r5, r5_ell_k});
+    //if (LOS_mediator_objects[0]->has_variable(r1)) requests.push_back({r1, r1_ell_k});
+    //if (LOS_mediator_objects[0]->has_variable(r2)) requests.push_back({r2, r2_ell_k});
+    //if (LOS_mediator_objects[0]->has_variable(r3)) requests.push_back({r3, r3_ell_k});
+    //if (LOS_mediator_objects[0]->has_variable(r4)) requests.push_back({r4, r4_ell_k});
+    //if (LOS_mediator_objects[0]->has_variable(r5)) requests.push_back({r5, r5_ell_k});
 
     double eta_min = cosm->eta(FH_LOS_settings::zmax)/const_Mpc;
     double eta_max = cosm->eta(FH_LOS_settings::zmin)/const_Mpc;
@@ -307,7 +307,7 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
             }
         }
         
-        cout << "Done with request " << PS_request_to_string(request) << endl << endl;
+        cout << endl << "Done with request " << PS_request_to_string(request) << endl << endl;
     }
 
     for (FH_LOS_mediator* o : LOS_mediator_objects)
