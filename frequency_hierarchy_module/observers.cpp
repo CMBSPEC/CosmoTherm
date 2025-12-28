@@ -847,6 +847,7 @@ void FH_LOS_mediator::update(size_t, const FH_events& event)
     if (event == solver_start)
     {
         establish_request();
+        k_Mpc=subject->get_k_Mpc();
     }
 
     else if (event == solver_step)

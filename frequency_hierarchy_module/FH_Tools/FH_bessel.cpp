@@ -290,6 +290,11 @@ double FH_bessel::j_ell(int ell, double x)
     //return boost::math::sph_bessel(ell, x);
 }
 
+double FH_bessel::j_ell_00(int ell, double x)
+{
+    return j_ell(ell, x);
+}
+
 double FH_bessel::j_ell_10(int ell, double x) // == d_x j_ell(x)
 {
     double dell = 1.0*ell;

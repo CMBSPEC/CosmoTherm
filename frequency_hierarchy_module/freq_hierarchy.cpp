@@ -28,6 +28,8 @@
 #include "ODE_defs_yn.hpp"
 #include "ODE_defs_yn_aniso.hpp"
 
+using bspline  = boost::math::interpolators::cardinal_cubic_b_spline<double>;
+
 //============================================================================//
 // Helper functions
 //============================================================================//
@@ -83,7 +85,7 @@ void FH_solver::set_ode_def(FH_ODE_def* new_ode_def)
 }
 
 // Run solver //
-void FH_solver::solve_system(const double& z_start, const double& z_end, const int& zpts)
+void FH_solver::solve_system(const double& z_start, const double& z_crit, const double& z_end, const int& zpts)
 {
     //========================================================================//
     // Solver memory
@@ -123,12 +125,13 @@ void FH_solver::solve_system(const double& z_start, const double& z_end, const i
     notify(solver_start);
     for (int i{1}; i<zpts; ++i)
     {
-        if(!check_stop())
+        if(!check_stop() && z_vals[i]>=z_crit) // stop solving for z<zcrit
             ODE_Solver_Solve_history_PDE_ODE_OAE(z_vals[i-1], z_vals[i], z_vals[i]/dz_max_fac,
                                                  dz_min_fac*fabs(z_vals[i-1] - z_vals[i]),
                                                  dz_max_fac*fabs(z_vals[i-1] - z_vals[i]),
                                                  ode_def->_state, ODE_Solver_info,
                                                  ode_def->number_eqs-ode_def->nOAE, ode_def->nOAE, maxorder);
+        else ode_def->_state.z=z_vals[i];
 
         notify(solver_step);
     }
@@ -139,6 +142,11 @@ void FH_solver::solve_system(const double& z_start, const double& z_end, const i
     z_vals.clear();
 
     return;
+}
+
+void FH_solver::solve_system(const double& z_start, const double& z_end, const int& zpts)
+{
+    solve_system(z_start, z_end, z_end, zpts);
 }
 
 //============================================================================//

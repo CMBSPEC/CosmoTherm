@@ -167,7 +167,7 @@ shared(cout, request, data, kvals, all_ells, eta_min, eta_max, eta0, eta_samples
                 auto integrand = [](double eta, void* p)->double{ int_data *d = (int_data *)p; return d->first[d->second++]; };
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
-                    integrand_samples[i] = j00_vals[kk][i]*FH_bessel::j_ell(ell, kmpc*(eta0-eta_samples[i]));
+                    integrand_samples[i] = j00_vals[kk][i]*FH_bessel::j_ell_00(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
                 data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1, 0);
 
@@ -463,7 +463,7 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
                 auto integrand = [](double eta, void* p)->double{ int_data *d = (int_data *)p; return d->first[d->second++]; };
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
-                    integrand_samples[i] = j00_spline[i](lk)*FH_bessel::j_ell(ell, kmpc*(eta0-eta_samples[i]));
+                    integrand_samples[i] = j00_spline[i](lk)*FH_bessel::j_ell_00(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
                 data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
 
@@ -755,7 +755,7 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
                 auto integrand = [](double eta, void* p)->double{ int_data *d = (int_data *)p; return d->first[d->second++]; };
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
-                    integrand_samples[i] = local_j00_spline(log(eta_samples[i]))*FH_bessel::j_ell(ell, kmpc*(eta0-eta_samples[i]));
+                    integrand_samples[i] = local_j00_spline(log(eta_samples[i]))*FH_bessel::j_ell_00(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
                 data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
 
@@ -1052,7 +1052,7 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
                 {
-                    integrand_samples[i] = local_j00_spline(log(eta_samples[i]))*FH_bessel::j_ell   (ell, kmpc*(eta0-eta_samples[i]));
+                    integrand_samples[i] = local_j00_spline(log(eta_samples[i]))*FH_bessel::j_ell_00(ell, kmpc*(eta0-eta_samples[i]));
                     integrand_samples[i]+= local_j10_spline(log(eta_samples[i]))*FH_bessel::j_ell_10(ell, kmpc*(eta0-eta_samples[i]));
                     integrand_samples[i]+= local_j20_spline(log(eta_samples[i]))*FH_bessel::j_ell_20(ell, kmpc*(eta0-eta_samples[i]));
                     integrand_samples[i]+= local_j22_spline(log(eta_samples[i]))*FH_bessel::j_ell_22(ell, kmpc*(eta0-eta_samples[i]));
@@ -1359,7 +1359,7 @@ shared(cout, request, data, lk_dense, all_ells, eta_min, eta_max, eta0, eta_samp
                 auto integrand = [](double eta, void* p)->double{ int_data *d = (int_data *)p; return d->first[d->second++]; };
 
                 for (size_t i=0; i<eta_samples.size(); ++i)
-                    integrand_samples[i] = local_j00_spline(log(eta_samples[i]))*FH_bessel::j_ell(ell, kmpc*(eta0-eta_samples[i]));
+                    integrand_samples[i] = local_j00_spline(log(eta_samples[i]))*FH_bessel::j_ell_00(ell, kmpc*(eta0-eta_samples[i]));
                 sample_index = 0;
                 data[ell][kk] += chebyshev_in_regs(eta_min, eta_max, FH_LOS_settings::keta_chebyshev_power, integrand, &samples, 1,  0);
 

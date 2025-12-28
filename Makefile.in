@@ -280,6 +280,8 @@ Sourcetermlib:
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_photon_sources.cpp \
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_photon_conversion.cpp
 
+./frequency_hierarchy_module/freq_hierarchy.o: ./frequency_hierarchy_module/freq_hierarchy_PS_macros.cpp \
+
 #===============================================================================
 # rules
 #===============================================================================

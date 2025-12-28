@@ -244,6 +244,7 @@ public:
     virtual vector<string> get_redshift_info_header() { return {}; }
     virtual vector<double> get_redshift_info() { return {}; }
     virtual double get_eta(double z){ throw_error("get_eta", "forgot setting function!", 10); return 0.0; }
+    virtual double get_k_Mpc(){ throw_error("get_k_Mpc", "forgot setting function!", 10); return 0; }
     virtual bool check_stop() { return 0; }  // check if ODE_def_signals stop
 
     virtual void def_ODE(int, double, double*, double*, int) = 0;
@@ -321,10 +322,12 @@ public:
     double get_j_20_source(PS_request req) { return ode_def->get_j_20_source(req); };
     double get_j_22_source(PS_request req) { return ode_def->get_j_22_source(req); };
     double get_eta(double z){ return ode_def->get_eta(z); };
+    double get_k_Mpc(){ return ode_def->get_k_Mpc(); }
     bool check_stop() { return ode_def->check_stop(); }  // check if ODE_def_signals stop
 
     // Run solver //
-    void solve_system(const double&, const double&, const int&);
+    void solve_system(const double& z_start, const double& z_end, const int& zpts);
+    void solve_system(const double& z_start, const double& z_crit, const double& z_end, const int& zpts);
 
     // Observer pattern functionality //
     void add_observer(FH_Observer* o){ observers.push_back(o); }
@@ -540,6 +543,7 @@ private:
 
     vector<PS_request> variable_request;
 
+    double k_Mpc;
     vector<double> eta_store;
     vector<vector<double>> j00_store, j10_store, j20_store, j22_store;
     gsl_loglin_interp_1d j00_interp{};
@@ -562,6 +566,7 @@ public:
     bool has_variable(PS_request);
     void build_interps(PS_request);
 
+    double get_k_Mpc(){ return k_Mpc; }
     double get_eta_min(){ return eta_store[0]; }
     double get_eta_max(){ return eta_store.back(); }
 
@@ -589,6 +594,7 @@ void FH_final_k_macro(Parameters_from_initfile*, Cosmos*);
 void FH_batch_macro(Parameters_from_initfile*, Cosmos*);
 
 void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile*, Cosmos*);
+void FH_power_spectrum_macro_JC(Parameters_from_initfile*, Cosmos*);
 void FH_power_spectrum_macro_adaptive(Parameters_from_initfile*, Cosmos*);
 
 //============================================================================//

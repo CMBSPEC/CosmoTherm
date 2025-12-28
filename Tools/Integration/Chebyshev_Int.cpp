@@ -107,7 +107,8 @@ double sum_Chebyshev_weights(int n, double theta_k)
 }
 
 //==================================================================================================
-void compute_nested_Chebyshev_table(int p, vector<vector<double> > &xi, vector<vector<double> > &wi)
+void compute_nested_Chebyshev_table(int p, vector<vector<double> > &xi, vector<vector<double> > &wi,
+                                    int mess=0)
 {
     //==================================================================================
     // checks whether computation is necessary
@@ -115,7 +116,6 @@ void compute_nested_Chebyshev_table(int p, vector<vector<double> > &xi, vector<v
     if(p<=(int)wi.size()-1) return;
 
     //==================================================================================
-    int mess=0;
     vector<double> dum;
     double theta_k, tt;
 
@@ -179,6 +179,15 @@ void compute_nested_Chebyshev_table(int p, vector<vector<double> > &xi, vector<v
     if(mess>=1) wait_f_r("\n");
     //==================================================================================
 
+    return;
+}
+
+//==================================================================================================
+void setup_nested_Chebyshev_table(int pmax, int mess)
+{
+    for(int p=0; p<=pmax; p++)
+        compute_nested_Chebyshev_table(p, Chebyshev_xi, Chebyshev_wi, mess);
+    
     return;
 }
 
@@ -273,61 +282,64 @@ int Integrate_using_Chebyshev(double a, double b, int pmax, double epsrel, doubl
 {
     int debug=0;
     bool error_check=1;
-
+    bool show_error_mess=1;
+    
     if(pmax<0){ error_check=0; pmax=-pmax; }
-
-    //==============================================================================================
-    *r=0.0;
+    if(epsrel<0){ show_error_mess=0; epsrel=-epsrel; }
+        
+        //==============================================================================================
+        *r=0.0;
     *neval=0;
     if(a>=b) return 2;
-
+    
     if(debug>=2) cout << " Entering chebyshev integrator xl= " << a << " xu= " << b << endl;
-
+    
     //==============================================================================================
     // parameters for transformation formula
     //==============================================================================================
     CV.a=(b-a)*0.5;
     CV.b=(b+a)*0.5;
-
+    
     if(debug>=3) cout << " a = " << CV.a << " b= " << CV.b << endl;
-
+    
     //==============================================================================================
     double fi=Chebyshev_Int_f2(0.0, CV);
     vector<double> fvals(1, fi);
-
+    
     //==============================================================================
     // Integral for 1-point formula
     //==============================================================================
     *r=2.0*fi;
     *neval=1;
     if(debug>=2) cout << " f(mu=0.0)= " << fi << endl << endl;
-
+    
     double r1, Dr;
     for(int it=2; it<=pmax; it++)
     {
         compute_integral_function_Chebyshev(it, CV, fvals, Chebyshev_Int_f2, neval, &r1);
         Dr= *r-r1;
         *r=r1;
-
+        
         //==========================================================================
         // check error
         //==========================================================================
         if(fabs(Dr)<=max(epsabs, fabs( *r)*epsrel) && error_check)
         {
             if(debug>=1) cout << " result= " << *r << " neval= " << *neval << endl;
-
+            
             return 0;
         }
     }
-
+    
     if(!error_check) return 1;
-
+    
     //==============================================================================================
     // reaching below here means the intgration failed
     //==============================================================================================
-    cout << " Integral did not converge using Chebyshev rules up to pmax= " << pmax << "."
-         << "\n Other parameters/variables were " << a << " " << b
-         << " " << *r << " " << *neval << " mess= " << mess << endl;
+    if(show_error_mess)
+        cout << " Integral did not converge using Chebyshev rules up to pmax= " << pmax << "."
+             << "\n Other parameters/variables were " << a << " " << b
+             << " " << *r << " " << *neval << " mess= " << mess << endl;
 
     return 1;
 }
@@ -408,6 +420,9 @@ int Integrate_using_Chebyshev(double a, double x0, double b, double epsrel, doub
                               Chebyshev_vars &CV, int *neval, double *r, string mess)
 {
     int debug=0;
+    bool show_error_mess=1;
+    
+    if(epsrel<0){ show_error_mess=0; epsrel=-epsrel; }
 
     //==============================================================================================
     *r=0.0;
@@ -467,9 +482,10 @@ int Integrate_using_Chebyshev(double a, double x0, double b, double epsrel, doub
     //==============================================================================================
     // reaching below here means the intgration failed
     //==============================================================================================
-    cout << " Integral did not converge using Chebyshev rules up to pmax= " << Chebyshev_pmax << "."
-         << "\n Other parameters/variables were " << a << " " << x0 << " " << b
-         << " " << *r << " " << *neval << " mess= " << mess << endl;
+    if(show_error_mess)
+        cout << " Integral did not converge using Chebyshev rules up to pmax= " << Chebyshev_pmax << "."
+             << "\n Other parameters/variables were " << a << " " << x0 << " " << b
+             << " " << *r << " " << *neval << " mess= " << mess << endl;
 
     return 1;
 }

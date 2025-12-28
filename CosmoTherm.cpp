@@ -1374,7 +1374,8 @@ int main(int narg, char *args[])
     {
         parameters.FH.show();
         //FH_power_spectrum_macro_TK_mod(&parameters, &cosmos);
-        FH_power_spectrum_macro_adaptive(&parameters, &cosmos);
+        FH_power_spectrum_macro_JC(&parameters, &cosmos);
+        //FH_power_spectrum_macro_adaptive(&parameters, &cosmos);
     }
 
     else if(parameters.runmode=="Freq_hierarchy_HR")

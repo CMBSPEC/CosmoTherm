@@ -34,6 +34,7 @@ namespace FH_bessel
     vector<int> ell_generator();
 
     double j_ell   (int, double);
+    double j_ell_00(int, double);
     double j_ell_10(int, double);
     double j_ell_20(int, double);
     double j_ell_22(int, double);
