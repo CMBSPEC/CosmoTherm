@@ -565,7 +565,7 @@ shared(cout, params, lkvec, solvers)
     // loop over calculations
     //========================================================================//
     cout << "Performing bessel integrals "
-         << "[n_k_max = " << pow(2.0, FH_LOS_settings::k_chebyshev_power) << " & "
+         << "[n_k_max = " << pow(2.0, FH_LOS_settings::k_chebyshev_power) << " &"
          << " n_eta_max = " << pow(2.0, FH_LOS_settings::keta_chebyshev_power) << "]" << endl << endl;
 
     for(int ir=0; ir<nr; ir++)

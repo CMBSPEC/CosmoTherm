@@ -206,14 +206,14 @@ void yn_aniso_system::set_solver_acc()
 {
     for(int i=0; i<number_eqs; i++)
     {
-        FH_ODE_def::set_abs_tol(i, 1.0e-3);
+        FH_ODE_def::set_abs_tol(i, 1.0e-5);
         FH_ODE_def::set_rel_tol(i, 1.0e-4);
     }
     
     // main distortion parts with absolute precision
-    FH_ODE_def::set_abs_tol(index_theta_bg, 1.0e-10);
-    FH_ODE_def::set_abs_tol(index_y_bg, 1.0e-10);
-    FH_ODE_def::set_abs_tol(index_mu_bg, 1.0e-10);
+    FH_ODE_def::set_abs_tol(index_theta_bg, 1.0e-12);
+    FH_ODE_def::set_abs_tol(index_y_bg    , 1.0e-12);
+    FH_ODE_def::set_abs_tol(index_mu_bg   , 1.0e-12);
 
     // potential, delta and v parts
     FH_ODE_def::set_abs_tol(index_phi,      1.0e-5);
@@ -223,23 +223,23 @@ void yn_aniso_system::set_solver_acc()
     FH_ODE_def::set_abs_tol(index_v_b,      1.0e-5);
 
     // main photon parts
-    for(int ell=0; ell<=min(2, n_theta); ell++)
+    for(int ell=0; ell<=min(4, n_theta); ell++)
     {
         FH_ODE_def::set_abs_tol(index_theta  +ell, 1.0e-5);
         FH_ODE_def::set_abs_tol(index_theta_P+ell, 1.0e-5);
     }
 
     // main neutrino parts
-    for(int ell=0; ell<=min(2, n_neutrino); ell++)
+    for(int ell=0; ell<=min(4, n_neutrino); ell++)
     {
         FH_ODE_def::set_abs_tol(index_neutrino  +ell, 1.0e-5);
     }
 
     // main distortion parts
-    for(int ell=0; ell<=min(2, n_FH); ell++)
+    for(int ell=0; ell<=min(4, n_FH); ell++)
     {
-        FH_ODE_def::set_abs_tol(index_y +ell, 1.0e-10);
-        FH_ODE_def::set_abs_tol(index_mu+ell, 1.0e-10);
+        FH_ODE_def::set_abs_tol(index_y +ell, 1.0e-12);
+        FH_ODE_def::set_abs_tol(index_mu+ell, 1.0e-12);
     }
 }
 
