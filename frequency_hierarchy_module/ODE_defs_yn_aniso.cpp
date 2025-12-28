@@ -318,22 +318,35 @@ void yn_aniso_system::algebraic_update(double z, double* state, int col)
 }
 
 //============================================================================//
-void yn_aniso_system::Get_y00_y01(double* state, vector<double> &y00, vector<double> &y01)
+// get background y^(0)-vector (including all variables)
+//============================================================================//
+void yn_aniso_system::Get_y0_0(double* state, vector<double> &y)
 {
     // made routine independ of ordering
-    y00[0] = state[index_theta_bg];
-    y01[0] = state[index_theta   ];
+    y[0] = state[index_theta_bg];
     
     // get all yn monopole terms
     for (int n{0}; n<pars.n_max+1; ++n)
-    {
-        y00[n+1] = state[index_y_bg + n     ];
-        y01[n+1] = state[index_y    + n*n_FH];
-    }
+        y[n+1] = state[index_y_bg + n];
     
     // get mu monopoles
-    y00.back()=state[index_mu_bg];
-    y01.back()=state[index_mu   ];
+    y.back()=state[index_mu_bg];
+}
+
+//============================================================================//
+// get perturbed y^(1)_ell-vector (including all variables)
+//============================================================================//
+void yn_aniso_system::Get_y1_ell(double* state, int ell, vector<double> &y)
+{
+    // made routine independ of ordering
+    y[0] = state[index_theta + ell];
+    
+    // get all yn monopole terms
+    for (int n{0}; n<pars.n_max+1; ++n)
+        y[n+1] = state[index_y + n*n_FH + ell];
+    
+    // get mu monopoles
+    y.back()=state[index_mu + ell];
 }
 
 //============================================================================//
@@ -397,7 +410,8 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         }
 
         // SD vectors background and perturbed level
-        Get_y00_y01(state, y00, y01);
+        Get_y0_0(state, y00);
+        Get_y1_ell(state, 0, y01);
         
         // Kompaneets matrix terms [the Theta terms do not add here]
         MT_y00 = M_dot_V(Thermalization_matrix, y00);
@@ -900,6 +914,10 @@ void yn_aniso_system::j_source_update()
     double psi_prime = -8.0*bg.kappa/kv/kv*(-2.0*bg.del_rho_r2*bg.Hc
                                                    +del_rho_r2_prime) - phi_prime;
 
+    // get quadrupole y-vector
+    vector<double> y12(pars.n_max+3, 0.0);
+    Get_y1_ell(&_state.y[0], 2, y12);
+    
     // all source vectors are being set here. No need to reset them
     for (int n{0}; n<pars.n_max+3; ++n)
     {
@@ -932,20 +950,18 @@ void yn_aniso_system::j_source_update()
         j10_source_vec[n] = _state.y[index_v_b]*b_vec_v[n];
 
         //---------------------------------------------------------------------------------------
-        // This is correct: 1/10*(T2+G0+G2) is the term that gives --> 1/2*(T2+G0+G2)
+        // quadrupole term
         //---------------------------------------------------------------------------------------
-        if ( n==0 )
-            j20_source_vec[n] = (_state.y[index_theta+2]
-                               + _state.y[index_theta_P]
-                               + _state.y[index_theta_P+2])/2.0;
-        else
-            j20_source_vec[n] = _state.y[index_y + n*n_FH + 2]/2.0;
+        j20_source_vec[n] = y12[n]/2.0;
+        
+        if(n==0) // add temperature polarization terms
+            j20_source_vec[0] += (_state.y[index_theta_P] + _state.y[index_theta_P+2])/2.0;
     }
 
-    // E sources are computed directly below.
-    j00_source_vec = r_converter.convert(j00_source_vec);
-    j10_source_vec = r_converter.convert(j10_source_vec);
-    j20_source_vec = r_converter.convert(j20_source_vec);
+    // E sources are computed directly below. [comment: had to make sure not to drop the theta terms]
+    j00_source_vec = r_converter.convert_w_theta(j00_source_vec);
+    j10_source_vec = r_converter.convert_w_theta(j10_source_vec);
+    j20_source_vec = r_converter.convert_w_theta(j20_source_vec);
     
     // multiply by visiblity
     for (int n{0}; n<pars.n_max+3; ++n)
