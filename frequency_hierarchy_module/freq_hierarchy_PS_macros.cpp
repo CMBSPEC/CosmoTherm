@@ -464,8 +464,8 @@ void FH_power_spectrum_macro_JC(Parameters_from_initfile* params, Cosmos* cosm)
     unordered_map<int, vector<double>> E_ell_k;
     unordered_map<int, vector<double>> mu_ell_k;
     unordered_map<int, vector<double>> y_ell_k;
-    unordered_map<int, vector<double>> r1_ell_k;
-    unordered_map<int, vector<double>> r2_ell_k;
+    //unordered_map<int, vector<double>> r1_ell_k;
+    //unordered_map<int, vector<double>> r2_ell_k;
     
     for (int ell : all_ells)
     {
@@ -475,25 +475,26 @@ void FH_power_spectrum_macro_JC(Parameters_from_initfile* params, Cosmos* cosm)
         E_ell_k [ell] = nulls;
         mu_ell_k[ell] = nulls;
         y_ell_k [ell] = nulls;
-        r1_ell_k[ell] = nulls;
-        r2_ell_k[ell] = nulls;
+        //r1_ell_k[ell] = nulls;
+        //r2_ell_k[ell] = nulls;
     }
     
     cout << "Done!" << endl << endl;;
     //========================================================================//
 
     //========================================================================//
-    cout << "Creating solvers" << endl;
+    cout << "Creating solvers" << flush << "\033[25G";
     
     vector<FH_solver*> solvers;
     vector<FH_LOS_mediator*> LOS_mediator_objects;
     for (size_t i=0; i<lkvec.size(); i++)
     {
+        cout << " " << i << flush << "\033[0E" << "\033[25G";
         solvers.push_back( new FH_solver{create_ode_def(params, cosm, exp(lkvec[i]))} );
         LOS_mediator_objects.push_back( new FH_LOS_mediator(solvers[i]) );
     }
     
-    cout << "Done!" << endl << endl;
+    cout << "\033[K" << endl << "Done!" << endl << endl;
     //========================================================================//
     
     //========================================================================//
@@ -504,7 +505,7 @@ void FH_power_spectrum_macro_JC(Parameters_from_initfile* params, Cosmos* cosm)
     observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, custom_outputs});
 
     //========================================================================//
-    cout << "Running solvers" << endl;
+    cout << "Running solvers" << flush << "\033[25G";
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic, 1), \
@@ -512,7 +513,7 @@ shared(cout, params, lkvec, solvers)
 #endif
     for (size_t i=0; i<lkvec.size(); i++)
     {
-        if ((i+1)%100 == 0) cout << " " << i+1 << "/" << lkvec.size() << endl;
+        if ((i+1)%10 == 0) cout << " " << i+1 << "/" << lkvec.size() << flush << "\033[0E" << "\033[25G";
 
         if (exp(lkvec[i]) < 0.25) // TODO: implement better k-dependent zend setup
             solvers[i]->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
@@ -526,7 +527,7 @@ shared(cout, params, lkvec, solvers)
     for (FH_solver* s : solvers) delete s;
     solvers.clear();
     
-    cout << "Done!" << endl << endl;
+    cout << "\033[K" << endl << "Done!" << endl << endl;
     //========================================================================//
 
     //========================================================================//
@@ -538,8 +539,8 @@ shared(cout, params, lkvec, solvers)
     if (LOS_mediator_objects[0]->has_variable(E) ) requests.push_back({E , E_ell_k });
     if (LOS_mediator_objects[0]->has_variable(mu)) requests.push_back({mu, mu_ell_k});
     if (LOS_mediator_objects[0]->has_variable(y) ) requests.push_back({y , y_ell_k });
-    if (LOS_mediator_objects[0]->has_variable(r1)) requests.push_back({r1, r1_ell_k});
-    if (LOS_mediator_objects[0]->has_variable(r2)) requests.push_back({r2, r2_ell_k});
+    //if (LOS_mediator_objects[0]->has_variable(r1)) requests.push_back({r1, r1_ell_k});
+    //if (LOS_mediator_objects[0]->has_variable(r2)) requests.push_back({r2, r2_ell_k});
 
     //========================================================================//
     // build all 2D splines for sources
@@ -569,7 +570,7 @@ shared(cout, params, lkvec, solvers)
 
     for(int ir=0; ir<nr; ir++)
     {
-        cout << "Starting request: " << PS_request_to_string(requests[ir].first) << endl;
+        cout << "Starting request: " << PS_request_to_string(requests[ir].first) << flush << "\033[25G";
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
@@ -577,8 +578,7 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
 #endif
         for (size_t kk=0; kk<lk_dense.size(); ++kk)
         {
-            if ((kk+1)%1024 == 0)
-                cout << " " << kk+1 << "/" << lk_dense.size()+1 << endl;
+            if ((kk+1)%1024 == 0) cout << " " << kk+1 << "/" << lk_dense.size()+1 << flush << "\033[0E" << "\033[25G";
 
             Integrand_d2Idkdeta_bspline_data Id;
             Id.k=exp(lk_dense[kk]);
@@ -595,7 +595,7 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
             }
         }
         
-        cout << "Done with request " << PS_request_to_string(requests[ir].first) << endl << endl;
+        cout << "\033[K" << endl << "Done with request " << PS_request_to_string(requests[ir].first) << endl << endl;
     }
 
     for (FH_LOS_mediator* o : LOS_mediator_objects)
