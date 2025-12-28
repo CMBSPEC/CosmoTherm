@@ -497,7 +497,7 @@ void FH_power_spectrum_macro_JC(Parameters_from_initfile* params, Cosmos* cosm)
     //========================================================================//
     
     //========================================================================//
-    // adding output of specific redshift info from one one the modes
+    // adding output of specific redshift info from one of the modes
     //========================================================================//
     vector<FH_Observer*> observers;
     vector<string> custom_outputs;
@@ -505,14 +505,14 @@ void FH_power_spectrum_macro_JC(Parameters_from_initfile* params, Cosmos* cosm)
 
     //========================================================================//
     cout << "Running solvers" << endl;
+
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for ordered default(none), schedule(dynamic, 2), \
-        shared(cout, params, lkvec, solvers)
+#pragma omp parallel for ordered default(none), schedule(dynamic, 1), \
+shared(cout, params, lkvec, solvers)
 #endif
     for (size_t i=0; i<lkvec.size(); i++)
     {
-        if ((i+1)%100 == 0)
-            cout << " " << i+1 << "/" << lkvec.size() << endl;
+        if ((i+1)%100 == 0) cout << " " << i+1 << "/" << lkvec.size() << endl;
 
         if (exp(lkvec[i]) < 0.25) // TODO: implement better k-dependent zend setup
             solvers[i]->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
@@ -563,10 +563,13 @@ void FH_power_spectrum_macro_JC(Parameters_from_initfile* params, Cosmos* cosm)
     //========================================================================//
     // loop over calculations
     //========================================================================//
+    cout << "Performing bessel integrals "
+         << "[n_k_max = " << pow(2.0, FH_LOS_settings::k_chebyshev_power) << " & "
+         << " n_eta_max = " << pow(2.0, FH_LOS_settings::keta_chebyshev_power) << "]" << endl << endl;
+
     for(int ir=0; ir<nr; ir++)
     {
-        cout << "Starting request: " << PS_request_to_string(requests[ir].first) << endl << endl;
-        cout << "Performing bessel integrals" << endl;
+        cout << "Starting request: " << PS_request_to_string(requests[ir].first) << endl;
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), \
@@ -575,8 +578,7 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
         for (size_t kk=0; kk<lk_dense.size(); ++kk)
         {
             if ((kk+1)%1024 == 0)
-                cout << " " << kk+1 << "/" << lk_dense.size()+1
-                     << " [n_eta_max = " << pow(2.0, FH_LOS_settings::keta_chebyshev_power) << "]" << endl;
+                cout << " " << kk+1 << "/" << lk_dense.size()+1 << endl;
 
             Integrand_d2Idkdeta_bspline_data Id;
             Id.k=exp(lk_dense[kk]);
@@ -827,8 +829,7 @@ struct Integrand_2D_d2Idkdeta_data
     int ell;
     double eta0;
     PS_data PSd;
-    int pmax;
-    double letamin, letamax;
+    int pmax_e; double letamin, letamax;
     vector<bspline_2D*> j00_spline, j10_spline, j20_spline, j22_spline;
     int ir, jr;
     double k;
@@ -865,9 +866,9 @@ double Integrand_2D_d2Idkdeta_k(double lk, void *p)
     d.j22_spline_r = d.j22_spline[d.ir]->get_spline_at_x(lk);
 
     int neval=0;
-    double epsrel=1.0e-5, epsabs=1.0e-30;
+    double epsrel=1.0e-4, epsabs=1.0e-20;
     double Si=0.0, Sj=0.0;
-    Integrate_using_Chebyshev(d.letamin, d.letamax, d.pmax, epsrel, epsabs, Integrand_2D_d2Idkdeta_eta, &d, &neval, &Si);
+    Integrate_using_Chebyshev(d.letamin, d.letamax, d.pmax_e, -epsrel, epsabs, Integrand_2D_d2Idkdeta_eta, &d, &neval, &Si);
 
     if(d.ir!=d.jr)
     {
@@ -876,7 +877,7 @@ double Integrand_2D_d2Idkdeta_k(double lk, void *p)
         d.j20_spline_r = d.j20_spline[d.jr]->get_spline_at_x(lk);
         d.j22_spline_r = d.j22_spline[d.jr]->get_spline_at_x(lk);
         
-        Integrate_using_Chebyshev(d.letamin, d.letamax, d.pmax, epsrel, epsabs, Integrand_2D_d2Idkdeta_eta, &d, &neval, &Sj);
+        Integrate_using_Chebyshev(d.letamin, d.letamax, d.pmax_e, -epsrel, epsabs, Integrand_2D_d2Idkdeta_eta, &d, &neval, &Sj);
     }
     else Sj=Si;
     
@@ -885,9 +886,8 @@ double Integrand_2D_d2Idkdeta_k(double lk, void *p)
 
 //======================================================================================================
 double Integrate_2D_k_eta(int ell, double eta0, PS_data &PSd,
-                          int pmax,
-                          double lkmin, double lkmax,
-                          double letamin, double letamax,
+                          int pmax_k, double lkmin, double lkmax,
+                          int pmax_e, double letamin, double letamax,
                           vector<bspline_2D*> &j00_spline,
                           vector<bspline_2D*> &j10_spline,
                           vector<bspline_2D*> &j20_spline,
@@ -899,16 +899,16 @@ double Integrate_2D_k_eta(int ell, double eta0, PS_data &PSd,
     d.ell=ell;
     d.eta0=eta0;
     d.PSd=PSd;
-    d.pmax=pmax;
+    d.pmax_e=pmax_e;
     d.letamin=letamin; d.letamax=letamax;
     d.j00_spline=j00_spline; d.j10_spline=j10_spline;
     d.j20_spline=j20_spline; d.j22_spline=j22_spline;
     d.ir=ir; d.jr=jr;
 
     int neval=0;
-    double epsrel=1.0e-4, epsabs=1.0e-30;
+    double epsrel=5.0e-4, epsabs=1.0e-20;
     double r=0.0;
-    Integrate_using_Chebyshev(lkmin, lkmax, pmax, epsrel, epsabs, Integrand_2D_d2Idkdeta_k, &d, &neval, &r);
+    Integrate_using_Chebyshev(lkmin, lkmax, pmax_k, -epsrel, epsabs, Integrand_2D_d2Idkdeta_k, &d, &neval, &r);
     
     return r;
 }
@@ -936,11 +936,10 @@ void FH_power_spectrum_macro_adaptive(Parameters_from_initfile* params, Cosmos* 
     //========================================================================//
     cout << "Creating k-grid and integration tables" << endl;
     
-    int logdens=20; // set how many points per decade [20 is recommended]
+    int logdens=50; // set how many points per decade [50-70 is recommended]
     
     // Chebyshev tables for integration in k and eta
-    int pmax=14;
-    setup_nested_Chebyshev_table(pmax);
+    setup_nested_Chebyshev_table(max(FH_LOS_settings::k_chebyshev_power, FH_LOS_settings::keta_chebyshev_power));
 
     // k-grid
     vector<double> lkvec;
@@ -957,7 +956,9 @@ void FH_power_spectrum_macro_adaptive(Parameters_from_initfile* params, Cosmos* 
     double letamin=log(eta_min);
     double letamax=log(eta_max);
     decades=log10(exp(letamax-letamin));
-    int source_spl_neta = decades*logdens*12; // 500
+    int source_spl_neta = decades*logdens*2;
+
+    cout << " Using nk = " << source_spl_nk << " and neta = " << source_spl_neta << endl;
 
     cout << "Done!" << endl << endl;;
     //========================================================================//
@@ -988,7 +989,7 @@ void FH_power_spectrum_macro_adaptive(Parameters_from_initfile* params, Cosmos* 
 
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic, 1), \
-shared(cout, params, lkvec, cosm, solvers, LOS_mediator_objects)
+shared(cout, params, lkvec, solvers)
 #endif
     for (size_t i=0; i<lkvec.size(); i++)
     {
@@ -1000,12 +1001,12 @@ shared(cout, params, lkvec, cosm, solvers, LOS_mediator_objects)
             solvers[i]->solve_system(params->FH.zs, 500.0, params->FH.ze, params->FH.zpts);
     }
     
-    for (FH_solver* s : solvers) delete s;
-    solvers.clear();
-    
     for (auto o : observers) delete o;
     observers.clear();
     
+    for (FH_solver* s : solvers) delete s;
+    solvers.clear();
+
     cout << "Done!" << endl << endl;
     //========================================================================//
 
@@ -1028,6 +1029,8 @@ shared(cout, params, lkvec, cosm, solvers, LOS_mediator_objects)
     vector<bspline_2D*> j00_spline(nr), j10_spline(nr);
     vector<bspline_2D*> j20_spline(nr), j22_spline(nr);
 
+    cout << "Building source splines" << endl;
+
     for(int ir=0; ir<nr; ir++)
     {
         build_2D_splines_for_request(source_spl_neta, eta_min, eta_max,
@@ -1035,6 +1038,8 @@ shared(cout, params, lkvec, cosm, solvers, LOS_mediator_objects)
                                      j00_spline[ir], j10_spline[ir],
                                      j20_spline[ir], j22_spline[ir]);
     }
+    
+    cout << "Done!" << endl << endl;
 
     //========================================================================//
     // output source for fixed eta
@@ -1049,7 +1054,6 @@ shared(cout, params, lkvec, cosm, solvers, LOS_mediator_objects)
 
     //========================================================================//
     // computing power spectra
-    //========================================================================//
     //========================================================================//
     cout << "Performing Cell integrals " << endl;
 
@@ -1086,14 +1090,23 @@ shared(cout, params, lkvec, cosm, solvers, LOS_mediator_objects)
         {
             file_counter++;
             
+            cout << "Starting computation for " << PS_request_to_string(requests[ir]) << PS_request_to_string(requests[jr]) << endl;
+            
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic, 1), \
+shared(cout, all_ells, PSd, lkvec, cosm, solvers, eta0, letamin, letamax, \
+j00_spline, j10_spline, j20_spline, j22_spline, ir, jr, XY_ell_data)
+#endif
             for (int ell : all_ells)
             {
+                cout << ell << endl;
+                
                 // integral over eta at fixed k internally
                 // integral over k is the outer integral
                 double C_TT_ell=Integrate_2D_k_eta(ell, eta0, PSd,
-                                                   pmax, lkvec[0], lkvec.back(), letamin, letamax,
-                                                   j00_spline, j10_spline, j20_spline, j22_spline,
-                                                   ir, jr);
+                                                   FH_LOS_settings::k_chebyshev_power, lkvec[0], lkvec.back(),
+                                                   FH_LOS_settings::keta_chebyshev_power, letamin, letamax,
+                                                   j00_spline, j10_spline, j20_spline, j22_spline, ir, jr);
                 
                 double muK2=pow(cosm->TCMB(0)*1.0e+6, 2);
                 XY_ell_data[ell]=muK2*ell*(ell+1)*C_TT_ell/TWOPI;
