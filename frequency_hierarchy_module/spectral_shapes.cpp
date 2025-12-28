@@ -412,6 +412,15 @@ vector<double> rdistortion_converter::convert(const vector<double> &yi)
     return Tyrimu;
 }
 
+vector<double> rdistortion_converter::convert_w_theta(const vector<double> &yi)
+{
+    double theta_val=yi[0];
+    vector<double> Tyrimu = convert(yi);
+    Tyrimu[0]+= theta_val;
+    
+    return Tyrimu;
+}
+
 //============================================================================//
 // get representation of distortion in terms of residual distortions. Function
 // returns array [x, DI_x] based on input T, y0, y1, …, yN, mu
