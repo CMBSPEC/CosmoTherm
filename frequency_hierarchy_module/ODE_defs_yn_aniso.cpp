@@ -82,11 +82,11 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     // other memory
     //========================================================================//
     y00.resize(pars.n_max+3, 0.0);
-    y01.resize(pars.n_max+3, 0.0);
+    y10.resize(pars.n_max+3, 0.0);
     
     // scattering and boosting terms
     MT_y00.resize(pars.n_max+3, 0.0);
-    MT_y01.resize(pars.n_max+3, 0.0);
+    MT_y10.resize(pars.n_max+3, 0.0);
     MB_y00.resize(pars.n_max+3, 0.0);
     MK_y00.resize(pars.n_max+3, 0.0);
 
@@ -119,9 +119,9 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
 //============================================================================//
 void yn_aniso_system::clear_all_vectors()
 {
-    y00.clear(); y01.clear();
+    y00.clear(); y10.clear();
     
-    MT_y00.clear(); MT_y01.clear();
+    MT_y00.clear(); MT_y10.clear();
     MB_y00.clear();
     D0.clear(); dD0.clear();
     MK_y00.clear();
@@ -419,11 +419,11 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
 
         // SD vectors background and perturbed level
         Get_y0_0  (state, y00);
-        Get_y1_ell(state, 0, y01);
+        Get_y1_ell(state, 0, y10);
         
         // Kompaneets matrix terms [the Theta terms do not add here]
         MT_y00 = M_dot_V(Thermalization_matrix, y00);
-        MT_y01 = M_dot_V(Thermalization_matrix, y01);
+        MT_y10 = M_dot_V(Thermalization_matrix, y10);
         
         // compute boosting terms
         if(pars.Potential_driving || pars.Doppler_driving)
@@ -664,7 +664,7 @@ void yn_aniso_system::def_ODE_full(int neq, double z, double* state, double *f)
     //---------------------------------------------------------------------------
     for (int i{0}; i<pars.n_max+2; ++i)
     {
-        int iy01=i+1;
+        int iy10=i+1;
         int SD_index = index_y + i*n_FH;
 
         // normal propagation and Thomson terms
@@ -672,18 +672,18 @@ void yn_aniso_system::def_ODE_full(int neq, double z, double* state, double *f)
         add_Thomson_terms_SD(bg.dtau_deta, state, f, SD_index, n_FH);
 
         // Thermalization terms for distortion monopoles [== MK y^(1) + D^(1)]
-        f[SD_index+0] += bg.dysc_deta*MT_y01[iy01];
+        f[SD_index+0] += bg.dysc_deta*MT_y10[iy10];
 
         // Doppler driving term
-        f[SD_index+1] += bg.dtau_deta*b_vec_v[iy01]*vt_b/3.0;
+        f[SD_index+1] += bg.dtau_deta*b_vec_v[iy10]*vt_b/3.0;
 
         if(pars.perturbed_therm_em) // == (delta_b+psi+theta0) D^(0)
-            f[SD_index+0] += bg.dysc_deta * (delta_b+bg.psi+theta0) * D0[iy01];
+            f[SD_index+0] += bg.dysc_deta * (delta_b+bg.psi+theta0) * D0[iy10];
 
         if(pars.perturbed_therm_sc)  // == (delta_b+psi) MK y^(0) + theta0 * (MD y^(0) - S^(0))
         {
-            f[SD_index+0] += bg.dysc_deta * (delta_b+bg.psi) * MK_y00 [iy01];
-            f[SD_index+0] += bg.dysc_deta * theta0           * MDS_y00[iy01];
+            f[SD_index+0] += bg.dysc_deta * (delta_b+bg.psi) * MK_y00 [iy10];
+            f[SD_index+0] += bg.dysc_deta * theta0           * MDS_y00[iy10];
         }
     }
 
@@ -707,7 +707,7 @@ void yn_aniso_system::def_ODE_full(int neq, double z, double* state, double *f)
         throw_error("yn_aniso_system::def_ODE_full", "need to check!", 10);
 //
 //        // Thermalization terms theta0
-//        f[index_theta+0] += bg.dysc_deta*MT_y01[0];
+//        f[index_theta+0] += bg.dysc_deta*MT_y10[0];
 //
 //        // correction to velocity equation to balance corresponding source
 //        f[index_v_b] += bg.dtau_deta/bg.R*(-4.0*b_vec_v[0]/3.0*vt_b);
@@ -806,19 +806,19 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         //-----------------------------------------------------------------------
         for(int i{0}; i<pars.n_max+2; ++i)
         {
-            int iy01=i+1;
+            int iy10=i+1;
             int SD_index = index_y + i*n_FH;
             
             // Doppler driving term
-            f[SD_index+1] += bg.dtau_deta*db_vec_v[iy01]*vt_b/3.0;
+            f[SD_index+1] += bg.dtau_deta*db_vec_v[iy10]*vt_b/3.0;
             
             if(pars.perturbed_therm_em) // == (delta_b+psi+theta0) D^(0)
-                f[SD_index+0] += bg.dysc_deta * (delta_b+bg.psi+theta0) * dD0[iy01];
+                f[SD_index+0] += bg.dysc_deta * (delta_b+bg.psi+theta0) * dD0[iy10];
             
             if(pars.perturbed_therm_sc)  // == (delta_b+psi) MK y^(0) + theta0 * (MD y^(0) - S^(0))
             {
-                f[SD_index+0] += bg.dysc_deta * (delta_b+bg.psi) * Kompaneets_matrix[iy01][iy00];
-                f[SD_index+0] += bg.dysc_deta * theta0           * dMDS_y00         [iy01];
+                f[SD_index+0] += bg.dysc_deta * (delta_b+bg.psi) * Kompaneets_matrix[iy10][iy00];
+                f[SD_index+0] += bg.dysc_deta * theta0           * dMDS_y00         [iy10];
             }
         }
     }
@@ -827,37 +827,37 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
     //---------------------------------------------------------------------------
     for (int i{0}; i<pars.n_max+2; ++i)
     {
-        int iy01=i+1;
+        int iy10=i+1;
         int SD_index = index_y + i*n_FH;
         
         // Doppler driving term
         if(col==index_v_b)
-            f[SD_index+1] += bg.dtau_deta*b_vec_v[iy01]/3.0;
+            f[SD_index+1] += bg.dtau_deta*b_vec_v[iy10]/3.0;
 
         if(pars.perturbed_therm_em) // == (delta_b+psi+theta0) D^(0)
         {
             if(col==index_theta || col==index_delta_b)
-                f[SD_index+0] += bg.dysc_deta * D0[iy01];
+                f[SD_index+0] += bg.dysc_deta * D0[iy10];
             
             if(bg.dpsi!=0.0)
-                f[SD_index+0] += bg.dysc_deta * bg.dpsi * D0[iy01];
+                f[SD_index+0] += bg.dysc_deta * bg.dpsi * D0[iy10];
         }
         if(pars.perturbed_therm_sc)  // == (delta_b+psi) MK y^(0) + theta0 * (MD y^(0) - S^(0))
         {
             if(col==index_theta)
-                f[SD_index+0] += bg.dysc_deta * MDS_y00[iy01];
+                f[SD_index+0] += bg.dysc_deta * MDS_y00[iy10];
             
             if(col==index_delta_b)
-                f[SD_index+0] += bg.dysc_deta * MK_y00 [iy01];
+                f[SD_index+0] += bg.dysc_deta * MK_y00 [iy10];
 
             if(bg.dpsi!=0.0)
-                f[SD_index+0] += bg.dysc_deta * bg.dpsi * MK_y00 [iy01];
+                f[SD_index+0] += bg.dysc_deta * bg.dpsi * MK_y00 [iy10];
         }
         
         //---------------------------------------------------------------------------
         // perturbed heating term (if set)
         //---------------------------------------------------------------------------
-        f[SD_index+0] += dQ1_vec[iy01];         // Add to monopole of each y_n
+        f[SD_index+0] += dQ1_vec[iy10];         // Add to monopole of each y_n
     }
 
     //---------------------------------------------------------------------------
@@ -865,7 +865,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
     //---------------------------------------------------------------------------
     for (int i{0}; i<pars.n_max+2; ++i)
     {
-        int iy01=i+1;
+        int iy10=i+1;
         int SD_index = index_y + i*n_FH;
 
         // normal propagation and Thomson terms [comment: col is checked internally]
@@ -878,7 +878,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
             int iyn1=j+1;
             int ell=col-(index_y + j*n_FH);
             // only if ell == 0 --> do derivative
-            if(ell==0) f[SD_index+0] += bg.dysc_deta*Thermalization_matrix[iy01][iyn1];
+            if(ell==0) f[SD_index+0] += bg.dysc_deta*Thermalization_matrix[iy10][iyn1];
         }
     }
 
@@ -935,14 +935,14 @@ void yn_aniso_system::j_source_update()
         //---------------------------------------------------------------------------------------
         // standard terms but with generalized potential driving
         //---------------------------------------------------------------------------------------
-        j00_source_vec[n] = y01[n];
+        j00_source_vec[n] = y10[n];
         j00_source_vec[n] += (bg.psi + (psi_prime - phi_prime)/bg.dtau_deta)*b_vec_p[n];
         
         //---------------------------------------------------------------------------------------
         // new terms from scattering
         //---------------------------------------------------------------------------------------
         // scattering of the present distortions [will be small at relevant times...]
-        j00_source_vec[n] += bg.theta_cmb * MT_y01[n];
+        j00_source_vec[n] += bg.theta_cmb * MT_y10[n];
 
         // perturbed emission terms
         if(pars.perturbed_therm_em)
