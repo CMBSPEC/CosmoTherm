@@ -146,7 +146,7 @@ double spectrum_builder::get_Drho_rho_T(const vector<double> &yi)
 
 double spectrum_builder::get_Drho_rho_d(const vector<double> &yi)
 {
-    return 4.0*yi[1] + 0.71395*yi.back();
+//    return 4.0*yi[1] + 0.71395*yi.back();
     
     double delta_g=0.0;
     for (int n=1; n<(int)yi.size()-1; ++n)
