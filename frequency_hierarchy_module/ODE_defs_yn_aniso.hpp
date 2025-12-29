@@ -82,7 +82,8 @@ private:
 
     // sourcing terms [both heating and photon injection]
     vector<double> Q0_vec;
-    vector<double> Q1_vec, dQ1_vec;                   // These include theta
+    vector<double> Q1_vec, dQ1_vec;                  // These include theta
+    bool use_fac4_Q0{true};                          // expert setting
     
     vector<double> j00_source_vec, j10_source_vec, j20_source_vec; // In the r basis
 

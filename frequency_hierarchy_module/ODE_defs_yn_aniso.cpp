@@ -41,6 +41,11 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     heater = new No_heating{};
     source = new No_Source{};
 
+    // expert setting: this controls factor of 4 in Q_dot correction to theta^(1)_e
+    // version from earlier setup missed factor of 4
+    // correct version with factor of 4! <--> use_fac4_Q0==true
+    use_fac4_Q0=true;
+
     // add distortion corrections to temperature equation [TODO: needs fixing]
     pars.corr_Theta=0;
 
@@ -486,13 +491,11 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
             // add term to S
             double Qdot_kappa=Q0_vec[1]/bg.dysc_deta; // == -dQ_dz/(4.0*bg.dysc_deta*bg.deta_dz);
 
-            // version from earlier setup --> no factor of 4!
-            MDS_y00[1]-=Qdot_kappa;
-            if(pars.n_max>0) MDS_y00[2]-=-Qdot_kappa;
-
-            // correct version with factor of 4!
-            //MDS_y00[1]-=4.0*Qdot_kappa;
-            //if(pars.n_max>0) MDS_y00[2]-=-4.0*Qdot_kappa;
+            // version from earlier setup missed factor of 4
+            // correct version with factor of 4! <--> use_fac4_Q0==true
+            double fac=(use_fac4_Q0 ? 4.0 : 1.0);
+            MDS_y00[1]-=fac*Qdot_kappa;
+            if(pars.n_max>0) MDS_y00[2]-=-fac*Qdot_kappa;
         }
     }
     // jacobian derivative terms relating to background sources only
@@ -809,7 +812,7 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
             if(pars.perturbed_therm_em) // == (delta_b+psi+theta0) D^(0)
                 f[SD_index+0] += bg.dysc_deta * (delta_b+bg.psi+theta0) * dD0[iy10];
             
-            if(pars.perturbed_therm_sc)  // == (delta_b+psi) MK y^(0) + theta0 * (MD y^(0) - S^(0))
+            if(pars.perturbed_therm_sc) // == (delta_b+psi) MK y^(0) + theta0 * (MD y^(0) - S^(0))
             {
                 f[SD_index+0] += bg.dysc_deta * (delta_b+bg.psi) * Kompaneets_matrix[iy10][iy00];
                 f[SD_index+0] += bg.dysc_deta * theta0           * DopplerS_matrix  [iy10][iy00];
