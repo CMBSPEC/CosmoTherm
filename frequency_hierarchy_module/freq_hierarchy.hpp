@@ -418,7 +418,7 @@ private:
     unordered_map<string, int> index_map;
     vector<vector<double>> data;
 
-    void write_file();
+    void write_file(const basis_request &req);
     
 public:
     FH_full_state_observer(FH_solver*, const string&);

@@ -95,7 +95,7 @@ public:
 
     vector<double> get_spectrum(const vector<double> &yi){ return calc_spectrum(yi, 1); };
     vector<double> get_distortion(const vector<double> &yi){ return calc_spectrum(yi, 0); };
-    string get_spectrum_label(){ return "y"s; }
+    string get_spectrum_label(){ return "computation-basis_y"; }
 };
 
 //============================================================================//
@@ -206,7 +206,7 @@ public:
     vector<double> get_Tymu(const vector<double> &DIx);
     vector<double> get_distortion_representation(const vector<double> &xv, const vector<double> &DIx);
     
-    string get_spectrum_label(){ return "rmax" + to_string(rmax_eval) + "-" + Get_basis_type()+"_r"; }
+    string get_spectrum_label(){ return "rmax" + to_string(rmax_eval) + "_" + Get_basis_type()+"_r"; }
 };
 
 //============================================================================//

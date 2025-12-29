@@ -398,7 +398,8 @@ FH_full_state_observer::~FH_full_state_observer()
     if (connected)
         subject->remove_observer(this);
 
-    write_file();
+    write_file(scattering_basis);
+    write_file(observer_basis);
 }
 
 void FH_full_state_observer::update(size_t, const FH_events& event)
@@ -417,7 +418,7 @@ void FH_full_state_observer::update(size_t, const FH_events& event)
     }
 }
 
-void FH_full_state_observer::write_file()
+void FH_full_state_observer::write_file(const basis_request &req)
 {
     output_state_file(fname + ".dat", header, data);
 
@@ -425,7 +426,7 @@ void FH_full_state_observer::write_file()
     for (const vector<double>& row : data)
         zvals.push_back(row[0]);
 
-    rdistortion_converter converter(scattering_basis);
+    rdistortion_converter converter(req);
     string basis_type=converter.Get_basis_type();
     
     for (string addon : {"_bg", "_0", "_1", "_2"})
@@ -452,7 +453,7 @@ void FH_full_state_observer::write_file()
         for (size_t i=2; i<r_vecs[0].size()-1; ++i) r_header.push_back("r"s + to_string(i-1));
         r_header.push_back("mu"s);
 
-        output_state_file(fname + "_y"s + addon + ".dat"s, y_header, y_vecs, zvals);
+        output_state_file(fname + "_computation-basis_y"s + addon + ".dat"s, y_header, y_vecs, zvals);
         output_state_file(fname + "_" + basis_type + "_r"s + addon + ".dat"s, r_header, r_vecs, zvals);
     }
 }
