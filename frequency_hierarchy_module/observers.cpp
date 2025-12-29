@@ -679,6 +679,11 @@ void FH_full_spectrum_observer::write_files()
     rspectrum_builder r_builder_obs(observer_basis, 6);
     rspectrum_builder r_builder_sc(scattering_basis, 6);
 
+    vector<double> yi=get_y_vec(data.back(), index_map, "_bg", 1);
+    cout << "\n Background distortion: Drho_rho_tot = " << y_builder.get_Drho_rho_tot(yi) << endl
+         << "                        Drho_rho_d   = " << y_builder.get_Drho_rho_d(yi)  << endl
+         << "                        Drho_rho_T   = " << y_builder.get_Drho_rho_T(yi) << endl;
+
     vector<spectrum_builder*> builders = {&y_builder, &r_builder_obs, &r_builder_sc};
     
     for (string addon : {"_bg", "_0", "_1", "_2"})
