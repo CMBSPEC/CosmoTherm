@@ -94,6 +94,9 @@ public:
                      double delta_cdm,
                      double delta_b,
                      double psi) const override { return 0.0; }
+
+    double suggested_Dzabs(const bg_quantities& bg) const override
+    { return 1e+300; } // no limit on stepsize
 };
 
 //==================================================================================================
