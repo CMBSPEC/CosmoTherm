@@ -162,13 +162,13 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
     if (col < 0)
     {
         //----------------------------------------------------------------------
-        // get MT * y0^(0) == MK yj + Di
+        // get MT * y^(0)_0 == MK yj + Di
         //----------------------------------------------------------------------
         for(int i{0}; i<number_eqs; ++i) y00[i] = state[i];
         MT_y00=M_dot_V(Thermalization_matrix, y00);
         
         //----------------------------------------------------------------------
-        // dy0^(0)/deta with conversion dysc_deta == dtau/deta * theta_CMB
+        // dy^(0)_0/deta with conversion dysc_deta == dtau/deta * theta_CMB
         //----------------------------------------------------------------------
         for(int i{0}; i<(int)MT_y00.size(); ++i) f[i] += bg.dysc_deta*MT_y00[i];
 

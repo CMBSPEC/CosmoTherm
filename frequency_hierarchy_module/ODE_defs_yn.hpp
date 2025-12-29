@@ -42,7 +42,7 @@ private:
     vector<vector<double>> Kompaneets_matrix;       // Kompaneets matrix
     vector<vector<double>> Thermalization_matrix;   // models MK + DC&BR terms
     
-    vector<double> y00, MT_y00;                     // y0^(0) and MT y0^(0)
+    vector<double> y00, MT_y00;                     // y^(0)_0 and MT y^(0)_0
 
     Heating_function* heater;
     double dQ_dz;
