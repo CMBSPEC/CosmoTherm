@@ -244,6 +244,14 @@ void yn_aniso_system::set_solver_acc()
 }
 
 //============================================================================//
+double yn_aniso_system::check_Dz(double z)      // check what Dz ODE_def signals
+{
+    background_update(z);
+
+    return min(heater->suggested_Dzabs(bg), source->suggested_Dzabs(bg));
+}
+
+//============================================================================//
 void yn_aniso_system::set_adiabatic(double z)
 {
     double ktau = k_Mpc*splines->eta(z);
@@ -326,7 +334,7 @@ void yn_aniso_system::Get_y0_0(double* state, vector<double> &y)
     y[0] = state[index_theta_bg];
     
     // get all yn monopole terms
-    for (int n{0}; n<pars.n_max+1; ++n)
+    for (int n{0}; n<=pars.n_max; ++n)
         y[n+1] = state[index_y_bg + n];
     
     // get mu monopoles
@@ -342,7 +350,7 @@ void yn_aniso_system::Get_y1_ell(double* state, int ell, vector<double> &y)
     y[0] = state[index_theta + ell];
     
     // get all yn monopole terms
-    for (int n{0}; n<pars.n_max+1; ++n)
+    for (int n{0}; n<=pars.n_max; ++n)
         y[n+1] = state[index_y + n*n_FH + ell];
     
     // get mu monopoles
@@ -410,7 +418,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         }
 
         // SD vectors background and perturbed level
-        Get_y0_0(state, y00);
+        Get_y0_0  (state, y00);
         Get_y1_ell(state, 0, y01);
         
         // Kompaneets matrix terms [the Theta terms do not add here]
