@@ -453,8 +453,8 @@ void FH_full_state_observer::write_file(const basis_request &req)
         for (size_t i=2; i<r_vecs[0].size()-1; ++i) r_header.push_back("r"s + to_string(i-1));
         r_header.push_back("mu"s);
 
-        output_state_file(fname + "_computation-basis_y"s + addon + ".dat"s, y_header, y_vecs, zvals);
-        output_state_file(fname + "_" + basis_type + "_r"s + addon + ".dat"s, r_header, r_vecs, zvals);
+        output_state_file(fname + "_computation-basis"s + addon + ".dat"s, y_header, y_vecs, zvals);
+        output_state_file(fname + "_" + basis_type + addon + ".dat"s, r_header, r_vecs, zvals);
     }
 }
 
@@ -630,8 +630,8 @@ void FH_final_state_observer::write_file()
         
         vector<string> r_header = {"zh", "theta"s, "y"s, "r1"s, "r2"s, "r3"s, "r4"s, "r5"s, "r6"s, "mu"s};
 
-        output_state_file(fname + "_y"s + addon + ".dat"s, y_header, y_vecs, vals);
-        output_state_file(fname + "_" + basis_type + "_r"s + addon + ".dat"s, r_header, r_vecs, vals);
+        output_state_file(fname + "_computation-basis"s + addon + ".dat"s, y_header, y_vecs, vals);
+        output_state_file(fname + "_" + basis_type + addon + ".dat"s, r_header, r_vecs, vals);
     }
 }
 
