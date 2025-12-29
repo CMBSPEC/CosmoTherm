@@ -65,6 +65,10 @@ public:
     virtual vector<double> get_spectrum(const vector<double>&) = 0;
     virtual vector<double> get_distortion(const vector<double>&) = 0;
     virtual string get_spectrum_label() = 0;
+
+    double get_Drho_rho_T(const vector<double> &yi);
+    double get_Drho_rho_d(const vector<double> &yi);
+    double get_Drho_rho_tot(const vector<double> &yi);
 };
 
 //============================================================================//
