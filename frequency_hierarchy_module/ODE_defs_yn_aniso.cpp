@@ -455,6 +455,9 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
             double thetae=thetae_eq+Qdot_kappa;
             //cout << delta_g_0 << " " << thetae_eq << " " << Qdot_kappa << " " << thetae << endl;
             
+            // according to paper III we exclude the dQ_dz term in this case
+            if(!pars.perturbed_heating) thetae=thetae_eq;
+
             MDS_y00[1]-=delta_g_0+4.0*thetae;
             if(pars.n_max>0) MDS_y00[2]-=-4.0*thetae;
         }
@@ -945,7 +948,7 @@ void yn_aniso_system::j_source_update()
         if(pars.perturbed_therm_em)
             j00_source_vec[n] += bg.theta_cmb * (delta_b+bg.psi+theta_0) * D0[n];
 
-        // perturbed scattering terms
+        // perturbed scattering terms [dQ_z is neglected internally when pert heating is off]
         if(pars.perturbed_therm_sc)
             j00_source_vec[n] += bg.theta_cmb * ( (delta_b+bg.psi)*MK_y00[n] + theta_0*MDS_y00[n] );
         
