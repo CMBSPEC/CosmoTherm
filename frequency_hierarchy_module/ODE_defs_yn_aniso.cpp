@@ -75,8 +75,18 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     //FH_show_matrix(Boost_matrix);
     
     // MD=MB(MB-3)
-    Doppler_matrix=FH_read_MD_matrix(pars.n_max);
-    //FH_show_matrix(Doppler_matrix); wait_f_r();
+    DopplerS_matrix=FH_read_MD_matrix(pars.n_max);
+    
+    // add the -S term [comment this still means one has to add 4theta_e from heating
+    for (size_t i=0; i<DopplerS_matrix[0].size()-1; ++i)
+    {
+        DopplerS_matrix[1][i] -=  FH_epsilon_S[i] +4.0*FH_eta_S[i];
+        if(pars.n_max>0) DopplerS_matrix[2][i] -= -4.0*FH_eta_S[i];
+    }
+    DopplerS_matrix[1].back() -= FH_epsilon_S.back() + 4.0*FH_eta_S.back();
+    if(pars.n_max>0) DopplerS_matrix[2].back() -= -4.0*FH_eta_S.back();
+
+    //FH_show_matrix(DopplerS_matrix); wait_f_r();
 
     //========================================================================//
     // other memory
@@ -137,7 +147,7 @@ void yn_aniso_system::clear_all_vectors()
 
     j00_source_vec.clear(); j10_source_vec.clear(); j20_source_vec.clear();
 
-    Kompaneets_matrix.clear(); Boost_matrix.clear(); Doppler_matrix.clear();
+    Kompaneets_matrix.clear(); Boost_matrix.clear(); DopplerS_matrix.clear();
     Thermalization_matrix.clear();
 }
 
@@ -447,19 +457,14 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         if(pars.perturbed_therm_sc)
         {
             MK_y00  = M_dot_V(Kompaneets_matrix, y00);
-            MDS_y00 = M_dot_V(Doppler_matrix   , y00);
+            MDS_y00 = M_dot_V(DopplerS_matrix  , y00);
             
-            double delta_g_0=Get_delta_g_0(z, y00, -1);
-            double thetae_eq=Get_theta_eq(z, y00, -1);
-            double Qdot_kappa=-dQ_dz/(4.0*bg.dysc_deta*bg.deta_dz);
-            double thetae=thetae_eq+Qdot_kappa;
-            //cout << delta_g_0 << " " << thetae_eq << " " << Qdot_kappa << " " << thetae << endl;
-            
-            // according to paper III we exclude the dQ_dz term in this case
-            if(!pars.perturbed_heating) thetae=thetae_eq;
-
-            MDS_y00[1]-=delta_g_0+4.0*thetae;
-            if(pars.n_max>0) MDS_y00[2]-=-4.0*thetae;
+            if(pars.perturbed_heating)
+            {   // TODO: check this term!
+                double Qdot_kappa=-dQ_dz/(4.0*bg.dysc_deta*bg.deta_dz);
+                MDS_y00[1]-=4.0*Qdot_kappa;
+                if(pars.n_max>0) MDS_y00[2]-=-4.0*Qdot_kappa;
+            }
         }
         
         //----------------------------------------------------------------------
@@ -510,14 +515,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         if(pars.perturbed_therm_sc)
         {
             for(int i{0}; i<pars.n_max+3; ++i)
-                dMDS_y00[i]=Doppler_matrix[i][icol];
-            
-            // comment: the heating terms drops out
-            double ddelta_g_0=Get_delta_g_0(z, y00, icol);
-            double dthetae_eq=Get_theta_eq(z, y00, icol);
-
-            dMDS_y00[1]-=ddelta_g_0+4.0*dthetae_eq;
-            if(pars.n_max>0) dMDS_y00[2]-=-4.0*dthetae_eq;
+                dMDS_y00[i]=DopplerS_matrix[i][icol];
         }
     }
         
