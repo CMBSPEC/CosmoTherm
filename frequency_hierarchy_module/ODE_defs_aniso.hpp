@@ -105,7 +105,8 @@ public:
     vector<double> get_redshift_info();
     double get_eta(double z){ return splines->eta(z); };
     double get_k_Mpc(){ return k_Mpc; }
-    bool check_stop(); // check if ODE_def_signals stop
+
+    bool check_stop();                        // check if ODE_def_signals stop
 
     double dtau_dz_e(const double& z){ return dtau_deta_e(z)*cosm->deta_dz(z); }
 
