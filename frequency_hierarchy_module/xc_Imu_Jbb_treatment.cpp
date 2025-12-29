@@ -171,6 +171,8 @@ double xc_Imu_Jbb_treatment::get_x_crit(double z, string selection)
     else if(selection=="xc_dc+xc_br") xc=get_x_dcbr(z, 1);
     // DC*Imu at high redshift, DC+BR at low redshift
     else if(selection=="xc_corr") xc=get_x_dc(z)*get_Imu(z);
+    // add case without emission
+    else if(selection=="no_emission") xc=0.0;
     // unknown case...
     else throw_error("compute_x_crit", "xc mode unknown", 2);
 

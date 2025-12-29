@@ -23,7 +23,8 @@ struct yn_system_pars
                             // "xc_dc_rel"   : DC only (relativistic)
                             // "xc_br"       : BR only
                             // "xc_dc+xc_br" : DC + BR relativistic
-                            // "xc_corr" : DC*Imu at high redshift, DC+BR at low redshift
+                            // "xc_corr"     : DC*Imu at high redshift, DC+BR at low redshift
+                            // "no_emission" : set xc=0 to mimic no emission
     
     yn_system_pars(){ n_max=0; xc_treatment="xc_dc+xc_br"; }
 };
