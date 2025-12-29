@@ -74,7 +74,7 @@ private:
     vector<double> MT_y00, MT_y10;                  // MT y^(0)_0 and MT y^(1)_0
     vector<double> MB_y00, MK_y00;                  // MB y^(0)_0 and MK y^(0)_0
     vector<double> D0, dD0;                         // for perturbed emission
-    vector<double> MDS_y00, dMDS_y00;               // MDS y^(0)_0 and dMDS_y00
+    vector<double> MDS_y00;                         // MDS y^(0)_0
 
     // potential and Doppler driving terms
     vector<double> b_vec_p, db_vec_p;               // These include theta
