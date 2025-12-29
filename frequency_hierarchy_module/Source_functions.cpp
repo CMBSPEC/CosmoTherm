@@ -29,6 +29,18 @@ double Gaussian_heating::eval_pert(const bg_quantities& bg,
     return eval(bg) * psi;
 }
 
+double Gaussian_heating::suggested_Dzabs(const bg_quantities& bg) const
+{
+    // take smaller steps around injection time
+    if(fabs(bg.zv-mean)/std<=1.0) return std/5.0;
+    if(fabs(bg.zv-mean)/std<=2.0) return std/4.0;
+    if(fabs(bg.zv-mean)/std<=4.0) return std/2.0;
+    if(fabs(bg.zv-mean)/std<=10.0) return std;
+    if(fabs(bg.zv-mean)/std<=100.0) return 2.0*std;
+
+    return bg.zv;
+}
+
 //============================================================================//
 // Decay_heating implementation
 //============================================================================//
@@ -47,6 +59,9 @@ double Decay_heating::eval_pert(const bg_quantities& bg,
     return eval(bg) * (delta_cdm + psi);
 }
 
+double Decay_heating::suggested_Dzabs(const bg_quantities& bg) const
+{  return bg.zv; } // no limit on stepsize
+
 //============================================================================//
 // Approx_acoustic_heating implementation
 //============================================================================//
@@ -54,6 +69,15 @@ double Approx_acoustic_heating::eval(const bg_quantities& bg) const
 {
     return aniso_obj.heat_approx(bg.zv);  // Store scalar result in y
 }
+
+double Approx_acoustic_heating::suggested_Dzabs(const bg_quantities& bg) const
+{ return bg.zv; } // no limit on stepsize
+
+//============================================================================//
+//
+// photon source terms
+//
+//============================================================================//
 
 //============================================================================//
 // Photon_Darkphoton_conversion implementation
@@ -142,6 +166,9 @@ vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg,
     }
     return Source;
 }
+
+double Photon_Darkphoton_conversion::suggested_Dzabs(const bg_quantities& bg) const
+{ return bg.zv; } // no limit on stepsize
 
 //========================================================================================
 //========================================================================================

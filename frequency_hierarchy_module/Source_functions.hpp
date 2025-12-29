@@ -41,6 +41,9 @@ public:
                              double delta_cdm,
                              double delta_b,
                              double psi) const = 0;
+
+    // to communicate stepsize suggestions
+    virtual double suggested_Dzabs(const bg_quantities& bg) const = 0;
 };
 
 //----------------------------------------------------------------------------//
@@ -58,6 +61,9 @@ public:
                      double delta_b,
                      double psi) const override
     { return 0.0; } // no pert heating
+
+    double suggested_Dzabs(const bg_quantities& bg) const override
+    { return 1e+300; } // no limit on stepsize
 };
 
 //----------------------------------------------------------------------------//
@@ -79,6 +85,8 @@ public:
                      double delta_cdm,
                      double delta_b,
                      double psi) const override;
+
+    double suggested_Dzabs(const bg_quantities& bg) const override;
 };
 
 //----------------------------------------------------------------------------//
@@ -99,6 +107,8 @@ public:
                      double delta_cdm,
                      double delta_b,
                      double psi) const override;
+
+    double suggested_Dzabs(const bg_quantities& bg) const override;
 };
 
 //----------------------------------------------------------------------------//
@@ -121,6 +131,8 @@ public:
                      double delta_b,
                      double psi) const override
     { return 0; } // No perturbations
+
+    double suggested_Dzabs(const bg_quantities& bg) const override;
 };
 
 //============================================================================//
@@ -150,6 +162,9 @@ public:
                                      double delta_cdm,
                                      double delta_b,
                                      double psi) const = 0;
+
+    // to communicate stepsize suggestions
+    virtual double suggested_Dzabs(const bg_quantities& bg) const = 0;
 };
 
 //----------------------------------------------------------------------------//
@@ -166,17 +181,16 @@ public:
     ~No_Source() = default;
 
     vector<double> eval(const bg_quantities&) const override
-    {
-        return coeffs; // All entries zero (no heating)
-    }
+    { return coeffs; } // All entries zero (no heating)
     
     vector<double> eval_pert(const bg_quantities& bg,
                              double delta_cdm,
                              double delta_b,
                              double psi) const override
-    {
-        return coeffs; // no heating
-    }
+    { return coeffs; } // no heating
+
+    double suggested_Dzabs(const bg_quantities& bg) const override
+    { return 1e+300; } // no limit on stepsize
 };
 
 //----------------------------------------------------------------------------//
@@ -202,6 +216,8 @@ public:
                              double psi) const override;
     
     void show();
+
+    double suggested_Dzabs(const bg_quantities& bg) const override;
 };
 
 //----------------------------------------------------------------------------//

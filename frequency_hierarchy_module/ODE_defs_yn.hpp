@@ -62,6 +62,8 @@ public:
     void set_heating(Heating_function* heat_in) { delete heater; heater = heat_in; }
     void set_source(Source_function* source_in) { delete source; source = source_in; }
 
+    double check_Dz(double z);                  // check what Dz ODE_def signals
+
     void def_ODE(int, double, double*, double*, int);
 };
 

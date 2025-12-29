@@ -245,7 +245,9 @@ public:
     virtual vector<double> get_redshift_info() { return {}; }
     virtual double get_eta(double z){ throw_error("get_eta", "forgot setting function!", 10); return 0.0; }
     virtual double get_k_Mpc(){ throw_error("get_k_Mpc", "forgot setting function!", 10); return 0; }
-    virtual bool check_stop() { return 0; }  // check if ODE_def_signals stop
+    
+    virtual bool check_stop() { return 0; }           // check if ODE_def signals stop
+    virtual double check_Dz(double z) { return z; }   // check what Dz ODE_def signals
 
     virtual void def_ODE(int, double, double*, double*, int) = 0;
 };
@@ -323,7 +325,9 @@ public:
     double get_j_22_source(PS_request req) { return ode_def->get_j_22_source(req); };
     double get_eta(double z){ return ode_def->get_eta(z); };
     double get_k_Mpc(){ return ode_def->get_k_Mpc(); }
-    bool check_stop() { return ode_def->check_stop(); }  // check if ODE_def_signals stop
+    
+    bool check_stop() { return ode_def->check_stop(); }         // check if ODE_def_signals stop
+    double check_Dz(double z) { return ode_def->check_Dz(z); }  // check what Dz ODE_def signals
 
     // Run solver //
     void solve_system(const double& z_start, const double& z_end, const int& zpts);

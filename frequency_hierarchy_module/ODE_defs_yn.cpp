@@ -107,6 +107,14 @@ void yn_system::background_update(double z)
 }
 
 //============================================================================//
+double yn_system::check_Dz(double z)           // check what Dz ODE_def signals
+{
+    background_update(z);
+
+    return min(heater->suggested_Dzabs(bg), source->suggested_Dzabs(bg));
+}
+
+//============================================================================//
 /*
  * Defines the system of ODEs for the yn_system.
  *
