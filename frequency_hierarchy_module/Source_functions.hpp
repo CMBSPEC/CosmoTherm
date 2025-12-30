@@ -159,7 +159,7 @@ public:
     
     // Evaluate perturbed heating
     virtual vector<double> eval_pert(const bg_quantities& bg,
-                                     double delta_cdm,
+                                     double theta0,
                                      double delta_b,
                                      double psi) const = 0;
 
@@ -184,7 +184,7 @@ public:
     { return coeffs; } // All entries zero (no heating)
     
     vector<double> eval_pert(const bg_quantities& bg,
-                             double delta_cdm,
+                             double theta0,
                              double delta_b,
                              double psi) const override
     { return coeffs; } // no heating
@@ -201,6 +201,9 @@ private:
     double zcon, sig;              // conversion redshift and width
     double m_dp, eps_dp, gamma_dp; // Dark photon mass, mixing parameter, conversion parameter and conversion redshift
 
+    const double kappa_d=-0.13551991832618863619; // == Gpl2/4.0/Gpl3-Gpl1/3.0/Gpl2;
+    const double betaM  = 2.1922889082043154962;  // == 18 zeta(3)/Pi^2
+
 public:
 
     Photon_Darkphoton_conversion(const double& zcon, const double& m,
@@ -210,8 +213,9 @@ public:
     ~Photon_Darkphoton_conversion() = default;
 
     vector<double> eval(const bg_quantities& bg) const override;
+
     vector<double> eval_pert(const bg_quantities& bg,
-                             double delta_cdm,
+                             double theta0,
                              double delta_b,
                              double psi) const override;
     

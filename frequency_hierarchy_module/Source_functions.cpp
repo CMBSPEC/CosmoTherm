@@ -93,7 +93,6 @@ zcon{zcon}, sig{0.05}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
 
     //load coefficients precomputed with Mathematica from file
     // Decomposition of the Dark Photon spectrum D(x) into the Yn basis
-    //(excluding the temperature shift because is negligible).
 
     string Jbb_filename=(string)THERMALIZEPATH+"./frequency_hierarchy_module/Photon-conversion-data/Dp_conv_coefs.dat";
     vector<vector<double>> data = load_data_from_file(Jbb_filename, 18, verbose); // File has 18 columns
@@ -109,7 +108,7 @@ zcon{zcon}, sig{0.05}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
 
     coeffs.resize(number_eqs, 0.0); // Resize coeffs to hold all data columns
     for (int i=0; i<number_eqs; ++i) {
-        coeffs[i] = data[row][i]; // Fill coeffs with the corresponding row from data
+        coeffs[i] = data[row][i];   // Fill coeffs with the corresponding row from data
     }
 
     //definition of gamma parameter if not provided
@@ -122,9 +121,10 @@ zcon{zcon}, sig{0.05}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
         } else
         {
             double H_z_con_eV = cosm.H(zcon)*const_hbar_GeV*1.0e+9; // converts into eV
-            double T_z_con_eV = cosm.Get_T_CMB_eV(zcon); //CMB temperature at conversion redshift in eV
-            double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon)/(m_dp*m_dp), -1) ); // | d ln omega^2 / dz |^-1 at resonance
-                                                                                      // using that at resonance omega = m_gamma (z_con) = m_dp
+            double T_z_con_eV = cosm.Get_T_CMB_eV(zcon);            // CMB temperature at conversion redshift in eV
+            // | d ln omega^2 / dz |^-1 at resonance using that at resonance omega = m_gamma (z_con) = m_dp
+            double adiab_val  = fabs( pow( cosm.dm2_gamma_eV_dz(zcon)/(m_dp*m_dp), -1) );
+            
             gamma_dp = PI*pow(m_dp * eps_dp, 2)/T_z_con_eV * adiab_val/( H_z_con_eV*(1.0+zcon) );
         }
 
@@ -132,6 +132,7 @@ zcon{zcon}, sig{0.05}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
     }
 }
 
+//============================================================================//
 void Photon_Darkphoton_conversion::show()
 {
     cout << " Photon-Dark photon conversion parameters: " << endl;
@@ -141,34 +142,54 @@ void Photon_Darkphoton_conversion::show()
     cout << " zcon = " << zcon << " sig = " << sig << endl;
 }
 
+//============================================================================//
 vector<double> Photon_Darkphoton_conversion::eval(const bg_quantities& bg) const
 {
-    vector<double> Source = coeffs;  // Copy template coefficients
-    double dS_dz = 0.5421 * Gaussian(bg.zv, zcon, sig*zcon) * gamma_dp; // energy normalisation coefficient * normalized Gaussian in
-                                                                        // redshift * conversion efficiency Drho /rho * gaussian
+    vector<double> Source = coeffs;                            // Copy template coefficients for D
+    double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
     
-    for (int i = 0; i < number_eqs; ++i) {
-        Source[i] = (Source[i] / 0.5421) * dS_dz; // multiplication by the energy normalised spectrum. 
-                                                   // The coefficient 0.5421 cancels out
-                                                   // JC: '-' not there per definition...
-    }
+    // add G term
+    Source[0]+=kappa_d;
+    
+    for(int i = 0; i < number_eqs; ++i) // comment: dS_dz > 0 by definition
+        Source[i] *= dS_dz;
+
     return Source;
 }
 
+//============================================================================//
 vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg,
-                                                       double delta_cdm,
+                                                       double theta0,
                                                        double delta_b,
                                                        double psi) const
 {
-    vector<double> Source = eval(bg);  // Get unperturbed heating
-    for (int i = 0; i < number_eqs; ++i) {
-        Source[i] *= delta_cdm;  // Multiply all coefficients by delta_cdm
-    }
+    vector<double> Source = eval(bg);   // Get unperturbed injection spectrum
+    
+    for(int i = 0; i < number_eqs; ++i) // convert to dS_dz * (delta_b+psi) * Sd
+        Source[i] *= (delta_b+psi);
+
+    // new perturbed parts
+    double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
+    
+    Source[0]    += dS_dz * theta0 * (-1.0/betaM);
+    Source.back()+= dS_dz * theta0;
+
     return Source;
 }
 
+//============================================================================//
 double Photon_Darkphoton_conversion::suggested_Dzabs(const bg_quantities& bg) const
-{ return bg.zv; } // no limit on stepsize
+{
+    // take smaller steps around injection time
+    double std=(sig*zcon);
+    if(fabs(bg.zv-zcon)/std<=1.0) return std/5.0;
+    if(fabs(bg.zv-zcon)/std<=2.0) return std/4.0;
+    if(fabs(bg.zv-zcon)/std<=4.0) return std/2.0;
+    if(fabs(bg.zv-zcon)/std<=10.0) return std;
+    if(fabs(bg.zv-zcon)/std<=100.0) return 2.0*std;
+
+    return bg.zv;
+}
 
 //========================================================================================
 //========================================================================================
