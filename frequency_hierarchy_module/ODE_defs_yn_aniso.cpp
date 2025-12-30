@@ -523,7 +523,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
     if(pars.perturbed_heating)
     {
         double dQ1_dz=0.0;
-        vector<double> dS1_dz;
+        vector<double> dS1_dz(pars.n_max+3, 0.0);
         
         if(col==index_theta)
         {

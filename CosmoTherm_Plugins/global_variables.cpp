@@ -71,7 +71,7 @@ FH_info::FH_info()
 
     Drho_rho = z_heat = relative_width_heat = 0.0;
 
-    m_dp = 0.0; eps_dp = 0.0; gamma_dp = 0.0; zcon_crit = 0.0; zcon = 0.0; // variables for p-dp conversion in FH
+    m_dp = 0.0; eps_dp = 0.0; gamma_dp = 0.0; Drho_rho_d = 0.0; zcon_crit = 0.0; zcon = 0.0; // variables for p-dp conversion in FH
     
     fdm = 0.0; Gamma_X=1.0;
 
@@ -113,6 +113,7 @@ void FH_info::show() const
     cout  << " m_dp: " << m_dp << "\t"
           << "eps_dp: " << eps_dp << "\t"
           << "gamma_dp: " << gamma_dp << "\t"
+          << "Drho_rho_d: " << Drho_rho_d << "\t"
           << "zcon: " << zcon << endl;
 
     cout << " Drho_rho: " << Drho_rho << "\t"

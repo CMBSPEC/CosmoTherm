@@ -153,9 +153,19 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
             }
             else throw_error("initial_setup", "give zcon or m_dp", 1);
             
+            // this is the default case
+            if(inp.FH.gamma_dp>0 && inp.FH.eps_dp>0) {}
             // use direct analytic expression to convert to epsilon
-            if(inp.FH.gamma_dp>0)
+            else if(inp.FH.gamma_dp>0 && inp.FH.eps_dp<=0.0)
                 inp.FH.eps_dp=convert_gamma_to_eps(inp.FH.gamma_dp, inp.FH.zcon, inp.FH.m_dp, cosm, "dark-photon");
+            // use given Drho/rho to set gamma and epsilon
+            else if(inp.FH.gamma_dp<=0.0 && inp.FH.eps_dp<=0.0 && inp.FH.Drho_rho_d!=0.0)
+            {
+                // assumes small Drho_rho and interprets the given value as Drho/rho|dist>0 for gamma_dp>0
+                inp.FH.gamma_dp=-inp.FH.Drho_rho_d/(G21_Int_pl/G31_Int_pl-4.0/3.0*G11_Int_pl/G21_Int_pl);
+                inp.FH.eps_dp=convert_gamma_to_eps(inp.FH.gamma_dp, inp.FH.zcon, inp.FH.m_dp, cosm, "dark-photon");
+            }
+            else throw_error("initial_setup", "check gamma_dp, eps_dp and/or Drho_rho_d", 1);
             
             // if at high z use single conversion with initial condition TODO: I think it ia only for multiple conversions
             // if(inp.FH.zcon>=inp.FH.zcon_crit) inp.SPDE_pars.zs=inp.FH.zcon;
@@ -511,6 +521,9 @@ void convert_entries(const struct file_content &pfc,
             //parser_read(pfc, "photon-conversion: zcon_crit", dval, found, show_params);
             //if(found) inp.FH.zcon_crit=dval;
             
+            parser_read(pfc, "photon-conversion: Drho_rho_d", dval, found, show_params);
+            if(found) inp.FH.Drho_rho_d=dval;
+
             parser_read(pfc, "photon-conversion: zcon", dval, found, show_params);
             if(found) inp.FH.zcon=dval;
             
