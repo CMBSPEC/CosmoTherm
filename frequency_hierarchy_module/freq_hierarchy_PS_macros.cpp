@@ -672,7 +672,29 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
                 XY_ell_results[file_counter].push_back(XY_ell_data[ell]);
         }
     }
-
+    
+    // interpolate the results on all ell
+    double Cell_int, dy; int npol=3;
+    vector<double> dumv, dell;
+    for(int ell=2; ell<=(int)all_ells.back(); ell++) dumv.push_back(ell);
+    XY_ell_results[0]=dumv;
+    
+    for(int i=0; i<(int)all_ells.back(); i++) dell.push_back((double)all_ells[i]);
+    
+    for(int ir=1; ir<(int)XY_ell_results.size(); ir++)
+    {
+        int istart=0; dumv.clear();
+        
+        for(int ell=2; ell<=(int)all_ells.back(); ell++)
+        {
+            polint_JC(&dell[0], &XY_ell_results[ir][0], XY_ell_results[ir].size(), (double)ell, istart, npol, &Cell_int, &dy);
+            dumv.push_back(Cell_int);
+        }
+        
+        XY_ell_results[ir]=dumv;
+    }
+        
+    // final output of all signals
     XY_ell_results = transpose_matrix(XY_ell_results);
     for (const vector<double>& row : XY_ell_results)
     {
