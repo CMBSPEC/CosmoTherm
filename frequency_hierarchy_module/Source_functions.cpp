@@ -149,7 +149,7 @@ vector<double> Photon_Darkphoton_conversion::eval(const bg_quantities& bg) const
     double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
     
     // add G term
-    //Source[0]+=kappa_d; // do not include this term as it should be canceled by initially higher TCMB...
+    Source[0]+=kappa_d; 
     
     for(int i = 0; i < number_eqs; ++i) // comment: dS_dz > 0 by definition
         Source[i] *= dS_dz;

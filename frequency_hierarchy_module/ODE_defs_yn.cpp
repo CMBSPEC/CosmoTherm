@@ -104,6 +104,8 @@ void yn_system::background_update(double z)
     
     // update photon source term
     dS_dz=source->eval(bg);
+    // exclude average G term since it should be canceled by initial conditions
+    dS_dz[0]=0.0;
 }
 
 //============================================================================//
