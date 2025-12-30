@@ -149,7 +149,7 @@ vector<double> Photon_Darkphoton_conversion::eval(const bg_quantities& bg) const
     double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
     
     // add G term
-    Source[0]+=kappa_d;
+    //Source[0]+=kappa_d; // do not include this term as it should be canceled by initially higher TCMB...
     
     for(int i = 0; i < number_eqs; ++i) // comment: dS_dz > 0 by definition
         Source[i] *= dS_dz;
@@ -163,15 +163,17 @@ vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg,
                                                        double delta_b,
                                                        double psi) const
 {
-    vector<double> Source = eval(bg);   // Get unperturbed injection spectrum
-    
-    for(int i = 0; i < number_eqs; ++i) // convert to dS_dz * (delta_b+psi) * Sd
-        Source[i] *= (delta_b+psi);
-
-    // new perturbed parts
+    vector<double> Source = coeffs;                            // Copy template coefficients for D
     double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
-    
+
+    for(int i = 0; i < number_eqs; ++i) // convert to dS_dz * (delta_b+psi) * Sd
+        Source[i] *= dS_dz * (delta_b+psi);
+
+    // extra sources of fluctuating temperature anisotropies
+    Source[0]    += dS_dz * kappa_d* (delta_b+psi);
     Source[0]    += dS_dz * theta0 * (-1.0/betaM);
+    
+    // extra source of mu distortion fluctuations
     Source.back()+= dS_dz * theta0;
 
     return Source;
