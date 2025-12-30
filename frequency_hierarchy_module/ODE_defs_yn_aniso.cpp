@@ -121,6 +121,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     Q1_vec.resize(pars.n_max+3, 0.0);
     dQ1_vec.resize(pars.n_max+3, 0.0);
     dS_dz.resize(pars.n_max+3, 0.0);
+    dS1_dz.resize(pars.n_max+3, 0.0);
 
     //========================================================================//
     // for sources
@@ -147,7 +148,7 @@ void yn_aniso_system::clear_all_vectors()
     Q0_vec.clear();
     Q1_vec.clear(); dQ1_vec.clear();
     
-    dS_dz.clear();
+    dS_dz.clear(); dS1_dz.clear();
 
     j00_source_vec.clear(); j10_source_vec.clear(); j20_source_vec.clear();
 
@@ -416,7 +417,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
     for(int i=0; i<pars.n_max+3; i++)
     {
         db_vec_p[i]=db_vec_v[i]=0.0;
-        dQ1_vec[i]=0.0;
+        dQ1_vec[i]=dS1_dz[i]=0.0;
         dD0[i]=0.0;
     }
 
@@ -485,7 +486,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
 
             Q1_vec[1] = -heater->eval_pert(bg, delta_dm, delta_b, bg.psi)/bg.deta_dz/4.0;
             
-            vector<double> dS1_dz=source->eval_pert(bg, theta0, delta_b, bg.psi);
+            dS1_dz=source->eval_pert(bg, theta0, delta_b, bg.psi);
             for (int i=0; i<(int)dS1_dz.size(); i++)
                 Q1_vec[i]+=-dS1_dz[i]/bg.deta_dz;
 
@@ -523,7 +524,6 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
     if(pars.perturbed_heating)
     {
         double dQ1_dz=0.0;
-        vector<double> dS1_dz(pars.n_max+3, 0.0);
         
         if(col==index_theta)
         {
@@ -860,7 +860,8 @@ void yn_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int c
         //---------------------------------------------------------------------------
         // perturbed heating term (if set)
         //---------------------------------------------------------------------------
-        f[SD_index+0] += dQ1_vec[iy10];         // Add to monopole of each y_n
+        if(pars.perturbed_heating)
+            f[SD_index+0] += dQ1_vec[iy10];         // Add to monopole of each y_n
     }
 
     //---------------------------------------------------------------------------

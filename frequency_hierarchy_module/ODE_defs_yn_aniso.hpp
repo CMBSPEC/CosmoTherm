@@ -91,7 +91,7 @@ private:
     vector<vector<double>> Thermalization_matrix;   // models MK + DC&BR terms
     
     double dQ_dz;
-    vector<double> dS_dz;
+    vector<double> dS_dz, dS1_dz;
 
     void clear_all_vectors();
     
