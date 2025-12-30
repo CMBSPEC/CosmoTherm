@@ -673,7 +673,9 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
         }
     }
     
+    //========================================================================//
     // interpolate the results on all ell
+    //========================================================================//
     double Cell_int, dy; int npol=3;
     vector<double> dumv, dell;
     for(int ell=2; ell<=(int)all_ells.back(); ell++) dumv.push_back(ell);
@@ -694,7 +696,9 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
         XY_ell_results[ir]=dumv;
     }
         
+    //========================================================================//
     // final output of all signals
+    //========================================================================//
     XY_ell_results = transpose_matrix(XY_ell_results);
     for (const vector<double>& row : XY_ell_results)
     {
