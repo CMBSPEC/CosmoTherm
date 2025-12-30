@@ -50,7 +50,7 @@ void build_2D_splines_for_request(int source_spl_neta,
     j20_spline=new bspline_2D(j20_vals, lkvec[0], lkvec[1]-lkvec[0], letavec[0], letavec[1]-letavec[0]);
     j22_spline=new bspline_2D(j22_vals, lkvec[0], lkvec[1]-lkvec[0], letavec[0], letavec[1]-letavec[0]);
     
-    cout << " Done" << endl;
+    cout << " --> Done" << endl;
 
     return;
 }
@@ -150,7 +150,7 @@ void output_Integral_eta(double eta0, double eta_min, double eta_max, vector<int
                          vector<FH_LOS_mediator*> &LOS, const PS_request &request,
                          string filename)
 {
-    cout << "Output of eta integral " << PS_request_to_string(request) << flush;
+    cout << " Output of eta integral " << PS_request_to_string(request) << flush;
 
     ofstream ofile(filename.c_str());
     ofile.precision(8);
@@ -171,7 +171,7 @@ void output_Integral_eta(double eta0, double eta_min, double eta_max, vector<int
 
     ofile.close();
 
-    cout << " Done " << endl;
+    cout << " --> Done " << endl;
 }
 
 //======================================================================================================
@@ -574,7 +574,7 @@ void FH_power_spectrum_macro_JC(Parameters_from_initfile* params, Cosmos* cosm)
         LOS_mediator_objects.push_back( new FH_LOS_mediator(solvers[i]) );
     }
     
-    cout << "\033[K" << endl << "Done!" << endl << endl;
+    cout << "\033[K" << " --> Done!" << endl << endl;
     //========================================================================//
     
     //========================================================================//
@@ -607,7 +607,7 @@ shared(cout, params, lkvec, solvers)
     for (FH_solver* s : solvers) delete s;
     solvers.clear();
     
-    cout << "\033[K" << endl << "Done!" << endl << endl;
+    cout << "\033[K" << " --> Done!" << endl << endl;
     //========================================================================//
 
     //========================================================================//
@@ -682,7 +682,7 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
             }
         }
         
-        cout << "\033[K" << endl << "Done with request " << PS_request_to_string(requests[ir].first) << endl << endl;
+        cout << "\033[K" << " --> Done with request " << PS_request_to_string(requests[ir].first) << endl << endl;
     }
 
     for (FH_LOS_mediator* o : LOS_mediator_objects)
@@ -693,7 +693,7 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
     //========================================================================//
 
     //========================================================================//
-    cout << "Performing k integral" << endl;
+    cout << "Performing k integral" << flush;
 
     string fname{ path + "power_spectra" + label + params->addname + ".dat"};
     ofstream ofile{ fname.c_str() };
@@ -796,7 +796,7 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
 
     ofile.close();
     
-    cout << "Done!" << endl << endl;
+    cout << " --> Done!" << endl << endl;
 }
 
 //======================================================================================================
@@ -808,7 +808,7 @@ void output_Sources(double eta0, double eta, vector<int> &all_ells,
                     vector<FH_LOS_mediator*> &LOS, const PS_request &request,
                     string filename)
 {
-    cout << "Output of sources " << PS_request_to_string(request) << flush;
+    cout << " Output of sources " << PS_request_to_string(request) << flush;
 
     ofstream ofile(filename.c_str());
     ofile.precision(8);
@@ -844,7 +844,7 @@ void output_Sources(double eta0, double eta, vector<int> &all_ells,
     
     ofile.close();
     
-    cout << " Done " << endl;
+    cout << " --> Done " << endl;
 }
 
 //======================================================================================================
