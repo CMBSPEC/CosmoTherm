@@ -126,9 +126,9 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     //========================================================================//
     // for sources
     //========================================================================//
-    j00_source_vec.resize(pars.n_max+3, 0.0);
-    j10_source_vec.resize(pars.n_max+3, 0.0);
-    j20_source_vec.resize(pars.n_max+3, 0.0);
+    j00_source_y.resize(pars.n_max+3, 0.0);
+    j10_source_y.resize(pars.n_max+3, 0.0);
+    j20_source_y.resize(pars.n_max+3, 0.0);
 }
 
 //============================================================================//
@@ -150,7 +150,8 @@ void yn_aniso_system::clear_all_vectors()
     
     dS_dz.clear(); dS1_dz.clear();
 
-    j00_source_vec.clear(); j10_source_vec.clear(); j20_source_vec.clear();
+    j00_source_y.clear(); j10_source_y.clear(); j20_source_y.clear();
+    j00_source_r.clear(); j10_source_r.clear(); j20_source_r.clear();
 
     Kompaneets_matrix.clear(); Boost_matrix.clear(); DopplerS_matrix.clear();
     Thermalization_matrix.clear();
@@ -939,54 +940,54 @@ void yn_aniso_system::j_source_update()
         //---------------------------------------------------------------------------------------
         // standard terms but with generalized potential driving
         //---------------------------------------------------------------------------------------
-        j00_source_vec[n] = y10[n];
-        j00_source_vec[n] += (bg.psi + (psi_prime - phi_prime)/bg.dtau_deta)*b_vec_p[n];
+        j00_source_y[n] = y10[n];
+        j00_source_y[n] += (bg.psi + (psi_prime - phi_prime)/bg.dtau_deta)*b_vec_p[n];
         
         //---------------------------------------------------------------------------------------
         // new terms from scattering
         //---------------------------------------------------------------------------------------
         // scattering of the present distortions [will be small at relevant times...]
-        j00_source_vec[n] += bg.theta_cmb * MT_y10[n];
+        j00_source_y[n] += bg.theta_cmb * MT_y10[n];
 
         // perturbed emission terms
         if(pars.perturbed_therm_em)
-            j00_source_vec[n] += bg.theta_cmb * (delta_b+bg.psi+theta_0) * D0[n];
+            j00_source_y[n] += bg.theta_cmb * (delta_b+bg.psi+theta_0) * D0[n];
 
         // perturbed scattering terms [dQ_z is neglected internally when pert heating is off]
         if(pars.perturbed_therm_sc)
-            j00_source_vec[n] += bg.theta_cmb * (delta_b+bg.psi) * MK_y00[n];
+            j00_source_y[n] += bg.theta_cmb * (delta_b+bg.psi) * MK_y00[n];
         
         if(pars.perturbed_therm_sc || pars.perturbed_heating) // == theta0 * (MD y^(0) - S^(0))
-            j00_source_vec[n] += bg.theta_cmb * theta_0 * MDS_y00[n];
+            j00_source_y[n] += bg.theta_cmb * theta_0 * MDS_y00[n];
 
         // perturbed heating / sourcing
-        if(pars.perturbed_heating) j00_source_vec[n] += Q1_vec[n];
+        if(pars.perturbed_heating) j00_source_y[n] += Q1_vec[n];
 
         //---------------------------------------------------------------------------------------
         // standard terms but with generalized Doppler driving
         //---------------------------------------------------------------------------------------
-        j10_source_vec[n] = _state.y[index_v_b]*b_vec_v[n];
+        j10_source_y[n] = _state.y[index_v_b]*b_vec_v[n];
 
         //---------------------------------------------------------------------------------------
         // quadrupole term
         //---------------------------------------------------------------------------------------
-        j20_source_vec[n] = y12[n]/2.0;
+        j20_source_y[n] = y12[n]/2.0;
         
         if(n==0) // add temperature polarization terms
-            j20_source_vec[0] += (_state.y[index_theta_P] + _state.y[index_theta_P+2])/2.0;
+            j20_source_y[0] += (_state.y[index_theta_P] + _state.y[index_theta_P+2])/2.0;
     }
 
     // E sources are computed directly below. [comment: had to make sure not to drop the theta terms]
-    j00_source_vec = r_converter.convert_w_theta(j00_source_vec);
-    j10_source_vec = r_converter.convert_w_theta(j10_source_vec);
-    j20_source_vec = r_converter.convert_w_theta(j20_source_vec);
+    j00_source_r = r_converter.convert_w_theta(j00_source_y);
+    j10_source_r = r_converter.convert_w_theta(j10_source_y);
+    j20_source_r = r_converter.convert_w_theta(j20_source_y);
     
-    // multiply by visiblity
-    for (int n{0}; n<pars.n_max+3; ++n)
+    // multiply by visiblity [comment: r-basis vector usually has a different size that the computation basis vector...]
+    for (int n{0}; n<(int)j00_source_r.size(); ++n)
     {
-        j00_source_vec[n]*=bg.g_visi;
-        j10_source_vec[n]*=bg.g_visi;
-        j20_source_vec[n]*=bg.g_visi;
+        j00_source_r[n]*=bg.g_visi;
+        j10_source_r[n]*=bg.g_visi;
+        j20_source_r[n]*=bg.g_visi;
     }
 }
 
@@ -999,14 +1000,18 @@ double yn_aniso_system::get_j_00_source(PS_request req)
     SD_vector_update(_state.z, &_state.y[0], -1);
     j_source_update();
 
-    if (req == T ) return j00_source_vec[0];
-    if (req == y ) return j00_source_vec[1];
-    if (req == r1) return j00_source_vec[2];
-    if (req == r2) return j00_source_vec[3];
-    if (req == r3) return j00_source_vec[4];
-    if (req == r4) return j00_source_vec[5];
-    if (req == r5) return j00_source_vec[6];
-    if (req == mu) return j00_source_vec[7];
+    if(r_converter.Get_rmax()!=6)
+        throw_error("yn_aniso_system::get_j_00_source", "check converter", 40);
+    
+    if (req == T ) return j00_source_r[0];
+    if (req == y ) return j00_source_r[1];
+    if (req == r1) return j00_source_r[2];
+    if (req == r2) return j00_source_r[3];
+    if (req == r3) return j00_source_r[4];
+    if (req == r4) return j00_source_r[5];
+    if (req == r5) return j00_source_r[6];
+    if (req == r6) return j00_source_r[7];
+    if (req == mu) return j00_source_r[8];
     
     return 0.0;
 }
@@ -1020,14 +1025,18 @@ double yn_aniso_system::get_j_10_source(PS_request req)
     SD_vector_update(_state.z, &_state.y[0], -1);
     j_source_update();
 
-    if (req == T ) return j10_source_vec[0];
-    if (req == y ) return j10_source_vec[1];
-    if (req == r1) return j10_source_vec[2];
-    if (req == r2) return j10_source_vec[3];
-    if (req == r3) return j10_source_vec[4];
-    if (req == r4) return j10_source_vec[5];
-    if (req == r5) return j10_source_vec[6];
-    if (req == mu) return j10_source_vec[7];
+    if(r_converter.Get_rmax()!=6)
+        throw_error("yn_aniso_system::get_j_10_source", "check converter", 40);
+    
+    if (req == T ) return j10_source_r[0];
+    if (req == y ) return j10_source_r[1];
+    if (req == r1) return j10_source_r[2];
+    if (req == r2) return j10_source_r[3];
+    if (req == r3) return j10_source_r[4];
+    if (req == r4) return j10_source_r[5];
+    if (req == r5) return j10_source_r[6];
+    if (req == r6) return j10_source_r[7];
+    if (req == mu) return j10_source_r[8];
     
     return 0.0;
 }
@@ -1041,21 +1050,27 @@ double yn_aniso_system::get_j_20_source(PS_request req)
     SD_vector_update(_state.z, &_state.y[0], -1);
     j_source_update();
 
-    if (req == T ) return j20_source_vec[0];
-    if (req == y ) return j20_source_vec[1];
-    if (req == r1) return j20_source_vec[2];
-    if (req == r2) return j20_source_vec[3];
-    if (req == r3) return j20_source_vec[4];
-    if (req == r4) return j20_source_vec[5];
-    if (req == r5) return j20_source_vec[6];
-    if (req == mu) return j20_source_vec[7];
+    if(r_converter.Get_rmax()!=6)
+        throw_error("yn_aniso_system::get_j_20_source", "check converter", 40);
     
+    if (req == T ) return j20_source_r[0];
+    if (req == y ) return j20_source_r[1];
+    if (req == r1) return j20_source_r[2];
+    if (req == r2) return j20_source_r[3];
+    if (req == r3) return j20_source_r[4];
+    if (req == r4) return j20_source_r[5];
+    if (req == r5) return j20_source_r[6];
+    if (req == r6) return j20_source_r[7];
+    if (req == mu) return j20_source_r[8];
+
     return 0.0;
 }
 
 //============================================================================//
 double yn_aniso_system::get_j_22_source(PS_request req)
 {
+    algebraic_update(_state.z, &_state.y[0], -1);
+
     if (req == E)
         return bg.g_visi*sqrt(6.0)*( _state.y[index_theta  +2]
                                     +_state.y[index_theta_P+0]

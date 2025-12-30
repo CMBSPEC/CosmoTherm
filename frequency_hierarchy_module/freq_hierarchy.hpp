@@ -67,7 +67,7 @@ bool is_in(const K& key, const unordered_map<K, V>& dict)
     return dict.find(key) != dict.end();
 }
 
-enum PS_request { T, E, y, mu, r1, r2, r3, r4, r5 };
+enum PS_request { T, E, y, mu, r1, r2, r3, r4, r5, r6 };
 string PS_request_to_string(PS_request);
 
 //============================================================================//

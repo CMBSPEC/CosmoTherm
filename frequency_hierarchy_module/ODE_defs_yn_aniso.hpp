@@ -55,8 +55,11 @@ private:
     Heating_function* heater;
     Source_function* source;
     
-    rdistortion_converter r_converter{scattering_basis};
-    
+    // this is only for the power spectrum conversions and hence the natural basis
+    rdistortion_converter r_converter{observer_basis};
+    // this basis changes the power spectra but is observationally not as meaningful [one cannot put a photon # constraint...]
+    //rdistortion_converter r_converter{scattering_basis};
+
     spline_cache* splines;
     xc_Imu_Jbb_treatment xc_functions;
 
@@ -85,7 +88,8 @@ private:
     vector<double> Q1_vec, dQ1_vec;                  // These include theta
     bool use_fac4_Q0{true};                          // expert setting
     
-    vector<double> j00_source_vec, j10_source_vec, j20_source_vec; // In the r basis
+    vector<double> j00_source_y, j10_source_y, j20_source_y; // In the y basis
+    vector<double> j00_source_r, j10_source_r, j20_source_r; // In the r basis
 
     vector<vector<double>> Kompaneets_matrix, Boost_matrix, DopplerS_matrix;
     vector<vector<double>> Thermalization_matrix;   // models MK + DC&BR terms

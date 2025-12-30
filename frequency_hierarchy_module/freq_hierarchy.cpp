@@ -69,6 +69,7 @@ string PS_request_to_string(PS_request r)
     if (r==r3) return "r3";
     if (r==r4) return "r4";
     if (r==r5) return "r5";
+    if (r==r6) return "r6";
 
     throw_error("PS_request_to_string", "Request not names");
     return "";

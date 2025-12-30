@@ -96,6 +96,86 @@ double Integrate_eta(Integrand_d2Idkdeta_bspline_data &d,
 
 //======================================================================================================
 //
+// output of integral over eta
+//
+//======================================================================================================
+struct Integrand_d2Idkdeta_data
+{
+    int ell;
+    double eta0;
+    FH_LOS_mediator* LOS;
+};
+
+double Integrand_d2Idkdeta(double leta, void *p)
+{
+    Integrand_d2Idkdeta_data &d=*(Integrand_d2Idkdeta_data *)p;
+
+    double eta=exp(leta);
+    double k=d.LOS->get_k_Mpc();
+
+    double S_j00=d.LOS->get_j00_source(eta);
+    double S_j10=d.LOS->get_j10_source(eta);
+    double S_j20=d.LOS->get_j20_source(eta);
+    double S_j22=d.LOS->get_j22_source(eta);
+
+    double S =S_j00*FH_bessel::j_ell_00(d.ell, k*(d.eta0-eta))
+            + S_j10*FH_bessel::j_ell_10(d.ell, k*(d.eta0-eta))
+            + S_j20*FH_bessel::j_ell_20(d.ell, k*(d.eta0-eta))
+            + S_j22*FH_bessel::j_ell_22(d.ell, k*(d.eta0-eta));
+
+    return S;
+}
+
+double Integrate_eta(int ell, double eta0, double eta_min, double eta_max, FH_LOS_mediator* LOS)
+{
+    // here all eta and k are in units of Mpc and Mpc^-1
+    Integrand_d2Idkdeta_data d;
+    d.ell=ell;
+    d.eta0=eta0;
+    d.LOS=LOS;
+
+    double leta_min=log(eta_min);
+    double leta_max=log(eta_max);
+    double epsrel=1.0e-4, epsabs=1.0e-10;
+    int neval=0;
+    double r=0.0;
+
+    Integrate_using_Chebyshev(leta_min, leta_max, epsrel, epsabs, Integrand_d2Idkdeta, &d, &neval, &r);
+
+    return r;
+}
+
+//======================================================================================================
+void output_Integral_eta(double eta0, double eta_min, double eta_max, vector<int> &all_ells,
+                         vector<FH_LOS_mediator*> &LOS, const PS_request &request,
+                         string filename)
+{
+    cout << "Output of eta integral " << PS_request_to_string(request) << flush;
+
+    ofstream ofile(filename.c_str());
+    ofile.precision(8);
+
+    for (int ik=0; ik<(int)LOS.size(); ik++)
+    {
+        LOS[ik]->build_interps(request);
+        double k=LOS[ik]->get_k_Mpc();
+        //cout << ik << " " << k << endl;
+
+        ofile << k << " ";
+
+        for (int ell : all_ells)
+            ofile << Integrate_eta(ell, eta0, eta_min, eta_max, LOS[ik]) << " ";
+
+        ofile << endl;
+    }
+
+    ofile.close();
+
+    cout << " Done " << endl;
+}
+
+//======================================================================================================
+//
 // initial power spectrum
 //
 //======================================================================================================
@@ -562,6 +642,13 @@ shared(cout, params, lkvec, solvers)
     cout << "Done!" << endl << endl;
 
     //========================================================================//
+    // for some checking
+    //========================================================================//
+    //output_Integral_eta(eta0, eta_min, eta_max, all_ells, LOS_mediator_objects, T, "./IT.dat");
+    //output_Integral_eta(eta0, eta_min, eta_max, all_ells, LOS_mediator_objects, E, "./IE.dat");
+    //output_Integral_eta(eta0, eta_min, eta_max, all_ells, LOS_mediator_objects, mu, "./Imu.dat");
+
+    //========================================================================//
     // loop over calculations
     //========================================================================//
     cout << "Performing bessel integrals "
@@ -751,86 +838,6 @@ void output_Sources(double eta0, double eta, vector<int> &all_ells,
             
             ofile << S << " ";
         }
-        
-        ofile << endl;
-    }
-    
-    ofile.close();
-    
-    cout << " Done " << endl;
-}
-
-//======================================================================================================
-//
-// output of integral over eta
-//
-//======================================================================================================
-struct Integrand_d2Idkdeta_data
-{
-    int ell;
-    double eta0;
-    FH_LOS_mediator* LOS;
-};
-
-double Integrand_d2Idkdeta(double leta, void *p)
-{
-    Integrand_d2Idkdeta_data &d=*(Integrand_d2Idkdeta_data *)p;
-    
-    double eta=exp(leta);
-    double k=d.LOS->get_k_Mpc();
-    
-    double S_j00=d.LOS->get_j00_source(eta);
-    double S_j10=d.LOS->get_j10_source(eta);
-    double S_j20=d.LOS->get_j20_source(eta);
-    double S_j22=d.LOS->get_j22_source(eta);
-    
-    double S =S_j00*FH_bessel::j_ell_00(d.ell, k*(d.eta0-eta))
-            + S_j10*FH_bessel::j_ell_10(d.ell, k*(d.eta0-eta))
-            + S_j20*FH_bessel::j_ell_20(d.ell, k*(d.eta0-eta))
-            + S_j22*FH_bessel::j_ell_22(d.ell, k*(d.eta0-eta));
-    
-    return S;
-}
-
-double Integrate_eta(int ell, double eta0, double eta_min, double eta_max, FH_LOS_mediator* LOS)
-{
-    // here all eta and k are in units of Mpc and Mpc^-1
-    Integrand_d2Idkdeta_data d;
-    d.ell=ell;
-    d.eta0=eta0;
-    d.LOS=LOS;
-    
-    double leta_min=log(eta_min);
-    double leta_max=log(eta_max);
-    double epsrel=1.0e-4, epsabs=1.0e-10;
-    int neval=0;
-    double r=0.0;
-
-    Integrate_using_Chebyshev(leta_min, leta_max, epsrel, epsabs, Integrand_d2Idkdeta, &d, &neval, &r);
-    
-    return r;
-}
-
-//======================================================================================================
-void output_Integral_eta(double eta0, double eta_min, double eta_max, vector<int> &all_ells,
-                         vector<FH_LOS_mediator*> &LOS, const PS_request &request,
-                         string filename)
-{
-    cout << "Output of eta integral " << PS_request_to_string(request) << flush;
-    
-    ofstream ofile(filename.c_str());
-    ofile.precision(8);
-    
-    for (int ik=0; ik<(int)LOS.size(); ik++)
-    {
-        LOS[ik]->build_interps(request);
-        double k=LOS[ik]->get_k_Mpc();
-        //cout << ik << " " << k << endl;
-        
-        ofile << k << " ";
-        
-        for (int ell : all_ells)
-            ofile << Integrate_eta(ell, eta0, eta_min, eta_max, LOS[ik]) << " ";
         
         ofile << endl;
     }

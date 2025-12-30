@@ -314,7 +314,7 @@ void PCA_basis::init(string config_dir)
         Enorm[1+ir]*=Normfac[ir];
     }
     
-    output_spectra("./PCA_spectra.dat");
+    //output_spectra("./PCA_spectra.dat");
 }
 
 //============================================================================//
