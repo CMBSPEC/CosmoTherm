@@ -844,6 +844,11 @@ void FH_LOS_mediator::establish_request()
     if (is_in("y_1_0"s, ind_map)) variable_request.push_back(r5);
     if (is_in("thetaP_0"s, ind_map)) variable_request.push_back(E);
 
+    // tensor perturbations
+    if (is_in("thetaT_2"s, ind_map)) variable_request.push_back(T);
+    if (is_in("thetaE_2"s, ind_map)) variable_request.push_back(E);
+    if (is_in("thetaB_2"s, ind_map)) variable_request.push_back(B);
+
     j00_store.resize(variable_request.size());
     j10_store.resize(variable_request.size());
     j20_store.resize(variable_request.size());

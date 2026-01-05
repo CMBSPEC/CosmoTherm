@@ -38,6 +38,10 @@ namespace FH_bessel
     double j_ell_10(int, double);
     double j_ell_20(int, double);
     double j_ell_22(int, double);
+
+    // for tensor modes
+    double epsi_ell_2(int, double);
+    double beta_ell_2(int, double);
 }
 
 class bessel_cache

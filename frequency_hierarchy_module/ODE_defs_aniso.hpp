@@ -113,6 +113,63 @@ public:
     void def_ODE(int, double, double*, double*, int);
 };
 
+//============================================================================//
+// standard anisotropy definition for pure tensor modes
+//============================================================================//
+struct aniso_system_tensor_pars
+{
+    int ell_max;             // ellmax for tensor hierarchy
+    
+    aniso_system_tensor_pars()
+    {
+        ell_max=5;
+    }
+};
+
+//============================================================================//
+class aniso_system_tensor: public FH_ODE_def
+{
+private:
+    Cosmos* cosm;
+    double k_Mpc, kv;
+    bg_quantities bg;
+    aniso_system_tensor_pars pars;
+    
+    int n_TEB;
+    int index_h{-1};
+    int index_theta_T{-1}, index_theta_E{-1}, index_theta_B{-1};
+
+    spline_cache* splines;
+
+    int set_indices();
+
+    double get_j_00_source(PS_request) { return 0; };
+    double get_j_10_source(PS_request) { return 0; };
+    double get_j_20_source(PS_request) { return 0; };
+    double get_j_22_source(PS_request);
+
+    void background_update(double);
+
+    void def_ODE_full(int, double, double*, double*);
+    void def_ODE_jac(int, double, double*, double*, int);
+
+public:
+    aniso_system_tensor(Cosmos*, double, aniso_system_tensor_pars pars);
+    ~aniso_system_tensor() {}
+
+    // initial conditions
+    void set_initial_conditions(double, string sel="adiabatic");
+
+    vector<string> get_redshift_info_header();
+    vector<double> get_redshift_info();
+    double get_eta(double z){ return splines->eta(z); };
+    double get_k_Mpc(){ return k_Mpc; }
+
+    bool check_stop();                        // check if ODE_def_signals stop
+
+    void def_ODE(int, double, double*, double*, int);
+};
+
 #endif
 //============================================================================//
 //============================================================================//

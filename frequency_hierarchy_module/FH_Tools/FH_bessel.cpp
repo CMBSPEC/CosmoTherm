@@ -316,5 +316,18 @@ double FH_bessel::j_ell_22(int ell, double x) // see Hu & White, 1997
     return pow(3.0/8.0*fac, 0.5)/x/x*bessel_cache::get_instance()[ell](x);
 }
 
+// for tensor modes
+double FH_bessel::epsi_ell_2(int ell, double x)
+{
+    double dell = 1.0*ell;
+    return 0.25*( ((dell+2)*(dell+1)/x/x - 2.0)*bessel_cache::get_instance()[ell](x) - 2.0/x*bessel_cache::get_instance()[ell+1](x) );
+}
+
+double FH_bessel::beta_ell_2(int ell, double x)
+{
+    double dell = 1.0*ell;
+    return 0.5*( (dell+2.0)/x *bessel_cache::get_instance()[ell](x) - bessel_cache::get_instance()[ell+1](x) );
+}
+
 //============================================================================//
 //============================================================================//

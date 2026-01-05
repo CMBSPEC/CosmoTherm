@@ -24,6 +24,8 @@
 #include "ODE_defs_aniso.hpp"
 #include "ODE_defs_aniso_deltae.hpp"
 
+#include <boost/math/special_functions/bessel.hpp>
+
 //============================================================================//
 // general FH ODE definitions
 //============================================================================//
@@ -708,6 +710,109 @@ void add_Thomson_jac_terms_SD(double dtau_deta,
     if(ell==2) f[index_0+2] += 0.1*dtau_deta;
 
     if(ell>=1 && ell<n_ell) f[index_0+ell] += -dtau_deta;
+    
+    return;
+}
+
+//============================================================================//
+// Liouville terms for tensors
+//============================================================================//
+double kappa_ellms(int l, int m, int s)
+{ return l<m ? 0 : sqrt( 1.0*(l*l-m*m)*(l*l-s*s)/(1.0*l*l) ); }
+
+void add_Liouville_terms_tensor(double kv, double eta,
+                                double *state, double *f,
+                                int index, int n_ell, int m, int s)
+{
+    // kv == wavenumber of mode
+    int l=m;
+    f[index+l-m] += -kv*kappa_ellms(l+1, m, s)*state[index+l-m+1]/(2.0*l+1.0);
+
+    for(int l=m+1; l<n_ell-1+m; l++)
+        f[index+l-m] += kv*(kappa_ellms(l  , m, s)*state[index+l-m-1]
+                           -kappa_ellms(l+1, m, s)*state[index+l-m+1])/(2.0*l+1.0);
+    
+    l=n_ell-1+m; // == lmax
+    //f[index+l-m] += kv*state[index+l-m-1]-(1.0+l)/eta*state[index+l-m];
+
+    double flp1=(2.0*l+1)*state[index+l-m]/kv/eta-state[index+l-m-1];
+    f[index+l-m] += kv*(kappa_ellms(l  , m, s)*state[index+l-m-1]
+                       -kappa_ellms(l+1, m, s)*flp1)/(2.0*l+1.0);
+    
+    return;
+}
+
+void add_Liouville_jac_terms_tensor(double kv, double eta, double *f,
+                                    int index, int n_ell, int m, int s,
+                                    int col)
+{
+    // kv == wavenumber of mode
+    // index == monopole index for relevent species
+    int ell=col-index+m;
+    
+    int l=m+1;
+    if(ell==m+1) f[index+l-m] += -kv*kappa_ellms(l+1, m, s)/(2.0*l+1.0);
+
+    l=ell+1;
+    if(l>m && l<n_ell-1) f[index+l-m] += kv*kappa_ellms(l  , m, s)/(2.0*l+1.0);
+    
+    l=ell-1;
+    if(l>m && l<n_ell-1) f[index+l-m] +=-kv*kappa_ellms(l+1, m, s)/(2.0*l+1.0);
+    
+    l=n_ell-1; // == lmax
+    //if(ell==l-1) f[index+l-m] += kv;
+    //if(ell==l  ) f[index+l-m] += -(1.0+l)/eta;
+
+    if(ell==l-1) f[index+l-m] += kv*(kappa_ellms(l, m, s)+kappa_ellms(l+1, m, s))/(2.0*l+1.0); // ~ kv
+    if(ell==l)   f[index+l-m] += -kappa_ellms(l+1, m, s)/eta;
+
+    return;
+}
+
+//============================================================================//
+// Thomson scattering terms
+//============================================================================//
+void add_Thomson_terms_tensor(const bg_quantities &bg, double *state,
+                              double *f, int n_TEB, int index_h,
+                              int index_theta_T, int index_theta_E, int index_theta_B)
+{
+    // diagonal removal
+    for(int i=0; i<n_TEB; i++)
+    {
+        f[index_theta_T+i] += -bg.dtau_deta*state[index_theta_T+i];
+        f[index_theta_E+i] += -bg.dtau_deta*state[index_theta_E+i];
+        f[index_theta_B+i] += -bg.dtau_deta*state[index_theta_B+i];
+    }
+    
+    // sources for T & E
+    double P2=0.1*(state[index_theta_T]-sqrt(6.0)*state[index_theta_E]);
+    f[index_theta_T]+=            bg.dtau_deta*P2-state[index_h+1];
+    f[index_theta_E]+= -sqrt(6.0)*bg.dtau_deta*P2;
+
+    return;
+}
+
+void add_Thomson_jac_terms_tensor(const bg_quantities &bg, double *f,
+                                  int n_TEB, int index_h,
+                                  int index_theta_T, int index_theta_E, int index_theta_B,
+                                  int col)
+{
+    int iT=col-index_theta_T;
+    int iE=col-index_theta_E;
+    int iB=col-index_theta_B;
+    
+    if(iT>=0 && iT<n_TEB) f[index_theta_T+iT] += -bg.dtau_deta;
+    if(iE>=0 && iE<n_TEB) f[index_theta_E+iE] += -bg.dtau_deta;
+    if(iB>=0 && iB<n_TEB) f[index_theta_B+iB] += -bg.dtau_deta;
+
+    if(col==index_h+1) f[index_theta_T]+=-1.0;
+    
+    double dP2=0.0;
+    if(iT==0) dP2= 0.1;
+    if(iE==0) dP2=-0.1*sqrt(6.0);
+    
+    f[index_theta_T]+=           bg.dtau_deta*dP2;
+    f[index_theta_E]+=-sqrt(6.0)*bg.dtau_deta*dP2;
     
     return;
 }

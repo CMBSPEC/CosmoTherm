@@ -70,6 +70,7 @@ string PS_request_to_string(PS_request r)
     if (r==r4) return "r4";
     if (r==r5) return "r5";
     if (r==r6) return "r6";
+    if (r==B) return "B";
 
     throw_error("PS_request_to_string", "Request not names");
     return "";
@@ -282,6 +283,17 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         return rval;
     }
 
+    if (params->FH.ode_def == "aniso_system_tensor")
+    {
+        aniso_system_tensor_pars p;
+        p.ell_max   =params->FH.ell_max_theta;
+
+        aniso_system_tensor* rval = new aniso_system_tensor{cosm, k_in, p};
+        
+        rval->set_initial_conditions(params->FH.zs, params->FH.pert_mode);
+        return rval;
+    }
+
     throw_error("FH_module: create_ode_def", "ODE type not recognised");
 
     // Useless return to make compiler stop crying...
@@ -324,6 +336,11 @@ string set_file_label(const Parameters_from_initfile* params)
         label+="_lmax"+int_to_string(params->FH.ell_max_theta);
     }
 
+    if(params->FH.ode_def=="aniso_system_tensor")
+    {
+        label="_lmax"+int_to_string(params->FH.ell_max_theta);
+    }
+
     // add info about initial conditions for all anisotropic cases
     if(params->FH.ode_def!="yn_system") label+="_"+params->FH.pert_mode;
     
@@ -350,7 +367,9 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
     if (params->FH.state_file)
     {
-        observers.push_back(new FH_full_state_observer{solver, path + "full_state" + params->addname + label});        
+        if(params->FH.ode_def!="aniso_system_tensor")
+            observers.push_back(new FH_full_state_observer{solver, path + "full_state" + params->addname + label});
+        
         observers.push_back(new FH_custom_state_observer{solver, path, label, params->addname, params->FH.custom_outputs});
     }
         

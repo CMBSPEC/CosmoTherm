@@ -67,7 +67,7 @@ bool is_in(const K& key, const unordered_map<K, V>& dict)
     return dict.find(key) != dict.end();
 }
 
-enum PS_request { T, E, y, mu, r1, r2, r3, r4, r5, r6 };
+enum PS_request { T, E, y, mu, r1, r2, r3, r4, r5, r6, B };
 string PS_request_to_string(PS_request);
 
 //============================================================================//
@@ -600,6 +600,8 @@ void FH_batch_macro(Parameters_from_initfile*, Cosmos*);
 void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile*, Cosmos*);
 void FH_power_spectrum_macro_JC(Parameters_from_initfile*, Cosmos*);
 void FH_power_spectrum_macro_adaptive(Parameters_from_initfile*, Cosmos*);
+
+void FH_power_spectrum_macro_tensor(Parameters_from_initfile*, Cosmos*);
 
 //============================================================================//
 //============================================================================//
