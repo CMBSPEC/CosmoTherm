@@ -673,17 +673,40 @@ double aniso_system_tensor::get_j_22_source(PS_request req)
     if (req != T && req != E && req != B)
         throw_error("aniso_system_tensor::get_j_22_source", "Did not recognise variable request");
     
-    double P2=0.1*(_state.y[index_theta_T]-sqrt(6.0)*_state.y[index_theta_E]);
-    
     if (req == T)
     {
         double hdot  =_state.y[index_h+1];
+        double P2=0.1*(_state.y[index_theta_T]-sqrt(6.0)*_state.y[index_theta_E]);
         return bg.g_visi*P2-bg.f_visi*hdot;
     }
 
-    if (req == E) return -sqrt(6.0)*bg.g_visi*P2;
+    return 0;
+}
 
-    if (req == B) return -sqrt(6.0)*bg.g_visi*P2;
+double aniso_system_tensor::get_e_2_source(PS_request req)
+{
+    if (req != T && req != E && req != B)
+        throw_error("aniso_system_tensor::get_e_2_source", "Did not recognise variable request");
+    
+    if (req == E)
+    {
+        double P2=0.1*(_state.y[index_theta_T]-sqrt(6.0)*_state.y[index_theta_E]);
+        return -sqrt(6.0)*bg.g_visi*P2;;
+    }
+
+    return 0;
+}
+
+double aniso_system_tensor::get_b_2_source(PS_request req)
+{
+    if (req != T && req != E && req != B)
+        throw_error("aniso_system_tensor::get_e_2_source", "Did not recognise variable request");
+    
+    if (req == B)
+    {
+        double P2=0.1*(_state.y[index_theta_T]-sqrt(6.0)*_state.y[index_theta_E]);
+        return -sqrt(6.0)*bg.g_visi*P2;;
+    }
 
     return 0;
 }

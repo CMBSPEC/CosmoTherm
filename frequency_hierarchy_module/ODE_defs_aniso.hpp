@@ -143,10 +143,9 @@ private:
 
     int set_indices();
 
-    double get_j_00_source(PS_request) { return 0; };
-    double get_j_10_source(PS_request) { return 0; };
-    double get_j_20_source(PS_request) { return 0; };
     double get_j_22_source(PS_request);
+    double get_e_2_source (PS_request);
+    double get_b_2_source (PS_request);
 
     void background_update(double);
 
