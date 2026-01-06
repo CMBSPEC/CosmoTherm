@@ -683,6 +683,12 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "running of spectral index nrun", dval, found, show_params);
     if(found) vars.nrun=dval;
 
+    parser_read(pfc, "tensor to scalar ratio r", dval, found, show_params);
+    if(found) inp.FH.r=dval;
+
+    parser_read(pfc, "tensor to scalar index nT", dval, found, show_params);
+    if(found) inp.FH.nT=dval;
+
     //==============================================================================================
     // frequency grid setup and solver settings
     //==============================================================================================

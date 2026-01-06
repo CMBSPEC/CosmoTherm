@@ -67,7 +67,6 @@ FH_info::FH_info()
     perturbed_heating=perturbed_therm_em=perturbed_therm_sc=1;
     Potential_driving=Doppler_driving=1;
     include_pol=1;
-    pert_mode="adiabatic";
 
     Drho_rho = z_heat = relative_width_heat = 0.0;
 
@@ -89,6 +88,8 @@ FH_info::FH_info()
     kmin=1.0e-4; kmax=1.0e+0;
     zs = ze = 0.0;
     kpts = zpts = 0;
+    pert_mode="adiabatic";
+    r=nT=0;
 
     screen_print = state_file = spectrum_file = 0;
 }
@@ -146,6 +147,9 @@ void FH_info::show() const
 
     cout << " kpts: " << kpts << "\t"
          << "zpts: " << zpts << endl;
+
+    cout << " pert_mode: " << pert_mode << "\t"
+         << "r: " << zpts << "\t" << "nT: " << zpts<< endl;
 
     cout << " screen_print: " << screen_print << "\t"
          << "state_file: " << state_file << "\t"
