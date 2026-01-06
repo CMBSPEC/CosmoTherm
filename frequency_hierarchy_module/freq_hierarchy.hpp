@@ -225,6 +225,8 @@ protected:
     virtual double get_j_10_source(PS_request) { return 0.0; };
     virtual double get_j_20_source(PS_request) { return 0.0; };
     virtual double get_j_22_source(PS_request) { return 0.0; };
+    virtual double get_e_2_source (PS_request) { return 0.0; };
+    virtual double get_b_2_source (PS_request) { return 0.0; };
 
 public:
     FH_ODE_def(int neq, double rel, double abs): number_eqs{neq}, tol_abs{abs}, tol_rel{rel} { initialise(); };
@@ -323,6 +325,8 @@ public:
     double get_j_10_source(PS_request req) { return ode_def->get_j_10_source(req); };
     double get_j_20_source(PS_request req) { return ode_def->get_j_20_source(req); };
     double get_j_22_source(PS_request req) { return ode_def->get_j_22_source(req); };
+    double get_e_2_source (PS_request req) { return ode_def->get_e_2_source (req); };
+    double get_b_2_source (PS_request req) { return ode_def->get_b_2_source (req); };
     double get_eta(double z){ return ode_def->get_eta(z); };
     double get_k_Mpc(){ return ode_def->get_k_Mpc(); }
     
@@ -550,10 +554,13 @@ private:
     double k_Mpc;
     vector<double> eta_store;
     vector<vector<double>> j00_store, j10_store, j20_store, j22_store;
+    vector<vector<double>> e2_store, b2_store;
     gsl_loglin_interp_1d j00_interp{};
     gsl_loglin_interp_1d j10_interp{};
     gsl_loglin_interp_1d j20_interp{};
     gsl_loglin_interp_1d j22_interp{};
+    gsl_loglin_interp_1d e2_interp {};
+    gsl_loglin_interp_1d b2_interp {};
 
     unordered_map<string, int> index_map{};
     int yn_max{-1};
@@ -578,6 +585,8 @@ public:
     double get_j10_source(const double&);
     double get_j20_source(const double&);
     double get_j22_source(const double&);
+    double get_e2_source (const double&);
+    double get_b2_source (const double&);
 };
 
 //============================================================================//

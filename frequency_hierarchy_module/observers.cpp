@@ -853,6 +853,8 @@ void FH_LOS_mediator::establish_request()
     j10_store.resize(variable_request.size());
     j20_store.resize(variable_request.size());
     j22_store.resize(variable_request.size());
+    e2_store.resize(variable_request.size());
+    b2_store.resize(variable_request.size());
 }
 
 void FH_LOS_mediator::update(size_t, const FH_events& event)
@@ -876,6 +878,8 @@ void FH_LOS_mediator::update(size_t, const FH_events& event)
                 j10_store[i].push_back(subject->get_j_10_source(variable_request[i]));
                 j20_store[i].push_back(subject->get_j_20_source(variable_request[i]));
                 j22_store[i].push_back(subject->get_j_22_source(variable_request[i]));
+                e2_store [i].push_back(subject->get_e_2_source (variable_request[i]));
+                b2_store [i].push_back(subject->get_b_2_source (variable_request[i]));
             }
         }
     }
@@ -904,6 +908,8 @@ void FH_LOS_mediator::build_interps(PS_request req)
         j10_interp.update(eta_store, j10_store[i]);
         j20_interp.update(eta_store, j20_store[i]);
         j22_interp.update(eta_store, j22_store[i]);
+        e2_interp .update(eta_store, e2_store [i]);
+        b2_interp .update(eta_store, b2_store [i]);
         return;
     }
 
@@ -940,6 +946,22 @@ double FH_LOS_mediator::get_j22_source(const double& eta)
         return 0.0;
 
     return j22_interp.evaluate(eta);
+}
+
+double FH_LOS_mediator::get_e2_source(const double& eta)
+{
+    if (eta < get_eta_min() || eta > get_eta_max())
+        return 0.0;
+
+    return e2_interp.evaluate(eta);
+}
+
+double FH_LOS_mediator::get_b2_source(const double& eta)
+{
+    if (eta < get_eta_min() || eta > get_eta_max())
+        return 0.0;
+
+    return b2_interp.evaluate(eta);
 }
 
 //============================================================================//
