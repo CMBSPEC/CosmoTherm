@@ -148,8 +148,8 @@ void FH_info::show() const
     cout << " kpts: " << kpts << "\t"
          << "zpts: " << zpts << endl;
 
-    cout << " pert_mode: " << pert_mode << "\t"
-         << "r: " << r << "\t" << "nT: " << nT<< endl;
+    cout << " pert_mode: " << pert_mode << endl;
+    cout << " r: " << r << "\t" << "nT: " << nT << endl;
 
     cout << " screen_print: " << screen_print << "\t"
          << "state_file: " << state_file << "\t"
