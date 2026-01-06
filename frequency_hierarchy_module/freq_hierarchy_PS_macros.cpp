@@ -344,7 +344,7 @@ double evaluate_Pk_cal(double k, const PS_data &d) // k^3 Pk / (2*Pi^2)
 double evaluate_Pk_cal_T(double k, const PS_data &d) // k^3 Pk / (2*Pi^2)
 {
     double k_k0 = k/d.k0;
-    return d.A_zeta*d.r*pow(k_k0, d.nT);
+    return d.A_zeta*d.r*pow(k_k0, d.nT) * 2.0; // 2 for each polarization of h = 1
 }
 
 //======================================================================================================
