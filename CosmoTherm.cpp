@@ -1377,10 +1377,14 @@ int main(int narg, char *args[])
         parameters.FH.zs=1.0e+7; parameters.FH.ze=1.0e-2;
         parameters.FH.show();
 
-        //FH_power_spectrum_macro_TK_mod(&parameters, &cosmos);
-        //FH_power_spectrum_macro_JC(&parameters, &cosmos);
-        //FH_power_spectrum_macro_adaptive(&parameters, &cosmos);
-        FH_power_spectrum_macro_tensor(&parameters, &cosmos);
+        if(parameters.FH.ode_def=="aniso_system_tensor")
+            FH_power_spectrum_macro_tensor(&parameters, &cosmos);
+        else
+        {
+            //FH_power_spectrum_macro_TK_mod(&parameters, &cosmos);
+            FH_power_spectrum_macro_JC(&parameters, &cosmos);
+            //FH_power_spectrum_macro_adaptive(&parameters, &cosmos);
+        }
     }
 
     else if(parameters.runmode=="Freq_hierarchy_HR")
