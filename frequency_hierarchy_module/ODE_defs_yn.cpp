@@ -11,9 +11,6 @@
 #include "ODE_defs_yn.hpp"
 #include "Cosmos.h"
 
-// Global path for frequency hierarchy matrices (single definition)
-std::string Komp_data = "frequency_hierarchy_module/matrices-v2.0/";
-
 //============================================================================//
 // yn setups
 //============================================================================//
@@ -24,13 +21,10 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     heater = new No_heating{};
     source = new No_Source{};
     
-    mixing_matrix = FH_read_matrix(Komp_data+"Y" + to_string(pars.n_max) + "/MkF.dat");
-    mixing_matrix.insert(mixing_matrix.begin(), 1, vector<double>(mixing_matrix[0].size(), 0.0));
-    for (vector<double>& row : mixing_matrix)
-    {
-        row.insert(row.begin(), 1, 0.0);
-        row.push_back(0.0);
-    }
+    // Reading matrices
+    Kompaneets_matrix     = FH_read_MK_matrix(pars.n_max);
+    Thermalization_matrix = Kompaneets_matrix;
+    //FH_show_matrix(Kompaneets_matrix); wait_f_r();
 
     splines = &(spline_cache::get_instance());
     if (!splines->check_initialised())
@@ -39,6 +33,9 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     xc_functions.init(*cosm_ptr, pars.xc_treatment);
 
     int neq=set_indices();
+    y00.resize(neq, 0);
+    MT_y00.resize(neq, 0);
+    dS_dz.resize(neq, 0);
 
     // Initialise the ODE_def parent class
     FH_ODE_def::set_neq(neq);
@@ -46,12 +43,25 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
 }
 
 //============================================================================//
+yn_system::~yn_system()
+{
+    delete heater;
+    delete source;
+
+    Kompaneets_matrix.clear();
+    Thermalization_matrix.clear();
+    y00.clear();
+    MT_y00.clear();
+    dS_dz.clear();
+}
+
+//============================================================================//
 int yn_system::set_indices()
 {
     int counter = 0;
     index_map["theta_bg"] = counter++;
-    for (int i{0}; i<=pars.n_max; ++i)
-        index_map["y_" + to_string(i) + "_bg"] = counter++;
+    for (int n{0}; n<=pars.n_max; ++n)
+        index_map["y_" + to_string(n) + "_bg"] = counter++;
     index_map["mu_bg"] = counter++;
     
     index_theta_bg = index_map["theta_bg"];
@@ -73,11 +83,37 @@ void yn_system::background_update(double z)
     bg.theta_cmb = cosm->ThetaCMB(z);
     bg.dtau_deta = cosm->dtau_deta(z);
     bg.dysc_deta = bg.dtau_deta*bg.theta_cmb;
-    bg.deta_dz = cosm->deta_dz(z);
+    bg.deta_dz   = cosm->deta_dz(z);            // deta/dz = -1/H(z)
 
     bg.xc   = xc_functions.get_x_crit(z);
-    bg.aT   = bg.dysc_deta*bg.xc*FH_constants::gamma_T;
-    bg.amu  = bg.dysc_deta*bg.xc*FH_constants::gamma_N;
+    bg.aT   = bg.xc*FH_constants::gamma_T;
+    bg.amu  = bg.xc*FH_constants::gamma_N;
+    
+    //----------------------------------------------------------------------
+    // only update modified terms
+    //----------------------------------------------------------------------
+    Thermalization_matrix    [0].back()=Kompaneets_matrix    [0].back()+bg.aT ;
+    Thermalization_matrix.back().back()=Kompaneets_matrix.back().back()-bg.amu;
+    //FH_show_matrix(Thermalization_matrix); wait_f_r();
+
+    //----------------------------------------------------------------------
+    // update sources
+    //----------------------------------------------------------------------
+    // update heating term
+    dQ_dz=heater->eval(bg);
+    
+    // update photon source term
+    dS_dz=source->eval(bg);
+    // exclude average G term since it should be canceled by initial conditions
+    dS_dz[0]=0.0;
+}
+
+//============================================================================//
+double yn_system::check_Dz(double z)           // check what Dz ODE_def signals
+{
+    background_update(z);
+
+    return min(heater->suggested_Dzabs(bg), source->suggested_Dzabs(bg));
 }
 
 //============================================================================//
@@ -99,7 +135,7 @@ void yn_system::background_update(double z)
  * The actual spectrum is reconstructed from these coefficients elsewhere.
  *
  * JACOBIAN COMPUTATION:
- * - col < 0: Compute full ODE system (normal evolution)
+ * - col <  0: Compute full ODE system (normal evolution)
  * - col >= 0: Compute derivatives for Jacobian matrix construction
  *   When col=j, compute d(f[i])/d(state[j]) for all i
  *   This is used by adaptive ODE solvers for stability and accuracy.
@@ -120,58 +156,55 @@ void yn_system::def_ODE(int, double z, double* state, double *f, int col)
     // Initialize derivative vector to zero
     for (int i{0}; i<number_eqs; ++i) f[i] = 0.0;
 
-    // Set up evaluation vector for Jacobian computation
-    // For normal ODE (col<0): use actual state values
-    // For Jacobian (col>=0): use unit vector with 1 at position 'col', 0 elsewhere
-    vector<double> eval_vec(number_eqs);
-    for (int i{0}; i<number_eqs; ++i)
-        eval_vec[i] = (col < 0) ? state[i] : (col == i) ? 1.0  : 0.0;
-
-    // dYi/dt = KYi = sum MIX_ij Yj
-    int index = 0;
-    for (const double& val : M_dot_V(mixing_matrix, eval_vec))
-        f[index++] += bg.dysc_deta*val;  // bg.dysc_deta == dtau/deta * theta_CMB
-
-    //========================================================================//
-    // PHOTON THERMALIZATION TERMS
-    //========================================================================//
-    // These couple the chemical potential (mu) to temperature (theta) evolution
-    // Represents double Compton emission/absorption and free-bound processes
-    //========================================================================//
-    f[index_theta_bg] += bg.aT *eval_vec.back();   // aT  == dtau/deta * x_c * gamma_T
-    f[index_mu_bg   ] -= bg.amu*eval_vec.back();   // amu == dtau/deta * x_c * gamma_N
-
-    //========================================================================//
-    // EXTERNAL HEATING AND SOURCE TERMS
-    //========================================================================//
-    // Energy injection from various sources (decay, annihilation, etc.)
-    // Only computed for full ODE evaluation, not Jacobian
-    //========================================================================//
+    //--------------------------------------------------------------------------
+    // Full ODE evaluation
+    //--------------------------------------------------------------------------
+    // Here, all physics (scattering, injection, heating) computed in d/deta
+    //--------------------------------------------------------------------------
     if (col < 0)
     {
+        //----------------------------------------------------------------------
+        // get MT * y^(0)_0 == MK yj + Di
+        //----------------------------------------------------------------------
+        for(int i{0}; i<number_eqs; ++i) y00[i] = state[i];
+        MT_y00=M_dot_V(Thermalization_matrix, y00);
+        
+        //----------------------------------------------------------------------
+        // dy^(0)_0/deta with conversion dysc_deta == dtau/deta * theta_CMB
+        //----------------------------------------------------------------------
+        for(int i{0}; i<(int)MT_y00.size(); ++i) f[i] += bg.dysc_deta*MT_y00[i];
+
+        //----------------------------------------------------------------------
         // Heating term going into the Y component only
-        // Comment: convert heating from d/dz to d/deta: deta/dz = -1/H(z)/(1+z)
+        //----------------------------------------------------------------------
+        // Comment: '-' from convention of heater / source terms
+        // Comment: convert heating from d/dz to d/deta
         // Comment: 1/4 for conversion to Y source
-        f[index_y_bg] += heater->eval(bg)/(-bg.deta_dz)/4.0;
+        //----------------------------------------------------------------------
+        f[index_y_bg] += -dQ_dz/bg.deta_dz/4.0;
 
-        // Source terms, going into all components
-        vector<double> source_coeffs = source->eval(bg);
-       
-        // the other physics terms are computed in d/deta
-        // Heating is distributed across entire basis for generality
-        // Normalization factor included in heating function (model-dependent)
-        for (int i{0}; i<number_eqs; ++i)
-            f[i] += source_coeffs[i]/(-bg.deta_dz);
+        //----------------------------------------------------------------------
+        // Source is distributed across entire basis for generality
+        // Normalization factor included in source function (model-dependent)
+        //----------------------------------------------------------------------
+        for (int i{0}; i<(int)dS_dz.size(); ++i) f[i] += -dS_dz[i]/bg.deta_dz;
     }
-
-    //========================================================================//
+    //--------------------------------------------------------------------------
+    // evaluate Jacobian
+    //--------------------------------------------------------------------------
+    else
+    {
+        for (int i{0}; i<(int)Thermalization_matrix.size(); ++i)
+            f[i] += bg.dysc_deta*Thermalization_matrix[i][col];
+    }
+    
+    //--------------------------------------------------------------------------
     // FINAL COORDINATE TRANSFORMATION
-    //========================================================================//
+    //--------------------------------------------------------------------------
     // Convert all physics terms from conformal time eta to redshift z coordinate
     // dY/dz = (dY/deta) * (deta/dz) where deta/dz = -1/H(z)/(1+z)
-    // All physics (scattering, injection, heating) computed in d/deta, then
     // converted to d/dz for the ODE solver setup
-    //========================================================================//
+    //--------------------------------------------------------------------------
     for (int i{0}; i<number_eqs; ++i) f[i] *= bg.deta_dz;
 
     return;

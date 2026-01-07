@@ -23,8 +23,8 @@ FH_ODE_def{}, cosm{cosm}, pars{pars}
     
     k_Mpc=k_in;
     kv=k_in/const_Mpc;
-    n_neutrino=max(pars.ell_max_nu, 4);
-    n_theta   =max(pars.ell_max_T , 4);
+    n_neutrino=max(pars.ell_max_nu, 4)+1;
+    n_theta   =max(pars.ell_max_T , 4)+1;
     n_p       =max(pars.pmax, 0);
     
     shift=(pars.moment_model=="X" ? 0 : 1); // add Xbar treatment first
@@ -103,6 +103,9 @@ void aniso_system_deltae::set_initial_conditions(double z, string sel)
     }
     
     else throw_error("aniso_system::set_initial_conditions", "initial condition unknown", 1);
+    
+    // for checking stop criterion
+    y_initial=_state.y;
 }
 
 //============================================================================//

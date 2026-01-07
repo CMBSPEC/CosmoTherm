@@ -25,12 +25,17 @@ double Chebyshev_test_fcn(double x, void *pars);
 double Chebyshev_test_fcn_log(double lgx, void *pars);
 
 //==================================================================================================
+// setup nested integral weight table before actual computations
+//==================================================================================================
+void setup_nested_Chebyshev_table(int pmax, int mess=0);
+
+//==================================================================================================
 // Driver that loops over the different Chebyshev rules
 //
 // a : lower bound of integral
 // b : upper bound of integral (constraint: a<b)
 //
-// epsrel: requested relative accuracy
+// epsrel: requested relative accuracy [epsrel<0 --> will not show error for failed convergence]
 // epsabs: requested absolute accuracy
 //
 // *fptr : pointer to function f(x, pars) [pars can be set optionally]
@@ -39,6 +44,7 @@ double Chebyshev_test_fcn_log(double lgx, void *pars);
 //
 // *pars: user parameters to be passed on in function call. Inside the function a recast is assumed
 //  pmax: explicitly state maximal level of 2^pmax for function evaluations
+//        If pmax < 0 --> will not use error checking 
 //
 // mess: optional message label for debugging
 //==================================================================================================
@@ -74,7 +80,7 @@ int Integrate_using_Chebyshev(double a, double b, double epsrel, double epsabs,
 //     deforming the integration domain. If set outside this range x0=(3*a+b)/4.
 // b : upper bound of integral (constraint: a<b)
 //
-// epsrel: requested relative accuracy
+// epsrel: requested relative accuracy [epsrel<0 --> will not show error for failed convergence]
 // epsabs: requested absolute accuracy
 //
 // *fptr : pointer to function f(x, pars) [pars can be set optionally]

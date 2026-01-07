@@ -37,7 +37,13 @@ public:
     virtual double eval(const bg_quantities& bg) const = 0;
     
     // Evaluate perturbed heating
-    virtual double eval_pert(const bg_quantities& bg, double delta_cdm) const = 0;
+    virtual double eval_pert(const bg_quantities& bg,
+                             double delta_cdm,
+                             double delta_b,
+                             double psi) const = 0;
+
+    // to communicate stepsize suggestions
+    virtual double suggested_Dzabs(const bg_quantities& bg) const = 0;
 };
 
 //----------------------------------------------------------------------------//
@@ -48,13 +54,16 @@ public:
     No_heating() = default;
     ~No_heating() = default;
 
-    double eval(const bg_quantities& bg) const override {
-        return 0.0;  // no heating
-    }
+    double eval(const bg_quantities& bg) const override { return 0.0; } // no heating
     
-    double eval_pert(const bg_quantities& bg, double delta_cdm) const override {
-        return 0.0;  // no heating
-    }
+    double eval_pert(const bg_quantities& bg,
+                     double delta_cdm,
+                     double delta_b,
+                     double psi) const override
+    { return 0.0; } // no pert heating
+
+    double suggested_Dzabs(const bg_quantities& bg) const override
+    { return 1e+300; } // no limit on stepsize
 };
 
 //----------------------------------------------------------------------------//
@@ -72,9 +81,12 @@ public:
 
     double eval(const bg_quantities& bg) const override;
 
-    double eval_pert(const bg_quantities& bg, double delta_cdm) const override {
-        return 0.0;  // No perturbations by definition
-    }
+    double eval_pert(const bg_quantities& bg,
+                     double delta_cdm,
+                     double delta_b,
+                     double psi) const override;
+
+    double suggested_Dzabs(const bg_quantities& bg) const override;
 };
 
 //----------------------------------------------------------------------------//
@@ -91,7 +103,12 @@ public:
     ~Decay_heating() = default;
 
     double eval(const bg_quantities& bg) const override;
-    double eval_pert(const bg_quantities& bg, double delta_cdm) const override;
+    double eval_pert(const bg_quantities& bg,
+                     double delta_cdm,
+                     double delta_b,
+                     double psi) const override;
+
+    double suggested_Dzabs(const bg_quantities& bg) const override;
 };
 
 //----------------------------------------------------------------------------//
@@ -109,9 +126,13 @@ public:
 
     double eval(const bg_quantities& bg) const override;
     
-    double eval_pert(const bg_quantities&, double) const override {
-        return 0;  // No perturbations
-    }
+    double eval_pert(const bg_quantities& bg,
+                     double delta_cdm,
+                     double delta_b,
+                     double psi) const override
+    { return 0; } // No perturbations
+
+    double suggested_Dzabs(const bg_quantities& bg) const override;
 };
 
 //============================================================================//
@@ -137,7 +158,13 @@ public:
     virtual vector<double> eval(const bg_quantities& bg) const = 0; // return by value, optimised in latest C++ versions
     
     // Evaluate perturbed heating
-    virtual vector<double> eval_pert(const bg_quantities& bg, double delta_cdm) const = 0;
+    virtual vector<double> eval_pert(const bg_quantities& bg,
+                                     double theta0,
+                                     double delta_b,
+                                     double psi) const = 0;
+
+    // to communicate stepsize suggestions
+    virtual double suggested_Dzabs(const bg_quantities& bg) const = 0;
 };
 
 //----------------------------------------------------------------------------//
@@ -146,19 +173,24 @@ class No_Source final : public Source_function
 public:
 
     No_Source() = default;
-    No_Source(int ynmax){
-        number_eqs=ynmax+3; // Basis size from parameter file
+    No_Source(int ynmax)
+    {
+        number_eqs=ynmax+3;             // Basis size from parameter file
         coeffs.resize(number_eqs, 0.0); // Default size, can be changed in derived classes
     }
     ~No_Source() = default;
 
-    vector<double> eval(const bg_quantities&) const override { 
-        return coeffs; // All entries zero (no heating)
-    }
+    vector<double> eval(const bg_quantities&) const override
+    { return coeffs; } // All entries zero (no heating)
     
-    vector<double> eval_pert(const bg_quantities&, double) const override { 
-        return coeffs; // no heating
-    }
+    vector<double> eval_pert(const bg_quantities& bg,
+                             double theta0,
+                             double delta_b,
+                             double psi) const override
+    { return coeffs; } // no heating
+
+    double suggested_Dzabs(const bg_quantities& bg) const override
+    { return 1e+300; } // no limit on stepsize
 };
 
 //----------------------------------------------------------------------------//
@@ -169,6 +201,9 @@ private:
     double zcon, sig;              // conversion redshift and width
     double m_dp, eps_dp, gamma_dp; // Dark photon mass, mixing parameter, conversion parameter and conversion redshift
 
+    const double kappa_d=-0.13551991832618863619; // == Gpl2/4.0/Gpl3-Gpl1/3.0/Gpl2;
+    const double betaM  = 2.1922889082043154962;  // == 18 zeta(3)/Pi^2
+
 public:
 
     Photon_Darkphoton_conversion(const double& zcon, const double& m,
@@ -178,9 +213,15 @@ public:
     ~Photon_Darkphoton_conversion() = default;
 
     vector<double> eval(const bg_quantities& bg) const override;
-    vector<double> eval_pert(const bg_quantities& bg, double delta_cdm) const override;
+
+    vector<double> eval_pert(const bg_quantities& bg,
+                             double theta0,
+                             double delta_b,
+                             double psi) const override;
     
     void show();
+
+    double suggested_Dzabs(const bg_quantities& bg) const override;
 };
 
 //----------------------------------------------------------------------------//

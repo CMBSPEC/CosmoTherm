@@ -54,6 +54,24 @@ void add_Thomson_jac_terms_SD(double dtau_deta,
                               double *state, double *f,
                               int index_0, int n_ell, int col);
 
+// for tensor perturbations
+void add_Liouville_terms_tensor(double kv, double eta,
+                                double *state, double *f,
+                                int index, int n_ell, int m, int s);
+
+void add_Liouville_jac_terms_tensor(double kv, double eta, double *f,
+                                    int index, int n_ell, int m, int s,
+                                    int col);
+
+void add_Thomson_terms_tensor(const bg_quantities &bg, double *state,
+                              double *f, int n_TEB, int index_h,
+                              int index_theta_T, int index_theta_E, int index_theta_B);
+
+void add_Thomson_jac_terms_tensor(const bg_quantities &bg, double *f,
+                                  int n_TEB, int index_h,
+                                  int index_theta_T, int index_theta_E, int index_theta_B,
+                                  int col);
+
 #endif
 //============================================================================//
 //============================================================================//

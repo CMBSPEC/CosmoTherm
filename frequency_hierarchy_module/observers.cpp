@@ -398,7 +398,8 @@ FH_full_state_observer::~FH_full_state_observer()
     if (connected)
         subject->remove_observer(this);
 
-    write_file();
+    write_file(scattering_basis);
+    write_file(observer_basis);
 }
 
 void FH_full_state_observer::update(size_t, const FH_events& event)
@@ -417,7 +418,7 @@ void FH_full_state_observer::update(size_t, const FH_events& event)
     }
 }
 
-void FH_full_state_observer::write_file()
+void FH_full_state_observer::write_file(const basis_request &req)
 {
     output_state_file(fname + ".dat", header, data);
 
@@ -425,10 +426,10 @@ void FH_full_state_observer::write_file()
     for (const vector<double>& row : data)
         zvals.push_back(row[0]);
 
-    rdistortion_converter converter(scattering_basis);
+    rdistortion_converter converter(req);
     string basis_type=converter.Get_basis_type();
     
-    for (string addon : {"_bg", "_0", "_1", "_2", "_3", "_4", "_5"})
+    for (string addon : {"_bg", "_0", "_1", "_2"})
     {
         if (!is_in("theta"s + addon, index_map)) continue;
         if (!is_in("mu"s + addon, index_map)) continue;
@@ -439,7 +440,8 @@ void FH_full_state_observer::write_file()
         for (vector<double>& row : data)
         {
             y_vecs.push_back(get_y_vec(row, index_map, addon, 1));
-            r_vecs.push_back(converter.convert(y_vecs.back()));
+            if(addon == "_bg") r_vecs.push_back(converter.convert_w_theta(y_vecs.back()));
+            else r_vecs.push_back(converter.convert(y_vecs.back()));
         }
 
         //vector<string> y_header = {"z", "theta", "y"};
@@ -452,8 +454,8 @@ void FH_full_state_observer::write_file()
         for (size_t i=2; i<r_vecs[0].size()-1; ++i) r_header.push_back("r"s + to_string(i-1));
         r_header.push_back("mu"s);
 
-        output_state_file(fname + "_y"s + addon + ".dat"s, y_header, y_vecs, zvals);
-        output_state_file(fname + "_" + basis_type + "_r"s + addon + ".dat"s, r_header, r_vecs, zvals);
+        output_state_file(fname + "_computation-basis"s + addon + ".dat"s, y_header, y_vecs, zvals);
+        output_state_file(fname + "_" + basis_type + addon + ".dat"s, r_header, r_vecs, zvals);
     }
 }
 
@@ -620,7 +622,8 @@ void FH_final_state_observer::write_file()
         for (vector<double>& row : data)
         {
             y_vecs.push_back(get_y_vec(row, index_map, addon, 1));
-            r_vecs.push_back(converter.convert(y_vecs.back()));
+            if(addon == "_bg") r_vecs.push_back(converter.convert_w_theta(y_vecs.back()));
+            else r_vecs.push_back(converter.convert(y_vecs.back()));
         }
 
         vector<string> y_header = {"zh", "theta", "y"};
@@ -629,8 +632,8 @@ void FH_final_state_observer::write_file()
         
         vector<string> r_header = {"zh", "theta"s, "y"s, "r1"s, "r2"s, "r3"s, "r4"s, "r5"s, "r6"s, "mu"s};
 
-        output_state_file(fname + "_y"s + addon + ".dat"s, y_header, y_vecs, vals);
-        output_state_file(fname + "_" + basis_type + "_r"s + addon + ".dat"s, r_header, r_vecs, vals);
+        output_state_file(fname + "_computation-basis"s + addon + ".dat"s, y_header, y_vecs, vals);
+        output_state_file(fname + "_" + basis_type + addon + ".dat"s, r_header, r_vecs, vals);
     }
 }
 
@@ -677,6 +680,11 @@ void FH_full_spectrum_observer::write_files()
     yspectrum_builder y_builder(M_treatment);
     rspectrum_builder r_builder_obs(observer_basis, 6);
     rspectrum_builder r_builder_sc(scattering_basis, 6);
+
+    vector<double> yi=get_y_vec(data.back(), index_map, "_bg", 1);
+    cout << "\n Background distortion: Drho_rho_tot = " << y_builder.get_Drho_rho_tot(yi) << endl
+         << "                        Drho_rho_d   = " << y_builder.get_Drho_rho_d(yi)  << endl
+         << "                        Drho_rho_T   = " << y_builder.get_Drho_rho_T(yi) << endl;
 
     vector<spectrum_builder*> builders = {&y_builder, &r_builder_obs, &r_builder_sc};
     
@@ -836,10 +844,17 @@ void FH_LOS_mediator::establish_request()
     if (is_in("y_1_0"s, ind_map)) variable_request.push_back(r5);
     if (is_in("thetaP_0"s, ind_map)) variable_request.push_back(E);
 
+    // tensor perturbations
+    if (is_in("thetaT_2"s, ind_map)) variable_request.push_back(T);
+    if (is_in("thetaE_2"s, ind_map)) variable_request.push_back(E);
+    if (is_in("thetaB_2"s, ind_map)) variable_request.push_back(B);
+
     j00_store.resize(variable_request.size());
     j10_store.resize(variable_request.size());
     j20_store.resize(variable_request.size());
     j22_store.resize(variable_request.size());
+    e2_store.resize(variable_request.size());
+    b2_store.resize(variable_request.size());
 }
 
 void FH_LOS_mediator::update(size_t, const FH_events& event)
@@ -847,6 +862,7 @@ void FH_LOS_mediator::update(size_t, const FH_events& event)
     if (event == solver_start)
     {
         establish_request();
+        k_Mpc=subject->get_k_Mpc();
     }
 
     else if (event == solver_step)
@@ -862,6 +878,8 @@ void FH_LOS_mediator::update(size_t, const FH_events& event)
                 j10_store[i].push_back(subject->get_j_10_source(variable_request[i]));
                 j20_store[i].push_back(subject->get_j_20_source(variable_request[i]));
                 j22_store[i].push_back(subject->get_j_22_source(variable_request[i]));
+                e2_store [i].push_back(subject->get_e_2_source (variable_request[i]));
+                b2_store [i].push_back(subject->get_b_2_source (variable_request[i]));
             }
         }
     }
@@ -890,6 +908,8 @@ void FH_LOS_mediator::build_interps(PS_request req)
         j10_interp.update(eta_store, j10_store[i]);
         j20_interp.update(eta_store, j20_store[i]);
         j22_interp.update(eta_store, j22_store[i]);
+        e2_interp .update(eta_store, e2_store [i]);
+        b2_interp .update(eta_store, b2_store [i]);
         return;
     }
 
@@ -926,6 +946,22 @@ double FH_LOS_mediator::get_j22_source(const double& eta)
         return 0.0;
 
     return j22_interp.evaluate(eta);
+}
+
+double FH_LOS_mediator::get_e2_source(const double& eta)
+{
+    if (eta < get_eta_min() || eta > get_eta_max())
+        return 0.0;
+
+    return e2_interp.evaluate(eta);
+}
+
+double FH_LOS_mediator::get_b2_source(const double& eta)
+{
+    if (eta < get_eta_min() || eta > get_eta_max())
+        return 0.0;
+
+    return b2_interp.evaluate(eta);
 }
 
 //============================================================================//

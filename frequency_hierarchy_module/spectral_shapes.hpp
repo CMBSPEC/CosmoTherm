@@ -65,6 +65,10 @@ public:
     virtual vector<double> get_spectrum(const vector<double>&) = 0;
     virtual vector<double> get_distortion(const vector<double>&) = 0;
     virtual string get_spectrum_label() = 0;
+
+    double get_Drho_rho_T(const vector<double> &yi);
+    double get_Drho_rho_d(const vector<double> &yi);
+    double get_Drho_rho_tot(const vector<double> &yi);
 };
 
 //============================================================================//
@@ -95,7 +99,7 @@ public:
 
     vector<double> get_spectrum(const vector<double> &yi){ return calc_spectrum(yi, 1); };
     vector<double> get_distortion(const vector<double> &yi){ return calc_spectrum(yi, 0); };
-    string get_spectrum_label(){ return "y"s; }
+    string get_spectrum_label(){ return "computation-basis"; }
 };
 
 //============================================================================//
@@ -177,6 +181,7 @@ public:
     ~rdistortion_converter(){ yi2ri_matrix.clear(); }
 
     vector<double> convert(const vector<double> &yi);
+    vector<double> convert_w_theta(const vector<double> &yi);
 };
 
 //============================================================================//
@@ -205,7 +210,7 @@ public:
     vector<double> get_Tymu(const vector<double> &DIx);
     vector<double> get_distortion_representation(const vector<double> &xv, const vector<double> &DIx);
     
-    string get_spectrum_label(){ return "rmax" + to_string(rmax_eval) + "-" + Get_basis_type()+"_r"; }
+    string get_spectrum_label(){ return Get_basis_type()+"_rmax" + to_string(rmax_eval); }
 };
 
 //============================================================================//

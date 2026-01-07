@@ -67,11 +67,10 @@ FH_info::FH_info()
     perturbed_heating=perturbed_therm_em=perturbed_therm_sc=1;
     Potential_driving=Doppler_driving=1;
     include_pol=1;
-    pert_mode="adiabatic";
 
     Drho_rho = z_heat = relative_width_heat = 0.0;
 
-    m_dp = 0.0; eps_dp = 0.0; gamma_dp = 0.0; zcon_crit = 0.0; zcon = 0.0; // variables for p-dp conversion in FH
+    m_dp = 0.0; eps_dp = 0.0; gamma_dp = 0.0; Drho_rho_d = 0.0; zcon_crit = 0.0; zcon = 0.0; // variables for p-dp conversion in FH
     
     fdm = 0.0; Gamma_X=1.0;
 
@@ -89,6 +88,8 @@ FH_info::FH_info()
     kmin=1.0e-4; kmax=1.0e+0;
     zs = ze = 0.0;
     kpts = zpts = 0;
+    pert_mode="adiabatic";
+    r=nT=0;
 
     screen_print = state_file = spectrum_file = 0;
 }
@@ -98,7 +99,7 @@ void FH_info::show() const
     cout << " ODE: " << ode_def << endl
          << " yn_max: " << yn_max << endl
          << " Heating: " << heating_mode << endl;
-    cout << " Source: " << source_mode << endl;
+    cout << " Source : " << source_mode << endl;
 
     cout << " normalize_Dlnrho  : " << normalize_Dlnrho << endl;
     cout << " perturbed heating : " << perturbed_heating << endl;
@@ -113,6 +114,7 @@ void FH_info::show() const
     cout  << " m_dp: " << m_dp << "\t"
           << "eps_dp: " << eps_dp << "\t"
           << "gamma_dp: " << gamma_dp << "\t"
+          << "Drho_rho_d: " << Drho_rho_d << "\t"
           << "zcon: " << zcon << endl;
 
     cout << " Drho_rho: " << Drho_rho << "\t"
@@ -145,6 +147,9 @@ void FH_info::show() const
 
     cout << " kpts: " << kpts << "\t"
          << "zpts: " << zpts << endl;
+
+    cout << " pert_mode: " << pert_mode << endl;
+    cout << " r: " << r << "\t" << "nT: " << nT << endl;
 
     cout << " screen_print: " << screen_print << "\t"
          << "state_file: " << state_file << "\t"

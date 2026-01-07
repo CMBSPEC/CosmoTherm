@@ -136,6 +136,32 @@ double spectra::OM(double x)
 }
 
 //============================================================================//
+const vector<double> spectrum_builder_epsilon_S=
+{4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0,
+ 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0,
+ 4.0, 0.7139505015007930};
+
+double spectrum_builder::get_Drho_rho_T(const vector<double> &yi)
+{ return spectrum_builder_epsilon_S[0]*yi[0]; }
+
+double spectrum_builder::get_Drho_rho_d(const vector<double> &yi)
+{
+//    return 4.0*yi[1] + 0.71395*yi.back();
+    
+    double delta_g=0.0;
+    for (int n=1; n<(int)yi.size()-1; ++n)
+        delta_g+= spectrum_builder_epsilon_S[n]*yi[n];
+    
+    // contribution from mu_bg
+    delta_g+= spectrum_builder_epsilon_S.back()*yi.back();
+    
+    return delta_g;
+}
+
+double spectrum_builder::get_Drho_rho_tot(const vector<double> &yi)
+{ return get_Drho_rho_T(yi)+get_Drho_rho_d(yi); }
+
+//============================================================================//
 //============================================================================//
 yspectrum_builder::yspectrum_builder(string M_treatment)
 {
@@ -288,7 +314,7 @@ void PCA_basis::init(string config_dir)
         Enorm[1+ir]*=Normfac[ir];
     }
     
-    output_spectra("./PCA_spectra.dat");
+    //output_spectra("./PCA_spectra.dat");
 }
 
 //============================================================================//
@@ -408,6 +434,15 @@ vector<double> rdistortion_converter::convert(const vector<double> &yi)
         cout << " y    : " << yi[1] << " <--> " << Tyrimu[1] << endl;
         cout << " mu   : " << yi.back() << " <--> " << Tyrimu.back() << endl;
     }
+    
+    return Tyrimu;
+}
+
+vector<double> rdistortion_converter::convert_w_theta(const vector<double> &yi)
+{
+    double theta_val=yi[0];
+    vector<double> Tyrimu = convert(yi);
+    Tyrimu[0]+= theta_val;
     
     return Tyrimu;
 }

@@ -24,8 +24,8 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
 
     k_Mpc=k_in;
     kv=k_in/const_Mpc;
-    n_neutrino=max(pars.ell_max_nu, 4);
-    n_theta   =max(pars.ell_max_T , 4);
+    n_neutrino=max(pars.ell_max_nu, 4)+1;
+    n_theta   =max(pars.ell_max_T , 4)+1;
     
     splines = &(spline_cache::get_instance());
     if (!splines->check_initialised())
@@ -79,6 +79,14 @@ int aniso_system::set_indices()
         index_theta_P = index_map["thetaP_0"];
 
     return counter;
+}
+
+//============================================================================//
+// check if ODE_def_signals stop
+//============================================================================//
+bool aniso_system::check_stop()
+{
+    return 0;
 }
 
 //============================================================================//
@@ -145,6 +153,9 @@ void aniso_system::set_initial_conditions(double z, string sel)
                                index_delta_b, index_v_b,
                                index_theta, index_neutrino,
                                &_state.y[0], number_eqs, sel);
+    
+    // for checking stop criterion
+    y_initial=_state.y;
 }
 
 //============================================================================//
@@ -468,6 +479,262 @@ vector<double> aniso_system::get_redshift_info()
 
     return dum;
 }
+
+//============================================================================//
+//
+// Aniso setup for tensor perturbations
+//
+//============================================================================//
+aniso_system_tensor::aniso_system_tensor(Cosmos* cosm_ptr, double k_in, aniso_system_tensor_pars pars):
+FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
+{
+    num_jac = 0;
+
+    k_Mpc=k_in;
+    kv=k_in/const_Mpc;
+    n_TEB=max(pars.ell_max, 4)+1-2; // -2 for tensor mode l==2 <--> i = 0
+    
+    splines = &(spline_cache::get_instance());
+    if (!splines->check_initialised())
+        splines->initialise(*cosm);
+
+    int neq=set_indices();
+
+    // Initialise the ODE_def parent class
+    FH_ODE_def::set_neq(neq);
+    FH_ODE_def::initialise();
+}
+
+//============================================================================//
+int aniso_system_tensor::set_indices()
+{
+    int counter = 0;
+    
+    index_map["h" ] = counter++;
+    index_map["h'"] = counter++;
+
+    for (int i=0; i<n_TEB; ++i)
+        index_map["thetaT_" + to_string(i+2)] = counter++;
+    
+    for (int i=0; i<n_TEB; ++i)
+        index_map["thetaE_" + to_string(i+2)] = counter++;
+
+    for (int i=0; i<n_TEB; ++i)
+        index_map["thetaB_" + to_string(i+2)] = counter++;
+
+    index_h       = index_map["h"];
+    index_theta_T = index_map["thetaT_2"];
+    index_theta_E = index_map["thetaE_2"];
+    index_theta_B = index_map["thetaB_2"];
+
+    return counter;
+}
+
+//============================================================================//
+// check if ODE_def_signals stop
+//============================================================================//
+bool aniso_system_tensor::check_stop()
+{
+    return 0;
+}
+
+//============================================================================//
+void aniso_system_tensor::set_initial_conditions(double z, string sel)
+{
+    for (int i{0}; i<number_eqs; ++i) _state.y[i] = 0.0;
+
+    // only set initial tensor amplitude
+    _state.y[index_h]=1.0;
+    
+    // for checking stop criterion
+    y_initial=_state.y;
+}
+
+//============================================================================//
+void aniso_system_tensor::background_update(double z)
+{
+    if(bg.zv == z) return;
+
+    bg.zv = z;
+    bg.Hz = cosm->H(z);
+    bg.a = 1.0/(1.0+z);
+    bg.Hc = bg.a*bg.Hz/const_cl;
+    bg.kappa = FOURPI*const_G*pow(bg.a/const_cl, 2.0);
+    bg.R = cosm->R_bg(z);
+    bg.dtau_deta = cosm->dtau_deta(z);
+    bg.r_s    = splines->r_s(z);
+    bg.g_visi = splines->g_visi(z);
+    bg.f_visi = splines->f_visi(z);
+
+    bg.eta = splines->eta(z)*const_Mpc;
+    bg.deta_dz = cosm->deta_dz(z);
+    bg.theta_cmb = cosm->ThetaCMB(z);
+
+    bg.rho_dm = cosm->rho_dm(z);
+    bg.rho_b = cosm->rho_baryon(z);
+    bg.rho_g = cosm->rho_gamma(z);
+    bg.rho_Nu = cosm->rho_Nu(z);
+
+    bg.TCMB = cosm->TCMB(z);
+    bg.NH = cosm->NH(z);
+    bg.Xe = cosm->Xe(z);
+}
+
+//============================================================================//
+// main ODE setup
+//============================================================================//
+void aniso_system_tensor::def_ODE_full(int, double z, double* state, double *f)
+{
+    // evolution of free tensor amplitude
+    f[index_h  ]= state[index_h+1];
+    f[index_h+1]=-kv*kv*state[index_h]-2.0*bg.Hc*state[index_h+1];
+
+    // all Liouville terms for photons
+    add_Liouville_terms_tensor(kv, bg.eta, state, f, index_theta_T, n_TEB, 2, 0);
+    add_Liouville_terms_tensor(kv, bg.eta, state, f, index_theta_E, n_TEB, 2, 2);
+    add_Liouville_terms_tensor(kv, bg.eta, state, f, index_theta_B, n_TEB, 2, 2);
+    
+    // all Liouville diagonal terms for E & B
+    for(int l=2; l<n_TEB+2; l++)
+    {
+        f[index_theta_E+l-2] += -kv*4.0/(1.0*l*(l+1))*state[index_theta_B+l-2];
+        f[index_theta_B+l-2] +=  kv*4.0/(1.0*l*(l+1))*state[index_theta_E+l-2];
+    }
+    
+    // these are all the Thomson terms, including polarization corrections if activated
+    add_Thomson_terms_tensor(bg, state, f, n_TEB, index_h,
+                             index_theta_T, index_theta_E, index_theta_B);
+
+    return;
+}
+
+//============================================================================//
+// analytic jacobian setup
+//============================================================================//
+void aniso_system_tensor::def_ODE_jac(int, double z, double* state, double *f, int col)
+{
+    if(col==index_h)
+    {
+        f[index_h+1]=-kv*kv;
+    }
+    else if(col==index_h+1)
+    {
+        f[index_h  ]= 1.0;
+        f[index_h+1]=-2.0*bg.Hc;
+    }
+
+    // all Liouville terms for photons
+    add_Liouville_jac_terms_tensor(kv, bg.eta, f, index_theta_T, n_TEB, 2, 0, col);
+    add_Liouville_jac_terms_tensor(kv, bg.eta, f, index_theta_E, n_TEB, 2, 2, col);
+    add_Liouville_jac_terms_tensor(kv, bg.eta, f, index_theta_B, n_TEB, 2, 2, col);
+    
+    // all Liouville diagonal terms for E & B
+    if(col>=index_theta_E && col<index_theta_E+n_TEB)
+    {
+        int l=col-index_theta_E+2;
+        f[index_theta_B+l-2] += kv*4.0/(1.0*l*(l+1));
+    }
+    else if(col>=index_theta_B && col<index_theta_B+n_TEB)
+    {
+        int l=col-index_theta_B+2;
+        f[index_theta_E+l-2] +=-kv*4.0/(1.0*l*(l+1));
+    }
+
+    // these are all the Thomson terms, including polarization corrections if activated
+    add_Thomson_jac_terms_tensor(bg, f, n_TEB, index_h,
+                                 index_theta_T, index_theta_E, index_theta_B, col);
+    
+    return;
+}
+
+//============================================================================//
+// ODE evaluation
+//============================================================================//
+void aniso_system_tensor::def_ODE(int neq, double z, double* state, double *f, int col)
+{
+    background_update(z);
+
+    for (int i{0}; i<number_eqs; ++i) f[i] = 0.0;
+
+    if (col < 0 || num_jac == 1)
+        def_ODE_full(neq, z, state, f);
+    else
+        def_ODE_jac(neq, z, state, f, col);
+
+    for (int i{0}; i<number_eqs; ++i)
+        f[i] *= bg.deta_dz;
+}
+
+//============================================================================//
+// sources for LOS
+//============================================================================//
+double aniso_system_tensor::get_j_22_source(PS_request req)
+{
+    if (req != T && req != E && req != B)
+        throw_error("aniso_system_tensor::get_j_22_source", "Did not recognise variable request");
+    
+    if (req == T)
+    {
+        double hdot  =_state.y[index_h+1];
+        double P2=0.1*(_state.y[index_theta_T]-sqrt(6.0)*_state.y[index_theta_E]);
+        return bg.g_visi*P2-bg.f_visi*hdot;
+    }
+
+    return 0;
+}
+
+double aniso_system_tensor::get_e_2_source(PS_request req)
+{
+    if (req != T && req != E && req != B)
+        throw_error("aniso_system_tensor::get_e_2_source", "Did not recognise variable request");
+    
+    if (req == E)
+    {
+        double P2=0.1*(_state.y[index_theta_T]-sqrt(6.0)*_state.y[index_theta_E]);
+        return -sqrt(6.0)*bg.g_visi*P2;;
+    }
+
+    return 0;
+}
+
+double aniso_system_tensor::get_b_2_source(PS_request req)
+{
+    if (req != T && req != E && req != B)
+        throw_error("aniso_system_tensor::get_e_2_source", "Did not recognise variable request");
+    
+    if (req == B)
+    {
+        double P2=0.1*(_state.y[index_theta_T]-sqrt(6.0)*_state.y[index_theta_E]);
+        return -sqrt(6.0)*bg.g_visi*P2;;
+    }
+
+    return 0;
+}
+
+//============================================================================//
+// setup some return of redshift info from solver
+//============================================================================//
+vector<string> aniso_system_tensor::get_redshift_info_header()
+{
+    vector<string> dum;
+    dum.push_back("z");
+    dum.push_back("a=1/(1+z)");
+    dum.push_back("g_visi");   // standard visibility
+
+    return dum;
+}
+
+vector<double> aniso_system_tensor::get_redshift_info()
+{
+    vector<double> dum;
+    
+    dum.push_back(bg.zv);
+    dum.push_back(1.0/(1.0+bg.zv));
+    dum.push_back(bg.g_visi);
+
+    return dum;
+}
+
 
 //============================================================================//
 //============================================================================//

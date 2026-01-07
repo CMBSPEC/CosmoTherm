@@ -19,7 +19,6 @@
 #include "Cosmos.h"
 
 #include "freq_hierarchy.hpp"
-#include "FH_splines.hpp"
 
 //============================================================================//
 // spline_cache class

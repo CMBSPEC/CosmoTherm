@@ -5,7 +5,8 @@
 // All rights reserved.
 //============================================================================//
 
-#pragma once
+#ifndef FREQUENCY_HIERARCHY_H
+#define FREQUENCY_HIERARCHY_H
 
 //============================================================================//
 // Includes
@@ -21,11 +22,15 @@
 #include "Cosmos.h"
 #include "ODE_solver.h"
 
+#include "FH_matrices.hpp"
 #include "FH_bessel.hpp"
 #include "FH_splines.hpp"
 #include "spectral_shapes.hpp"
 #include "Anisotropies.hpp"
 #include "Source_functions.hpp"
+
+// Global path for frequency hierarchy matrices
+extern std::string Komp_data;
 
 //============================================================================//
 // Classes that will be made available below
@@ -62,7 +67,7 @@ bool is_in(const K& key, const unordered_map<K, V>& dict)
     return dict.find(key) != dict.end();
 }
 
-enum PS_request { T, E, y, mu, r1, r2, r3, r4, r5 };
+enum PS_request { T, E, y, mu, r1, r2, r3, r4, r5, r6, B };
 string PS_request_to_string(PS_request);
 
 //============================================================================//
@@ -89,11 +94,6 @@ namespace FH_constants
 // Forward declarations
 //============================================================================//
 pair<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr);
-
-vector<vector<double>> FH_read_matrix(string);
-void transpose_matrix_in_place(vector<vector<double>>&);
-vector<double> M_dot_V(const vector<vector<double>>&, const vector<double>&);
-ostream& operator<<(ostream& os, const vector<vector<double>>& mat);
 
 template<class T>
 ostream& operator<<(ostream& os, const vector<T>& vec)
@@ -200,6 +200,7 @@ protected:
     double tol_abs{ 1.0e-12 };
     double tol_rel{ 1.0e-4 };
     vector<double> dum_state_vector;
+    vector<double> y_initial;        // to save initial condition
 
     unordered_map<string, int> index_map{};
 
@@ -224,6 +225,8 @@ protected:
     virtual double get_j_10_source(PS_request) { return 0.0; };
     virtual double get_j_20_source(PS_request) { return 0.0; };
     virtual double get_j_22_source(PS_request) { return 0.0; };
+    virtual double get_e_2_source (PS_request) { return 0.0; };
+    virtual double get_b_2_source (PS_request) { return 0.0; };
 
 public:
     FH_ODE_def(int neq, double rel, double abs): number_eqs{neq}, tol_abs{abs}, tol_rel{rel} { initialise(); };
@@ -231,8 +234,10 @@ public:
     FH_ODE_def() {};
     virtual ~FH_ODE_def(){};
 
-    void set_abs_tol(const double& tol) { tol_abs = tol; set_abs_tol(); }
-    void set_rel_tol(const double& tol) { tol_rel = tol; set_rel_tol(); }
+    void set_abs_tol(const double& atol) { tol_abs = atol; set_abs_tol(); }
+    void set_abs_tol(int i, const double& atol) { tolerance.abs[i] = atol; }
+    void set_rel_tol(const double& rtol) { tol_rel = rtol; set_rel_tol(); }
+    void set_rel_tol(int i, const double& rtol) { tolerance.rel[i] = rtol; }
     unordered_map<string, int> get_index_map() { return index_map; }
     void set_state(int index, double val) { _state.y[index] = val; }
     
@@ -241,6 +246,10 @@ public:
     virtual vector<string> get_redshift_info_header() { return {}; }
     virtual vector<double> get_redshift_info() { return {}; }
     virtual double get_eta(double z){ throw_error("get_eta", "forgot setting function!", 10); return 0.0; }
+    virtual double get_k_Mpc(){ throw_error("get_k_Mpc", "forgot setting function!", 10); return 0; }
+    
+    virtual bool check_stop() { return 0; }           // check if ODE_def signals stop
+    virtual double check_Dz(double z) { return z; }   // check what Dz ODE_def signals
 
     virtual void def_ODE(int, double, double*, double*, int) = 0;
 };
@@ -316,10 +325,17 @@ public:
     double get_j_10_source(PS_request req) { return ode_def->get_j_10_source(req); };
     double get_j_20_source(PS_request req) { return ode_def->get_j_20_source(req); };
     double get_j_22_source(PS_request req) { return ode_def->get_j_22_source(req); };
+    double get_e_2_source (PS_request req) { return ode_def->get_e_2_source (req); };
+    double get_b_2_source (PS_request req) { return ode_def->get_b_2_source (req); };
     double get_eta(double z){ return ode_def->get_eta(z); };
+    double get_k_Mpc(){ return ode_def->get_k_Mpc(); }
+    
+    bool check_stop() { return ode_def->check_stop(); }         // check if ODE_def_signals stop
+    double check_Dz(double z) { return ode_def->check_Dz(z); }  // check what Dz ODE_def signals
 
     // Run solver //
-    void solve_system(const double&, const double&, const int&);
+    void solve_system(const double& z_start, const double& z_end, const int& zpts);
+    void solve_system(const double& z_start, const double& z_crit, const double& z_end, const int& zpts);
 
     // Observer pattern functionality //
     void add_observer(FH_Observer* o){ observers.push_back(o); }
@@ -410,7 +426,7 @@ private:
     unordered_map<string, int> index_map;
     vector<vector<double>> data;
 
-    void write_file();
+    void write_file(const basis_request &req);
     
 public:
     FH_full_state_observer(FH_solver*, const string&);
@@ -535,12 +551,16 @@ private:
 
     vector<PS_request> variable_request;
 
+    double k_Mpc;
     vector<double> eta_store;
     vector<vector<double>> j00_store, j10_store, j20_store, j22_store;
+    vector<vector<double>> e2_store, b2_store;
     gsl_loglin_interp_1d j00_interp{};
     gsl_loglin_interp_1d j10_interp{};
     gsl_loglin_interp_1d j20_interp{};
     gsl_loglin_interp_1d j22_interp{};
+    gsl_loglin_interp_1d e2_interp {};
+    gsl_loglin_interp_1d b2_interp {};
 
     unordered_map<string, int> index_map{};
     int yn_max{-1};
@@ -557,6 +577,7 @@ public:
     bool has_variable(PS_request);
     void build_interps(PS_request);
 
+    double get_k_Mpc(){ return k_Mpc; }
     double get_eta_min(){ return eta_store[0]; }
     double get_eta_max(){ return eta_store.back(); }
 
@@ -564,6 +585,8 @@ public:
     double get_j10_source(const double&);
     double get_j20_source(const double&);
     double get_j22_source(const double&);
+    double get_e2_source (const double&);
+    double get_b2_source (const double&);
 };
 
 //============================================================================//
@@ -583,11 +606,12 @@ void FH_final_k_macro(Parameters_from_initfile*, Cosmos*);
 
 void FH_batch_macro(Parameters_from_initfile*, Cosmos*);
 
-void FH_power_spectrum_macro_TK(Parameters_from_initfile*, Cosmos*);
 void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile*, Cosmos*);
 void FH_power_spectrum_macro_JC(Parameters_from_initfile*, Cosmos*);
-void FH_power_spectrum_macro(Parameters_from_initfile*, Cosmos*);
-void FH_power_spectrum_macro_II(Parameters_from_initfile* params, Cosmos* cosm);
+void FH_power_spectrum_macro_adaptive(Parameters_from_initfile*, Cosmos*);
+
+void FH_power_spectrum_macro_tensor(Parameters_from_initfile*, Cosmos*);
 
 //============================================================================//
 //============================================================================//
+#endif

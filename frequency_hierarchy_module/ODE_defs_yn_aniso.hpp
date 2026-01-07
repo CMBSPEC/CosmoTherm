@@ -55,8 +55,11 @@ private:
     Heating_function* heater;
     Source_function* source;
     
-    rdistortion_converter r_converter{scattering_basis};
-    
+    // this is only for the power spectrum conversions and hence the natural basis
+    rdistortion_converter r_converter{observer_basis};
+    // this basis changes the power spectra but is observationally not as meaningful [one cannot put a photon # constraint...]
+    //rdistortion_converter r_converter{scattering_basis};
+
     spline_cache* splines;
     xc_Imu_Jbb_treatment xc_functions;
 
@@ -68,44 +71,49 @@ private:
     int index_theta{-1}, index_theta_P{-1}, index_neutrino{-1}, index_mu{-1}, index_y{-1};
     int index_theta_bg{-1}, index_y_bg{-1}, index_mu_bg{-1};
 
-    double SD_update_z{-1.0};
-    int SD_update_col{-10};
     double j_update_z{-1.0};
 
-    vector<double> y_bg_monopole, y_pert_monopole;  // These include theta
-    vector<double> Mk_y00_th, Mk_y10_th;            // These include theta
-    vector<double> D_vec_bg, D_vec;                 // These include theta
-    vector<double> Q_vec_bg, Q_vec;                 // These include theta
-    
-    // driving terms: Db terms do not include usual Theta terms
-    vector<double> Db_vec_p, Db_vec_v;              // These include theta
-    vector<double> b_vec_p, b_vec_v;                // These include theta
+    vector<double> y00, y10;                        // y^(0)_0 and y^(1)_0
+    vector<double> MT_y00, MT_y10;                  // MT y^(0)_0 and MT y^(1)_0
+    vector<double> MB_y00, MK_y00;                  // MB y^(0)_0 and MK y^(0)_0
+    vector<double> D0, dD0;                         // for perturbed emission
+    vector<double> MDS_y00;                         // MDS y^(0)_0
 
-    // for jacobian evaluations
-    vector<double> dD_vec_bg, dD_vec;               // These include theta
-    vector<double> dQ_vec;                          // These include theta
-    vector<double> dDb_vec_p, dDb_vec_v;            // These include theta
-    
-    vector<double> j00_source_vec, j10_source_vec, j20_source_vec; // In the r basis
+    // potential and Doppler driving terms
+    vector<double> b_vec_p, db_vec_p;               // These include theta
+    vector<double> b_vec_v, db_vec_v;               // These include theta
 
-    vector<vector<double>> homogeneous_matrix, boost_matrix;
-    vector<vector<double>> homogeneous_matrix_th, boost_matrix_th;
+    // sourcing terms [both heating and photon injection]
+    vector<double> Q0_vec;
+    vector<double> Q1_vec, dQ1_vec;                  // These include theta
+    bool use_fac4_Q0{true};                          // expert setting
+    
+    vector<double> j00_source_y, j10_source_y, j20_source_y; // In the y basis
+    vector<double> j00_source_r, j10_source_r, j20_source_r; // In the r basis
+
+    vector<vector<double>> Kompaneets_matrix, Boost_matrix, DopplerS_matrix;
+    vector<vector<double>> Thermalization_matrix;   // models MK + DC&BR terms
+    
+    double dQ_dz;
+    vector<double> dS_dz, dS1_dz;
 
     void clear_all_vectors();
     
     int set_indices();
+    void set_solver_acc();
 
     void background_update(double);
     void algebraic_update(double, double*, int);
+    void Get_y0_0(double* state, vector<double> &y);
+    void Get_y1_ell(double* state, int ell, vector<double> &y);
+    double Get_delta_g_0(double z, const vector<double> &y00, int col);
+    double Get_theta_eq(double z, const vector<double> &y00, int col);
     void SD_vector_update(double, double*, int);
     void j_source_update();
 
-    void add_Psi_terms_T(double Psi, double *f);
-    void add_Psi_terms_SD(double Psi, const vector<double> &Db, double *f);
-    void add_Psi_terms(double Psi, const vector<double> &Db, double *f);
-    void add_Phidot_terms_T(double Phidot, double *f);
-    void add_Phidot_terms_SD(double Phidot, const vector<double> &Db, double *f);
-    void add_Phidot_terms(double Phidot, const vector<double> &Db, double *f);
+    void add_potential_terms_SD(double val, int ell, const vector<double> &b, double *f);
+    void add_Psi_terms(double Psi, const vector<double> &b, double *f);
+    void add_Phidot_terms(double Phidot, const vector<double> &b, double *f);
     void def_ODE_full(int, double, double*, double*);
     void def_ODE_jac(int, double, double*, double*, int);
 
@@ -126,6 +134,8 @@ public:
     vector<double> get_redshift_info();
     double get_eta(double z){ return splines->eta(z); };
     double get_k_Mpc(){ return k_Mpc; }
+
+    double check_Dz(double z);                  // check what Dz ODE_def signals
 
     void def_ODE(int, double, double*, double*, int);
 };

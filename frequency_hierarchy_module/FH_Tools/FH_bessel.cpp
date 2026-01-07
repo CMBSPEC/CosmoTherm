@@ -20,7 +20,6 @@
 #include <boost/random/uniform_int_distribution.hpp>
 
 #include "freq_hierarchy.hpp"
-#include "FH_bessel.hpp"
 
 //============================================================================//
 // Bessel ell spacing
@@ -291,6 +290,11 @@ double FH_bessel::j_ell(int ell, double x)
     //return boost::math::sph_bessel(ell, x);
 }
 
+double FH_bessel::j_ell_00(int ell, double x)
+{
+    return j_ell(ell, x);
+}
+
 double FH_bessel::j_ell_10(int ell, double x) // == d_x j_ell(x)
 {
     double dell = 1.0*ell;
@@ -310,6 +314,19 @@ double FH_bessel::j_ell_22(int ell, double x) // see Hu & White, 1997
     double dell = 1.0*ell;
     double fac = (dell+2.0)*(dell+1.0)*(dell)*(dell-1.0);
     return pow(3.0/8.0*fac, 0.5)/x/x*bessel_cache::get_instance()[ell](x);
+}
+
+// for tensor modes
+double FH_bessel::e_ell_2(int ell, double x)
+{
+    double dell = 1.0*ell;
+    return 0.25*( ((dell+2.0)*(dell+1.0)/x/x - 2.0)*bessel_cache::get_instance()[ell](x) - 2.0/x*bessel_cache::get_instance()[ell+1](x) );
+}
+
+double FH_bessel::b_ell_2(int ell, double x)
+{
+    double dell = 1.0*ell;
+    return 0.5*( (dell+2.0)/x *bessel_cache::get_instance()[ell](x) - bessel_cache::get_instance()[ell+1](x) );
 }
 
 //============================================================================//

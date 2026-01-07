@@ -28,15 +28,20 @@ using namespace std;
 //============================================================================//
 namespace FH_bessel
 {
-    constexpr int ellmax = 1000;  // highest ell required
+    constexpr int ellmax = 2000;  // highest ell required
     constexpr int Dl_high= 20;    // at ell > Dl_high skip outputs by Dl_high
 
     vector<int> ell_generator();
 
     double j_ell   (int, double);
+    double j_ell_00(int, double);
     double j_ell_10(int, double);
     double j_ell_20(int, double);
     double j_ell_22(int, double);
+
+    // for tensor modes
+    double e_ell_2(int, double);
+    double b_ell_2(int, double);
 }
 
 class bessel_cache

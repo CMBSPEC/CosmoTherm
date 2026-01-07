@@ -13,9 +13,6 @@
 #include "freq_hierarchy.hpp"
 #include "xc_Imu_Jbb_treatment.hpp"
 
-// Global path for frequency hierarchy matrices
-extern std::string Komp_data;
-
 //============================================================================//
 // Greens function ODE definition
 //============================================================================//
@@ -26,7 +23,8 @@ struct yn_system_pars
                             // "xc_dc_rel"   : DC only (relativistic)
                             // "xc_br"       : BR only
                             // "xc_dc+xc_br" : DC + BR relativistic
-                            // "xc_corr" : DC*Imu at high redshift, DC+BR at low redshift
+                            // "xc_corr"     : DC*Imu at high redshift, DC+BR at low redshift
+                            // "no_emission" : set xc=0 to mimic no emission
     
     yn_system_pars(){ n_max=0; xc_treatment="xc_dc+xc_br"; }
 };
@@ -37,14 +35,21 @@ class yn_system: public FH_ODE_def
 private:
     Cosmos* cosm;
     bg_quantities bg;
-    Heating_function* heater;
-    Source_function* source;
     spline_cache* splines;
     xc_Imu_Jbb_treatment xc_functions;
     yn_system_pars pars;
     
-    vector<vector<double>> mixing_matrix;
+    vector<vector<double>> Kompaneets_matrix;       // Kompaneets matrix
+    vector<vector<double>> Thermalization_matrix;   // models MK + DC&BR terms
+    
+    vector<double> y00, MT_y00;                     // y^(0)_0 and MT y^(0)_0
 
+    Heating_function* heater;
+    double dQ_dz;
+
+    Source_function* source;
+    vector<double> dS_dz;
+    
     int index_theta_bg{-1}, index_y_bg{-1}, index_mu_bg{-1};
 
     int set_indices();
@@ -53,10 +58,12 @@ private:
 
 public:
     yn_system(Cosmos*, yn_system_pars pars);
-    ~yn_system() { delete heater; delete source; }
+    ~yn_system();
 
     void set_heating(Heating_function* heat_in) { delete heater; heater = heat_in; }
     void set_source(Source_function* source_in) { delete source; source = source_in; }
+
+    double check_Dz(double z);                  // check what Dz ODE_def signals
 
     void def_ODE(int, double, double*, double*, int);
 };
