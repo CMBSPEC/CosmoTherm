@@ -586,7 +586,8 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
     // the actual integral
     //========================================================================//
     PS_data PSd{params->SPDE_pars.def_PDE_vars.A0, params->SPDE_pars.def_PDE_vars.nS,
-                params->SPDE_pars.def_PDE_vars.nrun, params->SPDE_pars.def_PDE_vars.k0};
+                params->SPDE_pars.def_PDE_vars.nrun, params->SPDE_pars.def_PDE_vars.k0,
+                0, 0};
 
     int file_counter = 0;
     for (size_t i=0; i<requests.size(); ++i)
@@ -881,7 +882,8 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
     // the actual integral
     //========================================================================//
     PS_data PSd{params->SPDE_pars.def_PDE_vars.A0, params->SPDE_pars.def_PDE_vars.nS,
-                params->SPDE_pars.def_PDE_vars.nrun, params->SPDE_pars.def_PDE_vars.k0};
+                params->SPDE_pars.def_PDE_vars.nrun, params->SPDE_pars.def_PDE_vars.k0,
+                0, 0};
 
     int file_counter = 0;
     for (size_t i=0; i<requests.size(); ++i)
