@@ -83,9 +83,9 @@ double Approx_acoustic_heating::suggested_Dzabs(const bg_quantities& bg) const
 // Photon_Darkphoton_conversion implementation
 //============================================================================//
 Photon_Darkphoton_conversion::Photon_Darkphoton_conversion(const double& zcon, const double& m,
-                                                           const double& eps, double& gamma, const double& std,
+                                                           const double& eps, double& gamma, const double& rel_width,
                                                            Cosmos& cosm, int ynmax_in):
-zcon{zcon}, sig{std}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
+zcon{zcon}, sig{rel_width}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
 {
     bool verbose=0;
     
