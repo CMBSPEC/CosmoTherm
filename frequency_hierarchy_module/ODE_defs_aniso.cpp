@@ -89,6 +89,13 @@ bool aniso_system::check_stop()
     return 0;
 }
 
+double aniso_system::check_Dz(double z)
+{
+    //if(z<50.0) return 0.01;
+    //if(z<10.0) return 0.5;
+    return z;
+}
+
 //============================================================================//
 double ftau_func(double lz, void *p)
 {
