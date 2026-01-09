@@ -427,8 +427,7 @@ void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile* params, Cosmos* co
     // adding output of specific redshift info from one one the modes
     //========================================================================//
     vector<FH_Observer*> observers;
-    vector<string> custom_outputs;
-    observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, custom_outputs});
+    observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, params->FH.custom_outputs});
 
     //========================================================================//
     cout << "Running solvers" << endl;
@@ -742,8 +741,7 @@ void FH_power_spectrum_macro_JC(Parameters_from_initfile* params, Cosmos* cosm)
     // adding output of specific redshift info from one of the modes
     //========================================================================//
     vector<FH_Observer*> observers;
-    vector<string> custom_outputs;
-    observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, custom_outputs});
+    observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, params->FH.custom_outputs});
 
     //========================================================================//
     cout << "Running solvers" << flush << "\033[25G";
@@ -1041,8 +1039,7 @@ void FH_power_spectrum_macro_tensor(Parameters_from_initfile* params, Cosmos* co
     // adding output of specific redshift info from one of the modes
     //========================================================================//
     vector<FH_Observer*> observers;
-    vector<string> custom_outputs;
-    observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, custom_outputs});
+    observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, params->FH.custom_outputs});
 
     //========================================================================//
     cout << "Running solvers" << flush << "\033[25G";
@@ -1409,8 +1406,7 @@ void FH_power_spectrum_macro_adaptive(Parameters_from_initfile* params, Cosmos* 
     // adding output of specific redshift info from one of the modes
     //========================================================================//
     vector<FH_Observer*> observers;
-    vector<string> custom_outputs;
-    observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, custom_outputs});
+    observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, params->FH.custom_outputs});
     
     //========================================================================//
     cout << "Running solvers" << endl;
