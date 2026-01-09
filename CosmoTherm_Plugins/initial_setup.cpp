@@ -1179,7 +1179,7 @@ void convert_entries(const struct file_content &pfc,
 
     parser_read(pfc, "batch: chunk", ival, found, show_params);
     if(found) inp.batch.chunk=ival;
-    else inp.batch.chunk=inp.batch.np;
+    else inp.batch.chunk=(inp.batch.pvals.size()==0 ? inp.batch.np : inp.batch.pvals.size());
 
     inp.batch.check();
 
