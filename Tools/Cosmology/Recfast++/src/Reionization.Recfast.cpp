@@ -97,7 +97,7 @@ void evaluate_reionization_terms(double z, double Hz, double Xe,
                                  double TM, double fvec[]) //JDMOD: Added TM
 {
     RecPars Rec=Get_evalode_Vars();
-    if(Rec.reion_model<=0) return;
+    if(Rec.reion_model<=0 || Rec.reion_model==5) return;
 
     //=======================================================================================
     // using similar methods as for DM decay and annihilation
