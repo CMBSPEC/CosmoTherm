@@ -204,6 +204,9 @@ void show_settings(const Parameters_from_initfile &inp,
                 << ", f_esc = " << inp.P21cm.f_esc
                 << ", f_X = " << inp.P21cm.f_X
                 << ", f_alpha = " << inp.P21cm.f_alpha << endl;
+
+        if(vars_C.Rec.reion_model==5)
+            cout << " tanh-switch reionization " << endl;
     }
 
     if(inp.verbosity>=0 && inp.runmode.compare(0, 7, "default")==0)

@@ -427,8 +427,7 @@ void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile* params, Cosmos* co
     // adding output of specific redshift info from one one the modes
     //========================================================================//
     vector<FH_Observer*> observers;
-    vector<string> custom_outputs;
-    observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, custom_outputs});
+    observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, params->FH.custom_outputs});
 
     //========================================================================//
     cout << "Running solvers" << endl;
@@ -586,7 +585,8 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
     // the actual integral
     //========================================================================//
     PS_data PSd{params->SPDE_pars.def_PDE_vars.A0, params->SPDE_pars.def_PDE_vars.nS,
-                params->SPDE_pars.def_PDE_vars.nrun, params->SPDE_pars.def_PDE_vars.k0};
+                params->SPDE_pars.def_PDE_vars.nrun, params->SPDE_pars.def_PDE_vars.k0,
+                0, 0};
 
     int file_counter = 0;
     for (size_t i=0; i<requests.size(); ++i)
@@ -741,8 +741,7 @@ void FH_power_spectrum_macro_JC(Parameters_from_initfile* params, Cosmos* cosm)
     // adding output of specific redshift info from one of the modes
     //========================================================================//
     vector<FH_Observer*> observers;
-    vector<string> custom_outputs;
-    observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, custom_outputs});
+    observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, params->FH.custom_outputs});
 
     //========================================================================//
     cout << "Running solvers" << flush << "\033[25G";
@@ -881,7 +880,8 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
     // the actual integral
     //========================================================================//
     PS_data PSd{params->SPDE_pars.def_PDE_vars.A0, params->SPDE_pars.def_PDE_vars.nS,
-                params->SPDE_pars.def_PDE_vars.nrun, params->SPDE_pars.def_PDE_vars.k0};
+                params->SPDE_pars.def_PDE_vars.nrun, params->SPDE_pars.def_PDE_vars.k0,
+                0, 0};
 
     int file_counter = 0;
     for (size_t i=0; i<requests.size(); ++i)
@@ -1039,8 +1039,7 @@ void FH_power_spectrum_macro_tensor(Parameters_from_initfile* params, Cosmos* co
     // adding output of specific redshift info from one of the modes
     //========================================================================//
     vector<FH_Observer*> observers;
-    vector<string> custom_outputs;
-    observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, custom_outputs});
+    observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, params->FH.custom_outputs});
 
     //========================================================================//
     cout << "Running solvers" << flush << "\033[25G";
@@ -1407,8 +1406,7 @@ void FH_power_spectrum_macro_adaptive(Parameters_from_initfile* params, Cosmos* 
     // adding output of specific redshift info from one of the modes
     //========================================================================//
     vector<FH_Observer*> observers;
-    vector<string> custom_outputs;
-    observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, custom_outputs});
+    observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, params->FH.custom_outputs});
     
     //========================================================================//
     cout << "Running solvers" << endl;

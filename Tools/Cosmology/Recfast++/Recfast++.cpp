@@ -54,6 +54,9 @@ void throw_error_RF(string funcname, string message, int k)
 //====================================================================================================================
 namespace RF_Saha {
 
+double tanh_switch(double x, double x0, double sigma)      // simple tanh-switch
+{ return (1.0-tanh((x-x0)/sigma))/2.0; }                   // x << x0 --> 1
+
 double SahaBoltz_HeII1s(double Xe, double NHm3, double fHe, double T, const Variables_Fund_Consts &VC_Data)
 {
     double c1 = 2.0*RF_PI*RF_mElect*VC_Data.fm/(1.0+RF_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
@@ -174,6 +177,12 @@ void save_solution(double ze, bool include_CF,
         if(RFSol.XHeIII[iz]<=0.0) RFSol.XHeIII[iz]=1.0e-30;
 
          RFSol.Xe[iz]    = RFSol.XHII[iz]+RFSol.XHeII[iz]+2.0*RFSol.XHeIII[iz];
+    }
+    else if(Get_evalode_Vars().reion_model==5 && ze<=100) // should really set this fixing tau
+    {
+        RFSol.XHII[iz] =min(RFSol.XHII[iz]+RF_Saha::tanh_switch(ze, 10.0, 2.5), 1.0);
+        RFSol.Xe  [iz] =RFSol.XHII[iz]+RFSol.XHeII[iz]+2.0*RFSol.XHeIII[iz];
+        RFSol.XHI [iz] =max(1.0-RFSol.XHII[iz], 1.0e-30);
     }
    
     if(include_CF==1)

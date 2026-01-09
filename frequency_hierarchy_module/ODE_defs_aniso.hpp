@@ -107,6 +107,7 @@ public:
     double get_k_Mpc(){ return k_Mpc; }
 
     bool check_stop();                        // check if ODE_def_signals stop
+    double check_Dz(double z);                // check what Dz ODE_def signals
 
     double dtau_dz_e(const double& z){ return dtau_deta_e(z)*cosm->deta_dz(z); }
 

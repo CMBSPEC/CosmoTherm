@@ -89,6 +89,13 @@ bool aniso_system::check_stop()
     return 0;
 }
 
+double aniso_system::check_Dz(double z)
+{
+    //if(z<50.0) return 0.01;
+    //if(z<10.0) return 0.5;
+    return z;
+}
+
 //============================================================================//
 double ftau_func(double lz, void *p)
 {
@@ -374,7 +381,7 @@ double aniso_system::get_j_00_source(PS_request req)
 double aniso_system::get_j_10_source(PS_request req)
 {
     if (req != T && req != E)
-        throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
+        throw_error("aniso_system::get_j_10_source", "Did not recognise variable request");
 
     if (req == E) return 0.0;
 
@@ -390,7 +397,7 @@ double aniso_system::get_j_10_source(PS_request req)
 double aniso_system::get_j_20_source(PS_request req)
 {
     if (req != T && req != E)
-        throw_error("aniso_system::get_j_00_source", "Did not recognise variable request");
+        throw_error("aniso_system::get_j_20_source", "Did not recognise variable request");
 
     if (req == E) return 0.0;
 
