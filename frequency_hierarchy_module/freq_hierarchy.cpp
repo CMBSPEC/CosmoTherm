@@ -185,6 +185,7 @@ Source_function* create_source_function(Parameters_from_initfile* params, Cosmos
     if (params->FH.source_mode == "Dp_p_conversion")
         return new Photon_Darkphoton_conversion{ params->FH.zcon, params->FH.m_dp,
                                                  params->FH.eps_dp, params->FH.gamma_dp,
+                                                 params->FH.relative_width_heat*params->FH.z_heat,
                                                  *cosm, yn_max };
     
     throw_error("FH_module: create_source_function", "Source mode not recognised");
