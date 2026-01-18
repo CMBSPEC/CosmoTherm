@@ -33,7 +33,11 @@ public:
 
     // double g_heat(double Xp, double ZHe, double fHe, string treatment) const; how to acess al these data? DEF.cosm
 
-    // Return the heting term which goes into the Y component only
+    // to communicate initial condition
+    virtual vector<double> y_initial(const bg_quantities& bg, int ymax) const
+    { vector<double> yin(ymax+3, 0.0); return yin; }
+
+    // Return the heating term which goes into the Y component only
     virtual double eval(const bg_quantities& bg) const = 0;
     
     // Evaluate perturbed heating
@@ -103,6 +107,7 @@ public:
     ~Decay_heating() = default;
 
     double eval(const bg_quantities& bg) const override;
+
     double eval_pert(const bg_quantities& bg,
                      double delta_cdm,
                      double delta_b,
@@ -153,6 +158,10 @@ public:
     Source_function() = default;
     virtual ~Source_function() = default;
 
+    // to communicate initial condition
+    virtual vector<double> y_initial(const bg_quantities& bg, int ymax) const
+    { vector<double> yin(ymax+3, 0.0); return yin; }
+
     // Return the source term in Yn basis
     // Coefficient layout: [theta, y0, y1, y2, ..., yn_max, mu]
     virtual vector<double> eval(const bg_quantities& bg) const = 0; // return by value, optimised in latest C++ versions
@@ -201,8 +210,9 @@ private:
     double zcon, sig;              // conversion redshift and width
     double m_dp, eps_dp, gamma_dp; // Dark photon mass, mixing parameter, conversion parameter and conversion redshift
 
-    const double kappa_d=-0.13551991832618863619; // == Gpl2/4.0/Gpl3-Gpl1/3.0/Gpl2;
-    const double betaM  = 2.1922889082043154962;  // == 18 zeta(3)/Pi^2
+    const double kappa_d =-0.13551991832618863619; // == Gpl2/4.0/Gpl3-Gpl1/3.0/Gpl2;
+    const double Dkappa_d=-0.22807212960336764596; // == -Gpl1/3.0/Gpl2;
+    const double betaM   = 2.1922889082043154962;  // == 18 zeta(3)/Pi^2
 
 public:
 
@@ -211,6 +221,8 @@ public:
                                  Cosmos& cosm, int ynmax_in);
 
     ~Photon_Darkphoton_conversion() = default;
+
+    vector<double> y_initial(const bg_quantities& bg, int ymax) const override;
 
     vector<double> eval(const bg_quantities& bg) const override;
 

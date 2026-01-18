@@ -62,6 +62,7 @@ FH_info::FH_info()
     M_treatment = "analytical";
 
     yn_max = 0;
+    initial_distortion = false;
 
     normalize_Dlnrho=0;
     perturbed_heating=perturbed_therm_em=perturbed_therm_sc=1;
@@ -98,8 +99,9 @@ void FH_info::show() const
 {
     cout << " ODE: " << ode_def << endl
          << " yn_max: " << yn_max << endl
-         << " Heating: " << heating_mode << endl;
-    cout << " Source : " << source_mode << endl;
+         << " Heating: " << heating_mode << endl
+         << " Source : " << source_mode << endl
+         << " Initial distortion : " << initial_distortion << endl;
 
     cout << " normalize_Dlnrho  : " << normalize_Dlnrho << endl;
     cout << " perturbed heating : " << perturbed_heating << endl;

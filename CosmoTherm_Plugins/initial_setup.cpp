@@ -450,6 +450,9 @@ void convert_entries(const struct file_content &pfc,
         
         parser_read(pfc, "FH: yn_max", ival, found, show_params);
         if(found) inp.FH.yn_max=ival;
+
+        parser_read(pfc, "FH: initial distortion", ival, found, show_params);
+        if(found) inp.FH.initial_distortion=(bool)ival;
         
         //==========================================================================================
         // always load settings as they also include other physics or may be required for testing

@@ -203,11 +203,14 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         yn_system_pars p;
         p.n_max       =params->FH.yn_max;
         p.xc_treatment=params->FH.xc_treatment;
-        
+        p.initial_distortion=params->FH.initial_distortion;
+
         yn_system* rval = new yn_system{cosm, p};
         
         rval->set_heating(create_heating_function(params, cosm)); 
         rval->set_source(create_source_function(params, cosm, p.n_max));
+        rval->set_initial_spectrum(params->FH.zs);
+
         return rval;
     }
 

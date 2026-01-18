@@ -143,13 +143,23 @@ void Photon_Darkphoton_conversion::show()
 }
 
 //============================================================================//
+vector<double> Photon_Darkphoton_conversion::y_initial(const bg_quantities& bg, int ymax) const
+{
+    vector<double> yin(ymax+3, 0.0);
+
+    yin[0]=gamma_dp*FH_constants::Gpl2/(4.0*FH_constants::Gpl3);
+
+    return yin;
+}
+
+//============================================================================//
 vector<double> Photon_Darkphoton_conversion::eval(const bg_quantities& bg) const
 {
     vector<double> Source = coeffs;                            // Copy template coefficients for D
     double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
     
     // add G term
-    Source[0]+=kappa_d; 
+    Source[0]+=Dkappa_d;
     
     for(int i = 0; i < number_eqs; ++i) // comment: dS_dz > 0 by definition
         Source[i] *= dS_dz;
@@ -170,7 +180,7 @@ vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg,
         Source[i] *= dS_dz * (delta_b+psi);
 
     // extra sources of fluctuating temperature anisotropies
-    Source[0]    += dS_dz * kappa_d* (delta_b+psi);
+    Source[0]    += dS_dz * Dkappa_d* (delta_b+psi);
     Source[0]    += dS_dz * theta0 * (-1.0/betaM);
     
     // extra source of mu distortion fluctuations

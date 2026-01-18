@@ -60,6 +60,7 @@ struct FH_info
 {
     string ode_def, heating_mode, source_mode;
     int yn_max;
+    bool initial_distortion;
 
     bool normalize_Dlnrho;
     bool perturbed_heating;
