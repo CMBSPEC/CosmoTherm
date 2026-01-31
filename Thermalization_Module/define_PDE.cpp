@@ -2,7 +2,7 @@
 //
 // Purpose: Setup routine for PDE of form
 //
-// du/dt = A(x,t) d^2u/dx^2 + B(x,t) du/dx + C(x,t) u + D(x,t) + E(x,t) du/dx + F(x,t) u^2
+// du/dt = A(x,t) d^2u/dx^2 + B(x,t) du/dx + C(x,t) u + D(x,t) + E(x,t) u du/dx + F(x,t) u^2
 //
 // This PDE should describe the evolution of photons under electron scattering, Bremsstrahlung
 // and Double Compton scattering in the expanding Universe
