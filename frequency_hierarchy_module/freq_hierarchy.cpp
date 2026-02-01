@@ -274,6 +274,8 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         yn_aniso_system_pars p;
         p.n_max        =params->FH.yn_max;
         p.xc_treatment =params->FH.xc_treatment;
+        p.initial_distortion=params->FH.initial_distortion;
+
         p.ell_max_nu   =params->FH.ell_max_neutrino;
         p.ell_max_T    =params->FH.ell_max_theta;
         p.include_pol  =params->FH.include_pol;

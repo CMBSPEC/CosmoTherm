@@ -245,6 +245,43 @@ void yn_aniso_system::set_solver_acc()
 }
 
 //============================================================================//
+// COMMENT: this is an experimental routine since it is not expected that the
+//          system properly conserves equilibrium
+//============================================================================//
+void yn_aniso_system::set_initial_spectrum(double z)
+{
+    if(!pars.initial_distortion) return;
+
+    background_update(z);
+
+    vector<double> yin=heater->y_initial(bg, pars.n_max);
+    vector<double> MByin=M_dot_V(Boost_matrix, yin);
+
+    for(int iy=0; iy<pars.n_max+3; iy++)
+    {
+        _state.y[index_theta_bg+iy]+=yin[iy];
+
+        int SD_index = (iy==0 ? index_theta : index_y + (iy-1)*n_FH);
+        for(int ell=0; ell<n_theta; ell++)
+            _state.y[SD_index+ell]+=_state.y[index_theta+ell]*MByin[iy];
+    }
+
+    yin=source->y_initial(bg, pars.n_max);
+    MByin=M_dot_V(Boost_matrix, yin);
+
+    for(int iy=0; iy<pars.n_max+3; iy++)
+    {
+        _state.y[index_theta_bg+iy]+=yin[iy];
+
+        int SD_index = (iy==0 ? index_theta : index_y + (iy-1)*n_FH);
+        for(int ell=0; ell<n_theta; ell++)
+            _state.y[SD_index+ell]+=_state.y[index_theta+ell]*MByin[iy];
+    }
+
+    return;
+}
+
+//============================================================================//
 double yn_aniso_system::check_Dz(double z)      // check what Dz ODE_def signals
 {
     background_update(z);
@@ -263,6 +300,8 @@ void yn_aniso_system::set_adiabatic(double z)
                                index_theta, index_neutrino,
                                &_state.y[0], number_eqs, "adiabatic");
     
+    set_initial_spectrum(z);
+
     // for checking stop criterion
     y_initial=_state.y;
 }
