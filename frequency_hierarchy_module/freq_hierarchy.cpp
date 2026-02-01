@@ -27,6 +27,7 @@
 #include "ODE_defs_aniso_deltae.hpp"
 #include "ODE_defs_yn.hpp"
 #include "ODE_defs_yn_aniso.hpp"
+#include "ODE_defs_yn_T_aniso.hpp"
 
 using bspline  = boost::math::interpolators::cardinal_cubic_b_spline<double>;
 
@@ -281,6 +282,30 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         yn_aniso_system* rval = new yn_aniso_system{cosm, k_in, p};
 
         rval->set_heating(create_heating_function(params, cosm)); 
+        rval->set_source(create_source_function(params, cosm, p.n_max));
+        rval->set_adiabatic(params->FH.zs);
+        return rval;
+    }
+
+    if (params->FH.ode_def == "yn_T_aniso_system")
+    {
+        yn_T_aniso_system_pars p;
+        p.n_max        =params->FH.yn_max;
+        p.xc_treatment =params->FH.xc_treatment;
+        p.ell_max_nu   =params->FH.ell_max_neutrino;
+        p.ell_max_T    =params->FH.ell_max_theta;
+        p.include_pol  =params->FH.include_pol;
+        p.ell_max_FH   =params->FH.ell_max_FH;
+
+        p.perturbed_heating =params->FH.perturbed_heating;
+        p.perturbed_therm_em=params->FH.perturbed_therm_em;
+        p.perturbed_therm_sc=params->FH.perturbed_therm_sc;
+        p.Potential_driving =params->FH.Potential_driving;
+        p.Doppler_driving   =params->FH.Doppler_driving;
+
+        yn_T_aniso_system* rval = new yn_T_aniso_system{cosm, k_in, p};
+
+        rval->set_heating(create_heating_function(params, cosm));
         rval->set_source(create_source_function(params, cosm, p.n_max));
         rval->set_adiabatic(params->FH.zs);
         return rval;
