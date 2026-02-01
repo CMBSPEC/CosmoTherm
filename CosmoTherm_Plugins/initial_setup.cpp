@@ -536,6 +536,17 @@ void convert_entries(const struct file_content &pfc,
             parser_read(pfc, "FH: relative_width_heat", dval, found, show_params);
             if(found) inp.FH.relative_width_heat=dval;
         }
+        else if(inp.FH.source_mode=="Inject_T_shift")
+        {
+            parser_read(pfc, "FH: z_heat", dval, found, show_params);
+            if(found) inp.FH.zcon=dval;
+
+            parser_read(pfc, "FH: relative_width_heat", dval, found, show_params);
+            if(found) inp.FH.relative_width_heat=dval;
+
+            parser_read(pfc, "FH: Drho_rho", dval, found, show_params);
+            if(found) inp.FH.Drho_rho=dval;
+        }
         else throw_error("convert_entries", "source_mode " + inp.FH.heating_mode + " not recognized!", 1);
         
         //==============================================================================================

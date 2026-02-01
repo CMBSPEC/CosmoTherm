@@ -237,5 +237,36 @@ public:
 };
 
 //----------------------------------------------------------------------------//
+class Inject_Temperature_shift final : public Source_function
+{
+private:
+
+    double zcon, sig;              // conversion redshift and width
+    double Drho_rho_inj;           // amount of injection
+
+public:
+
+    Inject_Temperature_shift(const double& zcon,
+                             const double& sig,
+                             const double& Drho_rho_inj,
+                             Cosmos& cosm, int ynmax_in);
+
+    ~Inject_Temperature_shift() = default;
+
+    vector<double> y_initial(const bg_quantities& bg, int ymax) const override;
+
+    vector<double> eval(const bg_quantities& bg) const override;
+
+    vector<double> eval_pert(const bg_quantities& bg,
+                             double theta0,
+                             double delta_b,
+                             double psi) const override;
+
+    void show();
+
+    double suggested_Dzabs(const bg_quantities& bg) const override;
+};
+
+//----------------------------------------------------------------------------//
 //----------------------------------------------------------------------------//
 #endif // SOURCE_H

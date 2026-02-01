@@ -203,5 +203,84 @@ double Photon_Darkphoton_conversion::suggested_Dzabs(const bg_quantities& bg) co
     return bg.zv;
 }
 
+//============================================================================//
+// Average temperature source function
+//============================================================================//
+Inject_Temperature_shift::Inject_Temperature_shift(const double& zcon,
+                                                   const double& sig,
+                                                   const double& Drho_rho_inj,
+                                                   Cosmos& cosm, int ynmax_in):
+zcon{zcon}, sig{sig}, Drho_rho_inj{Drho_rho_inj}
+{
+    bool verbose=0;
+
+    number_eqs = ynmax_in + 3; // Basis size from parameter file
+    coeffs.resize(number_eqs, 0.0); // Resize coeffs to hold all data columns
+
+    //definition of gamma parameter if not provided
+    if (Drho_rho_inj == 0.0)
+        throw_error("Source_function::Inject_Temperature_shift", "first set main inputs", 1);
+
+    if(verbose) show();
+}
+
+//============================================================================//
+void Inject_Temperature_shift::show()
+{
+    cout << " Temperature injection parameters: " << endl;
+    cout << " zcon = " << zcon << " sig = " << sig << endl;
+    cout << " Drho_rho_inj = " << Drho_rho_inj << endl;
+}
+
+//============================================================================//
+vector<double> Inject_Temperature_shift::y_initial(const bg_quantities& bg, int ymax) const
+{
+    vector<double> yin(ymax+3, 0.0);
+
+    // shift to lower temperature initally
+    yin[0]=-Drho_rho_inj/4.0;
+
+    return yin;
+}
+
+//============================================================================//
+vector<double> Inject_Temperature_shift::eval(const bg_quantities& bg) const
+{
+    vector<double> Source = coeffs; // Copy template coefficients for D
+    double dS_dz = Drho_rho_inj * Gaussian(bg.zv, zcon, sig*zcon);
+
+    // add G term
+    Source[0]=dS_dz/4.0;
+
+    return Source;
+}
+
+//============================================================================//
+vector<double> Inject_Temperature_shift::eval_pert(const bg_quantities& bg,
+                                                   double theta0,
+                                                   double delta_b,
+                                                   double psi) const
+{
+    vector<double> Source = eval(bg);
+
+    for(int i = 0; i < number_eqs; ++i) Source[i] *= psi;
+
+    return Source;
+}
+
+//============================================================================//
+double Inject_Temperature_shift::suggested_Dzabs(const bg_quantities& bg) const
+{
+    // take smaller steps around injection time
+    double std=(sig*zcon);
+    if(fabs(bg.zv-zcon)/std<=1.0) return std/5.0;
+    if(fabs(bg.zv-zcon)/std<=2.0) return std/4.0;
+    if(fabs(bg.zv-zcon)/std<=4.0) return std/2.0;
+    if(fabs(bg.zv-zcon)/std<=10.0) return std;
+    if(fabs(bg.zv-zcon)/std<=100.0) return 2.0*std;
+
+    return bg.zv;
+}
+
 //========================================================================================
 //========================================================================================

@@ -95,7 +95,6 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     }
 
     Boost_matrix_mod.clear(); av.clear(); bv.clear(); cv.clear();
-    
     //FH_show_matrix(S_matrix); wait_f_r();
     //FH_show_matrix(KB_matrix); wait_f_r();
 
@@ -272,6 +271,40 @@ void yn_T_aniso_system::set_solver_acc()
 }
 
 //============================================================================//
+void yn_T_aniso_system::set_initial_spectrum(double z)
+{
+    if(!pars.initial_distortion) return;
+
+    background_update(z);
+
+    vector<double> yin=heater->y_initial(bg, pars.n_max);
+    vector<double> MByin=M_dot_V(Boost_matrix, yin);
+
+    for(int iy=0; iy<pars.n_max+3; iy++)
+    {
+        _state.y[index_theta_bg+iy]+=yin[iy];
+
+        int SD_index = (iy==0 ? index_theta_corr : index_y + (iy-1)*n_FH);
+        for(int ell=0; ell<n_theta; ell++)
+            _state.y[SD_index+ell]+=_state.y[index_theta+ell]*MByin[iy];
+    }
+
+    yin=source->y_initial(bg, pars.n_max);
+    MByin=M_dot_V(Boost_matrix, yin);
+
+    for(int iy=0; iy<pars.n_max+3; iy++)
+    {
+        _state.y[index_theta_bg+iy]+=yin[iy];
+
+        int SD_index = (iy==0 ? index_theta_corr : index_y + (iy-1)*n_FH);
+        for(int ell=0; ell<n_theta; ell++)
+            _state.y[SD_index+ell]+=_state.y[index_theta+ell]*MByin[iy];
+    }
+
+    return;
+}
+
+//============================================================================//
 double yn_T_aniso_system::check_Dz(double z)      // check what Dz ODE_def signals
 {
     background_update(z);
@@ -290,6 +323,8 @@ void yn_T_aniso_system::set_adiabatic(double z)
                                index_theta, index_neutrino,
                                &_state.y[0], number_eqs, "adiabatic");
     
+    set_initial_spectrum(z);
+
     // for checking stop criterion
     y_initial=_state.y;
 }
@@ -422,12 +457,12 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         Get_y1_ell(state, 0, y10);
         
         // Kompaneets matrix terms + DC/BR em
-        MT_y00  = M_dot_V(Thermalization_matrix , y00);
-        MT_y10  = M_dot_V(Thermalization_matrix , y10);
+        MT_y00 = M_dot_V(Thermalization_matrix , y00);
+        MT_y10 = M_dot_V(Thermalization_matrix , y10);
         
         if(pars.perturbed_therm_sc)
         {
-            MS_y00  = M_dot_V(S_matrix, y00);
+            MS_y00 = M_dot_V(S_matrix, y00);
             
             y0_qs[0]    =y00[0];
             y0_qs.back()=y00.back();

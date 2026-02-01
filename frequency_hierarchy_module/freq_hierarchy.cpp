@@ -188,6 +188,12 @@ Source_function* create_source_function(Parameters_from_initfile* params, Cosmos
                                                  params->FH.eps_dp, params->FH.gamma_dp,
                                                  *cosm, yn_max };
     
+    if (params->FH.source_mode == "Inject_T_shift")
+        return new Inject_Temperature_shift{ params->FH.zcon,
+                                             params->FH.relative_width_heat,
+                                             params->FH.Drho_rho,
+                                             *cosm, yn_max };
+
     throw_error("FH_module: create_source_function", "Source mode not recognised");
     return nullptr;  // Never reached, but silences compiler warning
 }
@@ -292,6 +298,8 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         yn_T_aniso_system_pars p;
         p.n_max        =params->FH.yn_max;
         p.xc_treatment =params->FH.xc_treatment;
+        p.initial_distortion=params->FH.initial_distortion;
+
         p.ell_max_nu   =params->FH.ell_max_neutrino;
         p.ell_max_T    =params->FH.ell_max_theta;
         p.include_pol  =params->FH.include_pol;

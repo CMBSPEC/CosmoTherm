@@ -129,6 +129,8 @@ private:
     double get_j_20_source(PS_request);
     double get_j_22_source(PS_request);
 
+    void set_initial_spectrum(double z);
+
 public:
     yn_T_aniso_system(Cosmos* cosm_ptr, double k_in, yn_T_aniso_system_pars pars);
     ~yn_T_aniso_system() { delete heater; delete source; clear_all_vectors(); }
