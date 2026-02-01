@@ -69,20 +69,18 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     
     // modified Boost matrix with first and last col set to zero
     vector<vector<double>> Boost_matrix_mod=Boost_matrix;
-    int neq_y=Boost_matrix_mod.size();
-    
-    Boost_matrix_mod[0][0]=0; Boost_matrix_mod[1][0]=0;
-    for(int r=0; r<neq_y; r++) Boost_matrix_mod[r].back()=0;
+    for(int r=0; r<pars.n_max+3; r++)
+        Boost_matrix_mod[r][0]=Boost_matrix_mod[r].back()=0;
     //FH_show_matrix(Boost_matrix_mod);  wait_f_r();
 
     // MS=MB MK_mod - MK MB_mod
     S_matrix=Boost_matrix_mod;
     KB_matrix=Kompaneets_matrix_full;
     
-    vector<double> av(neq_y), bv(neq_y), cv(neq_y);
-    for(int c=0; c<neq_y; c++)
+    vector<double> av(pars.n_max+3, 0), bv(pars.n_max+3, 0), cv(pars.n_max+3, 0);
+    for(int c=0; c<pars.n_max+3; c++)
     {
-        for(int r=0; r<neq_y; r++)
+        for(int r=0; r<pars.n_max+3; r++)
         {
             av[r]=Kompaneets_matrix[r][c];
             bv[r]=Boost_matrix_mod [r][c];
@@ -92,9 +90,9 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
         vector<double> dumv1=M_dot_V(Boost_matrix, av);
         vector<double> dumv2=M_dot_V(Kompaneets_matrix_full, bv);
         vector<double> dumv3=M_dot_V(Kompaneets_matrix_full, cv);
-        for(int r=0; r<neq_y; r++)
+        for(int r=0; r<pars.n_max+3; r++)
         {
-            S_matrix[r][c] =dumv1[r]-dumv2[r];
+            S_matrix [r][c]=dumv1[r]-dumv2[r];
             KB_matrix[r][c]=dumv3[r];
         }
     }
@@ -420,8 +418,10 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         
         y0_qs[0]    =y00[0];
         y0_qs.back()=y00.back();
-        vector<double> dumv=M_dot_V(Boost_matrix, y0_qs); // == MB y0_qs
-        for(int i=0; i<pars.n_max+3; i++) Dy10[i] += -state[index_theta]*dumv[i];
+        vector<double> MBy0_qs=M_dot_V(Boost_matrix, y0_qs); // == MB y0_qs
+        // compute Dy10 = y10 - Theta_0 MB y_qs
+        for(int iy=0; iy<pars.n_max+3; iy++)
+            Dy10[iy] = y10[iy]-state[index_theta]*MBy0_qs[iy];
         
         MK_Dy10 = M_dot_V(Kompaneets_matrix_full, Dy10);
         
@@ -463,8 +463,8 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
                 Q1_vec[i]+=-dS1_dz[i]/bg.deta_dz;
 
             // C1 term
-            C1[1]+=-4.0*Q0_vec[1];
-            if(pars.n_max>0) C1[2]+=4.0*Q0_vec[1];
+            C1[1]=-4.0*Q0_vec[1];
+            if(pars.n_max>0) C1[2]=4.0*Q0_vec[1];
         }
     }
     // jacobian derivative terms relating to background sources only
@@ -631,24 +631,24 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
     //---------------------------------------------------------------------------
     // yn and mu monopole terms
     //---------------------------------------------------------------------------
-    for (int i{0}; i<pars.n_max+3; ++i)
+    for (int iy{0}; iy<pars.n_max+3; ++iy)
     {
-        int SD_index = (i==0 ? index_theta_corr : index_y + (i-1)*n_FH);
+        int SD_index = (iy==0 ? index_theta_corr : index_y + (iy-1)*n_FH);
 
         // normal propagation and Thomson terms
         add_Liouville_terms(kv, bg.eta, state, f, SD_index, n_FH);
         add_Thomson_terms_SD(bg.dtau_deta, state, f, SD_index, n_FH);
 
         // Thermalization terms for distortion monopoles [== MK Dy^(1) + D^(1)]
-        f[SD_index+0] += bg.dysc_deta*(MK_Dy10[i] + D1[i]);
+        f[SD_index+0] += bg.dysc_deta*(MK_Dy10[iy] + D1[iy]);
 
         // Doppler driving term
-        f[SD_index+1] += bg.dtau_deta*b_vec_v[i]*vt_b/3.0;
+        f[SD_index+1] += bg.dtau_deta*b_vec_v[iy]*vt_b/3.0;
 
         // distortion terms
-        f[SD_index+0] += bg.dysc_deta * (delta_b+bg.psi+theta0) * MT_y00[i];
-        f[SD_index+0] += bg.dysc_deta * theta0 * MS_y00[i];
-        f[SD_index+0] += theta0 * C1[i];
+        f[SD_index+0] += bg.dysc_deta * (delta_b+bg.psi+theta0) * MT_y00[iy];
+        f[SD_index+0] += bg.dysc_deta * theta0 * MS_y00[iy];
+        f[SD_index+0] += theta0 * C1[iy];
     }
 
     //---------------------------------------------------------------------------
