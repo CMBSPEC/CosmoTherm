@@ -60,8 +60,8 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
 
     // this is the full Kompaneets matrix needed for MK Dy1
     Kompaneets_matrix_full=Kompaneets_matrix;
-    Kompaneets_matrix_full[1][0]=-1.0;
-    Kompaneets_matrix_full[1].back()=-0.4561442592067352;
+    Kompaneets_matrix_full[1][0]=FH_eta_S[0];         // == 1
+    Kompaneets_matrix_full[1].back()=FH_eta_S.back(); // ~ 0.4561
     //FH_show_matrix(Kompaneets_matrix_full); wait_f_r();
 
     Boost_matrix = FH_read_MB_matrix(pars.n_max);
