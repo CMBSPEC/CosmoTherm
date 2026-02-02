@@ -546,6 +546,15 @@ void convert_entries(const struct file_content &pfc,
 
             parser_read(pfc, "FH: Drho_rho", dval, found, show_params);
             if(found) inp.FH.Drho_rho=dval;
+            
+            parser_read(pfc, "FH: T injection model", sval, found, show_params);
+            if(found) inp.FH.model=sval;
+
+            parser_read(pfc, "FH: T injection beta", dval, found, show_params);
+            if(found) inp.FH.beta=dval;
+            
+            parser_read(pfc, "FH: T injection zstart", dval, found, show_params);
+            if(found) inp.FH.zstart=dval;
         }
         else throw_error("convert_entries", "source_mode " + inp.FH.heating_mode + " not recognized!", 1);
         

@@ -706,13 +706,15 @@ void FH_power_spectrum_macro_JC(Parameters_from_initfile* params, Cosmos* cosm)
     unordered_map<int, vector<double>> y_ell_k;
     //unordered_map<int, vector<double>> r1_ell_k;
     //unordered_map<int, vector<double>> r2_ell_k;
-    
+    unordered_map<int, vector<double>> T_corr_ell_k;
+
     for (int ell : all_ells)
     {
         vector<double> nulls(lk_dense.size(), 0.0);
         
         T_ell_k [ell] = nulls;
         E_ell_k [ell] = nulls;
+        T_corr_ell_k[ell] = nulls;
         mu_ell_k[ell] = nulls;
         y_ell_k [ell] = nulls;
         //r1_ell_k[ell] = nulls;
@@ -776,6 +778,7 @@ shared(cout, params, lkvec, solvers)
     vector<req_dat> requests;
     if (LOS_mediator_objects[0]->has_variable(T) ) requests.push_back({T , T_ell_k });
     if (LOS_mediator_objects[0]->has_variable(E) ) requests.push_back({E , E_ell_k });
+    if (LOS_mediator_objects[0]->has_variable(T_corr)) requests.push_back({T_corr, T_corr_ell_k});
     if (LOS_mediator_objects[0]->has_variable(mu)) requests.push_back({mu, mu_ell_k});
     if (LOS_mediator_objects[0]->has_variable(y) ) requests.push_back({y , y_ell_k });
     //if (LOS_mediator_objects[0]->has_variable(r1)) requests.push_back({r1, r1_ell_k});

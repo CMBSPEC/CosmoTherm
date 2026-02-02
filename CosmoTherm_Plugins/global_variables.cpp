@@ -63,6 +63,9 @@ FH_info::FH_info()
 
     yn_max = 0;
     initial_distortion = false;
+    
+    model="delta";
+    beta =0.0; zstart=0.0;
 
     normalize_Dlnrho=0;
     perturbed_heating=perturbed_therm_em=perturbed_therm_sc=1;
@@ -113,6 +116,9 @@ void FH_info::show() const
     cout << " M treatment       : " << M_treatment << endl;
     cout << " include_pol       : " << include_pol << endl;
 
+    cout << " T injection model :" << model << endl
+         << " T injection beta  :" << beta  << " zstart = " << zstart << endl;
+    
     cout  << " m_dp: " << m_dp << "\t"
           << "eps_dp: " << eps_dp << "\t"
           << "gamma_dp: " << gamma_dp << "\t"

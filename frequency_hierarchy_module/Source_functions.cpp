@@ -209,8 +209,10 @@ double Photon_Darkphoton_conversion::suggested_Dzabs(const bg_quantities& bg) co
 Inject_Temperature_shift::Inject_Temperature_shift(const double& zcon,
                                                    const double& sig,
                                                    const double& Drho_rho_inj,
+                                                   const string& model,
+                                                   const double beta, const double zstart,
                                                    Cosmos& cosm, int ynmax_in):
-zcon{zcon}, sig{sig}, Drho_rho_inj{Drho_rho_inj}
+zcon{zcon}, sig{sig}, Drho_rho_inj{Drho_rho_inj}, model{model}, beta{beta}, zstart{zstart}
 {
     bool verbose=0;
 
@@ -228,8 +230,19 @@ zcon{zcon}, sig{sig}, Drho_rho_inj{Drho_rho_inj}
 void Inject_Temperature_shift::show()
 {
     cout << " Temperature injection parameters: " << endl;
-    cout << " zcon = " << zcon << " sig = " << sig << endl;
-    cout << " Drho_rho_inj = " << Drho_rho_inj << endl;
+    if(model=="delta")
+    {
+        cout << " Inject_Temperature_shift: delta model" << endl;
+        cout << " zcon = " << zcon << " sig = " << sig << endl;
+        cout << " Drho_rho_inj = " << Drho_rho_inj << endl;
+    }
+    
+    if(model=="power-law")
+    {
+        cout << " Inject_Temperature_shift: power-law model" << endl;
+        cout << " beta = " << beta << endl;
+        cout << " zstart = " << zstart << endl;
+    }
 }
 
 //============================================================================//
@@ -238,7 +251,8 @@ vector<double> Inject_Temperature_shift::y_initial(const bg_quantities& bg, int 
     vector<double> yin(ymax+3, 0.0);
 
     // shift to lower temperature initally
-    yin[0]=-Drho_rho_inj/4.0;
+    if(model=="delta") yin[0]=-Drho_rho_inj/4.0;
+    else if(model=="power-law") {}
 
     return yin;
 }
@@ -247,10 +261,26 @@ vector<double> Inject_Temperature_shift::y_initial(const bg_quantities& bg, int 
 vector<double> Inject_Temperature_shift::eval(const bg_quantities& bg) const
 {
     vector<double> Source = coeffs; // Copy template coefficients for D
-    double dS_dz = Drho_rho_inj * Gaussian(bg.zv, zcon, sig*zcon);
-
-    // add G term
-    Source[0]=dS_dz/4.0;
+    double dS_dz = 0.0;
+    
+    if(model=="delta")
+    {
+        dS_dz = Drho_rho_inj * Gaussian(bg.zv, zcon, sig*zcon);
+        
+        Source[0]=dS_dz/4.0;
+    }
+    else if(model=="power-law")
+    {
+        double Thetabar=pow(1.0+bg.zv, -beta)-1.0;
+        double dS_dz=beta*(1.0+Thetabar)/(1.0+bg.zv); // note that a positive sign is enforced by definition
+        dS_dz*=tanh_switch(1.0+bg.zv, 1.0+zstart, 0.1*(1.0+zstart));
+        
+        Source[0]=dS_dz;
+        
+        // source up to second order
+        //Source[0]=(1.0+2.0*Thetabar)*dS_dz;
+        //Source[1]=Thetabar*dS_dz;
+    }
 
     return Source;
 }

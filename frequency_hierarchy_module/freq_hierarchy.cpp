@@ -72,6 +72,7 @@ string PS_request_to_string(PS_request r)
     if (r==r5) return "r5";
     if (r==r6) return "r6";
     if (r==B) return "B";
+    if (r==T_corr) return "T_corr";
 
     throw_error("PS_request_to_string", "Request not names");
     return "";
@@ -192,6 +193,8 @@ Source_function* create_source_function(Parameters_from_initfile* params, Cosmos
         return new Inject_Temperature_shift{ params->FH.zcon,
                                              params->FH.relative_width_heat,
                                              params->FH.Drho_rho,
+                                             params->FH.model,
+                                             params->FH.beta, params->FH.zstart,
                                              *cosm, yn_max };
 
     throw_error("FH_module: create_source_function", "Source mode not recognised");

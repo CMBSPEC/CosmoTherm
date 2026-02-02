@@ -1007,7 +1007,7 @@ double yn_T_aniso_system::get_j_00_source(PS_request req)
     if(r_converter.Get_rmax()!=6)
         throw_error("yn_T_aniso_system::get_j_00_source", "check converter", 40);
     
-    if (req == T ) return j00_source_T;
+    if (req == T ) return j00_source_T+j00_source_r[0];
     if (req == T_corr) return j00_source_r[0];
     if (req == y ) return j00_source_r[1];
     if (req == r1) return j00_source_r[2];
@@ -1033,7 +1033,7 @@ double yn_T_aniso_system::get_j_10_source(PS_request req)
     if(r_converter.Get_rmax()!=6)
         throw_error("yn_T_aniso_system::get_j_10_source", "check converter", 40);
     
-    if (req == T ) return j10_source_T;
+    if (req == T ) return j10_source_T+j10_source_r[0];
     if (req == T_corr) return j10_source_r[0];
     if (req == y ) return j10_source_r[1];
     if (req == r1) return j10_source_r[2];
@@ -1059,7 +1059,7 @@ double yn_T_aniso_system::get_j_20_source(PS_request req)
     if(r_converter.Get_rmax()!=6)
         throw_error("yn_T_aniso_system::get_j_20_source", "check converter", 40);
     
-    if (req == T ) return j20_source_T;
+    if (req == T ) return j20_source_T+j20_source_r[0];
     if (req == T_corr) return j20_source_r[0];
     if (req == y ) return j20_source_r[1];
     if (req == r1) return j20_source_r[2];

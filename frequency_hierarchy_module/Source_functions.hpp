@@ -243,12 +243,17 @@ private:
 
     double zcon, sig;              // conversion redshift and width
     double Drho_rho_inj;           // amount of injection
+    string model;                  // 'delta' or 'power-law'
+    double beta;                   // power-law index
+    double zstart;                 // redshift at which injection starts
 
 public:
 
     Inject_Temperature_shift(const double& zcon,
                              const double& sig,
                              const double& Drho_rho_inj,
+                             const string& model,
+                             const double beta, const double zstart,
                              Cosmos& cosm, int ynmax_in);
 
     ~Inject_Temperature_shift() = default;
