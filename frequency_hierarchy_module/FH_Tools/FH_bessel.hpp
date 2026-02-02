@@ -28,7 +28,7 @@ using namespace std;
 //============================================================================//
 namespace FH_bessel
 {
-    constexpr int ellmax = 2000;  // highest ell required
+    constexpr int ellmax = 4000;  // highest ell required
     constexpr int Dl_high= 20;    // at ell > Dl_high skip outputs by Dl_high
 
     vector<int> ell_generator();

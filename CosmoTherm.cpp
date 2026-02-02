@@ -1373,7 +1373,7 @@ int main(int narg, char *args[])
     else if(parameters.runmode=="Freq_hierarchy_power_spectrum")
     {
         // overwrite file settings
-        parameters.FH.kmin=1.0e-4; parameters.FH.kmax=0.5;
+        parameters.FH.kmin=1.0e-5; parameters.FH.kmax=0.5;
         parameters.FH.zs=1.0e+7; parameters.FH.ze=1.0e-2;
         parameters.FH.show();
 

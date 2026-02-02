@@ -251,7 +251,7 @@ vector<double> Inject_Temperature_shift::y_initial(const bg_quantities& bg, int 
     vector<double> yin(ymax+3, 0.0);
 
     // shift to lower temperature initally
-    if(model=="delta") yin[0]=-Drho_rho_inj/4.0;
+    if(model=="delta" || model=="delta-initial") yin[0]=-Drho_rho_inj/4.0;
     else if(model=="power-law") {}
 
     return yin;
@@ -269,6 +269,7 @@ vector<double> Inject_Temperature_shift::eval(const bg_quantities& bg) const
         
         Source[0]=dS_dz/4.0;
     }
+    else if(model=="delta-initial") {} // only initial injection
     else if(model=="power-law")
     {
         double Thetabar=pow(1.0+bg.zv, -beta)-1.0;
