@@ -846,7 +846,6 @@ void FH_LOS_mediator::establish_request()
 
     // corrections to temperature perturbations
     if (is_in("theta_corr_0"s, ind_map)) variable_request.push_back(T_corr);
-    if (is_in("theta_corr_0"s, ind_map)) variable_request.push_back(T_tot);
 
     // tensor perturbations
     if (is_in("thetaT_2"s, ind_map)) variable_request.push_back(T);
