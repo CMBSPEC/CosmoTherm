@@ -98,6 +98,12 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     //FH_show_matrix(S_matrix); wait_f_r();
     //FH_show_matrix(KB_matrix); wait_f_r();
 
+    // matrix for kinematic corrections
+    kinBoost_matrix=Boost_matrix;
+    for(int r=0; r<pars.n_max+3; r++)
+        for(int c=0; c<pars.n_max+3; c++)
+            kinBoost_matrix[r][c]= (r==c ? 1.0 : 0) - Boost_matrix[r][c];
+            
     //========================================================================//
     // other memory
     //========================================================================//
@@ -126,6 +132,8 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     dQ1_vec.resize(pars.n_max+3, 0.0);
     dS_dz.resize(pars.n_max+3, 0.0);
     dS1_dz.resize(pars.n_max+3, 0.0);
+    kin_MT_y00.resize(pars.n_max+3, 0.0);
+    kin_QS0.resize(pars.n_max+3, 0.0);
 
     //========================================================================//
     // for sources
@@ -152,6 +160,7 @@ void yn_T_aniso_system::clear_all_vectors()
     Q1_vec.clear(); dQ1_vec.clear();
     
     dS_dz.clear(); dS1_dz.clear();
+    kin_MT_y00.clear(); kin_QS0.clear();
 
     j00_source_y.clear(); j10_source_y.clear(); j20_source_y.clear();
     j00_source_r.clear(); j10_source_r.clear(); j20_source_r.clear();
@@ -160,6 +169,7 @@ void yn_T_aniso_system::clear_all_vectors()
     S_matrix.clear(); KB_matrix.clear();
     Thermalization_matrix.clear();
     KD_matrix.clear();
+    kinBoost_matrix.clear();
 }
 
 //============================================================================//
@@ -513,6 +523,10 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
                 if(pars.n_max>0) C1[2]=4.0*Q0_vec[1];
             }
         }
+
+        // kinematic corrections
+        kin_MT_y00=M_dot_V(kinBoost_matrix, MT_y00);
+        kin_QS0   =M_dot_V(kinBoost_matrix, Q0_vec);
     }
     // jacobian derivative terms relating to background sources only
     else if(col>=index_theta_bg && col<=index_mu_bg)
@@ -686,7 +700,12 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
 
         // Doppler driving term
         f[SD_index+1] += bg.dtau_deta*b_vec_v[iy]*vt_b/3.0;
-
+        
+        // kinematic corrections from scattering
+        f[SD_index+1] +=-bg.dysc_deta*kin_MT_y00[iy]*vt_b/3.0;
+        // kinematic corrections from sources
+        f[SD_index+1] +=-kin_QS0[iy]*vt_b/3.0;
+        
         // distortion terms from perturbed emission & scattering
         if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
             f[SD_index+0] += bg.dysc_deta * (delta_b+theta0+bg.psi) * Memsc_y00[iy];
@@ -801,16 +820,38 @@ void yn_T_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int
             f[index_theta_bg+i] += bg.dysc_deta*Thermalization_matrix[i][iy00];
         
         //-----------------------------------------------------------------------
+        // for kinematic corrections from scattering with homogeneous part
+        //-----------------------------------------------------------------------
+        vector<double> dumv(pars.n_max+3);
+        
+        // copy vector MT dy00/dyi
+        for(int i{0}; i<pars.n_max+3; ++i)
+            dumv[i]= Thermalization_matrix[i][iy00];
+        
+        // compute 1-MB term
+        dumv=M_dot_V(kinBoost_matrix, dumv);
+        
+        //-----------------------------------------------------------------------
         // inhomogeneous equations
         //-----------------------------------------------------------------------
         for (int iy10{0}; iy10<pars.n_max+3; ++iy10)
         {
             int SD_index = (iy10==0 ? index_theta_corr : index_y + (iy10-1)*n_FH);
 
+            //-------------------------------------------------------------------
             // Doppler driving term
+            //-------------------------------------------------------------------
             f[SD_index+1] += bg.dtau_deta*db_vec_v[iy10]*vt_b/3.0;
 
+            //-------------------------------------------------------------------
+            // kinematic corrections from scattering with homogeneous part
+            //-------------------------------------------------------------------
+            // add term to relevant dipole equation
+            f[SD_index+1] +=-bg.dysc_deta*dumv[iy10]*vt_b/3.0;
+
+            //-------------------------------------------------------------------
             // distortion terms from perturbed emission & scattering
+            //-------------------------------------------------------------------
             if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
                 f[SD_index+0] += bg.dysc_deta * (delta_b+theta0+bg.psi) * KD_matrix[iy10][iy00];
 
@@ -833,6 +874,15 @@ void yn_T_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int
         // Doppler driving term
         if(col==index_v_b) f[SD_index+1] += bg.dtau_deta*b_vec_v[iy10]/3.0;
 
+        // kinematic corrections
+        if(col==index_v_b)
+        {
+            // kinematic corrections from scattering
+            f[SD_index+1] +=-bg.dysc_deta*kin_MT_y00[iy10]/3.0;
+            // kinematic corrections from sources
+            f[SD_index+1] +=-kin_QS0[iy10]/3.0;
+        }
+        
         // distortion terms from perturbed emission & scattering
         if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
         {

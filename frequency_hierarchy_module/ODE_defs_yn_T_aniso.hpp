@@ -93,6 +93,9 @@ private:
     // sourcing terms [both heating and photon injection]
     vector<double> Q0_vec;
     vector<double> Q1_vec, dQ1_vec;                  // These include theta
+
+    // These include kinematic corrections
+    vector<double> kin_MT_y00, kin_QS0;
     
     double j00_source_T, j10_source_T, j20_source_T;      // standard temperature sources
     vector<double> j00_source_y, j10_source_y, j20_source_y; // In the y basis
@@ -102,6 +105,7 @@ private:
     vector<vector<double>> S_matrix, KB_matrix;
     vector<vector<double>> Thermalization_matrix;   // models MK + DC&BR terms
     vector<vector<double>> KD_matrix;               // to switch perturbed scattering & emission terms
+    vector<vector<double>> kinBoost_matrix;         // 1-MB
 
     double dQ_dz;
     vector<double> dS_dz, dS1_dz;
