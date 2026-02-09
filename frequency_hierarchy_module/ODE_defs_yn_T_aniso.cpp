@@ -461,6 +461,10 @@ void yn_T_aniso_system::algebraic_update_standard(double z, double kv,
             
             if(fabs(theta_0)<1.0e-15) theta_0=0;
             if(fabs(theta_2)<1.0e-15) theta_2=0;
+
+            // make sure no cuvature is added locally
+            //theta_0=0;
+            //theta_2=0;
         }
         
         p.del_rho_m0 = bg.rho_dm*delta_dm + bg.rho_b*delta_b;
@@ -481,6 +485,7 @@ void yn_T_aniso_system::algebraic_update_standard(double z, double kv,
     else if(shift > 0 && col>=0 && pars.kinematic_corrs)
     {
         p.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_g*p.depsilon1_2/4.0;
+        //p.dpsi = 0.0;
     }
 }
 
