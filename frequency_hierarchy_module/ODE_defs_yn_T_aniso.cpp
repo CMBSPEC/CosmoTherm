@@ -27,7 +27,7 @@
 yn_T_aniso_system::yn_T_aniso_system(Cosmos* cosm_ptr, double k_in, yn_T_aniso_system_pars pars):
 FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
 {
-    num_jac = 0;
+    num_jac = 1;
     pars.include_pol=1;         // currently always assumes polarization is added
     heater = new No_heating{};
     source = new No_Source{};
@@ -109,6 +109,8 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     //========================================================================//
     y00.resize(pars.n_max+3, 0.0);
     y10.resize(pars.n_max+3, 0.0);
+    y11.resize(pars.n_max+3, 0.0);
+    y12.resize(pars.n_max+3, 0.0);
     y0_qs.resize(pars.n_max+3, 0.0);
 
     // scattering and boosting terms
@@ -146,7 +148,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
 //============================================================================//
 void yn_T_aniso_system::clear_all_vectors()
 {
-    y00.clear(); y10.clear(); y0_qs.clear();
+    y00.clear(); y10.clear(); y11.clear(); y12.clear(); y0_qs.clear();
     
     MT_y00.clear(); MT_y10.clear();
     MB_y00.clear(); MS_y00.clear();
@@ -173,6 +175,30 @@ void yn_T_aniso_system::clear_all_vectors()
 }
 
 //============================================================================//
+int yn_T_aniso_system::set_indices_standard_part(int counter, string label)
+{
+    //========================================================================//
+    // standard perturbed variables
+    //========================================================================//
+    index_map["phi"     +label] = counter++;
+    index_map["delta_dm"+label] = counter++;
+    index_map["v_dm"    +label] = counter++;
+    index_map["delta_b" +label] = counter++;
+    index_map["v_b"     +label] = counter++;
+
+    for (int ell{0}; ell<n_theta; ++ell)
+        index_map["theta"+label+"_" + to_string(ell)] = counter++;
+
+    for (int ell{0}; ell<n_theta; ++ell)
+        index_map["thetaP"+label+"_" + to_string(ell)] = counter++;
+
+    for (int i{0}; i<n_neutrino; ++i)
+        index_map["nu"+label+"_" + to_string(i)] = counter++;
+
+    return counter;
+}
+
+//============================================================================//
 int yn_T_aniso_system::set_indices()
 {
     int counter = 0;
@@ -187,33 +213,24 @@ int yn_T_aniso_system::set_indices()
     index_map["mu_bg"] = counter++;
 
     //========================================================================//
-    // perturbed variables
+    // standard perturbed variables
     //========================================================================//
-    index_map["phi"] = counter++;
-    index_map["delta_dm"] = counter++;
-    index_map["v_dm"] = counter++;
-    index_map["delta_b"] = counter++;
-    index_map["v_b"] = counter++;
-    
-    for (int i{0}; i<n_neutrino; ++i)
-        index_map["nu_" + to_string(i)] = counter++;
+    counter=set_indices_standard_part(counter);
 
+    //========================================================================//
+    // corrections to standard perturbed variables
+    //========================================================================//
+    counter=set_indices_standard_part(counter, "_corr");
+
+    //========================================================================//
+    // perturbed distortion variables
+    //========================================================================//
     for (int n{0}; n<=pars.n_max; ++n)
         for (int ell{0}; ell<n_FH; ++ell)
             index_map["y_" + to_string(n) + "_" + to_string(ell)] = counter++;
 
     for (int ell{0}; ell<n_FH; ++ell)
         index_map["mu_" + to_string(ell)] = counter++;
-
-    for (int ell{0}; ell<n_theta; ++ell)
-        index_map["theta_" + to_string(ell)] = counter++;
-
-    for (int ell{0}; ell<n_theta; ++ell)
-        index_map["thetaP_" + to_string(ell)] = counter++;
-
-    // new variables to compute temperature corrections caused by thermalization
-    for (int ell{0}; ell<n_FH; ++ell)
-        index_map["theta_corr_" + to_string(ell)] = counter++;
 
     //========================================================================//
     // save indices
@@ -228,13 +245,41 @@ int yn_T_aniso_system::set_indices()
     index_delta_b = index_map["delta_b"];
     index_v_b = index_map["v_b"];
     index_neutrino = index_map["nu_0"];
-    index_y = index_map["y_0_0"];
-    index_mu = index_map["mu_0"];
     index_theta = index_map["theta_0"];
     index_theta_P = index_map["thetaP_0"];
-    index_theta_corr = index_map["theta_corr_0"];
+    
+    // shift to corrected hierarchy setup
+    shift_corr = index_map["phi_corr"]-index_map["phi"];
+    
+    // distortion variables
+    index_y = index_map["y_0_0"];
+    index_mu = index_map["mu_0"];
 
     return counter;
+}
+
+//============================================================================//
+void yn_T_aniso_system::set_solver_acc_standard_part(double fac, int shift)
+{
+    // potential, delta and v parts
+    FH_ODE_def::set_abs_tol(index_phi     +shift, fac*1.0e-5);
+    FH_ODE_def::set_abs_tol(index_delta_dm+shift, fac*1.0e-5);
+    FH_ODE_def::set_abs_tol(index_v_dm    +shift, fac*1.0e-5);
+    FH_ODE_def::set_abs_tol(index_delta_b +shift, fac*1.0e-5);
+    FH_ODE_def::set_abs_tol(index_v_b     +shift, fac*1.0e-5);
+
+    // main photon parts
+    for(int ell=0; ell<=min(4, n_theta); ell++)
+    {
+        FH_ODE_def::set_abs_tol(index_theta  +shift+ell, fac*1.0e-5);
+        FH_ODE_def::set_abs_tol(index_theta_P+shift+ell, fac*1.0e-5);
+    }
+
+    // main neutrino parts
+    for(int ell=0; ell<=min(4, n_neutrino); ell++)
+    {
+        FH_ODE_def::set_abs_tol(index_neutrino+shift+ell, fac*1.0e-5);
+    }
 }
 
 //============================================================================//
@@ -251,32 +296,17 @@ void yn_T_aniso_system::set_solver_acc()
     FH_ODE_def::set_abs_tol(index_y_bg    , 1.0e-12);
     FH_ODE_def::set_abs_tol(index_mu_bg   , 1.0e-12);
 
-    // potential, delta and v parts
-    FH_ODE_def::set_abs_tol(index_phi,      1.0e-5);
-    FH_ODE_def::set_abs_tol(index_delta_dm, 1.0e-5);
-    FH_ODE_def::set_abs_tol(index_v_dm,     1.0e-5);
-    FH_ODE_def::set_abs_tol(index_delta_b,  1.0e-5);
-    FH_ODE_def::set_abs_tol(index_v_b,      1.0e-5);
-
-    // main photon parts
-    for(int ell=0; ell<=min(4, n_theta); ell++)
-    {
-        FH_ODE_def::set_abs_tol(index_theta  +ell, 1.0e-5);
-        FH_ODE_def::set_abs_tol(index_theta_P+ell, 1.0e-5);
-    }
-
-    // main neutrino parts
-    for(int ell=0; ell<=min(4, n_neutrino); ell++)
-    {
-        FH_ODE_def::set_abs_tol(index_neutrino  +ell, 1.0e-5);
-    }
+    // standard variables
+    set_solver_acc_standard_part(1.0, 0);
+    
+    // corrections to standard variables
+    set_solver_acc_standard_part(1.0e-5, shift_corr);
 
     // main distortion parts
     for(int ell=0; ell<=min(4, n_FH); ell++)
     {
         FH_ODE_def::set_abs_tol(index_y +ell, 1.0e-12);
         FH_ODE_def::set_abs_tol(index_mu+ell, 1.0e-12);
-        FH_ODE_def::set_abs_tol(index_theta_corr+ell, 1.0e-12);
     }
 }
 
@@ -290,11 +320,13 @@ void yn_T_aniso_system::set_initial_spectrum(double z)
     vector<double> yin=heater->y_initial(bg, pars.n_max);
     vector<double> MByin=M_dot_V(Boost_matrix, yin);
 
+    theta_bar=yin[0];
+    
     for(int iy=0; iy<pars.n_max+3; iy++)
     {
         _state.y[index_theta_bg+iy]+=yin[iy];
 
-        int SD_index = (iy==0 ? index_theta_corr : index_y + (iy-1)*n_FH);
+        int SD_index = (iy==0 ? index_theta+shift_corr : index_y + (iy-1)*n_FH);
         for(int ell=0; ell<n_theta; ell++)
             _state.y[SD_index+ell]+=_state.y[index_theta+ell]*MByin[iy];
     }
@@ -302,11 +334,13 @@ void yn_T_aniso_system::set_initial_spectrum(double z)
     yin=source->y_initial(bg, pars.n_max);
     MByin=M_dot_V(Boost_matrix, yin);
 
+    theta_bar+=yin[0];
+
     for(int iy=0; iy<pars.n_max+3; iy++)
     {
         _state.y[index_theta_bg+iy]+=yin[iy];
 
-        int SD_index = (iy==0 ? index_theta_corr : index_y + (iy-1)*n_FH);
+        int SD_index = (iy==0 ? index_theta+shift_corr : index_y + (iy-1)*n_FH);
         for(int ell=0; ell<n_theta; ell++)
             _state.y[SD_index+ell]+=_state.y[index_theta+ell]*MByin[iy];
     }
@@ -327,6 +361,7 @@ void yn_T_aniso_system::set_adiabatic(double z)
 {
     double ktau = k_Mpc*splines->eta(z);
     
+    // standard perturbation part [which also resets all equations]
     set_initial_conditions_all(ktau, z, cosm, index_phi,
                                index_delta_dm, index_v_dm,
                                index_delta_b, index_v_b,
@@ -402,11 +437,60 @@ void yn_T_aniso_system::background_update(double z)
 }
 
 //============================================================================//
+void yn_T_aniso_system::algebraic_update_standard(double z, double kv,
+                                                  int shift, pert_vars &p,
+                                                  double* state, int col)
+{
+    p.dpsi = 0.0;
+
+    if(col<0)
+    {
+        double phi      = state[index_phi     +shift  ];
+        double delta_dm = state[index_delta_dm+shift  ];
+        double delta_b  = state[index_delta_b +shift  ];
+        double neut_0   = state[index_neutrino+shift+0];
+        double neut_2   = state[index_neutrino+shift+2];
+        double theta_0  = state[index_theta   +shift+0];
+        double theta_2  = state[index_theta   +shift+2];
+
+        if(shift > 0 && pars.kinematic_corrs)
+        {
+            // correct for initial reference temperature
+            theta_0=p.epsilon1_0/4.0-4.0*theta_bar*state[index_theta+0];
+            theta_2=p.epsilon1_2/4.0-4.0*theta_bar*state[index_theta+2];
+            
+            if(fabs(theta_0)<1.0e-15) theta_0=0;
+            if(fabs(theta_2)<1.0e-15) theta_2=0;
+        }
+        
+        p.del_rho_m0 = bg.rho_dm*delta_dm + bg.rho_b*delta_b;
+        p.del_rho_r0 = bg.rho_g *theta_0  + bg.rho_Nu*neut_0;
+        p.del_rho_r2 = bg.rho_g *theta_2  + bg.rho_Nu*neut_2;
+
+        p.psi = -8.0*bg.kappa/kv/kv*p.del_rho_r2 - phi;
+    }
+    else if(col==index_phi+shift)
+    {
+        p.dpsi = -1.0;
+    }
+    else if(col==index_neutrino+shift+2)
+    {
+        p.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_Nu;
+    }
+    // distortion parts
+    else if(shift > 0 && col>=0 && pars.kinematic_corrs)
+    {
+        p.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_g*p.depsilon1_2/4.0;
+    }
+}
+
 void yn_T_aniso_system::algebraic_update(double z, double* state, int col)
 {
-    algebraic_update_FH(z, kv, bg,
-                        index_phi, index_delta_dm, index_delta_b,
-                        index_v_b, index_theta, index_neutrino, state, col);
+    // standard perturbations
+    algebraic_update_standard(z, kv, 0, pv, state, col);
+
+    // corrections to standard perturbations
+    algebraic_update_standard(z, kv, shift_corr, del_pv, state, col);
 }
 
 //============================================================================//
@@ -431,7 +515,7 @@ void yn_T_aniso_system::Get_y0_0(double* state, vector<double> &y)
 void yn_T_aniso_system::Get_y1_ell(double* state, int ell, vector<double> &y)
 {
     // made routine independ of ordering
-    y[0] = state[index_theta_corr + ell];
+    y[0] = state[index_theta+shift_corr + ell];
     
     // get all yn monopole terms
     for (int n{0}; n<=pars.n_max; ++n)
@@ -442,15 +526,33 @@ void yn_T_aniso_system::Get_y1_ell(double* state, int ell, vector<double> &y)
 }
 
 //============================================================================//
+double yn_T_aniso_system::Get_epsilon(const vector<double> &yell)
+{
+    double epsilon_ell=0.0;
+    
+    // all theta and yn contributions
+    for (int n{0}; n<(int)yell.size()-1; ++n)
+        epsilon_ell+= 4.0*yell[n];
+        
+    // contribution from mu_bg
+    epsilon_ell+= FH_epsilon_S.back()*yell.back();
+    
+    return epsilon_ell;
+}
+
+//============================================================================//
 void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
 {
     // always reset all jacobian terms
     for(int i=0; i<pars.n_max+3; i++)
     {
         db_vec_p[i]=db_vec_v[i]=0.0;
-        dQ1_vec[i]=dS1_dz[i]=0.0;
+        dQ1_vec[i] =dS1_dz[i]=0.0;
     }
 
+    del_pv.depsilon0_0=0.0;
+    del_pv.depsilon1_0=del_pv.depsilon1_1=del_pv.depsilon1_2=0.0;
+    
     // update all required SD related terms
     if(col<0)
     {
@@ -465,6 +567,17 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         // SD vectors background and perturbed level
         Get_y0_0  (state, y00);
         Get_y1_ell(state, 0, y10);
+        Get_y1_ell(state, 1, y11);
+        Get_y1_ell(state, 2, y12);
+
+        // photon energy densities with distortions
+        if(pars.kinematic_corrs)
+        {
+            del_pv.epsilon0_0=Get_epsilon(y00);
+            del_pv.epsilon1_0=Get_epsilon(y10);
+            del_pv.epsilon1_1=Get_epsilon(y11);
+            del_pv.epsilon1_2=Get_epsilon(y12);
+        }
         
         // Kompaneets matrix terms + DC/BR em
         MT_y00 = M_dot_V(Thermalization_matrix , y00);
@@ -499,10 +612,16 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         // Comment: 1/4 for conversion to Y source
         //----------------------------------------------------------------------
         Q0_vec[1] = -dQ_dz/bg.deta_dz/4.0;
+
+        if(pars.kinematic_corrs)
+            epsilon_QS=Get_epsilon(Q0_vec);
         
         //source terms, return a vector in Yn basis
         for (int i=0; i<(int)dS_dz.size(); i++)
             Q0_vec[i]+=-dS_dz[i]/bg.deta_dz;
+        
+        if(pars.kinematic_corrs)
+            epsilon_QS+=-Get_epsilon(dS_dz)/bg.deta_dz/4.0;
         
         if(pars.perturbed_heating)
         {
@@ -510,9 +629,9 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
             double delta_b  = state[index_delta_b ];
             double theta0   = state[index_theta   ];
 
-            Q1_vec[1] = -heater->eval_pert(bg, delta_dm, delta_b, bg.psi)/bg.deta_dz/4.0;
+            Q1_vec[1] = -heater->eval_pert(bg, delta_dm, delta_b, pv.psi)/bg.deta_dz/4.0;
             
-            dS1_dz=source->eval_pert(bg, theta0, delta_b, bg.psi);
+            dS1_dz=source->eval_pert(bg, theta0, delta_b, pv.psi);
             for (int i=0; i<(int)dS1_dz.size(); i++)
                 Q1_vec[i]+=-dS1_dz[i]/bg.deta_dz;
 
@@ -525,8 +644,11 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         }
 
         // kinematic corrections
-        kin_MT_y00=M_dot_V(kinBoost_matrix, MT_y00);
-        kin_QS0   =M_dot_V(kinBoost_matrix, Q0_vec);
+        if(pars.kinematic_corrs)
+        {
+            kin_MT_y00=M_dot_V(kinBoost_matrix, MT_y00);
+            kin_QS0   =M_dot_V(kinBoost_matrix, Q0_vec);
+        }
     }
     // jacobian derivative terms relating to background sources only
     else if(col>=index_theta_bg && col<=index_mu_bg)
@@ -541,6 +663,26 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         }
     }
 
+    // photon energy densities with distortions
+    if(pars.kinematic_corrs)
+    {
+        if(col>=index_theta_bg && col<=index_mu_bg)
+            del_pv.depsilon0_0=FH_epsilon_S[col-index_theta_bg];
+        
+        if(col==index_theta+shift_corr+0) del_pv.depsilon1_0=FH_epsilon_S[0];
+        if(col==index_theta+shift_corr+1) del_pv.depsilon1_1=FH_epsilon_S[0];
+        if(col==index_theta+shift_corr+1) del_pv.depsilon1_2=FH_epsilon_S[0];
+
+        for (int iy{1}; iy<pars.n_max+3; ++iy)
+        {
+            int SD_index = index_y + (iy-1)*n_FH;
+            
+            if(col==SD_index+0) del_pv.depsilon1_0=FH_epsilon_S[iy];
+            if(col==SD_index+1) del_pv.depsilon1_1=FH_epsilon_S[iy];
+            if(col==SD_index+2) del_pv.depsilon1_2=FH_epsilon_S[iy];
+        }
+    }
+    
     // jacobian for perturbed sourcing term
     if(pars.perturbed_heating)
     {
@@ -560,10 +702,10 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
             dQ1_dz = heater->eval_pert(bg, 0, 1.0, 0);
             dS1_dz = source->eval_pert(bg, 0, 1.0, 0);
         }
-        else if(bg.dpsi!=0.0)
+        else if(pv.dpsi!=0.0)
         {
-            dQ1_dz = heater->eval_pert(bg, 0, 0, bg.dpsi);
-            dS1_dz = source->eval_pert(bg, 0, 0, bg.dpsi);
+            dQ1_dz = heater->eval_pert(bg, 0, 0, pv.dpsi);
+            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi);
         }
         
         // copy source into required vector
@@ -577,9 +719,9 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
 //============================================================================//
 // general function for adding potential terms
 //============================================================================//
-void yn_T_aniso_system::add_potential_terms_SD(double val, int ell, 
-                                             const vector<double> &b,
-                                             double *f)
+void yn_T_aniso_system::add_potential_terms_SD(double val, int ell,
+                                               const vector<double> &b,
+                                               double *f)
 {
     // yn and mu dipoles
     for (int i{0}; i<pars.n_max+2; ++i)
@@ -595,9 +737,7 @@ void yn_T_aniso_system::add_potential_terms_SD(double val, int ell,
 //============================================================================//
 // Psi terms
 //============================================================================//
-void yn_T_aniso_system::add_Psi_terms(double Psi,
-                                    const vector<double> &b,
-                                    double *f)
+void yn_T_aniso_system::add_Psi_terms(double Psi, double *f)
 {
     double Hc =bg.Hc;
     
@@ -606,46 +746,39 @@ void yn_T_aniso_system::add_Psi_terms(double Psi,
     f[index_v_b       ] += kv*Psi;
     f[index_neutrino+1] += kv/3.0*Psi;
     f[index_theta   +1] += kv/3.0*Psi;
-
-    add_potential_terms_SD(kv/3.0*Psi, 1, b, f);
-    f[index_theta_corr+1] += kv/3.0*Psi*b[0];
 }
     
 //============================================================================//
 // Phi_dot terms
 //============================================================================//
-void yn_T_aniso_system::add_Phidot_terms(double Phidot,
-                                       const vector<double> &b,
-                                       double *f)
+void yn_T_aniso_system::add_Phidot_terms(double Phidot, double *f)
 {
     f[index_delta_dm  ] += -3.0*Phidot;
     f[index_delta_b   ] += -3.0*Phidot;
     f[index_neutrino+0] += -Phidot;
     f[index_theta   +0] += -Phidot;
-    
-    add_potential_terms_SD(-Phidot, 0, b, f);
-    f[index_theta_corr+0] += -Phidot*b[0];
 }
 
 //============================================================================//
 // main ODE setup
 //============================================================================//
-void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f)
+void yn_T_aniso_system::def_ODE_standard(int neq, double z,
+                                         const pert_vars &p,
+                                         double* state, double *f)
 {
-    double Phi     = state[index_phi];
-    double vt_dm   = state[index_v_dm];
+    double Phi     = state[index_phi    ];
+    double vt_dm   = state[index_v_dm   ];
     double delta_b = state[index_delta_b];
-    double vt_b    = state[index_v_b];
-    double theta0  = state[index_theta];
+    double vt_b    = state[index_v_b    ];
 
     //===========================================================================
     // standard equation part
     //===========================================================================
     // all terms related to Psi
-    add_Psi_terms(bg.psi, b_vec_p, f);
+    add_Psi_terms(p.psi, f);
     
     // Phi equation
-    f[index_phi] += (bg.kappa*(bg.del_rho_m0+4.0*bg.del_rho_r0)-kv*kv*Phi)/(3.0*bg.Hc);
+    f[index_phi] += (bg.kappa*(p.del_rho_m0+4.0*p.del_rho_r0)-kv*kv*Phi)/(3.0*bg.Hc);
 
     // DM equations
     f[index_delta_dm] += -kv*vt_dm;
@@ -656,15 +789,55 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
     f[index_v_b    ] += -bg.Hc*vt_b+kv*bg.sig_s2*delta_b;
 
     // add all terms from Phi
-    add_Phidot_terms(f[index_phi], b_vec_p, f);
+    add_Phidot_terms(f[index_phi], f);
     
     // all Liouville terms for nu and photons
     add_Liouville_terms(kv, bg.eta, state, f, index_neutrino, n_neutrino);
-    add_Liouville_terms(kv, bg.eta, state, f, index_theta, n_theta);
-    add_Liouville_terms(kv, bg.eta, state, f, index_theta_P, n_theta);
+    add_Liouville_terms(kv, bg.eta, state, f, index_theta   , n_theta   );
+    add_Liouville_terms(kv, bg.eta, state, f, index_theta_P , n_theta   );
 
     // these are all the Thomson terms, including polarization corrections if activated
     add_Thomson_terms(bg, state, f, pars.include_pol, index_v_b, index_theta, index_theta_P, n_theta);
+
+    return;
+}
+
+//============================================================================//
+void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f)
+{
+    double delta_b = state[index_delta_b];
+    double vt_b    = state[index_v_b    ];
+    double theta0  = state[index_theta  ];
+    double theta1  = state[index_theta+1];
+
+    double theta1_corr = state[index_theta+shift_corr+1];
+
+    //===========================================================================
+    // standard equation part
+    //===========================================================================
+    def_ODE_standard(neq, z, pv, state, f);
+
+    //===========================================================================
+    // corrections to standard equation part
+    //===========================================================================
+    def_ODE_standard(neq, z, del_pv, &state[shift_corr], &f[shift_corr]);
+
+    //===========================================================================
+    // distortion effects on the corrections to the standard equations
+    //===========================================================================
+    f[index_theta+shift_corr+0] += -f[index_phi]*b_vec_p[0];
+    f[index_theta+shift_corr+1] += kv/3.0*pv.psi*b_vec_p[0];
+    f[index_theta+shift_corr+1] += bg.dtau_deta *b_vec_v[0]*vt_b/3.0;
+
+    // additional kinematic corrections
+    if(pars.kinematic_corrs)
+    {
+        // we have to remove theta1_corr because it was added in Thomson part
+        double dum=del_pv.epsilon1_1/4.0-vt_b/3.0*del_pv.epsilon0_0-theta1_corr;
+        f[index_v_b+shift_corr] += 3.0/bg.R*bg.dtau_deta*dum;
+        f[index_v_b+shift_corr] +=-3.0/bg.R*vt_b*epsilon_QS;
+        f[index_v_b+shift_corr] +=-3.0/bg.R*bg.dtau_deta*4.0*theta_bar*(theta1-vt_b/3.0);
+    }
 
     //===========================================================================
     // SD equations
@@ -677,38 +850,51 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
         f[index_theta_bg+i] += bg.dysc_deta*MT_y00[i];
 
     // add heating/source to background spectral distortion equations
-    // Q0_vec has same structure as in simple yn_system
-    // [theta_bg, y_0_bg, y_1_bg, ..., y_n_max_bg, mu_bg]
     for (int i{0}; i<(int)Q0_vec.size(); i++)
         f[index_theta_bg+i] += Q0_vec[i];
 
     //---------------------------------------------------------------------------
     // inhomogeneous part [comment: this neglects and correction to theta]
     //---------------------------------------------------------------------------
+
+    //---------------------------------------------------------------------------
+    // all terms related to potentials [no correction from del_phi or del_psi!]
+    //---------------------------------------------------------------------------
+    add_potential_terms_SD(-f[index_phi], 0, b_vec_p, f);
+    add_potential_terms_SD(kv/3.0*pv.psi, 1, b_vec_p, f);
+
+    //---------------------------------------------------------------------------
     // yn and mu monopole terms
     //---------------------------------------------------------------------------
     for (int iy{0}; iy<pars.n_max+3; ++iy)
     {
-        int SD_index = (iy==0 ? index_theta_corr : index_y + (iy-1)*n_FH);
+        int SD_index = (iy==0 ? index_theta+shift_corr : index_y + (iy-1)*n_FH);
 
-        // normal propagation and Thomson terms
-        add_Liouville_terms(kv, bg.eta, state, f, SD_index, n_FH);
-        add_Thomson_terms_SD(bg.dtau_deta, state, f, SD_index, n_FH);
+        if(iy>0)
+        {
+            // normal propagation and Thomson terms [do not duplicate those for temperature]
+            add_Liouville_terms (kv, bg.eta  , state, f, SD_index, n_FH);
+            add_Thomson_terms_SD(bg.dtau_deta, state, f, SD_index, n_FH);
+
+            // Doppler driving term
+            f[SD_index+1] += bg.dtau_deta*b_vec_v[iy]*vt_b/3.0;
+        }
 
         // Thermalization terms for distortion monopoles
         f[SD_index+0] += bg.dysc_deta*MT_y10[iy];
 
-        // Doppler driving term
-        f[SD_index+1] += bg.dtau_deta*b_vec_v[iy]*vt_b/3.0;
-        
-        // kinematic corrections from scattering
-        f[SD_index+1] +=-bg.dysc_deta*kin_MT_y00[iy]*vt_b/3.0;
-        // kinematic corrections from sources
-        f[SD_index+1] +=-kin_QS0[iy]*vt_b/3.0;
-        
+        // additional kinematic corrections
+        if(pars.kinematic_corrs)
+        {
+            // kinematic corrections from scattering
+            f[SD_index+1] +=-bg.dysc_deta*kin_MT_y00[iy]*vt_b/3.0;
+            // kinematic corrections from sources
+            f[SD_index+1] +=-kin_QS0[iy]*vt_b/3.0;
+        }
+
         // distortion terms from perturbed emission & scattering
         if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
-            f[SD_index+0] += bg.dysc_deta * (delta_b+theta0+bg.psi) * Memsc_y00[iy];
+            f[SD_index+0] += bg.dysc_deta * (delta_b+theta0+pv.psi) * Memsc_y00[iy];
         
         if(pars.perturbed_therm_sc)
         {
@@ -730,8 +916,8 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
     for (int i{0}; i<(int)Q1_vec.size()-2; ++i)     // subtract theta and mu
         f[index_y + i*n_FH] += Q1_vec[i+1];         // Add to monopole of each y_n
     
-    f[index_theta_corr] += Q1_vec[0];               // Add theta correction
-    f[index_mu]         += Q1_vec.back();           // Add to mu monopole
+    f[index_theta+shift_corr] += Q1_vec[0];         // Add theta correction
+    f[index_mu]               += Q1_vec.back();     // Add to mu monopole
 
     return;
 }
@@ -739,19 +925,21 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
 //============================================================================//
 // analytic jacobian setup
 //============================================================================//
-void yn_T_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
+void yn_T_aniso_system::def_ODE_standard_jac(int neq, double z,
+                                             const pert_vars &p,
+                                             double* state, double *f, int col)
 {
-
-    double Phi     = state[index_phi];
+    double Phi     = state[index_phi    ];
+    double vt_dm   = state[index_v_dm   ];
     double delta_b = state[index_delta_b];
-    double vt_b    = state[index_v_b];
-    double theta0  = state[index_theta];
+    double vt_b    = state[index_v_b    ];
 
     //===========================================================================
-    // standard equations
+    // standard equation part
     //===========================================================================
-    add_Psi_terms(bg.dpsi, b_vec_p, f);           // this also evaluates SD terms
-
+    // all terms related to Psi
+    add_Psi_terms(p.dpsi, f);
+    
     if(col==index_phi)
     {
         f[index_phi] +=-kv*kv/(3.0*bg.Hc);
@@ -773,7 +961,7 @@ void yn_T_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int
     else if(col==index_v_b)
     {
         f[index_delta_b] +=-kv;
-        f[index_v_b] +=-bg.Hc;
+        f[index_v_b    ] +=-bg.Hc;
     }
     else if(col==index_neutrino+0)
     {
@@ -786,16 +974,93 @@ void yn_T_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int
     }
 
     // add all terms from Phi
-    add_Phidot_terms(f[index_phi], b_vec_p, f);    // this also evaluates SD terms
-
+    add_Phidot_terms(f[index_phi], f);
+    
     // all Liouville terms for nu and photons
     add_Liouville_jac_terms(kv, bg.eta, f, index_neutrino, n_neutrino, col);
-    add_Liouville_jac_terms(kv, bg.eta, f, index_theta, n_theta, col);
-    add_Liouville_jac_terms(kv, bg.eta, f, index_theta_P, n_theta, col);
+    add_Liouville_jac_terms(kv, bg.eta, f, index_theta   , n_theta   , col);
+    add_Liouville_jac_terms(kv, bg.eta, f, index_theta_P , n_theta   , col);
 
     // these are all the Thomson terms, including polarization corrections if activated
     add_Thomson_jac_terms(bg, f, pars.include_pol, index_v_b, index_theta, index_theta_P, n_theta, col);
+
+    return;
+}
+
+//============================================================================//
+void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f, int col)
+{
+
+    double Phi     = state[index_phi    ];
+    double delta_b = state[index_delta_b];
+    double vt_b    = state[index_v_b    ];
+    double theta0  = state[index_theta  ];
+
+    //===========================================================================
+    // standard equation part
+    //===========================================================================
+    def_ODE_standard_jac(neq, z, pv, state, f, col);
+
+    //===========================================================================
+    // corrections to standard equation part
+    //===========================================================================
+    def_ODE_standard_jac(neq, z, del_pv, &state[shift_corr], &f[shift_corr], col-shift_corr);
+
+    //===========================================================================
+    // distortion effects on the corrections to the standard equations
+    //===========================================================================
+    f[index_theta+shift_corr+0] += -f[index_phi] *b_vec_p[0];
+    f[index_theta+shift_corr+1] += kv/3.0*pv.dpsi*b_vec_p[0];
     
+    if(col==index_v_b) f[index_theta+shift_corr+1] += bg.dtau_deta*b_vec_v[0]/3.0;
+    
+    if(col>=index_theta_bg && col<=index_mu_bg)
+    {
+        f[index_theta+shift_corr+0] += -f[index_phi]*db_vec_p[0];
+        f[index_theta+shift_corr+1] += kv/3.0*pv.psi*db_vec_p[0];
+        f[index_theta+shift_corr+1] += bg.dtau_deta *db_vec_v[0]*vt_b/3.0;
+        
+        // additional kinematic corrections
+        if(pars.kinematic_corrs)
+        {
+            // we have to remove theta1_corr because it was added in Thomson part
+            double dum=-vt_b/3.0*del_pv.depsilon0_0;
+            f[index_v_b+shift_corr] += 3.0/bg.R*bg.dtau_deta*dum;
+        }
+    }
+    
+    // additional kinematic corrections
+    if(pars.kinematic_corrs)
+    {
+        if(col==index_v_b)
+        {
+          // we have to remove theta1_corr because it was added in Thomson part
+            double dum=-1.0/3.0*del_pv.epsilon0_0;
+            f[index_v_b+shift_corr] += 3.0/bg.R*bg.dtau_deta*dum;
+            f[index_v_b+shift_corr] +=-3.0/bg.R*epsilon_QS;
+            f[index_v_b+shift_corr] +=-3.0/bg.R*bg.dtau_deta*4.0*theta_bar*(-1.0/3.0);
+        }
+        else if(col==index_theta+1)
+        {
+            f[index_v_b+shift_corr] +=-3.0/bg.R*bg.dtau_deta*4.0*theta_bar;
+        }
+        else if(col==index_theta+shift_corr+1)
+        {
+            double dum=-1.0;
+            f[index_v_b+shift_corr] += 3.0/bg.R*bg.dtau_deta*dum;
+        }
+        
+        // these can simply always be added even if ==0
+        double dum=del_pv.depsilon1_1/4.0;
+        f[index_v_b+shift_corr] += 3.0/bg.R*bg.dtau_deta*dum;
+    }
+
+    //---------------------------------------------------------------------------
+    // all terms related to potentials [no correction from del_phi or del_psi!]
+    //---------------------------------------------------------------------------
+    add_potential_terms_SD(-f[index_phi], 0, b_vec_p, f);
+    add_potential_terms_SD(kv/3.0*pv.dpsi, 1, b_vec_p, f);
+
     //===========================================================================
     // SD specific equations
     //===========================================================================
@@ -803,14 +1068,18 @@ void yn_T_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int
     //---------------------------------------------------------------------------
     if(col>=index_theta_bg && col<=index_mu_bg)
     {
-        // potential terms
-        add_Psi_terms(bg.psi, db_vec_p, f);
-        
-        double phi_prime=(bg.kappa*(bg.del_rho_m0+4.0*bg.del_rho_r0)-kv*kv*Phi)/(3.0*bg.Hc);
-        phi_prime+=bg.Hc*bg.psi;
-        add_Phidot_terms(phi_prime, db_vec_p, f);
+        //-----------------------------------------------------------------------
+        // all terms related to potentials
+        //-----------------------------------------------------------------------
+        double phi_prime=(bg.kappa*(pv.del_rho_m0+4.0*pv.del_rho_r0)-kv*kv*Phi)/(3.0*bg.Hc);
+        phi_prime+=bg.Hc*pv.psi;
 
+        add_potential_terms_SD(-phi_prime   , 0, db_vec_p, f);
+        add_potential_terms_SD(kv/3.0*pv.psi, 1, db_vec_p, f);
+
+        //-----------------------------------------------------------------------
         // monopole term for each y_i
+        //-----------------------------------------------------------------------
         int iy00 = col-index_theta_bg;
         
         //-----------------------------------------------------------------------
@@ -818,7 +1087,7 @@ void yn_T_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int
         //-----------------------------------------------------------------------
         for(int i{0}; i<pars.n_max+3; ++i)
             f[index_theta_bg+i] += bg.dysc_deta*Thermalization_matrix[i][iy00];
-        
+/*
         //-----------------------------------------------------------------------
         // for kinematic corrections from scattering with homogeneous part
         //-----------------------------------------------------------------------
@@ -836,7 +1105,7 @@ void yn_T_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int
         //-----------------------------------------------------------------------
         for (int iy10{0}; iy10<pars.n_max+3; ++iy10)
         {
-            int SD_index = (iy10==0 ? index_theta_corr : index_y + (iy10-1)*n_FH);
+            int SD_index = (iy10==0 ? index_theta+shift_corr : index_y + (iy10-1)*n_FH);
 
             //-------------------------------------------------------------------
             // Doppler driving term
@@ -853,7 +1122,7 @@ void yn_T_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int
             // distortion terms from perturbed emission & scattering
             //-------------------------------------------------------------------
             if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
-                f[SD_index+0] += bg.dysc_deta * (delta_b+theta0+bg.psi) * KD_matrix[iy10][iy00];
+                f[SD_index+0] += bg.dysc_deta * (delta_b+theta0+pv.psi) * KD_matrix[iy10][iy00];
 
             if(pars.perturbed_therm_sc)
             {
@@ -863,13 +1132,13 @@ void yn_T_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int
                     f[SD_index+0] +=-bg.dysc_deta * theta0 * KB_matrix [iy10][iy00];
             }
         }
-    }
-    //---------------------------------------------------------------------------
+*/    }
+/*    //---------------------------------------------------------------------------
     // inhomogeneous derivatives with respect to standard variable
     //---------------------------------------------------------------------------
     for (int iy10{0}; iy10<pars.n_max+3; ++iy10)
     {
-        int SD_index = (iy10==0 ? index_theta_corr : index_y + (iy10-1)*n_FH);
+        int SD_index = (iy10==0 ? index_theta+shift_corr : index_y + (iy10-1)*n_FH);
 
         // Doppler driving term
         if(col==index_v_b) f[SD_index+1] += bg.dtau_deta*b_vec_v[iy10]/3.0;
@@ -889,8 +1158,8 @@ void yn_T_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int
             if(col==index_theta || col==index_delta_b)
                 f[SD_index+0] += bg.dysc_deta * Memsc_y00[iy10];
 
-            if(bg.dpsi!=0.0)
-                f[SD_index+0] += bg.dysc_deta * bg.dpsi * Memsc_y00[iy10];
+            if(pv.dpsi!=0.0)
+                f[SD_index+0] += bg.dysc_deta * pv.dpsi * Memsc_y00[iy10];
         }
         
         if(pars.perturbed_therm_sc)
@@ -916,7 +1185,7 @@ void yn_T_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int
     //---------------------------------------------------------------------------
     for (int iy10{0}; iy10<pars.n_max+3; ++iy10)
     {
-        int SD_index = (iy10==0 ? index_theta_corr : index_y + (iy10-1)*n_FH);
+        int SD_index = (iy10==0 ? index_theta+shift_corr : index_y + (iy10-1)*n_FH);
 
         // normal propagation and Thomson terms [comment: col is checked internally]
         add_Liouville_jac_terms(kv, bg.eta, f, SD_index, n_FH, col);
@@ -931,7 +1200,7 @@ void yn_T_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int
             if(ell==0) f[SD_index+0] += bg.dysc_deta*Thermalization_matrix[iy10][iyn1];
         }
     }
-
+*/
     return;
 }
 
@@ -939,8 +1208,8 @@ void yn_T_aniso_system::def_ODE_jac(int, double z, double* state, double *f, int
 void yn_T_aniso_system::def_ODE(int neq, double z, double* state, double *f, int col)
 {
     background_update(z);
-    algebraic_update(z, state, col);
     SD_vector_update(z, state, col);
+    algebraic_update(z, state, col);
 
     for (int i{0}; i<neq; ++i) f[i] = 0.0;
 
@@ -967,18 +1236,17 @@ void yn_T_aniso_system::j_source_update()
     double del_rho_r2_prime=(bg.rho_g *_state.dy[index_theta   +2]
                             +bg.rho_Nu*_state.dy[index_neutrino+2])/bg.deta_dz;
     
-    double psi_prime = -8.0*bg.kappa/kv/kv*(-2.0*bg.del_rho_r2*bg.Hc
-                                                   +del_rho_r2_prime) - phi_prime;
+    double psi_prime = -8.0*bg.kappa/kv/kv*(-2.0*pv.del_rho_r2*bg.Hc
+                                                +del_rho_r2_prime) - phi_prime;
 
     // get quadrupole y-vector
-    vector<double> y12(pars.n_max+3, 0.0);
     Get_y1_ell(&_state.y[0], 2, y12);
     
     //---------------------------------------------------------------------------------------
     // standard terms temperature terms
     //---------------------------------------------------------------------------------------
     j00_source_T = _state.y[index_theta];
-    j00_source_T += (bg.psi + (psi_prime - phi_prime)/bg.dtau_deta);
+    j00_source_T += (pv.psi + (psi_prime - phi_prime)/bg.dtau_deta);
     j10_source_T = _state.y[index_v_b];
     j20_source_T = (_state.y[index_theta+2]+_state.y[index_theta_P] + _state.y[index_theta_P+2])/2.0;
     j00_source_T*=bg.g_visi;
@@ -994,7 +1262,7 @@ void yn_T_aniso_system::j_source_update()
         // standard terms but with generalized potential driving
         //---------------------------------------------------------------------------------------
         j00_source_y[n] = y10[n];
-        j00_source_y[n] += (bg.psi + (psi_prime - phi_prime)/bg.dtau_deta)*b_vec_p[n];
+        j00_source_y[n] += (pv.psi + (psi_prime - phi_prime)/bg.dtau_deta)*b_vec_p[n];
         
         //---------------------------------------------------------------------------------------
         // new terms from scattering
@@ -1003,7 +1271,7 @@ void yn_T_aniso_system::j_source_update()
         j00_source_y[n] += bg.theta_cmb * MT_y10[n];
 
         if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
-            j00_source_y[n] += bg.theta_cmb * (delta_b+bg.psi+theta_0) * Memsc_y00[n];
+            j00_source_y[n] += bg.theta_cmb * (delta_b+pv.psi+theta_0) * Memsc_y00[n];
 
         if(pars.perturbed_therm_sc)
         {
@@ -1050,8 +1318,8 @@ double yn_T_aniso_system::get_j_00_source(PS_request req)
 {
     if (req == E) return 0.0;
 
-    algebraic_update(_state.z, &_state.y[0], -1);
     SD_vector_update(_state.z, &_state.y[0], -1);
+    algebraic_update(_state.z, &_state.y[0], -1);
     j_source_update();
 
     if(r_converter.Get_rmax()!=6)
@@ -1076,8 +1344,8 @@ double yn_T_aniso_system::get_j_10_source(PS_request req)
 {
     if (req == E) return 0.0;
 
-    algebraic_update(_state.z, &_state.y[0], -1);
     SD_vector_update(_state.z, &_state.y[0], -1);
+    algebraic_update(_state.z, &_state.y[0], -1);
     j_source_update();
 
     if(r_converter.Get_rmax()!=6)
@@ -1102,8 +1370,8 @@ double yn_T_aniso_system::get_j_20_source(PS_request req)
 {
     if (req == E) return 0.0;
 
-    algebraic_update(_state.z, &_state.y[0], -1);
     SD_vector_update(_state.z, &_state.y[0], -1);
+    algebraic_update(_state.z, &_state.y[0], -1);
     j_source_update();
 
     if(r_converter.Get_rmax()!=6)

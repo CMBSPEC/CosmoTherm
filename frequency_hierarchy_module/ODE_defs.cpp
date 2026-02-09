@@ -506,12 +506,12 @@ vector<double> compute_Lambda(double sigmae, aniso_system_deltae_pars &pars)
 //============================================================================//
 // common algebraic update
 //============================================================================//
-void algebraic_update_FH(double z, double kv, bg_quantities &bg,
+void algebraic_update_FH(double z, double kv, bg_quantities &bg, pert_vars &pv,
                          int index_phi, int index_delta_dm, int index_delta_b,
                          int index_v_b, int index_theta, int index_neutrino,
                          double* state, int col)
 {
-    bg.dpsi = 0.0;
+    pv.dpsi = 0.0;
 
     if(col<0)
     {
@@ -523,23 +523,23 @@ void algebraic_update_FH(double z, double kv, bg_quantities &bg,
         double theta_0  = state[index_theta+0];
         double theta_2  = state[index_theta+2];
 
-        bg.del_rho_m0 = bg.rho_dm*delta_dm + bg.rho_b*delta_b;
-        bg.del_rho_r0 = bg.rho_g*theta_0 + bg.rho_Nu*neut_0;
-        bg.del_rho_r2 = bg.rho_g*theta_2 + bg.rho_Nu*neut_2;
+        pv.del_rho_m0 = bg.rho_dm*delta_dm + bg.rho_b*delta_b;
+        pv.del_rho_r0 = bg.rho_g*theta_0 + bg.rho_Nu*neut_0;
+        pv.del_rho_r2 = bg.rho_g*theta_2 + bg.rho_Nu*neut_2;
 
-        bg.psi = -8.0*bg.kappa/kv/kv*bg.del_rho_r2 - phi;
+        pv.psi = -8.0*bg.kappa/kv/kv*pv.del_rho_r2 - phi;
     }
     else if(col==index_phi)
     {
-        bg.dpsi = -1.0;
+        pv.dpsi = -1.0;
     }
     else if(col==index_theta+2)
     {
-        bg.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_g;
+        pv.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_g;
     }
     else if(col==index_neutrino+2)
     {
-        bg.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_Nu;
+        pv.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_Nu;
     }
 }
 
@@ -686,7 +686,7 @@ void add_Thomson_jac_terms(const bg_quantities &bg, double *f, bool include_pol,
 }
 
 //============================================================================//
-// for SD, the velocity contribution is dealt iwth separately
+// for SD, the velocity contribution is dealt with separately
 //============================================================================//
 void add_Thomson_terms_SD(double dtau_deta,
                           double *state, double *f,

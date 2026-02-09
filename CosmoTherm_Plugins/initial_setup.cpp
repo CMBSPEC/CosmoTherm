@@ -478,7 +478,10 @@ void convert_entries(const struct file_content &pfc,
         
         parser_read(pfc, "FH: Doppler driving", ival, found, show_params);
         if(found) inp.FH.Doppler_driving=ival;
-        
+
+        parser_read(pfc, "FH: kinematic corrs", ival, found, show_params);
+        if(found) inp.FH.kinematic_corrs=ival;
+
         parser_read(pfc, "FH: xc treatment", sval, found, show_params);
         if(found) inp.FH.xc_treatment=sval;
         

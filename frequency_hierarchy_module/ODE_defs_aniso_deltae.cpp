@@ -148,7 +148,7 @@ void aniso_system_deltae::background_update(double z)
 //============================================================================//
 void aniso_system_deltae::algebraic_update(int p, double z, double* state, int col)
 {
-    algebraic_update_FH(z, kv, bg,
+    algebraic_update_FH(z, kv, bg, pv,
                         index_phi[p], index_delta_dm[p], index_delta_b[p],
                         index_v_b[p], index_theta[p], index_neutrino[p], state, col);
 }
@@ -197,10 +197,10 @@ void aniso_system_deltae::def_eval_A(int p, double z, double* state, double *f)
     double vt_b    = state[index_v_b    [p]];
     
     // all terms related to Psi
-    add_Psi_terms(p, bg.psi, f);
+    add_Psi_terms(p, pv.psi, f);
     
     // Phi equation
-    f[index_phi[p]] += (bg.kappa*(bg.del_rho_m0+4.0*bg.del_rho_r0)-kv*kv*Phi)/(3.0*bg.Hc);
+    f[index_phi[p]] += (bg.kappa*(pv.del_rho_m0+4.0*pv.del_rho_r0)-kv*kv*Phi)/(3.0*bg.Hc);
     
     // DM equations
     f[index_delta_dm[p]] += -kv   *vt_dm;
@@ -228,7 +228,7 @@ void aniso_system_deltae::def_eval_A_jac(int p, double z, double* state, double 
 {
     algebraic_update(p, z, state, col);
     
-    add_Psi_terms(p, bg.dpsi, f);
+    add_Psi_terms(p, pv.dpsi, f);
     
     if(col==index_phi[p])
     {
@@ -621,10 +621,10 @@ double aniso_system_deltae::get_j_00_source(PS_request req)
     double del_rho_r2_prime=(bg.rho_g *_state.dy[index_theta[0]   +2]
                             +bg.rho_Nu*_state.dy[index_neutrino[0]+2])/bg.deta_dz;
     
-    double psi_prime = -8.0*bg.kappa/kv/kv*(-2.0*bg.del_rho_r2*bg.Hc
+    double psi_prime = -8.0*bg.kappa/kv/kv*(-2.0*pv.del_rho_r2*bg.Hc
                                                    +del_rho_r2_prime) - phi_prime;
 
-    return bg.g_visi*(_state.y[index_theta[0]] + bg.psi + (psi_prime - phi_prime)/bg.dtau_deta);
+    return bg.g_visi*(_state.y[index_theta[0]] + pv.psi + (psi_prime - phi_prime)/bg.dtau_deta);
 }
 
 double aniso_system_deltae::get_j_10_source(PS_request req)

@@ -50,6 +50,7 @@ private:
     Cosmos* cosm;
     double k_Mpc, kv;
     bg_quantities bg;
+    pert_vars pv;
     yn_aniso_system_pars pars;
 
     Heating_function* heater;
