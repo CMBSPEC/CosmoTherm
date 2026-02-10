@@ -112,9 +112,14 @@ void output_state_file(string fname, const vector<string>& header, const vector<
     if(!ofile) throw_error("output_state_file", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
-    ofile << "#";
-    for (const string& val : header)
-        ofile << left << setw(16) << setprecision(6) << val << " ";
+    ofile << "# cols ";
+    int count=1; string dum;
+    for(const string& val : header)
+    {
+        string out=val+" [" + int_to_string(count) + "] ";
+        ofile << left << setw(16) << out;
+        count++;
+    }
     ofile << endl;
 
     // Write out data
