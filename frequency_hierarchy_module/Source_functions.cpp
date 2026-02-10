@@ -25,7 +25,7 @@ double Gaussian_heating::eval_pert(const bg_quantities& bg,
                                    double delta_b,
                                    double psi) const
 {
-    // include change in timing
+    // include change in timing only
     return eval(bg) * psi;
 }
 
@@ -83,9 +83,9 @@ double Approx_acoustic_heating::suggested_Dzabs(const bg_quantities& bg) const
 // Photon_Darkphoton_conversion implementation
 //============================================================================//
 Photon_Darkphoton_conversion::Photon_Darkphoton_conversion(const double& zcon, const double& m,
-                                                           const double& eps, double& gamma,
+                                                           const double& eps, double& gamma, const double& rel_width,
                                                            Cosmos& cosm, int ynmax_in):
-zcon{zcon}, sig{0.01}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
+zcon{zcon}, sig{rel_width}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
 {
     bool verbose=0;
     

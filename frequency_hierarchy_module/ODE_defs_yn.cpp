@@ -74,7 +74,7 @@ int yn_system::set_indices()
 //============================================================================//
 void yn_system::background_update(double z)
 {
-    if(bg.zv == z) return;
+    if(bg.zv == z) return; // background updates only when z changes
 
     bg.zv = z;
     bg.Hz = cosm->H(z);

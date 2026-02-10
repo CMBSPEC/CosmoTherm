@@ -207,7 +207,7 @@ private:
 public:
 
     Photon_Darkphoton_conversion(const double& zcon, const double& m,
-                                 const double& eps, double& gamma,
+                                 const double& eps, double& gamma, const double& rel_width,
                                  Cosmos& cosm, int ynmax_in);
 
     ~Photon_Darkphoton_conversion() = default;
