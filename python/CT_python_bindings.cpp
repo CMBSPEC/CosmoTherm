@@ -14,6 +14,23 @@
 #include<sstream>
 using namespace std;
 
+//====================================================================================================================
+// Global variables normally defined in CosmoTherm.cpp (main program)
+// These must be defined here since libCosmoTherm.a expects them but doesn't provide them
+//====================================================================================================================
+#include<physical_consts.h>
+double const_HI_A2s_1s  = const_HI_A2s_1s_0;
+double const_sigT       = const_sigT_0;
+double const_HeI_A2s_1s = const_HeI_A2s_1s_0;
+
+//====================================================================================================================
+// Plugin files (included directly like in CosmoTherm.cpp)
+//====================================================================================================================
+#include<global_variables.h>
+#include "global_variables.cpp"
+#include "global_functions.cpp"
+#include "initial_setup.cpp"
+
 //Pybind11
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
@@ -21,10 +38,8 @@ using namespace std;
 namespace py = pybind11;
 
 //Custom
-#include<global_variables.h>
 #include<Cosmos.h>
 #include<define_PDE.h>
-#include<initial_setup.h>
 #include<Solve_PDE.h>
 #include<CT_python_bindings_input.h>
 #include<CT_python_bindings_eval.h>
@@ -34,7 +49,7 @@ namespace py = pybind11;
 // MAIN BINDING MODULE
 //====================================================================================================================
 
-PYBIND11_MODULE(cosmotherm, m) {
+PYBIND11_MODULE(_core, m) {
   
     m.doc() = "Python wrapper written in Pybind11 for the cosmological thermalization code CosmoTherm.";
 
