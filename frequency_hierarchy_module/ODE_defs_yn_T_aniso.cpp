@@ -68,7 +68,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     //FH_show_matrix(Boost_matrix_mod);  wait_f_r();
 
     // MS=MB MK_mod - MK MB_mod
-    S_matrix=Boost_matrix_mod;
+    MS_matrix=Boost_matrix_mod;
     KB_matrix=Kompaneets_matrix;
     KD_matrix=Kompaneets_matrix;
 
@@ -87,7 +87,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
         vector<double> dumv3=M_dot_V(Kompaneets_matrix, cv);
         for(int r=0; r<pars.n_max+3; r++)
         {
-            S_matrix [r][c]=dumv1[r]-dumv2[r];
+            MS_matrix[r][c]=dumv1[r]-dumv2[r];
             KB_matrix[r][c]=dumv3[r];
 
             if(!pars.perturbed_therm_sc) KD_matrix[r][c]=0.0;
@@ -95,7 +95,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     }
 
     Boost_matrix_mod.clear(); av.clear(); bv.clear(); cv.clear();
-    //FH_show_matrix(S_matrix); wait_f_r();
+    //FH_show_matrix(MS_matrix); wait_f_r();
     //FH_show_matrix(KB_matrix); wait_f_r();
 
     // matrix for kinematic corrections
@@ -177,7 +177,7 @@ void yn_T_aniso_system::clear_all_vectors()
     j00_source_r.clear(); j10_source_r.clear(); j20_source_r.clear();
 
     Kompaneets_matrix.clear(); Boost_matrix.clear();
-    S_matrix.clear(); KB_matrix.clear();
+    MS_matrix.clear(); KB_matrix.clear();
     Thermalization_matrix.clear();
     KD_matrix.clear();
     kinBoost_matrix.clear();
@@ -600,7 +600,7 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         
         if(pars.perturbed_therm_sc)
         {
-            MS_y00 = M_dot_V(S_matrix, y00);
+            MS_y00 = M_dot_V(MS_matrix, y00);
             
             y0_qs[0]    =y00[0];
             y0_qs.back()=y00.back();
@@ -1140,7 +1140,7 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
 
             if(pars.perturbed_therm_sc)
             {
-                f[SD_index+0] += bg.dysc_deta * theta0 * S_matrix [iy10][iy00];
+                f[SD_index+0] += bg.dysc_deta * theta0 * MS_matrix [iy10][iy00];
 
                 if(col==index_theta_bg || col==index_mu_bg)
                     f[SD_index+0] +=-bg.dysc_deta * theta0 * KB_matrix [iy10][iy00];

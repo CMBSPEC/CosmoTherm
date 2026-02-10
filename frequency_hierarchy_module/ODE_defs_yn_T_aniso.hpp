@@ -112,7 +112,7 @@ private:
     vector<double> j00_source_r, j10_source_r, j20_source_r; // In the r basis
 
     vector<vector<double>> Kompaneets_matrix, Boost_matrix;
-    vector<vector<double>> S_matrix, KB_matrix;
+    vector<vector<double>> MS_matrix, KB_matrix;
     vector<vector<double>> Thermalization_matrix;   // models MK + DC&BR terms
     vector<vector<double>> KD_matrix;               // to switch perturbed scattering & emission terms
     vector<vector<double>> kinBoost_matrix;         // 1-MB
