@@ -323,13 +323,13 @@ INC_PATH = -I$(TOOLS_DIR)/Definitions \
 #Python files (to find your python include, try 'python-config --include')
 
 PY_INC_PATH = /Users/jitendhandha/.pyenv/versions/3.9.1/include/python3.9
-PYBIND11_INC_PATH = ./Python-wrapper/pybind11/include
+PYBIND11_INC_PATH = ./python/pybind11/include
 LIB_NAME = cosmotherm.so
 
 #Compiling
 
 PY_CXXFLAGS_FLAGS = $(CXXFLAGS) -shared -fPIC -undefined dynamic_lookup -D WPYTHON
-INCLUDES = $(INC_PATH) -I$(PY_INC_PATH) -I$(PYBIND11_INC_PATH) -I./Python-wrapper
+INCLUDES = $(INC_PATH) -I$(PY_INC_PATH) -I$(PYBIND11_INC_PATH) -I./python
 
 #Linking
 
@@ -338,4 +338,4 @@ LINKS = $(LIBS) $(OBJS) CosmoTherm.o
 
 Python: all
 		@echo "\n Crafting Python wrapper... \n"
-		$(CC) $(PY_CXXFLAGS_FLAGS) $(INCLUDES) $(PY_LXX_FLAGS) $(LINKS) ./Python-wrapper/CT_python_bindings.cpp -o $(LIB_NAME)
+		$(CC) $(PY_CXXFLAGS_FLAGS) $(INCLUDES) $(PY_LXX_FLAGS) $(LINKS) ./python/CT_python_bindings.cpp -o $(LIB_NAME)
