@@ -34,7 +34,7 @@ struct yn_T_aniso_system_pars : yn_system_pars, aniso_system_pars
     bool perturbed_therm_sc;
     bool Potential_driving;
     bool Doppler_driving;
-    bool kinematic_corrs;
+    bool calc_corrs, kinematic_corrs;
 
     yn_T_aniso_system_pars()
     {
@@ -43,7 +43,7 @@ struct yn_T_aniso_system_pars : yn_system_pars, aniso_system_pars
         perturbed_heating=1;
         perturbed_therm_em=perturbed_therm_sc=1;
         Potential_driving=Doppler_driving=1;
-        kinematic_corrs=1;
+        calc_corrs=kinematic_corrs=1;
         
         yn_system_pars();
         aniso_system_pars();

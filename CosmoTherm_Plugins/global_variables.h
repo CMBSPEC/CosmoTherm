@@ -69,7 +69,7 @@ struct FH_info
     bool perturbed_heating;
     bool perturbed_therm_em, perturbed_therm_sc;
     bool Potential_driving, Doppler_driving;
-    bool kinematic_corrs;
+    bool calc_corrs, kinematic_corrs;
     bool include_pol;
     string xc_treatment, M_treatment;
 

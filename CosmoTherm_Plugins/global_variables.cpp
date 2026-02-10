@@ -70,7 +70,7 @@ FH_info::FH_info()
     normalize_Dlnrho=0;
     perturbed_heating=perturbed_therm_em=perturbed_therm_sc=1;
     Potential_driving=Doppler_driving=1;
-    kinematic_corrs=1;
+    calc_corrs=kinematic_corrs=1;
     include_pol=1;
 
     Drho_rho = z_heat = relative_width_heat = 0.0;
@@ -113,8 +113,9 @@ void FH_info::show() const
     cout << " perturbed therm sc: " << perturbed_therm_sc << endl;
     cout << " Potential driving : " << Potential_driving << endl;
     cout << " Doppler driving   : " << Doppler_driving << endl;
+    cout << " compute delta var : " << calc_corrs << endl;
     cout << " kinematic corrs   : " << kinematic_corrs << endl;
-    
+
     cout << " xc treatment      : " << xc_treatment << endl;
     cout << " M treatment       : " << M_treatment << endl;
     cout << " include_pol       : " << include_pol << endl;

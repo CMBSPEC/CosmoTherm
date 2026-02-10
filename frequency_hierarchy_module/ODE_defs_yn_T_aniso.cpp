@@ -452,6 +452,8 @@ void yn_T_aniso_system::algebraic_update_standard(double z, double kv,
 {
     p.dpsi = 0.0;
 
+    if(shift > 0 && !pars.calc_corrs) return;
+        
     if(col<0)
     {
         double phi      = state[index_phi     +shift  ];
@@ -586,7 +588,7 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         Get_y1_ell(state, 2, y12);
 
         // photon energy densities with distortions
-        if(pars.kinematic_corrs)
+        if(pars.calc_corrs && pars.kinematic_corrs)
         {
             del_pv.epsilon0_0=Get_epsilon(y00);
             del_pv.epsilon1_0=Get_epsilon(y10);
@@ -628,14 +630,14 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         //----------------------------------------------------------------------
         Q0_vec[1] = -dQ_dz/bg.deta_dz/4.0;
 
-        if(pars.kinematic_corrs)
+        if(pars.calc_corrs && pars.kinematic_corrs)
             epsilon_QS=Get_epsilon(Q0_vec);
         
         //source terms, return a vector in Yn basis
         for (int i=0; i<(int)dS_dz.size(); i++)
             S0_vec[i]+=-dS_dz[i]/bg.deta_dz;
         
-        if(pars.kinematic_corrs)
+        if(pars.calc_corrs && pars.kinematic_corrs)
             epsilon_QS+=Get_epsilon(S0_vec)/4.0;
         
         if(pars.perturbed_heating)
@@ -680,7 +682,7 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
     }
 
     // photon energy densities with distortions
-    if(pars.kinematic_corrs)
+    if(pars.calc_corrs && pars.kinematic_corrs)
     {
         if(col>=index_theta_bg && col<=index_mu_bg)
             del_pv.depsilon0_0=FH_epsilon_S[col-index_theta_bg];
@@ -836,23 +838,26 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
     //===========================================================================
     // corrections to standard equation part
     //===========================================================================
-    def_ODE_standard(neq, z, del_pv, &state[shift_corr], &f[shift_corr]);
-
-    //===========================================================================
-    // distortion effects on the corrections to the standard equations
-    //===========================================================================
-    f[index_theta+shift_corr+0] += -f[index_phi]*b_vec_p[0];
-    f[index_theta+shift_corr+1] += kv/3.0*pv.psi*b_vec_p[0];
-    f[index_theta+shift_corr+1] += bg.dtau_deta *b_vec_v[0]*vt_b/3.0;
-
-    // additional kinematic corrections
-    if(pars.kinematic_corrs)
+    if(pars.calc_corrs)
     {
-        // we have to remove theta1_corr because it was added in Thomson part
-        double dum=del_pv.epsilon1_1/4.0-vt_b/3.0*del_pv.epsilon0_0-theta1_corr;
-        f[index_v_b+shift_corr] += 3.0/bg.R*bg.dtau_deta*dum;
-        f[index_v_b+shift_corr] +=-3.0/bg.R*vt_b*epsilon_QS;
-        f[index_v_b+shift_corr] +=-3.0/bg.R*bg.dtau_deta*4.0*theta_bar*(theta1-vt_b/3.0);
+        def_ODE_standard(neq, z, del_pv, &state[shift_corr], &f[shift_corr]);
+
+        //=======================================================================
+        // distortion effects on the corrections to the standard equations
+        //=======================================================================
+        f[index_theta+shift_corr+0] += -f[index_phi]*b_vec_p[0];
+        f[index_theta+shift_corr+1] += kv/3.0*pv.psi*b_vec_p[0];
+        f[index_theta+shift_corr+1] += bg.dtau_deta *b_vec_v[0]*vt_b/3.0;
+        
+        // additional kinematic corrections
+        if(pars.kinematic_corrs)
+        {
+            // we have to remove theta1_corr because it was added in Thomson part
+            double dum=del_pv.epsilon1_1/4.0-vt_b/3.0*del_pv.epsilon0_0-theta1_corr;
+            f[index_v_b+shift_corr] += 3.0/bg.R*bg.dtau_deta*dum;
+            f[index_v_b+shift_corr] +=-3.0/bg.R*vt_b*epsilon_QS;
+            f[index_v_b+shift_corr] +=-3.0/bg.R*bg.dtau_deta*4.0*theta_bar*(theta1-vt_b/3.0);
+        }
     }
 
     //===========================================================================
@@ -935,6 +940,10 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
     f[index_theta+shift_corr] += Q1_vec[0]    +S1_vec[0];     // Add theta correction
     f[index_mu]               += Q1_vec.back()+S1_vec.back(); // Add to mu monopole
 
+    // do not evolve delta vars at all
+    if(!pars.calc_corrs)
+        for(int i=index_phi+shift_corr; i<index_y; ++i) f[i]=0.0;
+            
     return;
 }
 
@@ -1001,7 +1010,9 @@ void yn_T_aniso_system::def_ODE_standard_jac(int neq, double z,
 //============================================================================//
 void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f, int col)
 {
-    
+    if(!pars.calc_corrs)
+        if(index_phi+shift_corr<=col && col<index_y) return;
+        
     double Phi     = state[index_phi    ];
     double delta_b = state[index_delta_b];
     double vt_b    = state[index_v_b    ];
@@ -1224,6 +1235,10 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
         f[index_mu]               += dQ1_vec.back()+dS1_vec.back(); // Add to mu monopole
     }
     
+    // do not evolve delta vars at all
+    if(!pars.calc_corrs)
+        for(int i=index_phi+shift_corr; i<index_y; ++i) f[i]=0.0;
+
     return;
 }
 
