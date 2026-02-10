@@ -46,7 +46,7 @@ void py_check_parameters(const inputs_Solve_PDE& SolverPars,
         throw invalid_argument("Invalid solver setup.");
     
     if(HeatingPars.heating_mode==3)
-        if(! (HeatingPars.variable=="time" || HeatingPars.variable=="redshift") )
+        if(! (HeatingPars.variable_h=="time" || HeatingPars.variable_h=="redshift") )
             throw invalid_argument("Heating mode #3: Delta variable not allowed.");
 
      if(! (CosmoPars.Rec.reion_model==0 or  CosmoPars.Rec.reion_model==1 or CosmoPars.Rec.reion_model==2) )
@@ -113,8 +113,8 @@ void py_print_parameters(const inputs_Solve_PDE& SolverPars,
         {
             cout << " Quasi-instantaneous heating";
 
-            if(HeatingPars.variable=="time") cout << " in time." << endl;
-            else if(HeatingPars.variable=="redshift") cout << " in redshift." << endl;
+            if(HeatingPars.variable_h=="time") cout << " in time." << endl;
+            else if(HeatingPars.variable_h=="redshift") cout << " in redshift." << endl;
 
             cout << " Injection occurs at z_h = " << HeatingPars.z_h << endl;
             cout << " Assumed efficiency parameter f_h = " << HeatingPars.f_h << endl;

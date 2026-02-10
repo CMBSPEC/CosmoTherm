@@ -1,0 +1,123 @@
+[build-system]
+requires = ["scikit-build-core>=0.11"]
+build-backend = "scikit_build_core.build"
+
+
+[project]
+name = "cosmotherm"
+version = "0.0.1"
+# dynamic = ["version"] to set up in the future
+#license = "MIT"
+#license-files = ["LICENSE"]
+description="Python wrapper written in Pybind11 for the cosmological thermalization code CosmoTherm."
+readme = "README.rst"
+authors = [
+  { name = "Jens Chluba", email = "jens.chluba@manchester.ac.uk" },
+  { name = "Other authors", email = "other emails" }
+]
+requires-python = ">=3.9"
+classifiers = [
+    # How mature is this project? Common values are
+    #   3 - Alpha
+    #   4 - Beta
+    #   5 - Production/Stable
+  "Development Status :: 4 - Beta",
+
+    # Specify the Python versions you support here.
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+
+    # To prevent a package from being uploaded to PyPI,
+  "Private :: Do Not Upload",
+]
+dependencies = [
+    "cmake>=4.2.1",
+    "matplotlib>=3.9.4",
+]
+
+
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=6.31.0",
+]
+
+# For UV users
+# warning: The `extra-build-dependencies` option is experimental and may change without warning. 
+cosmotherm = ["scikit-build-core", "cmake"]
+
+# Copied from the library example, not relevant now but maybe useful in the future
+#
+# [dependency-groups]
+# test = ["pytest"]
+# dev = [{ include-group = "test" }]
+# 
+# [tool.pytest.ini_options]
+# minversion = "8.0"
+# addopts = ["-ra", "--showlocals", "--strict-markers", "--strict-config"]
+# xfail_strict = true
+# log_level = "INFO"
+# filterwarnings = [
+#   "error",
+#   "ignore::pytest.PytestCacheWarning",
+# ]
+# testpaths = ["tests"]
+# 
+# 
+# [tool.cibuildwheel]
+# build-frontend = "build[uv]"
+# enable = ["pypy"]
+# test-command = "python -m pytest tests"
+# test-sources = ["pyproject.toml", "tests"]
+# test-groups = ["test"]
+# 
+# [tool.cibuildwheel.pyodide]
+# build-frontend = {name = "build", args = ["--exports", "whole_archive"]}
+# 
+# [tool.cibuildwheel.ios]
+# build-frontend = "build"
+# xbuild-tools = ["cmake", "ninja"]
+# 
+# [tool.cibuildwheel.android]
+# build-frontend = "build"
+# environment.ANDROID_API_LEVEL = "24"
+# 
+# [tool.ruff.lint]
+# extend-select = [
+#   "B",           # flake8-bugbear
+#   "I",           # isort
+#   "ARG",         # flake8-unused-arguments
+#   "C4",          # flake8-comprehensions
+#   "EM",          # flake8-errmsg
+#   "ICN",         # flake8-import-conventions
+#   "G",           # flake8-logging-format
+#   "PGH",         # pygrep-hooks
+#   "PIE",         # flake8-pie
+#   "PL",          # pylint
+#   "PT",          # flake8-pytest-style
+#   "PTH",         # flake8-use-pathlib
+#   "RET",         # flake8-return
+#   "RUF",         # Ruff-specific
+#   "SIM",         # flake8-simplify
+#   "T20",         # flake8-print
+#   "UP",          # pyupgrade
+#   "YTT",         # flake8-2020
+#   "EXE",         # flake8-executable
+#   "NPY",         # NumPy specific rules
+#   "PD",          # pandas-vet
+# ]
+# ignore = [
+#   "PLR09",    # Too many X
+#   "PLR2004",  # Magic comparison
+# ]
+# isort.required-imports = ["from __future__ import annotations"]
+# 
+# [tool.ruff.lint.per-file-ignores]
+# "tests/**" = ["T20"]

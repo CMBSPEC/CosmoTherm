@@ -10,6 +10,9 @@
 //
 //==================================================================================================
 
+#ifndef INITIAL_SETUP_H
+#define INITIAL_SETUP_H
+
 #include<Cosmos.h>
 #include<global_variables.h>
 
@@ -43,6 +46,8 @@ void reset_startup_data(Parameters_from_initfile &inp, Cosmos &cosm, int wait=0)
 // read information from parameter file
 //==================================================================================================
 void read_startup_data_parser(string filename, Parameters_from_initfile &inp);
+
+#endif // INITIAL_SETUP_H
 
 //==================================================================================================
 //==================================================================================================

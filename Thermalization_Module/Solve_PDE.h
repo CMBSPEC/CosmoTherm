@@ -154,7 +154,7 @@ struct inputs_Solve_PDE
         write_outputs=1;
         path="./"; addname=".dat";
         special_outputs="none";
-        Grace_video=1; Grace_file_save=0; Grace_JPEG_save=0;
+        Grace_video=0; Grace_file_save=0; Grace_JPEG_save=0; // SE: Grace video is on by default, but can be turned off if not desired. Problematic for python interface
         Grace_print_sel="DIx";
         solver="PDE";
         setup="single";

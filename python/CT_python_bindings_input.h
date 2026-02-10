@@ -291,7 +291,7 @@ void bind_input_classes(py::module_ &m)
         //Heating mode 3
         .def_readwrite("f_h", &initial_def_PDE_vars::f_h, "Total energy release efficiency")
         .def_readwrite("z_h", &initial_def_PDE_vars::z_h, "Heating redshift")     
-        .def_readwrite("variable", &initial_def_PDE_vars::variable, "'time': delta in t; 'redshift': delta in z")
+        .def_readwrite("variable", &initial_def_PDE_vars::variable_h, "'time': delta in t; 'redshift': delta in z")
 
         //Heating mode 4
         .def_readwrite("A0", &initial_def_PDE_vars::A0, "Amplitude of scalar perturbation")
@@ -339,7 +339,7 @@ void bind_input_classes(py::module_ &m)
 
             self->f_h = 0.0; //double
             self->z_h = 0.0; //double
-            self->variable = "redshift"; //string
+            self->variable_h = "redshift"; //string
 
             self->A0 = 2.207e-9; //double
             self->k0 = 0.05; //double
@@ -407,7 +407,7 @@ void bind_input_classes(py::module_ &m)
                 else if(par=="z_h")
                     self->z_h = item.second.cast<double>();
                 else if(par=="variable")
-                    self->variable = item.second.cast<string>();
+                    self->variable_h = item.second.cast<string>();
 
                 else if(par=="A0")
                     self->A0 = item.second.cast<double>();
@@ -479,7 +479,7 @@ void bind_input_classes(py::module_ &m)
                 str << "Mode #3 parameters: ";
                 str << "'f_h' = " << self.f_h << ", ";
                 str << "'z_h' = " << self.z_h << ", ";
-                str << "'variable' = '" << self.variable << "'; ";
+                str << "'variable' = '" << self.variable_h << "'; ";
                 str << "Mode #4: ";
                 str << "'A0' = " << self.A0 << ", ";
                 str << "'k0' = " << self.k0 << ", ";
@@ -711,7 +711,7 @@ py::dict py_read_parameter_file(string filename)
         if(found) HeatingPars.z_h=dval;
 
         parser_read(pfc, "delta: variable", sval, found, 0);
-        if(found) HeatingPars.variable=sval;
+        if(found) HeatingPars.variable_h=sval;
     }
 
     // HEATING MODE 4 PARAMETERS ####################################
