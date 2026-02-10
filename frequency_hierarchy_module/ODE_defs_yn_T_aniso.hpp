@@ -100,10 +100,12 @@ private:
     // sourcing terms [both heating and photon injection]
     vector<double> Q0_vec;
     vector<double> Q1_vec, dQ1_vec;                  // These include theta
+    vector<double> S0_vec;                           // Treat sources separated
+    vector<double> S1_vec, dS1_vec;                  // These include theta
     double epsilon_QS{0};                            // energy density injection from sources
 
     // These include kinematic corrections
-    vector<double> kin_MT_y00, kin_QS0;
+    vector<double> kin_MT_y00, kin_Q0, kin_S0;
     
     double j00_source_T, j10_source_T, j20_source_T;      // standard temperature sources
     vector<double> j00_source_y, j10_source_y, j20_source_y; // In the y basis
