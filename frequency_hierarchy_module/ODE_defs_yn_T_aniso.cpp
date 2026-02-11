@@ -741,6 +741,9 @@ void yn_T_aniso_system::add_potential_terms_SD(double val, int ell,
                                                const vector<double> &b,
                                                double *f)
 {
+    // theta_corr terms
+    if(pars.calc_corrs) f[index_theta+shift_corr+ell] += b[0]*val;
+
     // yn and mu dipoles
     for (int i{0}; i<pars.n_max+2; ++i)
     {
@@ -831,25 +834,25 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
     double theta1_corr = state[index_theta+shift_corr+1];
 
     //===========================================================================
-    // standard equation part
+    // standard variables
     //===========================================================================
     def_ODE_standard(neq, z, pv, state, f);
 
     //===========================================================================
-    // corrections to standard equation part
+    // corrections to standard variables
     //===========================================================================
+
+    //---------------------------------------------------------------------------
+    // all SD terms related to potentials [no correction from del_phi / del_psi!]
+    //---------------------------------------------------------------------------
+    add_potential_terms_SD(-f[index_phi], 0, b_vec_p, f);
+    add_potential_terms_SD(kv/3.0*pv.psi, 1, b_vec_p, f);
+
     if(pars.calc_corrs)
     {
         def_ODE_standard(neq, z, del_pv, &state[shift_corr], &f[shift_corr]);
 
-        //=======================================================================
-        // distortion effects on the corrections to the standard equations
-        //=======================================================================
-        f[index_theta+shift_corr+0] += -f[index_phi]*b_vec_p[0];
-        f[index_theta+shift_corr+1] += kv/3.0*pv.psi*b_vec_p[0];
-        f[index_theta+shift_corr+1] += bg.dtau_deta *b_vec_v[0]*vt_b/3.0;
-        
-        // additional kinematic corrections
+        // additional kinematic corrections to v_b equation
         if(pars.kinematic_corrs)
         {
             // we have to remove theta1_corr because it was added in Thomson part
@@ -879,27 +882,21 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
     //---------------------------------------------------------------------------
 
     //---------------------------------------------------------------------------
-    // all terms related to potentials [no correction from del_phi or del_psi!]
-    //---------------------------------------------------------------------------
-    add_potential_terms_SD(-f[index_phi], 0, b_vec_p, f);
-    add_potential_terms_SD(kv/3.0*pv.psi, 1, b_vec_p, f);
-
-    //---------------------------------------------------------------------------
     // yn and mu monopole terms
     //---------------------------------------------------------------------------
     for (int iy{0}; iy<pars.n_max+3; ++iy)
     {
         int SD_index = (iy==0 ? index_theta+shift_corr : index_y + (iy-1)*n_FH);
 
+        // normal propagation and Thomson terms [do not duplicate those for temperature]
         if(iy>0)
         {
-            // normal propagation and Thomson terms [do not duplicate those for temperature]
             add_Liouville_terms (kv, bg.eta  , state, f, SD_index, n_FH);
             add_Thomson_terms_SD(bg.dtau_deta, state, f, SD_index, n_FH);
-
-            // Doppler driving term
-            f[SD_index+1] += bg.dtau_deta*b_vec_v[iy]*vt_b/3.0;
         }
+
+        // Doppler driving term
+        f[SD_index+1] += bg.dtau_deta*b_vec_v[iy]*vt_b/3.0;
 
         // Thermalization terms for distortion monopoles
         f[SD_index+0] += bg.dysc_deta*MT_y10[iy];
@@ -1019,38 +1016,32 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
     double theta0  = state[index_theta  ];
     
     //===========================================================================
-    // standard equation part
+    // standard variables
     //===========================================================================
     def_ODE_standard_jac(neq, z, pv, state, f, col);
     
     //===========================================================================
-    // corrections to standard equation part
+    // corrections to standard variables
     //===========================================================================
     def_ODE_standard_jac(neq, z, del_pv, &state[shift_corr], &f[shift_corr], col-shift_corr);
     
     //===========================================================================
     // distortion effects on the corrections to the standard equations
     //===========================================================================
-    if(f[index_phi]!=0)
-    {
-        f[index_theta+shift_corr+0] += -f[index_phi] *b_vec_p[0];
-        add_potential_terms_SD(-f[index_phi], 0, b_vec_p, f);
-    }
+    if(f[index_phi]!=0) add_potential_terms_SD(-f[index_phi] , 0, b_vec_p, f);
+    if(pv.dpsi     !=0) add_potential_terms_SD(kv/3.0*pv.dpsi, 1, b_vec_p, f);
 
-    if(pv.dpsi!=0)
-    {
-        f[index_theta+shift_corr+1] += kv/3.0*pv.dpsi*b_vec_p[0];
-        add_potential_terms_SD(kv/3.0*pv.dpsi, 1, b_vec_p, f);
-    }
-
-    if(col==index_v_b) f[index_theta+shift_corr+1] += bg.dtau_deta*b_vec_v[0]/3.0;
-    
     if(col>=index_theta_bg && col<=index_mu_bg)
     {
-        f[index_theta+shift_corr+0] += -f[index_phi]*db_vec_p[0];
-        f[index_theta+shift_corr+1] += kv/3.0*pv.psi*db_vec_p[0];
-        f[index_theta+shift_corr+1] += bg.dtau_deta *db_vec_v[0]*vt_b/3.0;
-        
+        //-----------------------------------------------------------------------
+        // all terms related to potentials
+        //-----------------------------------------------------------------------
+        double phi_prime=(bg.kappa*(pv.del_rho_m0+4.0*pv.del_rho_r0)-kv*kv*Phi)/(3.0*bg.Hc);
+        phi_prime+=bg.Hc*pv.psi;
+
+        add_potential_terms_SD(-phi_prime   , 0, db_vec_p, f);
+        add_potential_terms_SD(kv/3.0*pv.psi, 1, db_vec_p, f);
+
         // additional kinematic corrections
         if(pars.kinematic_corrs)
         {
@@ -1094,15 +1085,6 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
     if(col>=index_theta_bg && col<=index_mu_bg)
     {
         //-----------------------------------------------------------------------
-        // all terms related to potentials
-        //-----------------------------------------------------------------------
-        double phi_prime=(bg.kappa*(pv.del_rho_m0+4.0*pv.del_rho_r0)-kv*kv*Phi)/(3.0*bg.Hc);
-        phi_prime+=bg.Hc*pv.psi;
-
-        add_potential_terms_SD(-phi_prime   , 0, db_vec_p, f);
-        add_potential_terms_SD(kv/3.0*pv.psi, 1, db_vec_p, f);
-
-        //-----------------------------------------------------------------------
         // monopole term for each y_i
         //-----------------------------------------------------------------------
         int iy00 = col-index_theta_bg;
@@ -1135,7 +1117,7 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
             //-------------------------------------------------------------------
             // Doppler driving term
             //-------------------------------------------------------------------
-            if(iy10>0) f[SD_index+1] += bg.dtau_deta*db_vec_v[iy10]*vt_b/3.0;
+            f[SD_index+1] += bg.dtau_deta*db_vec_v[iy10]*vt_b/3.0;
 
             //-------------------------------------------------------------------
             // kinematic corrections from scattering with homogeneous part
@@ -1165,16 +1147,19 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
     {
         int SD_index = (iy10==0 ? index_theta+shift_corr : index_y + (iy10-1)*n_FH);
 
-        // Doppler driving term
-        if(iy10>0 && col==index_v_b) f[SD_index+1] += bg.dtau_deta*b_vec_v[iy10]/3.0;
-
         // kinematic corrections
         if(col==index_v_b)
         {
-            // kinematic corrections from scattering
-            f[SD_index+1] +=-bg.dysc_deta*kin_MT_y00[iy10]/3.0;
-            // kinematic corrections from sources
-            f[SD_index+1] +=-(kin_Q0[iy10]+kin_S0[iy10])/3.0;
+            // Doppler driving term
+            f[SD_index+1] += bg.dtau_deta*b_vec_v[iy10]/3.0;
+
+            if(pars.kinematic_corrs)
+            {
+                // kinematic corrections from scattering
+                f[SD_index+1] +=-bg.dysc_deta*kin_MT_y00[iy10]/3.0;
+                // kinematic corrections from sources
+                f[SD_index+1] +=-(kin_Q0[iy10]+kin_S0[iy10])/3.0;
+            }
         }
         
         // distortion terms from perturbed emission & scattering
@@ -1214,7 +1199,7 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
         }
 
         // check which yn1 does col correspond to
-        for(int j=0; j<pars.n_max+2; j++)
+        for(int j=0; j<pars.n_max+2; j++) // Comment: not term for theta [JC]
         {
             int iyn1=j+1;
             int ell=col-(index_y + j*n_FH);
