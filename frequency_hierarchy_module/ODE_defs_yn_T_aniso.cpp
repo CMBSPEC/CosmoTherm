@@ -1489,7 +1489,7 @@ double yn_T_aniso_system::get_j_22_source(PS_request req)
                      +_state.y[index_theta_P+2];
         
         // corrections
-        if(!pars.calc_corrs)
+        if(pars.calc_corrs)
             Eterms+=_state.y[index_theta  +2+shift_corr]
                    +_state.y[index_theta_P+0+shift_corr]
                    +_state.y[index_theta_P+2+shift_corr];
