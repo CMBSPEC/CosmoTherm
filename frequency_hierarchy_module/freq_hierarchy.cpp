@@ -353,7 +353,7 @@ string set_file_label(const Parameters_from_initfile* params)
 
     if(params->FH.ode_def=="aniso_system")
     {
-        label="_lmax"+int_to_string(params->FH.ell_max_theta);
+        label="_aniso_system_lmax"+int_to_string(params->FH.ell_max_theta);
 
         if(params->FH.delta_e_model!="none")
             label+="."+params->FH.delta_e_model;
@@ -361,7 +361,7 @@ string set_file_label(const Parameters_from_initfile* params)
 
     if(params->FH.ode_def=="aniso_system_deltae")
     {
-        label="_lmax"+int_to_string(params->FH.ell_max_theta)+
+        label="_aniso_system_deltae_lmax"+int_to_string(params->FH.ell_max_theta)+
               "_pmax"+int_to_string(params->FH.p_max_moments);
 
         if(params->FH.delta_e_model!="none")
@@ -370,18 +370,24 @@ string set_file_label(const Parameters_from_initfile* params)
 
     if(params->FH.ode_def=="yn_system")
     {
-        label="_ymax"+int_to_string(params->FH.yn_max);
+        label="_yn_system_ymax"+int_to_string(params->FH.yn_max);
     }
         
     if(params->FH.ode_def=="yn_aniso_system")
     {
-        label ="_ymax"+int_to_string(params->FH.yn_max);
+        label ="_yn_aniso_system_ymax"+int_to_string(params->FH.yn_max);
+        label+="_lmax"+int_to_string(params->FH.ell_max_theta);
+    }
+
+    if(params->FH.ode_def=="yn_T_aniso_system")
+    {
+        label ="_yn_T_aniso_system_ymax"+int_to_string(params->FH.yn_max);
         label+="_lmax"+int_to_string(params->FH.ell_max_theta);
     }
 
     if(params->FH.ode_def=="aniso_system_tensor")
     {
-        label="_lmax"+int_to_string(params->FH.ell_max_theta);
+        label="_aniso_system_tensor_lmax"+int_to_string(params->FH.ell_max_theta);
     }
 
     // add info about initial conditions for all anisotropic cases
