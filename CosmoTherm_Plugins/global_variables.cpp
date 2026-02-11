@@ -62,10 +62,15 @@ FH_info::FH_info()
     M_treatment = "analytical";
 
     yn_max = 0;
+    initial_distortion = false;
+    
+    model="delta";
+    beta =0.0; zstart=0.0;
 
     normalize_Dlnrho=0;
     perturbed_heating=perturbed_therm_em=perturbed_therm_sc=1;
     Potential_driving=Doppler_driving=1;
+    calc_corrs=kinematic_corrs=1;
     include_pol=1;
 
     Drho_rho = z_heat = relative_width_heat = 0.0;
@@ -98,8 +103,9 @@ void FH_info::show() const
 {
     cout << " ODE: " << ode_def << endl
          << " yn_max: " << yn_max << endl
-         << " Heating: " << heating_mode << endl;
-    cout << " Source : " << source_mode << endl;
+         << " Heating: " << heating_mode << endl
+         << " Source : " << source_mode << endl
+         << " Initial distortion : " << initial_distortion << endl;
 
     cout << " normalize_Dlnrho  : " << normalize_Dlnrho << endl;
     cout << " perturbed heating : " << perturbed_heating << endl;
@@ -107,10 +113,16 @@ void FH_info::show() const
     cout << " perturbed therm sc: " << perturbed_therm_sc << endl;
     cout << " Potential driving : " << Potential_driving << endl;
     cout << " Doppler driving   : " << Doppler_driving << endl;
+    cout << " compute delta var : " << calc_corrs << endl;
+    cout << " kinematic corrs   : " << kinematic_corrs << endl;
+
     cout << " xc treatment      : " << xc_treatment << endl;
     cout << " M treatment       : " << M_treatment << endl;
     cout << " include_pol       : " << include_pol << endl;
 
+    cout << " T injection model :" << model << endl
+         << " T injection beta  :" << beta  << " zstart = " << zstart << endl;
+    
     cout  << " m_dp: " << m_dp << "\t"
           << "eps_dp: " << eps_dp << "\t"
           << "gamma_dp: " << gamma_dp << "\t"

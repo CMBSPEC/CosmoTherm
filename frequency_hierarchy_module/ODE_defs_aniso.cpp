@@ -204,7 +204,7 @@ void aniso_system::background_update(double z)
 //============================================================================//
 void aniso_system::algebraic_update(double z, double* state, int col)
 {
-    algebraic_update_FH(z, kv, bg,
+    algebraic_update_FH(z, kv, bg, pv,
                         index_phi, index_delta_dm, index_delta_b,
                         index_v_b, index_theta, index_neutrino, state, col);
 }
@@ -250,10 +250,10 @@ void aniso_system::def_ODE_full(int, double z, double* state, double *f)
     double vt_b    = state[index_v_b    ];
 
     // all terms related to Psi
-    add_Psi_terms(bg.psi, f);
+    add_Psi_terms(pv.psi, f);
 
     // Phi equation
-    f[index_phi] += ( bg.kappa*(bg.del_rho_m0+4.0*bg.del_rho_r0)-kv*kv*Phi )/(3.0*bg.Hc);
+    f[index_phi] += ( bg.kappa*(pv.del_rho_m0+4.0*pv.del_rho_r0)-kv*kv*Phi )/(3.0*bg.Hc);
 
     // DM equations
     f[index_delta_dm] += -kv*vt_dm;
@@ -282,7 +282,7 @@ void aniso_system::def_ODE_full(int, double z, double* state, double *f)
 //============================================================================//
 void aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
 {
-    add_Psi_terms(bg.dpsi, f);
+    add_Psi_terms(pv.dpsi, f);
 
     if(col==index_phi)
     {
@@ -366,10 +366,10 @@ double aniso_system::get_j_00_source(PS_request req)
     double del_rho_r2_prime=(bg.rho_g *_state.dy[index_theta   +2]
                             +bg.rho_Nu*_state.dy[index_neutrino+2])/bg.deta_dz;
     
-    double psi_prime = -8.0*bg.kappa/kv/kv*(-2.0*bg.del_rho_r2*bg.Hc
+    double psi_prime = -8.0*bg.kappa/kv/kv*(-2.0*pv.del_rho_r2*bg.Hc
                                                    +del_rho_r2_prime) - phi_prime;
     
-    double S_00=bg.g_visi*(_state.y[index_theta] + bg.psi) + bg.f_visi*(psi_prime - phi_prime);
+    double S_00=bg.g_visi*(_state.y[index_theta] + pv.psi) + bg.f_visi*(psi_prime - phi_prime);
     
     // buggy first version of paper
     //if(pars.delta_e_model!="none")

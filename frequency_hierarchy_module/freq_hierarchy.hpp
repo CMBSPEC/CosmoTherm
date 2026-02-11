@@ -67,7 +67,7 @@ bool is_in(const K& key, const unordered_map<K, V>& dict)
     return dict.find(key) != dict.end();
 }
 
-enum PS_request { T, E, y, mu, r1, r2, r3, r4, r5, r6, B };
+enum PS_request { T, E, y, mu, r1, r2, r3, r4, r5, r6, B, T_corr};
 string PS_request_to_string(PS_request);
 
 //============================================================================//
@@ -127,15 +127,32 @@ struct bg_quantities
 
     double TCMB, NH, Xe;
 
-    double del_rho_m0;
-    double del_rho_r0;
-    double del_rho_r2;
-    double psi, dpsi;
     double xc;
     double imu;
     double aT, amu;
     
     bg_quantities(){ tauc=sigmae=zetae=f1=f2=f3=f2P=0.0; }
+};
+
+struct pert_vars
+{
+    double del_rho_m0;
+    double del_rho_r0;
+    double del_rho_r2;
+    double psi, dpsi;
+    
+    // energy densities of photons
+    double epsilon0_0, depsilon0_0;
+    double epsilon1_0, depsilon1_0;
+    double epsilon1_1, depsilon1_1;
+    double epsilon1_2, depsilon1_2;
+
+    pert_vars()
+    {
+        del_rho_m0=del_rho_r0=del_rho_r2=psi=dpsi=0.0;
+        epsilon0_0=epsilon1_0=epsilon1_1=epsilon1_2=0.0;
+        depsilon0_0=depsilon1_0=depsilon1_1=depsilon1_2=0.0;
+    }
 };
 
 //============================================================================//

@@ -105,7 +105,23 @@ void yn_system::background_update(double z)
     // update photon source term
     dS_dz=source->eval(bg);
     // exclude average G term since it should be canceled by initial conditions
-    dS_dz[0]=0.0;
+    if(!pars.initial_distortion) dS_dz[0]=0.0;
+}
+
+//============================================================================//
+void yn_system::set_initial_spectrum(double z)
+{
+    if(!pars.initial_distortion) return;
+    
+    background_update(z);
+
+    vector<double> yin=heater->y_initial(bg, pars.n_max);
+    for(int iy=0; iy<pars.n_max+3; iy++) _state.y[iy]+=yin[iy];
+
+    yin=source->y_initial(bg, pars.n_max);
+    for(int iy=0; iy<pars.n_max+3; iy++) _state.y[iy]+=yin[iy];
+    
+    return;
 }
 
 //============================================================================//

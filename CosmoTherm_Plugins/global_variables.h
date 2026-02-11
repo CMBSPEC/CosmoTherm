@@ -60,11 +60,16 @@ struct FH_info
 {
     string ode_def, heating_mode, source_mode;
     int yn_max;
+    bool initial_distortion;
+    
+    string model;
+    double beta, zstart;
 
     bool normalize_Dlnrho;
     bool perturbed_heating;
     bool perturbed_therm_em, perturbed_therm_sc;
     bool Potential_driving, Doppler_driving;
+    bool calc_corrs, kinematic_corrs;
     bool include_pol;
     string xc_treatment, M_treatment;
 

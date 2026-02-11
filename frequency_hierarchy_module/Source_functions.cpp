@@ -143,13 +143,23 @@ void Photon_Darkphoton_conversion::show()
 }
 
 //============================================================================//
+vector<double> Photon_Darkphoton_conversion::y_initial(const bg_quantities& bg, int ymax) const
+{
+    vector<double> yin(ymax+3, 0.0);
+
+    yin[0]=gamma_dp*FH_constants::Gpl2/(4.0*FH_constants::Gpl3);
+
+    return yin;
+}
+
+//============================================================================//
 vector<double> Photon_Darkphoton_conversion::eval(const bg_quantities& bg) const
 {
     vector<double> Source = coeffs;                            // Copy template coefficients for D
     double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
     
     // add G term
-    Source[0]+=kappa_d; 
+    Source[0]+=Dkappa_d;
     
     for(int i = 0; i < number_eqs; ++i) // comment: dS_dz > 0 by definition
         Source[i] *= dS_dz;
@@ -170,7 +180,7 @@ vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg,
         Source[i] *= dS_dz * (delta_b+psi);
 
     // extra sources of fluctuating temperature anisotropies
-    Source[0]    += dS_dz * kappa_d* (delta_b+psi);
+    Source[0]    += dS_dz * Dkappa_d* (delta_b+psi);
     Source[0]    += dS_dz * theta0 * (-1.0/betaM);
     
     // extra source of mu distortion fluctuations
@@ -181,6 +191,117 @@ vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg,
 
 //============================================================================//
 double Photon_Darkphoton_conversion::suggested_Dzabs(const bg_quantities& bg) const
+{
+    // take smaller steps around injection time
+    double std=(sig*zcon);
+    if(fabs(bg.zv-zcon)/std<=1.0) return std/5.0;
+    if(fabs(bg.zv-zcon)/std<=2.0) return std/4.0;
+    if(fabs(bg.zv-zcon)/std<=4.0) return std/2.0;
+    if(fabs(bg.zv-zcon)/std<=10.0) return std;
+    if(fabs(bg.zv-zcon)/std<=100.0) return 2.0*std;
+
+    return bg.zv;
+}
+
+//============================================================================//
+// Average temperature source function
+//============================================================================//
+Inject_Temperature_shift::Inject_Temperature_shift(const double& zcon,
+                                                   const double& sig,
+                                                   const double& Drho_rho_inj,
+                                                   const string& model,
+                                                   const double beta, const double zstart,
+                                                   Cosmos& cosm, int ynmax_in):
+zcon{zcon}, sig{sig}, Drho_rho_inj{Drho_rho_inj}, model{model}, beta{beta}, zstart{zstart}
+{
+    bool verbose=0;
+
+    number_eqs = ynmax_in + 3; // Basis size from parameter file
+    coeffs.resize(number_eqs, 0.0); // Resize coeffs to hold all data columns
+
+    //definition of gamma parameter if not provided
+    if (Drho_rho_inj == 0.0)
+        throw_error("Source_function::Inject_Temperature_shift", "first set main inputs", 1);
+
+    if(verbose) show();
+}
+
+//============================================================================//
+void Inject_Temperature_shift::show()
+{
+    cout << " Temperature injection parameters: " << endl;
+    if(model=="delta")
+    {
+        cout << " Inject_Temperature_shift: delta model" << endl;
+        cout << " zcon = " << zcon << " sig = " << sig << endl;
+        cout << " Drho_rho_inj = " << Drho_rho_inj << endl;
+    }
+    
+    if(model=="power-law")
+    {
+        cout << " Inject_Temperature_shift: power-law model" << endl;
+        cout << " beta = " << beta << endl;
+        cout << " zstart = " << zstart << endl;
+    }
+}
+
+//============================================================================//
+vector<double> Inject_Temperature_shift::y_initial(const bg_quantities& bg, int ymax) const
+{
+    vector<double> yin(ymax+3, 0.0);
+
+    // shift to lower temperature initally
+    if(model=="delta") yin[0]=-Drho_rho_inj/4.0;
+    else if(model=="delta-initial") yin[0]=-Drho_rho_inj/4.0;
+    else if(model=="power-law") {}
+
+    return yin;
+}
+
+//============================================================================//
+vector<double> Inject_Temperature_shift::eval(const bg_quantities& bg) const
+{
+    vector<double> Source = coeffs; // Copy template coefficients for D
+    double dS_dz = 0.0;
+    
+    if(model=="delta")
+    {
+        dS_dz = Drho_rho_inj * Gaussian(bg.zv, zcon, sig*zcon);
+        
+        Source[0]=dS_dz/4.0;
+    }
+    else if(model=="delta-initial") {} // only initial injection
+    else if(model=="power-law")
+    {
+        double Thetabar=pow(1.0+bg.zv, -beta)-1.0;
+        double dS_dz=beta*(1.0+Thetabar)/(1.0+bg.zv); // note that a positive sign is enforced by definition
+        dS_dz*=tanh_switch(1.0+bg.zv, 1.0+zstart, 0.1*(1.0+zstart));
+        
+        Source[0]=dS_dz;
+        
+        // source up to second order
+        //Source[0]=(1.0+2.0*Thetabar)*dS_dz;
+        //Source[1]=Thetabar*dS_dz;
+    }
+
+    return Source;
+}
+
+//============================================================================//
+vector<double> Inject_Temperature_shift::eval_pert(const bg_quantities& bg,
+                                                   double theta0,
+                                                   double delta_b,
+                                                   double psi) const
+{
+    vector<double> Source = eval(bg);
+
+    for(int i = 0; i < number_eqs; ++i) Source[i] *= psi;
+
+    return Source;
+}
+
+//============================================================================//
+double Inject_Temperature_shift::suggested_Dzabs(const bg_quantities& bg) const
 {
     // take smaller steps around injection time
     double std=(sig*zcon);
