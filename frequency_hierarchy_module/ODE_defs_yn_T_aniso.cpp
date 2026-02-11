@@ -689,7 +689,7 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         
         if(col==index_theta+shift_corr+0) del_pv.depsilon1_0=FH_epsilon_S[0];
         if(col==index_theta+shift_corr+1) del_pv.depsilon1_1=FH_epsilon_S[0];
-        if(col==index_theta+shift_corr+1) del_pv.depsilon1_2=FH_epsilon_S[0];
+        if(col==index_theta+shift_corr+2) del_pv.depsilon1_2=FH_epsilon_S[0];
 
         for (int iy{1}; iy<pars.n_max+3; ++iy)
         {
