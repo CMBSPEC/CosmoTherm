@@ -133,6 +133,11 @@ private:
     void Get_y1_ell(double* state, int ell, vector<double> &y);
     double Get_epsilon(const vector<double> &yell);
     void SD_vector_update(double, double*, int);
+
+    void Get_phi_psi_prime(int shift, const pert_vars &p,
+                           double &phi_prime, double &psi_prime);
+    void j_source_update_T(int shift, const pert_vars &p,
+                           double &j00_T, double &j10_T, double &j20_T);
     void j_source_update();
 
     void add_potential_terms_SD(double val, int ell, const vector<double> &b, double *f);

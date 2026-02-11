@@ -1199,11 +1199,11 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
         }
 
         // check which yn1 does col correspond to
-        for(int j=0; j<pars.n_max+2; j++) // Comment: not term for theta [JC]
+        for(int j=0; j<pars.n_max+2; j++) // Comment: no term for theta [JC]
         {
             int iyn1=j+1;
             int ell=col-(index_y + j*n_FH);
-            // only if ell == 0 --> do derivative
+            // only if ell == 0 --> do derivative else not
             if(ell==0) f[SD_index+0] += bg.dysc_deta*Thermalization_matrix[iy10][iyn1];
         }
     }
@@ -1245,6 +1245,64 @@ void yn_T_aniso_system::def_ODE(int neq, double z, double* state, double *f, int
 //============================================================================//
 // sources for LOS
 //============================================================================//
+void yn_T_aniso_system::Get_phi_psi_prime(int shift,
+                                          const pert_vars &p,
+                                          double &phi_prime,
+                                          double &psi_prime)
+{
+    // phi derivative
+    phi_prime = _state.dy[index_phi+shift]/bg.deta_dz;
+    
+    // psi derivative [standard terms]
+    double del_rho_r2_prime = bg.rho_g *_state.dy[index_theta   +2+shift]
+                             +bg.rho_Nu*_state.dy[index_neutrino+2+shift];
+    
+    // psi derivative from distortion terms
+    if(shift>0)
+    {
+        double depsilon1_2_dz=0.0;
+        for(int iy=0; iy<(int)y12.size()-1; iy++) // exclude theta term which was added above
+            depsilon1_2_dz+=FH_epsilon_S[iy+1]*_state.dy[index_y + iy*n_FH+2];
+        
+        del_rho_r2_prime+=bg.rho_g*depsilon1_2_dz/4.0-4.0*theta_bar*_state.dy[index_theta+2+shift];
+    }
+     
+    del_rho_r2_prime/=bg.deta_dz;
+        
+    // psi derivative
+    psi_prime = -8.0*bg.kappa/kv/kv*(-2.0*p.del_rho_r2*bg.Hc
+                                           +del_rho_r2_prime) - phi_prime;
+    
+    return;
+}
+
+//============================================================================//
+void yn_T_aniso_system::j_source_update_T(int shift,
+                                          const pert_vars &p,
+                                          double &j00_T,
+                                          double &j10_T,
+                                          double &j20_T)
+{
+    double theta_0  = _state.y[index_theta+0+shift];
+    double v_b      = _state.y[index_v_b    +shift];
+    
+    double phi_prime, psi_prime;
+    Get_phi_psi_prime(shift, p, phi_prime, psi_prime);
+    
+    //---------------------------------------------------------------------------------------
+    // standard terms temperature terms
+    //---------------------------------------------------------------------------------------
+    j00_T = theta_0;
+    j00_T += p.psi + (psi_prime - phi_prime)/bg.dtau_deta;
+    j10_T = v_b;
+    j20_T = (_state.y[index_theta  +2+shift]
+            +_state.y[index_theta_P  +shift]
+            +_state.y[index_theta_P+2+shift])/2.0;
+    
+    return;
+}
+
+//============================================================================//
 void yn_T_aniso_system::j_source_update()
 {
     if (j_update_z == _state.z) return;
@@ -1253,38 +1311,34 @@ void yn_T_aniso_system::j_source_update()
 
     double delta_b  = _state.y[index_delta_b];
     double theta_0  = _state.y[index_theta+0];
-
-    double phi_prime = _state.dy[index_phi]/bg.deta_dz;
+    double v_b      = _state.y[index_v_b    ];
     
-    double del_rho_r2_prime=(bg.rho_g *_state.dy[index_theta   +2]
-                            +bg.rho_Nu*_state.dy[index_neutrino+2])/bg.deta_dz;
-    
-    double psi_prime = -8.0*bg.kappa/kv/kv*(-2.0*pv.del_rho_r2*bg.Hc
-                                                +del_rho_r2_prime) - phi_prime;
-
-    // get quadrupole y-vector
-    Get_y1_ell(&_state.y[0], 2, y12);
-    
-    //---------------------------------------------------------------------------------------
-    // standard terms temperature terms
-    //---------------------------------------------------------------------------------------
-    j00_source_T = _state.y[index_theta];
-    j00_source_T += (pv.psi + (psi_prime - phi_prime)/bg.dtau_deta);
-    j10_source_T = _state.y[index_v_b];
-    j20_source_T = (_state.y[index_theta+2]+_state.y[index_theta_P] + _state.y[index_theta_P+2])/2.0;
-    j00_source_T*=bg.g_visi;
-    j10_source_T*=bg.g_visi;
-    j20_source_T*=bg.g_visi;
+    double phi_prime, psi_prime;
+    Get_phi_psi_prime(0, pv, phi_prime, psi_prime);
 
     //---------------------------------------------------------------------------------------
-    // all source vectors are being set here. No need to reset them
+    // standard temperature terms
+    //---------------------------------------------------------------------------------------
+    j_source_update_T(0, pv, j00_source_T, j10_source_T, j20_source_T);
+    
+    //---------------------------------------------------------------------------------------
+    // all source distortion vectors for are being set here. No need to reset them
     //---------------------------------------------------------------------------------------
     for (int n{0}; n<pars.n_max+3; ++n)
     {
+        // reset everything
+        j00_source_y[n]=j10_source_y[n]=j20_source_y[n]=0.0;
+        
+        //---------------------------------------------------------------------------------------
+        // corrections to standard temperature terms
+        //---------------------------------------------------------------------------------------
+        if(n==0)
+            j_source_update_T(shift_corr, del_pv, j00_source_y[0], j10_source_y[0], j20_source_y[0]);
+        
         //---------------------------------------------------------------------------------------
         // standard terms but with generalized potential driving
         //---------------------------------------------------------------------------------------
-        j00_source_y[n] = y10[n];
+        if(n>0) j00_source_y[n] += y10[n];
         j00_source_y[n] += (pv.psi + (psi_prime - phi_prime)/bg.dtau_deta)*b_vec_p[n];
         
         //---------------------------------------------------------------------------------------
@@ -1298,7 +1352,7 @@ void yn_T_aniso_system::j_source_update()
 
         if(pars.perturbed_therm_sc)
         {
-            j00_source_y[n] += bg.theta_cmb * theta_0 * MS_y00[n];
+            j00_source_y[n] += bg.theta_cmb * theta_0 * MS_y00   [n];
             j00_source_y[n] +=-bg.theta_cmb * theta_0 * MKB_y0_qs[n];
 
             if(pars.perturbed_heating)
@@ -1306,21 +1360,31 @@ void yn_T_aniso_system::j_source_update()
         }
         
         // perturbed heating / sourcing
-        if(pars.perturbed_heating) j00_source_y[n] += Q1_vec[n] + S1_vec[n];
+        if(pars.perturbed_heating)
+            j00_source_y[n] += (Q1_vec[n] + S1_vec[n])/bg.dtau_deta;
 
         //---------------------------------------------------------------------------------------
         // standard terms but with generalized Doppler driving
         //---------------------------------------------------------------------------------------
-        j10_source_y[n] = _state.y[index_v_b]*b_vec_v[n];
+        j10_source_y[n] += b_vec_v[n] * v_b;
+
+        // additional kinematic corrections
+        if(pars.kinematic_corrs)
+        {
+            // kinematic corrections from scattering
+            j10_source_y[n] +=-bg.theta_cmb * kin_MT_y00[n]*v_b;
+            // kinematic corrections from sources
+            j10_source_y[n] +=-(kin_Q0[n]+kin_S0[n])*v_b/bg.dtau_deta;
+        }
 
         //---------------------------------------------------------------------------------------
         // quadrupole term
         //---------------------------------------------------------------------------------------
-        j20_source_y[n] = y12[n]/2.0;
-        
-        if(n==0) // add temperature polarization terms
-            j20_source_y[0] += (_state.y[index_theta_P] + _state.y[index_theta_P+2])/2.0;
+        if(n>0) j20_source_y[n] += y12[n]/2.0;
     }
+
+    // add visibility factors for temperature terms
+    j00_source_T*=bg.g_visi; j10_source_T*=bg.g_visi; j20_source_T*=bg.g_visi;
 
     // E sources are computed directly below. [comment: had to make sure not to drop the theta terms]
     j00_source_r = r_converter.convert_w_theta(j00_source_y);
@@ -1329,11 +1393,10 @@ void yn_T_aniso_system::j_source_update()
     
     // multiply by visiblity [comment: r-basis vector usually has a different size that the computation basis vector...]
     for (int n{0}; n<(int)j00_source_r.size(); ++n)
-    {
-        j00_source_r[n]*=bg.g_visi;
-        j10_source_r[n]*=bg.g_visi;
-        j20_source_r[n]*=bg.g_visi;
-    }
+    { j00_source_r[n]*=bg.g_visi; j10_source_r[n]*=bg.g_visi; j20_source_r[n]*=bg.g_visi; }
+    
+    // reset whatever is in the theta terms if the corrections are not requested
+    if(!pars.calc_corrs){ j00_source_r[0]=j10_source_r[0]=j20_source_r[0]=0.0; return; }
 }
 
 //============================================================================//
@@ -1420,9 +1483,19 @@ double yn_T_aniso_system::get_j_22_source(PS_request req)
     algebraic_update(_state.z, &_state.y[0], -1);
 
     if (req == E)
-        return bg.g_visi*sqrt(6.0)*( _state.y[index_theta  +2]
-                                    +_state.y[index_theta_P+0]
-                                    +_state.y[index_theta_P+2])/2.0;
+    {
+        double Eterms=_state.y[index_theta  +2]
+                     +_state.y[index_theta_P+0]
+                     +_state.y[index_theta_P+2];
+        
+        // corrections
+        if(!pars.calc_corrs)
+            Eterms+=_state.y[index_theta  +2+shift_corr]
+                   +_state.y[index_theta_P+0+shift_corr]
+                   +_state.y[index_theta_P+2+shift_corr];
+        
+        return bg.g_visi*sqrt(6.0)*Eterms/2.0;
+    }
 
     return 0.0;
 }
@@ -1434,8 +1507,10 @@ vector<string> yn_T_aniso_system::get_redshift_info_header()
 {
     vector<string> dum;
     
-//    dum.push_back("z");
-//    dum.push_back("a=1/(1+z)");
+    dum.push_back("z");
+    dum.push_back("psi");
+    dum.push_back("del_psi");
+    dum.push_back("a=1/(1+z)");
 
     return dum;
 }
@@ -1444,8 +1519,10 @@ vector<double> yn_T_aniso_system::get_redshift_info()
 {
     vector<double> dum;
     
-//    dum.push_back(bg.zv);
-//    dum.push_back(1.0/(1.0+bg.zv));
+    dum.push_back(bg.zv);
+    dum.push_back(pv.psi);
+    dum.push_back(del_pv.psi);
+    dum.push_back(1.0/(1.0+bg.zv));
 
     return dum;
 }
