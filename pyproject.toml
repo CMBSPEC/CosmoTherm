@@ -1,3 +1,10 @@
+#============================================================================//
+# Author: Sara Evangelista (Feb 2026)
+# Last modification: Feb 2026
+# University of Manchester
+# All rights reserved.
+#============================================================================//
+
 [build-system]
 requires = ["scikit-build-core>=0.11"]
 build-backend = "scikit_build_core.build"
@@ -15,7 +22,7 @@ authors = [
   { name = "Jens Chluba", email = "jens.chluba@manchester.ac.uk" },
   { name = "Other authors", email = "other emails" }
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.12"
 classifiers = [
     # How mature is this project? Common values are
     #   3 - Alpha
