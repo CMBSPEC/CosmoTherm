@@ -25,7 +25,7 @@ vector<double> compute_Lambda(double sigmae, aniso_system_deltae_pars &pars);
 //============================================================================//
 // Helper functions used by multiple ODE systems
 //============================================================================//
-void algebraic_update_FH(double z, double kv, bg_quantities &bg,
+void algebraic_update_FH(double z, double kv, bg_quantities &bg, pert_vars &pv,
                          int index_phi, int index_delta_dm, int index_delta_b,
                          int index_v_b, int index_theta, int index_neutrino,
                          double* state, int col);

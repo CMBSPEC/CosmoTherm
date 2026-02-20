@@ -35,6 +35,7 @@ private:
     Cosmos* cosm;
     double k_Mpc, kv;
     bg_quantities bg;
+    pert_vars pv;
     aniso_system_deltae_pars pars;
 
     int shift, neq_single;

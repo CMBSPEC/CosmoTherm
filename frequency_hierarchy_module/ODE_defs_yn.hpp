@@ -26,7 +26,9 @@ struct yn_system_pars
                             // "xc_corr"     : DC*Imu at high redshift, DC+BR at low redshift
                             // "no_emission" : set xc=0 to mimic no emission
     
-    yn_system_pars(){ n_max=0; xc_treatment="xc_dc+xc_br"; }
+    bool initial_distortion;// modified initial spectrum
+
+    yn_system_pars(){ n_max=0; initial_distortion=0; xc_treatment="xc_dc+xc_br"; }
 };
 
 //============================================================================//
@@ -62,6 +64,7 @@ public:
 
     void set_heating(Heating_function* heat_in) { delete heater; heater = heat_in; }
     void set_source(Source_function* source_in) { delete source; source = source_in; }
+    void set_initial_spectrum(double z);
 
     double check_Dz(double z);                  // check what Dz ODE_def signals
 

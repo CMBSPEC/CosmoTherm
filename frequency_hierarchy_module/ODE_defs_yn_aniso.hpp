@@ -50,6 +50,7 @@ private:
     Cosmos* cosm;
     double k_Mpc, kv;
     bg_quantities bg;
+    pert_vars pv;
     yn_aniso_system_pars pars;
 
     Heating_function* heater;
@@ -121,6 +122,8 @@ private:
     double get_j_10_source(PS_request);
     double get_j_20_source(PS_request);
     double get_j_22_source(PS_request);
+
+    void set_initial_spectrum(double z);
 
 public:
     yn_aniso_system(Cosmos* cosm_ptr, double k_in, yn_aniso_system_pars pars);

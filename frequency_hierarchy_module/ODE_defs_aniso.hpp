@@ -56,6 +56,7 @@ private:
     Cosmos* cosm;
     double k_Mpc, kv;
     bg_quantities bg;
+    pert_vars pv;
     aniso_system_pars pars;
     
     int n_neutrino, n_theta;

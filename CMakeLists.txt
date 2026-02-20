@@ -1,3 +1,10 @@
+#============================================================================//
+# Author: Sara Evangelista (Feb 2026)
+# Last modification: Feb 2026
+# University of Manchester
+# All rights reserved.
+#============================================================================//
+
 # Require CMake 3.15+ (matching scikit-build-core) Use new versions of all
 # policies up to CMake 4.0
 cmake_minimum_required(VERSION 3.15...4.0)

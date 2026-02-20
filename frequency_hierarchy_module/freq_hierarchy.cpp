@@ -27,6 +27,7 @@
 #include "ODE_defs_aniso_deltae.hpp"
 #include "ODE_defs_yn.hpp"
 #include "ODE_defs_yn_aniso.hpp"
+#include "ODE_defs_yn_T_aniso.hpp"
 
 using bspline  = boost::math::interpolators::cardinal_cubic_b_spline<double>;
 
@@ -71,6 +72,7 @@ string PS_request_to_string(PS_request r)
     if (r==r5) return "r5";
     if (r==r6) return "r6";
     if (r==B) return "B";
+    if (r==T_corr) return "T_corr";
 
     throw_error("PS_request_to_string", "Request not names");
     return "";
@@ -188,6 +190,14 @@ Source_function* create_source_function(Parameters_from_initfile* params, Cosmos
                                                  params->FH.relative_width_heat,
                                                  *cosm, yn_max };
     
+    if (params->FH.source_mode == "Inject_T_shift")
+        return new Inject_Temperature_shift{ params->FH.zcon,
+                                             params->FH.relative_width_heat,
+                                             params->FH.Drho_rho,
+                                             params->FH.model,
+                                             params->FH.beta, params->FH.zstart,
+                                             *cosm, yn_max };
+
     throw_error("FH_module: create_source_function", "Source mode not recognised");
     return nullptr;  // Never reached, but silences compiler warning
 }
@@ -204,11 +214,14 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         yn_system_pars p;
         p.n_max       =params->FH.yn_max;
         p.xc_treatment=params->FH.xc_treatment;
-        
+        p.initial_distortion=params->FH.initial_distortion;
+
         yn_system* rval = new yn_system{cosm, p};
         
         rval->set_heating(create_heating_function(params, cosm)); 
         rval->set_source(create_source_function(params, cosm, p.n_max));
+        rval->set_initial_spectrum(params->FH.zs);
+
         return rval;
     }
 
@@ -265,6 +278,8 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         yn_aniso_system_pars p;
         p.n_max        =params->FH.yn_max;
         p.xc_treatment =params->FH.xc_treatment;
+        p.initial_distortion=params->FH.initial_distortion;
+
         p.ell_max_nu   =params->FH.ell_max_neutrino;
         p.ell_max_T    =params->FH.ell_max_theta;
         p.include_pol  =params->FH.include_pol;
@@ -279,6 +294,34 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         yn_aniso_system* rval = new yn_aniso_system{cosm, k_in, p};
 
         rval->set_heating(create_heating_function(params, cosm)); 
+        rval->set_source(create_source_function(params, cosm, p.n_max));
+        rval->set_adiabatic(params->FH.zs);
+        return rval;
+    }
+
+    if (params->FH.ode_def == "yn_T_aniso_system")
+    {
+        yn_T_aniso_system_pars p;
+        p.n_max        =params->FH.yn_max;
+        p.xc_treatment =params->FH.xc_treatment;
+        p.initial_distortion=params->FH.initial_distortion;
+
+        p.ell_max_nu   =params->FH.ell_max_neutrino;
+        p.ell_max_T    =params->FH.ell_max_theta;
+        p.include_pol  =params->FH.include_pol;
+        p.ell_max_FH   =params->FH.ell_max_FH;
+
+        p.perturbed_heating =params->FH.perturbed_heating;
+        p.perturbed_therm_em=params->FH.perturbed_therm_em;
+        p.perturbed_therm_sc=params->FH.perturbed_therm_sc;
+        p.Potential_driving =params->FH.Potential_driving;
+        p.Doppler_driving   =params->FH.Doppler_driving;
+        p.calc_corrs        =params->FH.calc_corrs;
+        p.kinematic_corrs   =params->FH.kinematic_corrs;
+
+        yn_T_aniso_system* rval = new yn_T_aniso_system{cosm, k_in, p};
+
+        rval->set_heating(create_heating_function(params, cosm));
         rval->set_source(create_source_function(params, cosm, p.n_max));
         rval->set_adiabatic(params->FH.zs);
         return rval;
@@ -311,7 +354,7 @@ string set_file_label(const Parameters_from_initfile* params)
 
     if(params->FH.ode_def=="aniso_system")
     {
-        label="_lmax"+int_to_string(params->FH.ell_max_theta);
+        label="_aniso_system_lmax"+int_to_string(params->FH.ell_max_theta);
 
         if(params->FH.delta_e_model!="none")
             label+="."+params->FH.delta_e_model;
@@ -319,7 +362,7 @@ string set_file_label(const Parameters_from_initfile* params)
 
     if(params->FH.ode_def=="aniso_system_deltae")
     {
-        label="_lmax"+int_to_string(params->FH.ell_max_theta)+
+        label="_aniso_system_deltae_lmax"+int_to_string(params->FH.ell_max_theta)+
               "_pmax"+int_to_string(params->FH.p_max_moments);
 
         if(params->FH.delta_e_model!="none")
@@ -328,18 +371,24 @@ string set_file_label(const Parameters_from_initfile* params)
 
     if(params->FH.ode_def=="yn_system")
     {
-        label="_ymax"+int_to_string(params->FH.yn_max);
+        label="_yn_system_ymax"+int_to_string(params->FH.yn_max);
     }
         
     if(params->FH.ode_def=="yn_aniso_system")
     {
-        label ="_ymax"+int_to_string(params->FH.yn_max);
+        label ="_yn_aniso_system_ymax"+int_to_string(params->FH.yn_max);
+        label+="_lmax"+int_to_string(params->FH.ell_max_theta);
+    }
+
+    if(params->FH.ode_def=="yn_T_aniso_system")
+    {
+        label ="_yn_T_aniso_system_ymax"+int_to_string(params->FH.yn_max);
         label+="_lmax"+int_to_string(params->FH.ell_max_theta);
     }
 
     if(params->FH.ode_def=="aniso_system_tensor")
     {
-        label="_lmax"+int_to_string(params->FH.ell_max_theta);
+        label="_aniso_system_tensor_lmax"+int_to_string(params->FH.ell_max_theta);
     }
 
     // add info about initial conditions for all anisotropic cases

@@ -450,6 +450,9 @@ void convert_entries(const struct file_content &pfc,
         
         parser_read(pfc, "FH: yn_max", ival, found, show_params);
         if(found) inp.FH.yn_max=ival;
+
+        parser_read(pfc, "FH: initial distortion", ival, found, show_params);
+        if(found) inp.FH.initial_distortion=(bool)ival;
         
         //==========================================================================================
         // always load settings as they also include other physics or may be required for testing
@@ -475,10 +478,16 @@ void convert_entries(const struct file_content &pfc,
         
         parser_read(pfc, "FH: Doppler driving", ival, found, show_params);
         if(found) inp.FH.Doppler_driving=ival;
-        
+
         parser_read(pfc, "FH: xc treatment", sval, found, show_params);
         if(found) inp.FH.xc_treatment=sval;
         
+        parser_read(pfc, "FH: compute delta var", ival, found, show_params);
+        if(found) inp.FH.calc_corrs=ival;
+
+        parser_read(pfc, "FH: kinematic corrs", ival, found, show_params);
+        if(found) inp.FH.kinematic_corrs=ival;
+
         parser_read(pfc, "FH: M treatment", sval, found, show_params);
         if(found) inp.FH.M_treatment=sval;
         
@@ -532,6 +541,26 @@ void convert_entries(const struct file_content &pfc,
             
             parser_read(pfc, "FH: relative_width_heat", dval, found, show_params);
             if(found) inp.FH.relative_width_heat=dval;
+        }
+        else if(inp.FH.source_mode=="Inject_T_shift")
+        {
+            parser_read(pfc, "FH: z_heat", dval, found, show_params);
+            if(found) inp.FH.zcon=dval;
+
+            parser_read(pfc, "FH: relative_width_heat", dval, found, show_params);
+            if(found) inp.FH.relative_width_heat=dval;
+
+            parser_read(pfc, "FH: Drho_rho", dval, found, show_params);
+            if(found) inp.FH.Drho_rho=dval;
+            
+            parser_read(pfc, "FH: T injection model", sval, found, show_params);
+            if(found) inp.FH.model=sval;
+
+            parser_read(pfc, "FH: T injection beta", dval, found, show_params);
+            if(found) inp.FH.beta=dval;
+            
+            parser_read(pfc, "FH: T injection zstart", dval, found, show_params);
+            if(found) inp.FH.zstart=dval;
         }
         else throw_error("convert_entries", "source_mode " + inp.FH.heating_mode + " not recognized!", 1);
         

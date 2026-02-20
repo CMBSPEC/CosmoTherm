@@ -112,9 +112,14 @@ void output_state_file(string fname, const vector<string>& header, const vector<
     if(!ofile) throw_error("output_state_file", "Unable to open output file " + fname, 1);
     ofile.precision(16);
 
-    ofile << "#";
-    for (const string& val : header)
-        ofile << left << setw(16) << setprecision(6) << val << " ";
+    ofile << "# cols ";
+    int count=1; string dum;
+    for(const string& val : header)
+    {
+        string out=val+" [" + int_to_string(count) + "] ";
+        ofile << left << setw(16) << out;
+        count++;
+    }
     ofile << endl;
 
     // Write out data
@@ -843,6 +848,9 @@ void FH_LOS_mediator::establish_request()
     if (is_in("y_1_0"s, ind_map)) variable_request.push_back(r4);
     if (is_in("y_1_0"s, ind_map)) variable_request.push_back(r5);
     if (is_in("thetaP_0"s, ind_map)) variable_request.push_back(E);
+
+    // corrections to temperature perturbations
+    if (is_in("theta_corr_0"s, ind_map)) variable_request.push_back(T_corr);
 
     // tensor perturbations
     if (is_in("thetaT_2"s, ind_map)) variable_request.push_back(T);
