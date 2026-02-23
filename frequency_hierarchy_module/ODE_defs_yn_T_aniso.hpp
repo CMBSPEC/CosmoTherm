@@ -129,6 +129,7 @@ private:
 
     void background_update(double);
     void algebraic_update(double, double*, int);
+    void algebraic_update_pert(double, double*, int);
     void Get_y0_0(double* state, vector<double> &y);
     void Get_y1_ell(double* state, int ell, vector<double> &y);
     double Get_epsilon(const vector<double> &yell);

@@ -505,6 +505,13 @@ void yn_T_aniso_system::algebraic_update(double z, double* state, int col)
     // standard perturbations
     algebraic_update_standard(z, kv, 0, pv, state, col);
 
+}
+
+// We had to separate the perturbed algebraic update to avoid circular dependencies
+//SD_vector_update needs the parameters to be updated to compute perturbations to the gamma for the dark photon source
+// algebraic_update_pert need the epsilon parameters to be updated, which are computed in SD_vector_update
+void yn_T_aniso_system::algebraic_update_pert(double z, double* state, int col){
+
     // corrections to standard perturbations
     algebraic_update_standard(z, kv, shift_corr, del_pv, state, col);
 }
@@ -642,13 +649,17 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         
         if(pars.perturbed_heating)
         {
+            double Phi     = state[index_phi    ];
+            double vt_b    = state[index_v_b    ];
             double delta_dm = state[index_delta_dm];
             double delta_b  = state[index_delta_b ];
             double theta0   = state[index_theta   ];
 
+            double ddelta_b = -kv*vt_b - 3.0*(((bg.kappa*(pv.del_rho_m0+4.0*pv.del_rho_r0)-kv*kv*Phi)/(3.0*bg.Hc)) + bg.Hc*pv.psi);
+
             Q1_vec[1] = -heater->eval_pert(bg, delta_dm, delta_b, pv.psi)/bg.deta_dz/4.0;
             
-            dS1_dz=source->eval_pert(bg, theta0, delta_b, pv.psi);
+            dS1_dz=source->eval_pert(bg, theta0, delta_b, pv.psi, ddelta_b);
             for (int i=0; i<(int)dS1_dz.size(); i++)
                 S1_vec[i]+=-dS1_dz[i]/bg.deta_dz;
 
@@ -708,7 +719,7 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         
         if(col==index_theta)
         {
-            dS1_dz = source->eval_pert(bg, 1.0, 0, 0);
+            dS1_dz = source->eval_pert(bg, 1.0, 0, 0, 0);
         }
 
         if(col==index_delta_dm)
@@ -718,12 +729,12 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         else if(col==index_delta_b)
         {
             dQ1_dz = heater->eval_pert(bg, 0, 1.0, 0);
-            dS1_dz = source->eval_pert(bg, 0, 1.0, 0);
+            dS1_dz = source->eval_pert(bg, 0, 1.0, 0, 0);
         }
         else if(pv.dpsi!=0.0)
         {
             dQ1_dz = heater->eval_pert(bg, 0, 0, pv.dpsi);
-            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi);
+            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*bg.Hc*pv.dpsi);
         }
         
         // copy source into required vector
@@ -1231,8 +1242,9 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
 void yn_T_aniso_system::def_ODE(int neq, double z, double* state, double *f, int col)
 {
     background_update(z);
-    SD_vector_update(z, state, col);
     algebraic_update(z, state, col);
+    SD_vector_update(z, state, col);
+    algebraic_update_pert(z, state, col);
 
     for (int i{0}; i<neq; ++i) f[i] = 0.0;
 
@@ -1404,8 +1416,9 @@ double yn_T_aniso_system::get_j_00_source(PS_request req)
 {
     if (req == E) return 0.0;
 
-    SD_vector_update(_state.z, &_state.y[0], -1);
     algebraic_update(_state.z, &_state.y[0], -1);
+    SD_vector_update(_state.z, &_state.y[0], -1);
+    algebraic_update_pert(_state.z, &_state.y[0], -1);
     j_source_update();
 
     if(r_converter.Get_rmax()!=6)
@@ -1430,8 +1443,9 @@ double yn_T_aniso_system::get_j_10_source(PS_request req)
 {
     if (req == E) return 0.0;
 
-    SD_vector_update(_state.z, &_state.y[0], -1);
     algebraic_update(_state.z, &_state.y[0], -1);
+    SD_vector_update(_state.z, &_state.y[0], -1);
+    algebraic_update_pert(_state.z, &_state.y[0], -1);
     j_source_update();
 
     if(r_converter.Get_rmax()!=6)
@@ -1456,8 +1470,10 @@ double yn_T_aniso_system::get_j_20_source(PS_request req)
 {
     if (req == E) return 0.0;
 
-    SD_vector_update(_state.z, &_state.y[0], -1);
     algebraic_update(_state.z, &_state.y[0], -1);
+    SD_vector_update(_state.z, &_state.y[0], -1);
+    algebraic_update_pert(_state.z, &_state.y[0], -1);
+    
     j_source_update();
 
     if(r_converter.Get_rmax()!=6)
@@ -1481,6 +1497,7 @@ double yn_T_aniso_system::get_j_20_source(PS_request req)
 double yn_T_aniso_system::get_j_22_source(PS_request req)
 {
     algebraic_update(_state.z, &_state.y[0], -1);
+    algebraic_update_pert(_state.z, &_state.y[0], -1);
 
     if (req == E)
     {

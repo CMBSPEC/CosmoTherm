@@ -147,7 +147,7 @@ vector<double> Photon_Darkphoton_conversion::y_initial(const bg_quantities& bg, 
 {
     vector<double> yin(ymax+3, 0.0);
 
-    yin[0]=gamma_dp*FH_constants::Gpl2/(4.0*FH_constants::Gpl3);
+    yin[0]=gamma_dp*FH_constants::Gpl2/(4.0*FH_constants::Gpl3); // Initial temperature shift bar{Theta} G(x) = Gpl2/(4.0*Gpl3)
 
     return yin;
 }
@@ -159,7 +159,7 @@ vector<double> Photon_Darkphoton_conversion::eval(const bg_quantities& bg) const
     double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
     
     // add G term
-    Source[0]+=Dkappa_d;
+    Source[0]+=Dkappa_d; // SE: I am actually not sure if I have to add this
     
     for(int i = 0; i < number_eqs; ++i) // comment: dS_dz > 0 by definition
         Source[i] *= dS_dz;
@@ -171,16 +171,17 @@ vector<double> Photon_Darkphoton_conversion::eval(const bg_quantities& bg) const
 vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg,
                                                        double theta0,
                                                        double delta_b,
-                                                       double psi) const
+                                                       double psi,
+                                                       double ddelta_b) const
 {
     vector<double> Source = coeffs;                            // Copy template coefficients for D
     double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
 
-    for(int i = 0; i < number_eqs; ++i) // convert to dS_dz * (delta_b+psi) * Sd
-        Source[i] *= dS_dz * (delta_b+psi);
+    for(int i = 0; i < number_eqs; ++i) // convert to dS_dz * (delta_b+psi + d_delta_b_dn / 3Ha) * Sd
+        Source[i] *= dS_dz * (delta_b+psi + ddelta_b/(3.0*bg.Hz*bg.a)); 
 
     // extra sources of fluctuating temperature anisotropies
-    Source[0]    += dS_dz * Dkappa_d* (delta_b+psi);
+    Source[0]    += dS_dz * Dkappa_d* (delta_b+psi+ddelta_b/(3.0*bg.Hz*bg.a));
     Source[0]    += dS_dz * theta0 * (-1.0/betaM);
     
     // extra source of mu distortion fluctuations
@@ -291,7 +292,8 @@ vector<double> Inject_Temperature_shift::eval(const bg_quantities& bg) const
 vector<double> Inject_Temperature_shift::eval_pert(const bg_quantities& bg,
                                                    double theta0,
                                                    double delta_b,
-                                                   double psi) const
+                                                   double psi,
+                                                   double ddelta_b) const
 {
     vector<double> Source = eval(bg);
 

@@ -505,13 +505,16 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         
         if(pars.perturbed_heating)
         {
+            double Phi     = state[index_phi    ];
+            double vt_b    = state[index_v_b    ];
             double delta_dm = state[index_delta_dm];
             double delta_b  = state[index_delta_b ];
             double theta0   = state[index_theta   ];
+            double ddelta_b = -kv*vt_b - 3.0*(((bg.kappa*(pv.del_rho_m0+4.0*pv.del_rho_r0)-kv*kv*Phi)/(3.0*bg.Hc)) + bg.Hc*pv.psi);
 
             Q1_vec[1] = -heater->eval_pert(bg, delta_dm, delta_b, pv.psi)/bg.deta_dz/4.0;
             
-            dS1_dz=source->eval_pert(bg, theta0, delta_b, pv.psi);
+            dS1_dz=source->eval_pert(bg, theta0, delta_b, pv.psi, ddelta_b);
             for (int i=0; i<(int)dS1_dz.size(); i++)
                 Q1_vec[i]+=-dS1_dz[i]/bg.deta_dz;
 
@@ -552,7 +555,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         
         if(col==index_theta)
         {
-            dS1_dz = source->eval_pert(bg, 1.0, 0, 0);
+            dS1_dz = source->eval_pert(bg, 1.0, 0, 0, 0);
         }
 
         if(col==index_delta_dm)
@@ -562,12 +565,17 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         else if(col==index_delta_b)
         {
             dQ1_dz = heater->eval_pert(bg, 0, 1.0, 0);
-            dS1_dz = source->eval_pert(bg, 0, 1.0, 0);
+            dS1_dz = source->eval_pert(bg, 0, 1.0, 0 , 0);
         }
         else if(pv.dpsi!=0.0)
         {
             dQ1_dz = heater->eval_pert(bg, 0, 0, pv.dpsi);
-            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi);
+            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, 0);
+        }
+        else if(pv.psi!=0.0)
+        {
+            dQ1_dz = heater->eval_pert(bg, 0, 0, pv.psi);
+            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*bg.Hc*pv.dpsi);
         }
         
         // copy source into required vector

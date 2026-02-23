@@ -170,7 +170,8 @@ public:
     virtual vector<double> eval_pert(const bg_quantities& bg,
                                      double theta0,
                                      double delta_b,
-                                     double psi) const = 0;
+                                     double psi,
+                                     double ddelta_b) const = 0;
 
     // to communicate stepsize suggestions
     virtual double suggested_Dzabs(const bg_quantities& bg) const = 0;
@@ -195,7 +196,8 @@ public:
     vector<double> eval_pert(const bg_quantities& bg,
                              double theta0,
                              double delta_b,
-                             double psi) const override
+                             double psi,
+                             double ddelta_b) const override
     { return coeffs; } // no heating
 
     double suggested_Dzabs(const bg_quantities& bg) const override
@@ -229,7 +231,8 @@ public:
     vector<double> eval_pert(const bg_quantities& bg,
                              double theta0,
                              double delta_b,
-                             double psi) const override;
+                             double psi,
+                             double ddelta_b) const override;
     
     void show();
 
@@ -265,7 +268,8 @@ public:
     vector<double> eval_pert(const bg_quantities& bg,
                              double theta0,
                              double delta_b,
-                             double psi) const override;
+                             double psi,
+                             double ddelta_b) const override;
 
     void show();
 
