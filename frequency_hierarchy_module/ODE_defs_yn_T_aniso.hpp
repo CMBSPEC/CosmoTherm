@@ -82,10 +82,8 @@ private:
 
     double j_update_z{-1.0};
 
-    void algebraic_update_standard(double z, double kv, int shift,
-                                   pert_vars &p, double* state, int col);
-    void algebraic_update_phi( double z, double kv, pert_vars &p, 
-                                                double* state, int col );
+    void update_psi(double z, double kv, int shift, pert_vars &p, double* state, int col);
+    void update_phi(double z, double kv, pert_vars &p, double phi, int col);
 
     double theta_bar{0.0};
     vector<double> y00, y10, y11, y12;              // y^(0)_0 and y^(1)_ell

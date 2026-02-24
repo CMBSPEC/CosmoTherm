@@ -382,47 +382,6 @@ void yn_T_aniso_system::set_adiabatic(double z)
     // for checking stop criterion
     y_initial=_state.y;
 }
-//============================================================================//
-
-void yn_T_aniso_system::algebraic_update_phi( double z, double kv, pert_vars &p, 
-                                                double* state, int col )
-{
-    
-    p.ddphi = 0.0; 
-    if(col<0)
-    {
-       double phi      = state[index_phi];
-
-       p.dphi = (((bg.kappa*(p.del_rho_m0+4.0*p.del_rho_r0)-kv*kv*phi)/(3.0*bg.Hc)) + bg.Hc*p.psi);
-       
-    }
-    if (col == index_phi)
-    {
-        p.ddphi = -(kv*kv)/(3.0*bg.Hc);
-    }
-    else if(col == index_delta_b)
-    {
-        p.ddphi = (bg.kappa * bg.rho_b) / (3.0*bg.Hc);
-    } 
-    else if(col == index_delta_dm)
-    {
-        p.ddphi = (bg.kappa * bg.rho_dm) / (3.0*bg.Hc);
-    }
-    else if(col == index_neutrino)
-    {
-        p.ddphi = (4.0*bg.kappa * bg.rho_Nu) / (3.0*bg.Hc);
-    }
-    else if(col == index_theta)
-    {
-        p.ddphi = (4.0*bg.kappa * bg.rho_g) / (3.0*bg.Hc);
-    }
-
-    if(p.dpsi!=0.0)
-    {
-        p.ddphi = bg.Hc*p.dpsi;
-    }
-    
-}
 
 //============================================================================//
 void yn_T_aniso_system::background_update(double z)
@@ -487,9 +446,46 @@ void yn_T_aniso_system::background_update(double z)
 }
 
 //============================================================================//
-void yn_T_aniso_system::algebraic_update_standard(double z, double kv,
-                                                  int shift, pert_vars &p,
-                                                  double* state, int col)
+void yn_T_aniso_system::update_phi(double z, double kv, pert_vars &p, double phi, int col)
+{
+    p.phi  = phi;
+    p.ddphi = 0.0;
+    
+    if(col<0)
+    {
+        p.dphi = (bg.kappa*(p.del_rho_m0+4.0*p.del_rho_r0)-kv*kv*p.phi)/(3.0*bg.Hc) + bg.Hc*p.psi;
+    }
+    else if(col == index_phi)
+    {
+        p.ddphi = -(kv*kv)/(3.0*bg.Hc);
+    }
+    else if(col == index_delta_b)
+    {
+        p.ddphi = (bg.kappa * bg.rho_b) / (3.0*bg.Hc);
+    }
+    else if(col == index_delta_dm)
+    {
+        p.ddphi = (bg.kappa * bg.rho_dm) / (3.0*bg.Hc);
+    }
+    else if(col == index_neutrino)
+    {
+        p.ddphi = (4.0*bg.kappa * bg.rho_Nu) / (3.0*bg.Hc);
+    }
+    else if(col == index_theta)
+    {
+        p.ddphi = (4.0*bg.kappa * bg.rho_g) / (3.0*bg.Hc);
+    }
+
+    if(col>=0 && p.dpsi!=0.0)
+    {
+        p.ddphi+= bg.Hc*p.dpsi;
+    }
+}
+
+//============================================================================//
+void yn_T_aniso_system::update_psi(double z, double kv,
+                                   int shift, pert_vars &p,
+                                   double* state, int col)
 {
     p.dpsi = 0.0;
 
@@ -541,21 +537,23 @@ void yn_T_aniso_system::algebraic_update_standard(double z, double kv,
     }
 }
 
+//============================================================================//
 void yn_T_aniso_system::algebraic_update(double z, double* state, int col)
 {
     // standard perturbations
-    algebraic_update_standard(z, kv, 0, pv, state, col);
-    algebraic_update_phi(z, kv, pv, state, col);
-
+    update_psi(z, kv, 0, pv, state, col);
 }
 
-// We had to separate the perturbed algebraic update to avoid circular dependencies
-//SD_vector_update needs the parameters to be updated to compute perturbations to the gamma for the dark photon source
-// algebraic_update_pert need the epsilon parameters to be updated, which are computed in SD_vector_update
-void yn_T_aniso_system::algebraic_update_pert(double z, double* state, int col){
-
+//============================================================================//
+// Separate the perturbed algebraic update to avoid circular dependencies
+// SD_vector_update needs the parameters to be updated to compute perturbations
+// to the gamma for the dark photon source algebraic_update_pert need the epsilon
+// parameters to be updated, which are computed in SD_vector_update
+//============================================================================//
+void yn_T_aniso_system::algebraic_update_pert(double z, double* state, int col)
+{
     // corrections to standard perturbations
-    algebraic_update_standard(z, kv, shift_corr, del_pv, state, col);
+    update_psi(z, kv, shift_corr, del_pv, state, col);
 }
 
 //============================================================================//
@@ -618,6 +616,9 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
     del_pv.depsilon0_0=0.0;
     del_pv.depsilon1_0=del_pv.depsilon1_1=del_pv.depsilon1_2=0.0;
     
+    // to get the information about phi equations
+    update_phi(z, kv, pv, state[index_phi], col);
+
     // update all required SD related terms
     if(col<0)
     {
@@ -691,13 +692,11 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         
         if(pars.perturbed_heating)
         {
-            double Phi     = state[index_phi    ];
-            double vt_b    = state[index_v_b    ];
             double delta_dm = state[index_delta_dm];
             double delta_b  = state[index_delta_b ];
             double theta0   = state[index_theta   ];
-
-            double ddelta_b = -kv*vt_b - 3.0*pv.dphi;
+            
+            double ddelta_b = - 3.0*pv.dphi - kv*state[index_v_b];
 
             Q1_vec[1] = -heater->eval_pert(bg, delta_dm, delta_b, pv.psi)/bg.deta_dz/4.0;
             
@@ -761,30 +760,25 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         
         if(col==index_theta)
         {
-            dS1_dz = source->eval_pert(bg, 1.0, 0, 0, 0);
+            dS1_dz = source->eval_pert(bg, 1.0, 0, pv.dpsi, -3.0*pv.ddphi);
         }
         else if(col==index_delta_dm)
         {
-            dQ1_dz = heater->eval_pert(bg, 1.0, 0, 0);
+            dQ1_dz = heater->eval_pert(bg, 1.0, 0, pv.dpsi);
         }
         else if(col==index_delta_b)
         {
-            dQ1_dz = heater->eval_pert(bg, 0, 1.0, 0);
-            dS1_dz = source->eval_pert(bg, 0, 1.0, 0, 0);
+            dQ1_dz = heater->eval_pert(bg, 0, 1.0, pv.dpsi);
+            dS1_dz = source->eval_pert(bg, 0, 1.0, pv.dpsi, -3.0*pv.ddphi);
         }
         else if (col==index_v_b)
         {
-            dS1_dz = source->eval_pert(bg, 0, 0, 0.0, -kv);
-        } 
-        //-----------------------------------------------------------
-        if(pv.dpsi!=0.0) // if pv.dpsi is non zero, then pv.ddphi is also non zero
+            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*pv.ddphi-kv);
+        }
+        else if(pv.dpsi!=0.0 || pv.ddphi!=0.0)
         {
             dQ1_dz = heater->eval_pert(bg, 0, 0, pv.dpsi);
             dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*pv.ddphi);
-        }
-        else if (pv.ddphi!=0.0)
-        {
-            dS1_dz = source->eval_pert(bg, 0, 0, 0.0, -3.0*pv.ddphi);
         }
         
         // copy source into required vector
