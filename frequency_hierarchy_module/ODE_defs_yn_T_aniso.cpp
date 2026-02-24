@@ -844,8 +844,6 @@ void yn_T_aniso_system::add_potential_terms_SD(double val, int ell,
 //============================================================================//
 void yn_T_aniso_system::add_Psi_terms(double Psi, double *f)
 {
-    double Hc =bg.Hc;
-    
     f[index_v_dm      ] += kv*Psi;
     f[index_v_b       ] += kv*Psi;
     f[index_neutrino+1] += kv/3.0*Psi;
