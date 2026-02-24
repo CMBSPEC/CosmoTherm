@@ -83,7 +83,7 @@ private:
     double j_update_z{-1.0};
 
     void update_psi(double z, double kv, int shift, pert_vars &p, double* state, int col);
-    void update_phi(double z, double kv, pert_vars &p, double phi, int col);
+    void update_phi(double z, double kv, int shift, pert_vars &p, double* state, int col);
 
     double theta_bar{0.0};
     vector<double> y00, y10, y11, y12;              // y^(0)_0 and y^(1)_ell
@@ -136,8 +136,7 @@ private:
     double Get_epsilon(const vector<double> &yell);
     void SD_vector_update(double, double*, int);
 
-    void Get_phi_psi_prime(int shift, const pert_vars &p,
-                           double &phi_prime, double &psi_prime);
+    double Get_psi_prime(int shift, const pert_vars &p);
     void j_source_update_T(int shift, const pert_vars &p,
                            double &j00_T, double &j10_T, double &j20_T);
     void j_source_update();
