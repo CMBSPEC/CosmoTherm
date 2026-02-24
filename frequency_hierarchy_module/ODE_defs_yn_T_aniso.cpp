@@ -846,7 +846,6 @@ void yn_T_aniso_system::add_Psi_terms(double Psi, double *f)
 {
     double Hc =bg.Hc;
     
-    f[index_phi       ] += Hc*Psi;
     f[index_v_dm      ] += kv*Psi;
     f[index_v_b       ] += kv*Psi;
     f[index_neutrino+1] += kv/3.0*Psi;
@@ -1038,39 +1037,22 @@ void yn_T_aniso_system::def_ODE_standard_jac(int neq, double z,
     // standard equation part
     //===========================================================================
     // all terms related to Psi
-    if(p.dpsi!=0.0) add_Psi_terms(p.dpsi, f);
+    if(p.ddphi!=0.0) f[index_phi] += p.ddphi;
+    if(p.dpsi !=0.0) add_Psi_terms(p.dpsi, f);
     
-    if(col==index_phi)
-    {
-        f[index_phi] +=-kv*kv/(3.0*bg.Hc);
-    }
-    else if(col==index_delta_dm)
-    {
-        f[index_phi] +=bg.kappa*bg.rho_dm/(3.0*bg.Hc);
-    }
-    else if(col==index_v_dm)
+    if(col==index_v_dm)
     {
         f[index_delta_dm] +=-kv;
         f[index_v_dm    ] +=-bg.Hc;
     }
     else if(col==index_delta_b)
     {
-        f[index_phi] +=bg.kappa*bg.rho_b/(3.0*bg.Hc);
         f[index_v_b] +=kv*bg.sig_s2;
     }
     else if(col==index_v_b)
     {
         f[index_delta_b] +=-kv;
         f[index_v_b    ] +=-bg.Hc;
-    }
-    else if(col==index_neutrino+0)
-    {
-        f[index_phi] +=bg.kappa*4.0*bg.rho_Nu/(3.0*bg.Hc);
-    }
-    else if(col==index_theta)
-    {
-        // Phi equation
-        f[index_phi] +=bg.kappa*4.0*bg.rho_g/(3.0*bg.Hc);
     }
 
     // add all terms from Phi
