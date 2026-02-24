@@ -354,8 +354,7 @@ double evaluate_Pk_cal_T(double k, const PS_data &d) // k^3 Pk / (2*Pi^2)
 //======================================================================================================
 void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile* params, Cosmos* cosm)
 {
-    string path=params->path+"./FH/";
-    create_directory_if_it_does_not_exist(path, 1);
+    string path=create_path(params);
     string label=set_file_label(params);
 
     //========================================================================//
@@ -660,8 +659,7 @@ shared(i, j, requests, k_dense, all_ells, XY_ell_data, params, PSd, cosm)
 //======================================================================================================
 void FH_power_spectrum_macro_JC(Parameters_from_initfile* params, Cosmos* cosm)
 {
-    string path=params->path+"./FH/";
-    create_directory_if_it_does_not_exist(path, 1);
+    string path=create_path(params);
     string label=set_file_label(params);
 
     //========================================================================//
@@ -969,8 +967,7 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
 //======================================================================================================
 void FH_power_spectrum_macro_tensor(Parameters_from_initfile* params, Cosmos* cosm)
 {
-    string path=params->path+"./FH/";
-    create_directory_if_it_does_not_exist(path, 1);
+    string path=create_path(params);
     string label=set_file_label(params);
 
     //========================================================================//
@@ -1348,8 +1345,7 @@ double Integrate_2D_k_eta(int ell, double eta0, PS_data &PSd,
 //======================================================================================================
 void FH_power_spectrum_macro_adaptive(Parameters_from_initfile* params, Cosmos* cosm)
 {
-    string path=params->path+"./FH/";
-    create_directory_if_it_does_not_exist(path, 1);
+    string path=create_path(params);
     string label=set_file_label(params);
 
     //========================================================================//

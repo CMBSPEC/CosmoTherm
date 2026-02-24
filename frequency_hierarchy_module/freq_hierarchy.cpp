@@ -354,7 +354,7 @@ string set_file_label(const Parameters_from_initfile* params)
 
     if(params->FH.ode_def=="aniso_system")
     {
-        label="_aniso_system_lmax"+int_to_string(params->FH.ell_max_theta);
+        label="_lmax"+int_to_string(params->FH.ell_max_theta);
 
         if(params->FH.delta_e_model!="none")
             label+="."+params->FH.delta_e_model;
@@ -362,7 +362,7 @@ string set_file_label(const Parameters_from_initfile* params)
 
     if(params->FH.ode_def=="aniso_system_deltae")
     {
-        label="_aniso_system_deltae_lmax"+int_to_string(params->FH.ell_max_theta)+
+        label="_lmax"+int_to_string(params->FH.ell_max_theta)+
               "_pmax"+int_to_string(params->FH.p_max_moments);
 
         if(params->FH.delta_e_model!="none")
@@ -371,30 +371,44 @@ string set_file_label(const Parameters_from_initfile* params)
 
     if(params->FH.ode_def=="yn_system")
     {
-        label="_yn_system_ymax"+int_to_string(params->FH.yn_max);
+        label="_ymax"+int_to_string(params->FH.yn_max);
     }
         
     if(params->FH.ode_def=="yn_aniso_system")
     {
-        label ="_yn_aniso_system_ymax"+int_to_string(params->FH.yn_max);
+        label ="_ymax"+int_to_string(params->FH.yn_max);
         label+="_lmax"+int_to_string(params->FH.ell_max_theta);
     }
 
     if(params->FH.ode_def=="yn_T_aniso_system")
     {
-        label ="_yn_T_aniso_system_ymax"+int_to_string(params->FH.yn_max);
+        label ="_ymax"+int_to_string(params->FH.yn_max);
         label+="_lmax"+int_to_string(params->FH.ell_max_theta);
     }
 
     if(params->FH.ode_def=="aniso_system_tensor")
     {
-        label="_aniso_system_tensor_lmax"+int_to_string(params->FH.ell_max_theta);
+        label="_lmax"+int_to_string(params->FH.ell_max_theta);
     }
 
     // add info about initial conditions for all anisotropic cases
     if(params->FH.ode_def!="yn_system") label+="_"+params->FH.pert_mode;
     
     return label;
+}
+
+string create_path(const Parameters_from_initfile* params)
+{
+    string path=params->path+"./FH/";
+    create_directory_if_it_does_not_exist(path, 1);
+    
+    if(params->FH.ode_def!="")
+    {
+        path+="./"+params->FH.ode_def+"/";
+        create_directory_if_it_does_not_exist(path, 1);
+    }
+
+    return path;
 }
 
 //======================================================================================================
@@ -407,8 +421,7 @@ void FH_sing_macro(Parameters_from_initfile* params, Cosmos* cosm)
     // Pointer needed to keep observers in this scope
     vector<FH_Observer*> observers;
 
-    string path=params->path+"./FH/";
-    create_directory_if_it_does_not_exist(path, 1);
+    string path=create_path(params);
     string label=set_file_label(params);
 
     // prepare outputs
@@ -453,8 +466,7 @@ void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
     vector<FH_solver*> solvers;
     vector<vector<FH_Observer*>> observers(params->FH.kpts);
 
-    string path=params->path+"./FH/";
-    create_directory_if_it_does_not_exist(path, 1);
+    string path=create_path(params);
     string label=set_file_label(params);
 
     for (int i=0; i<params->FH.kpts; ++i)
@@ -522,8 +534,7 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
     vector<FH_solver*> solvers;
     vector<FH_Observer*> observers;
 
-    string path=params->path+"./FH/";
-    create_directory_if_it_does_not_exist(path, 1);
+    string path=create_path(params);
     FH_transfer_dump transfer_dump(path + params->addname);
 
     for (int i=0; i<params->FH.kpts; ++i)
@@ -568,8 +579,7 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
 //======================================================================================================
 void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm)
 {
-    string path=params->path+"./FH/";
-    create_directory_if_it_does_not_exist(path, 1);
+    string path=create_path(params);
 
     FH_final_state_observer* final_state_recorder = (params->FH.state_file) ? new FH_final_state_observer{path + "final_state" + params->addname} : nullptr;
     FH_final_spectrum_observer* final_state_freq_recorder = (params->FH.spectrum_file) ? new FH_final_spectrum_observer{path + "final_spectrum" + params->addname, params->FH.M_treatment} : nullptr;
