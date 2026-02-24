@@ -140,6 +140,8 @@ struct pert_vars
     double del_rho_r0;
     double del_rho_r2;
     double psi, dpsi;
+    double dphi, ddphi;
+
     
     // energy densities of photons
     double epsilon0_0, depsilon0_0;
@@ -149,7 +151,7 @@ struct pert_vars
 
     pert_vars()
     {
-        del_rho_m0=del_rho_r0=del_rho_r2=psi=dpsi=0.0;
+        del_rho_m0=del_rho_r0=del_rho_r2=psi=dpsi=dphi=ddphi=0.0;
         epsilon0_0=epsilon1_0=epsilon1_1=epsilon1_2=0.0;
         depsilon0_0=depsilon1_0=depsilon1_1=depsilon1_2=0.0;
     }

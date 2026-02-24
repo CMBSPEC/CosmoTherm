@@ -567,17 +567,12 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
             dQ1_dz = heater->eval_pert(bg, 0, 1.0, 0);
             dS1_dz = source->eval_pert(bg, 0, 1.0, 0 , 0);
         }
-        else if(pv.dpsi!=0.0)
-        {
-            dQ1_dz = heater->eval_pert(bg, 0, 0, pv.dpsi);
-            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, 0);
-        }
         else if (col==index_v_b)
         {
-            dS1_dz = source->eval_pert(bg, 0, 0, 1.0, -kv);
+            dS1_dz = source->eval_pert(bg, 0, 0, 0.0, -kv);
         }else if (col==index_phi)
         {
-            dS1_dz = source->eval_pert(bg, 0, 0, 1.0, 3.0*(kv*kv)/(3.0*bg.Hc));
+            dS1_dz = source->eval_pert(bg, 0, 0, 0.0, 3.0*(kv*kv)/(3.0*bg.Hc));
         }
         else if(pv.dpsi!=0.0)
         {

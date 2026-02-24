@@ -84,6 +84,8 @@ private:
 
     void algebraic_update_standard(double z, double kv, int shift,
                                    pert_vars &p, double* state, int col);
+    void algebraic_update_phi( double z, double kv, pert_vars &p, 
+                                                double* state, int col );
 
     double theta_bar{0.0};
     vector<double> y00, y10, y11, y12;              // y^(0)_0 and y^(1)_ell
@@ -130,6 +132,7 @@ private:
     void background_update(double);
     void algebraic_update(double, double*, int);
     void algebraic_update_pert(double, double*, int);
+
     void Get_y0_0(double* state, vector<double> &y);
     void Get_y1_ell(double* state, int ell, vector<double> &y);
     double Get_epsilon(const vector<double> &yell);
@@ -140,6 +143,7 @@ private:
     void j_source_update_T(int shift, const pert_vars &p,
                            double &j00_T, double &j10_T, double &j20_T);
     void j_source_update();
+
 
     void add_potential_terms_SD(double val, int ell, const vector<double> &b, double *f);
     void add_Psi_terms(double Psi, double *f);

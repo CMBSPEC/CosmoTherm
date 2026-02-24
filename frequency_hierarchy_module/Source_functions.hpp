@@ -1,11 +1,13 @@
 //========================================================================================
-// Author: Tom Kite (2023), Sara Evangelista (2025)
-// Last modification: December 2025
+// Author: Tom Kite (2023), Sara Evangelista (2025), Jens Chluba (2026)
+// Last modification: February 2026
 // University of Manchester
 // All rights reserved.
 //========================================================================================
-// December 2025: Sara Evangelista added Photon_Darkphoton_conversion heating function
-// and modified the return type of eval_pert functions to void (previously vector<double>)
+// December 2025: Sara Evangelista added Photon_Darkphoton_conversion heating function,
+// separated heating and source functions and updated the return types to allow for more generality
+// February 2026: added suggested step size, and Inject Temperature_shift heating function,
+//      complete perturbed term for the Dp_p_conversion
 
 #ifndef SOURCE_H
 #define SOURCE_H
