@@ -382,47 +382,6 @@ void yn_T_aniso_system::set_adiabatic(double z)
     // for checking stop criterion
     y_initial=_state.y;
 }
-//============================================================================//
-
-void yn_T_aniso_system::algebraic_update_phi( double z, double kv, pert_vars &p, 
-                                                double* state, int col )
-{
-    
-    p.ddphi = 0.0; 
-    if(col<0)
-    {
-       double phi      = state[index_phi];
-
-       p.dphi = (((bg.kappa*(p.del_rho_m0+4.0*p.del_rho_r0)-kv*kv*phi)/(3.0*bg.Hc)) + bg.Hc*p.psi);
-       
-    }
-    if (col == index_phi)
-    {
-        p.ddphi = -(kv*kv)/(3.0*bg.Hc);
-    }
-    else if(col == index_delta_b)
-    {
-        p.ddphi = (bg.kappa * bg.rho_b) / (3.0*bg.Hc);
-    } 
-    else if(col == index_delta_dm)
-    {
-        p.ddphi = (bg.kappa * bg.rho_dm) / (3.0*bg.Hc);
-    }
-    else if(col == index_neutrino)
-    {
-        p.ddphi = (4.0*bg.kappa * bg.rho_Nu) / (3.0*bg.Hc);
-    }
-    else if(col == index_theta)
-    {
-        p.ddphi = (4.0*bg.kappa * bg.rho_g) / (3.0*bg.Hc);
-    }
-
-    if(p.dpsi!=0.0)
-    {
-        p.ddphi = bg.Hc*p.dpsi;
-    }
-    
-}
 
 //============================================================================//
 void yn_T_aniso_system::background_update(double z)
@@ -487,12 +446,12 @@ void yn_T_aniso_system::background_update(double z)
 }
 
 //============================================================================//
-void yn_T_aniso_system::algebraic_update_standard(double z, double kv,
-                                                  int shift, pert_vars &p,
-                                                  double* state, int col)
+void yn_T_aniso_system::update_phi(double z, double kv,
+                                   int shift, pert_vars &p,
+                                   double* state, int col)
 {
-    p.dpsi = 0.0;
-
+    p.ddphi = 0.0;
+    
     if(shift > 0 && !pars.calc_corrs) return;
         
     if(col<0)
@@ -501,61 +460,132 @@ void yn_T_aniso_system::algebraic_update_standard(double z, double kv,
         double delta_dm = state[index_delta_dm+shift  ];
         double delta_b  = state[index_delta_b +shift  ];
         double neut_0   = state[index_neutrino+shift+0];
-        double neut_2   = state[index_neutrino+shift+2];
-        double theta_0  = state[index_theta   +shift+0];
-        double theta_2  = state[index_theta   +shift+2];
+        double theta_0  = state[index_theta         +0];
 
         if(shift > 0 && pars.kinematic_corrs)
         {
             // correct for initial reference temperature
-            theta_0=p.epsilon1_0/4.0-4.0*theta_bar*state[index_theta+0];
-            theta_2=p.epsilon1_2/4.0-4.0*theta_bar*state[index_theta+2];
-            
+            theta_0=p.epsilon1_0/4.0-4.0*theta_bar*theta_0;
             if(fabs(theta_0)<1.0e-15) theta_0=0;
-            if(fabs(theta_2)<1.0e-15) theta_2=0;
-
-            // make sure no cuvature is added locally
-            //theta_0=0;
-            //theta_2=0;
         }
         
         p.del_rho_m0 = bg.rho_dm*delta_dm + bg.rho_b*delta_b;
         p.del_rho_r0 = bg.rho_g *theta_0  + bg.rho_Nu*neut_0;
-        p.del_rho_r2 = bg.rho_g *theta_2  + bg.rho_Nu*neut_2;
 
+        p.phi  = phi;
+        p.dphi = (bg.kappa*(p.del_rho_m0+4.0*p.del_rho_r0)-kv*kv*p.phi)/(3.0*bg.Hc) + bg.Hc*p.psi;
+    }
+    else if(col == index_phi+shift)
+    {
+        p.ddphi = -(kv*kv)/(3.0*bg.Hc);
+    }
+    else if(col == index_delta_b+shift)
+    {
+        p.ddphi = (bg.kappa * bg.rho_b) / (3.0*bg.Hc);
+    }
+    else if(col == index_delta_dm+shift)
+    {
+        p.ddphi = (bg.kappa * bg.rho_dm) / (3.0*bg.Hc);
+    }
+    else if(col == index_theta)
+    {
+        p.ddphi = (4.0*bg.kappa * bg.rho_g) / (3.0*bg.Hc);
+    }
+    else if(col == index_neutrino+shift)
+    {
+        p.ddphi = (4.0*bg.kappa * bg.rho_Nu) / (3.0*bg.Hc);
+    }
+    // distortion parts
+    else if(col>=0 && shift > 0 && pars.kinematic_corrs)
+    {
+        double  theta_0 = state[index_theta+0];
+        double dtheta_0 = p.depsilon1_0/4.0;  // always set correctly
+        if(col == index_theta) dtheta_0+=-4.0*theta_bar;
+
+        // check if variable was actually used
+        theta_0=p.epsilon1_0/4.0-4.0*theta_bar*theta_0;
+        if(fabs(theta_0)<1.0e-15) dtheta_0=0;
+        
+        p.ddphi = (4.0*bg.kappa * bg.rho_g * dtheta_0) / (3.0*bg.Hc);
+    }
+
+    if(col>=0 && p.dpsi!=0.0)
+    {
+        p.ddphi+= bg.Hc*p.dpsi;
+    }
+}
+
+//============================================================================//
+void yn_T_aniso_system::update_psi(double z, double kv,
+                                   int shift, pert_vars &p,
+                                   double* state, int col)
+{
+    p.dpsi = 0.0;
+
+    if(shift > 0 && !pars.calc_corrs) return;
+        
+    if(col<0)
+    {
+        double phi      = state[index_phi     +shift  ];
+        double neut_2   = state[index_neutrino+shift+2];
+        double theta_2  = state[index_theta         +2];
+
+        if(shift > 0 && pars.kinematic_corrs)
+        {
+            // correct for initial reference temperature
+            theta_2=p.epsilon1_2/4.0-4.0*theta_bar*theta_2;
+            if(fabs(theta_2)<1.0e-15) theta_2=0;
+        }
+        
+        p.del_rho_r2 = bg.rho_g *theta_2  + bg.rho_Nu*neut_2;
         p.psi = -8.0*bg.kappa/kv/kv*p.del_rho_r2 - phi;
     }
     else if(col==index_phi+shift)
     {
         p.dpsi = -1.0;
     }
+    else if(col==index_theta+2)
+    {
+        p.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_g;
+    }
     else if(col==index_neutrino+shift+2)
     {
         p.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_Nu;
     }
     // distortion parts
-    else if(shift > 0 && col>=0 && pars.kinematic_corrs)
+    else if(col>=0 && shift > 0 && pars.kinematic_corrs)
     {
-        p.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_g*p.depsilon1_2/4.0;
-        //p.dpsi = 0.0;
+        double  theta_2 = state[index_theta+2];
+        double dtheta_2 = p.depsilon1_2/4.0;  // always set correctly
+        if(col == index_theta+2) dtheta_2+=-4.0*theta_bar;
+
+        // check if variable was actually used
+        theta_2=p.epsilon1_2/4.0-4.0*theta_bar*theta_2;
+        if(fabs(theta_2)<1.0e-15) dtheta_2=0;
+        
+        p.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_g* dtheta_2;
     }
 }
 
+//============================================================================//
 void yn_T_aniso_system::algebraic_update(double z, double* state, int col)
 {
     // standard perturbations
-    algebraic_update_standard(z, kv, 0, pv, state, col);
-    algebraic_update_phi(z, kv, pv, state, col);
-
+    update_psi(z, kv, 0, pv, state, col);
+    update_phi(z, kv, 0, pv, state, col);
 }
 
-// We had to separate the perturbed algebraic update to avoid circular dependencies
-//SD_vector_update needs the parameters to be updated to compute perturbations to the gamma for the dark photon source
-// algebraic_update_pert need the epsilon parameters to be updated, which are computed in SD_vector_update
-void yn_T_aniso_system::algebraic_update_pert(double z, double* state, int col){
-
+//============================================================================//
+// Separate the perturbed algebraic update to avoid circular dependencies
+// SD_vector_update needs the parameters to be updated to compute perturbations
+// to the gamma for the dark photon source algebraic_update_pert need the epsilon
+// parameters to be updated, which are computed in SD_vector_update
+//============================================================================//
+void yn_T_aniso_system::algebraic_update_pert(double z, double* state, int col)
+{
     // corrections to standard perturbations
-    algebraic_update_standard(z, kv, shift_corr, del_pv, state, col);
+    update_psi(z, kv, shift_corr, del_pv, state, col);
+    update_phi(z, kv, shift_corr, del_pv, state, col);
 }
 
 //============================================================================//
@@ -691,13 +721,11 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         
         if(pars.perturbed_heating)
         {
-            double Phi     = state[index_phi    ];
-            double vt_b    = state[index_v_b    ];
             double delta_dm = state[index_delta_dm];
             double delta_b  = state[index_delta_b ];
             double theta0   = state[index_theta   ];
-
-            double ddelta_b = -kv*vt_b - 3.0*pv.dphi;
+            
+            double ddelta_b = - 3.0*pv.dphi - kv*state[index_v_b];
 
             Q1_vec[1] = -heater->eval_pert(bg, delta_dm, delta_b, pv.psi)/bg.deta_dz/4.0;
             
@@ -761,30 +789,25 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         
         if(col==index_theta)
         {
-            dS1_dz = source->eval_pert(bg, 1.0, 0, 0, 0);
+            dS1_dz = source->eval_pert(bg, 1.0, 0, pv.dpsi, -3.0*pv.ddphi);
         }
         else if(col==index_delta_dm)
         {
-            dQ1_dz = heater->eval_pert(bg, 1.0, 0, 0);
+            dQ1_dz = heater->eval_pert(bg, 1.0, 0, pv.dpsi);
         }
         else if(col==index_delta_b)
         {
-            dQ1_dz = heater->eval_pert(bg, 0, 1.0, 0);
-            dS1_dz = source->eval_pert(bg, 0, 1.0, 0, 0);
+            dQ1_dz = heater->eval_pert(bg, 0, 1.0, pv.dpsi);
+            dS1_dz = source->eval_pert(bg, 0, 1.0, pv.dpsi, -3.0*pv.ddphi);
         }
         else if (col==index_v_b)
         {
-            dS1_dz = source->eval_pert(bg, 0, 0, 0.0, -kv);
-        } 
-        //-----------------------------------------------------------
-        if(pv.dpsi!=0.0) // if pv.dpsi is non zero, then pv.ddphi is also non zero
+            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*pv.ddphi-kv);
+        }
+        else if(pv.dpsi!=0.0 || pv.ddphi!=0.0)
         {
             dQ1_dz = heater->eval_pert(bg, 0, 0, pv.dpsi);
             dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*pv.ddphi);
-        }
-        else if (pv.ddphi!=0.0)
-        {
-            dS1_dz = source->eval_pert(bg, 0, 0, 0.0, -3.0*pv.ddphi);
         }
         
         // copy source into required vector
@@ -821,9 +844,6 @@ void yn_T_aniso_system::add_potential_terms_SD(double val, int ell,
 //============================================================================//
 void yn_T_aniso_system::add_Psi_terms(double Psi, double *f)
 {
-    double Hc =bg.Hc;
-    
-    f[index_phi       ] += Hc*Psi;
     f[index_v_dm      ] += kv*Psi;
     f[index_v_b       ] += kv*Psi;
     f[index_neutrino+1] += kv/3.0*Psi;
@@ -848,7 +868,6 @@ void yn_T_aniso_system::def_ODE_standard(int neq, double z,
                                          const pert_vars &p,
                                          double* state, double *f)
 {
-    double Phi     = state[index_phi    ];
     double vt_dm   = state[index_v_dm   ];
     double delta_b = state[index_delta_b];
     double vt_b    = state[index_v_b    ];
@@ -860,7 +879,7 @@ void yn_T_aniso_system::def_ODE_standard(int neq, double z,
     add_Psi_terms(p.psi, f);
     
     // Phi equation
-    f[index_phi] += (bg.kappa*(p.del_rho_m0+4.0*p.del_rho_r0)-kv*kv*Phi)/(3.0*bg.Hc);
+    f[index_phi] += p.dphi;
 
     // DM equations
     f[index_delta_dm] += -kv*vt_dm;
@@ -1016,39 +1035,22 @@ void yn_T_aniso_system::def_ODE_standard_jac(int neq, double z,
     // standard equation part
     //===========================================================================
     // all terms related to Psi
-    if(p.dpsi!=0.0) add_Psi_terms(p.dpsi, f);
+    if(p.ddphi!=0.0) f[index_phi] += p.ddphi;
+    if(p.dpsi !=0.0) add_Psi_terms(p.dpsi, f);
     
-    if(col==index_phi)
-    {
-        f[index_phi] +=-kv*kv/(3.0*bg.Hc);
-    }
-    else if(col==index_delta_dm)
-    {
-        f[index_phi] +=bg.kappa*bg.rho_dm/(3.0*bg.Hc);
-    }
-    else if(col==index_v_dm)
+    if(col==index_v_dm)
     {
         f[index_delta_dm] +=-kv;
         f[index_v_dm    ] +=-bg.Hc;
     }
     else if(col==index_delta_b)
     {
-        f[index_phi] +=bg.kappa*bg.rho_b/(3.0*bg.Hc);
         f[index_v_b] +=kv*bg.sig_s2;
     }
     else if(col==index_v_b)
     {
         f[index_delta_b] +=-kv;
         f[index_v_b    ] +=-bg.Hc;
-    }
-    else if(col==index_neutrino+0)
-    {
-        f[index_phi] +=bg.kappa*4.0*bg.rho_Nu/(3.0*bg.Hc);
-    }
-    else if(col==index_theta)
-    {
-        // Phi equation
-        f[index_phi] +=bg.kappa*4.0*bg.rho_g/(3.0*bg.Hc);
     }
 
     // add all terms from Phi
@@ -1071,7 +1073,6 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
     if(!pars.calc_corrs)
         if(index_phi+shift_corr<=col && col<index_y) return;
         
-    double Phi     = state[index_phi    ];
     double delta_b = state[index_delta_b];
     double vt_b    = state[index_v_b    ];
     double theta0  = state[index_theta  ];
@@ -1097,10 +1098,7 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
         //-----------------------------------------------------------------------
         // all terms related to potentials
         //-----------------------------------------------------------------------
-        double phi_prime=(bg.kappa*(pv.del_rho_m0+4.0*pv.del_rho_r0)-kv*kv*Phi)/(3.0*bg.Hc);
-        phi_prime+=bg.Hc*pv.psi;
-
-        add_potential_terms_SD(-phi_prime   , 0, db_vec_p, f);
+        add_potential_terms_SD(     -pv.dphi, 0, db_vec_p, f);
         add_potential_terms_SD(kv/3.0*pv.psi, 1, db_vec_p, f);
 
         // additional kinematic corrections
@@ -1307,14 +1305,8 @@ void yn_T_aniso_system::def_ODE(int neq, double z, double* state, double *f, int
 //============================================================================//
 // sources for LOS
 //============================================================================//
-void yn_T_aniso_system::Get_phi_psi_prime(int shift,
-                                          const pert_vars &p,
-                                          double &phi_prime,
-                                          double &psi_prime)
+double yn_T_aniso_system::Get_psi_prime(int shift, const pert_vars &p)
 {
-    // phi derivative
-    phi_prime = _state.dy[index_phi+shift]/bg.deta_dz;
-    
     // psi derivative [standard terms]
     double del_rho_r2_prime = bg.rho_g *_state.dy[index_theta   +2+shift]
                              +bg.rho_Nu*_state.dy[index_neutrino+2+shift];
@@ -1332,10 +1324,7 @@ void yn_T_aniso_system::Get_phi_psi_prime(int shift,
     del_rho_r2_prime/=bg.deta_dz;
         
     // psi derivative
-    psi_prime = -8.0*bg.kappa/kv/kv*(-2.0*p.del_rho_r2*bg.Hc
-                                           +del_rho_r2_prime) - phi_prime;
-    
-    return;
+    return -8.0*bg.kappa/kv/kv*(-2.0*p.del_rho_r2*bg.Hc + del_rho_r2_prime) - p.dphi;
 }
 
 //============================================================================//
@@ -1347,15 +1336,14 @@ void yn_T_aniso_system::j_source_update_T(int shift,
 {
     double theta_0  = _state.y[index_theta+0+shift];
     double v_b      = _state.y[index_v_b    +shift];
-    
-    double phi_prime, psi_prime;
-    Get_phi_psi_prime(shift, p, phi_prime, psi_prime);
+
+    double psi_prime=Get_psi_prime(shift, p);
     
     //---------------------------------------------------------------------------------------
     // standard terms temperature terms
     //---------------------------------------------------------------------------------------
     j00_T = theta_0;
-    j00_T += p.psi + (psi_prime - phi_prime)/bg.dtau_deta;
+    j00_T += p.psi + (psi_prime - p.dphi)/bg.dtau_deta;
     j10_T = v_b;
     j20_T = (_state.y[index_theta  +2+shift]
             +_state.y[index_theta_P  +shift]
@@ -1375,8 +1363,7 @@ void yn_T_aniso_system::j_source_update()
     double theta_0  = _state.y[index_theta+0];
     double v_b      = _state.y[index_v_b    ];
     
-    double phi_prime, psi_prime;
-    Get_phi_psi_prime(0, pv, phi_prime, psi_prime);
+    double psi_prime=Get_psi_prime(0, pv);
 
     //---------------------------------------------------------------------------------------
     // standard temperature terms
@@ -1401,7 +1388,7 @@ void yn_T_aniso_system::j_source_update()
         // standard terms but with generalized potential driving
         //---------------------------------------------------------------------------------------
         if(n>0) j00_source_y[n] += y10[n];
-        j00_source_y[n] += (pv.psi + (psi_prime - phi_prime)/bg.dtau_deta)*b_vec_p[n];
+        j00_source_y[n] += (pv.psi + (psi_prime - pv.dphi)/bg.dtau_deta)*b_vec_p[n];
         
         //---------------------------------------------------------------------------------------
         // new terms from scattering
@@ -1523,7 +1510,6 @@ double yn_T_aniso_system::get_j_20_source(PS_request req)
     algebraic_update(_state.z, &_state.y[0], -1);
     SD_vector_update(_state.z, &_state.y[0], -1);
     algebraic_update_pert(_state.z, &_state.y[0], -1);
-    
     j_source_update();
 
     if(r_converter.Get_rmax()!=6)
