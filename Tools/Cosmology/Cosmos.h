@@ -603,8 +603,8 @@ public:
     double dln_m_gamma_eV_2_dz(double z, double omega_phot_eV);
 
     double lambda_0 (double z);
-    double gamma_con_0 (double z, double eps);
-    double dlngamma_con_0_dlnz (double z, double eps);
+    double gamma_con_0 (double z, double eps, double md);
+    double dlngamma_con_0_dlnz (double z, double eps, double md);
 
     vector<double> m_X_to_zcon  (double m_X, double omega_phot_eV);
     vector<double> m_X_to_zcon_x(double m_X, double x);

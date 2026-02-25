@@ -1914,8 +1914,9 @@ double Cosmos :: dln_m_gamma_eV_2_dz(double z)
 //----------------------------------------------------------------------------------------
 double Cosmos :: dln_m_gamma_eV_2_dz(double z, double omega_phot_eV)
 {
-    double dz=z*1.0e-6;  // Small redshift step for numerical derivative
-    return 2.0/m_gamma_eV(z, omega_phot_eV) * (m_gamma_eV(z+dz, omega_phot_eV)-m_gamma_eV(z-dz, omega_phot_eV))/(2.0*dz);
+    double delta_z = 1.0e-6;
+    double dz=z*delta_z;  // Small redshift step for numerical derivative
+    return 2.0/m_gamma_eV(z, omega_phot_eV) * (m_gamma_eV(z+dz, omega_phot_eV)-m_gamma_eV(z-dz, omega_phot_eV))/(2.0*delta_z);
 }
 
 //----------------------------------------------------------------------------------------
@@ -1933,8 +1934,9 @@ double Cosmos :: dm2_gamma_eV_dz(double z)
 //----------------------------------------------------------------------------------------
 double Cosmos :: dm2_gamma_eV_dz(double z, double omega_phot_eV)
 {
-    double dz=z*1.0e-7;  // Smaller step for better accuracy of squared mass derivative
-    return (m2_gamma_eV(z+dz, omega_phot_eV)-m2_gamma_eV(z-dz, omega_phot_eV))/(2.0*dz);
+    double delta_z = 1.0e-7;
+    double dz=z*delta_z;  // Smaller step for better accuracy of squared mass derivative
+    return (m2_gamma_eV(z+dz, omega_phot_eV)-m2_gamma_eV(z-dz, omega_phot_eV))/(2.0*delta_z);
 }
 
 //========================================================================================
@@ -1942,28 +1944,34 @@ double Cosmos :: dm2_gamma_eV_dz(double z, double omega_phot_eV)
 //========================================================================================
 double Cosmos :: lambda_0(double z)
 {
-    double dz=z*1.0e-6;  // Small redshift step for numerical derivative
+    double delta_z=1.0e-4; // Small redshift step for numerical derivative
+    double dz=z*delta_z;  // Small redshift step for numerical derivative
     double lambda_0;
-    double eps_e = 1 + 1/3*(log(Xe(z+dz))-log(Xe(z-dz)))/ (2*dz);
-    lambda_0 = 6.0 / (1.0+z) * eps_e;
-    return lambda_0;
+    double xi_e = 1.0 + 1.0/3.0*(log(Xe(z+dz))-log(Xe(z-dz)))/ (2.0*delta_z);
+    lambda_0 = 6.0 / (1.0+z) * xi_e;
+    return xi_e;
 }
 
-double Cosmos :: gamma_con_0(double z, double eps)
+double Cosmos :: gamma_con_0(double z, double eps, double md)
 {
     double gamma_con_0;
     double H_eV = H(z)*const_hbar_GeV*1.0e+9; // converts into eV
     double T_eV = Get_T_CMB_eV(z);            // CMB temperature at conversion redshift in eV
 
-    gamma_con_0 = PI*pow(m_gamma_eV(z)*eps,2) / (T_eV*H_eV*(1+z)) * lambda_0(z);
+    gamma_con_0 = PI*eps*eps*md*md/(T_eV*H_eV*6.0*lambda_0(z));
+    
     return gamma_con_0;
 }
 
-double Cosmos :: dlngamma_con_0_dlnz(double z, double eps)
+double Cosmos :: dlngamma_con_0_dlnz(double z, double eps, double md)
 {
-    double dz=z*1.0e-6;  // Small redshift step for numerical derivative
-    return (log(gamma_con_0(z+dz,eps))-log(gamma_con_0(z-dz,eps)))/(2.0*dz);
+    double delta_z=1.0e-4; // Small redshift step for numerical derivative
+    double dz=z*delta_z;  // Small redshift step for numerical derivative
+    
+
+    return (-1-(log(H(z+dz))-log(H(z-dz)))/(2.0*delta_z) - (log(lambda_0(z+dz))-log(lambda_0(z-dz)))/(2.0*delta_z)) ;
 }
+
 
 
 //========================================================================================
