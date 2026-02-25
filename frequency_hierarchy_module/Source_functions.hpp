@@ -235,7 +235,7 @@ public:
                              double delta_b,
                              double psi,
                              double ddelta_b) const override;
-    
+
     void show();
 
     double suggested_Dzabs(const bg_quantities& bg) const override;

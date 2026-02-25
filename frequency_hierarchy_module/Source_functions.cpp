@@ -129,6 +129,11 @@ zcon{zcon}, sig{rel_width}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
         }
     }
 
+    // double lambda_0 = cosm.lambda_0(zcon);
+    // double gamma_con_0 = cosm.gamma_con_0(zcon, eps_dp);
+    // double dlngmamma_dlnz = cosm.dlngamma_con_0_dlnz(zcon, eps_dp);
+
+   
     if(verbose) show();
 }
 
@@ -204,14 +209,6 @@ double Photon_Darkphoton_conversion::suggested_Dzabs(const bg_quantities& bg) co
     return bg.zv;
 }
 
-void Photon_Darkphoton_conversion::print_functions(const bg_quantities& bg) const
-{
-    // We want to print lambda and gamma at first order in perturbatin theory for improving the perturbed term
-    // We also assume there 
-    eps_e =  ( 1 + 1/3 * (log(Xe0)- log(Xe1))/(2* self.suggested_Dzabs(bg));
-    lambda_0 = 6 / (1 + bg.z ) * eps_e);
-    gamma_con_0 = PI * m_dp*m_dp * eps_dp*eps_dp / (6 * bg.TCMB * bg.Hz * eps_e);
-}
 //============================================================================//
 // Average temperature source function
 //============================================================================//

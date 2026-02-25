@@ -1938,6 +1938,35 @@ double Cosmos :: dm2_gamma_eV_dz(double z, double omega_phot_eV)
 }
 
 //========================================================================================
+// Computing the full evolution of gamma_con^0 and its derivative
+//========================================================================================
+double Cosmos :: lambda_0(double z)
+{
+    double dz=z*1.0e-6;  // Small redshift step for numerical derivative
+    double lambda_0;
+    double eps_e = 1 + 1/3*(log(Xe(z+dz))-log(Xe(z-dz)))/ (2*dz);
+    lambda_0 = 6.0 / (1.0+z) * eps_e;
+    return lambda_0;
+}
+
+double Cosmos :: gamma_con_0(double z, double eps)
+{
+    double gamma_con_0;
+    double H_eV = H(z)*const_hbar_GeV*1.0e+9; // converts into eV
+    double T_eV = Get_T_CMB_eV(z);            // CMB temperature at conversion redshift in eV
+
+    gamma_con_0 = PI*pow(m_gamma_eV(z)*eps,2) / (T_eV*H_eV*(1+z)) * lambda_0(z);
+    return gamma_con_0;
+}
+
+double Cosmos :: dlngamma_con_0_dlnz(double z, double eps)
+{
+    double dz=z*1.0e-6;  // Small redshift step for numerical derivative
+    return (log(gamma_con_0(z+dz,eps))-log(gamma_con_0(z-dz,eps)))/(2.0*dz);
+}
+
+
+//========================================================================================
 // Finding z_con given a dark photon mass
 //========================================================================================
 struct Search_Dark_Phot_Conv_z{ double m2_dp; double val; Cosmos *c; };
@@ -2044,6 +2073,3 @@ vector<double> Cosmos :: m_X_to_zcon_x(double m_X, double x)
 
     return zcons;
 }
-
-//========================================================================================
-//========================================================================================
