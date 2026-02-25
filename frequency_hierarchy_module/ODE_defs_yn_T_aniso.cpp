@@ -1564,9 +1564,10 @@ vector<string> yn_T_aniso_system::get_redshift_info_header()
     vector<string> dum;
     
     dum.push_back("z");
-    dum.push_back("Lambda_0");
+    dum.push_back("xi_e");
+    dum.push_back("lambda_0");
     dum.push_back("gamma_con_0");
-    dum.push_back("dlngamma_dlnz");
+    dum.push_back("dlngamma_con_0_dlnz");
     //dum.push_back("psi");
     //dum.push_back("del_psi");
     dum.push_back("a=1/(1+z)");
@@ -1579,9 +1580,10 @@ vector<double> yn_T_aniso_system::get_redshift_info()
     vector<double> dum;
     
     dum.push_back(bg.zv);
+    dum.push_back(cosm->xi_e(bg.zv));
     dum.push_back(cosm->lambda_0(bg.zv));
-    dum.push_back(cosm->gamma_con_0(bg.zv, 1e-8, 1e-8)); // we hardcoded a value for epsilon, not easy to make available here
-    dum.push_back(cosm->dlngamma_con_0_dlnz(bg.zv,1e-8, 1e-8));
+    dum.push_back(cosm->gamma_con_0(bg.zv, 1e-8, 1e-8)); // just some example values...
+    dum.push_back(cosm->dlngamma_con_0_dlnz(bg.zv));
     //dum.push_back(pv.psi);
     //dum.push_back(del_pv.psi);
     dum.push_back(1.0/(1.0+bg.zv));

@@ -1942,37 +1942,42 @@ double Cosmos :: dm2_gamma_eV_dz(double z, double omega_phot_eV)
 //========================================================================================
 // Computing the full evolution of gamma_con^0 and its derivative
 //========================================================================================
-double Cosmos :: lambda_0(double z)
+double Cosmos :: xi_e(double z)
 {
     double delta_z=1.0e-4; // Small redshift step for numerical derivative
-    double dz=z*delta_z;  // Small redshift step for numerical derivative
-    double lambda_0;
-    double xi_e = 1.0 + 1.0/3.0*(log(Xe(z+dz))-log(Xe(z-dz)))/ (2.0*delta_z);
-    lambda_0 = 6.0 / (1.0+z) * xi_e;
-    return xi_e;
+    double dz=z*delta_z;   // Small redshift step for numerical derivative
+    double dlnXe_dlnz=log( Xe(z+dz)/Xe(z-dz) )/ (2.0*delta_z);
+    
+    return 1.0 + dlnXe_dlnz/3.0;
+}
+
+double Cosmos :: lambda_0(double z)
+{
+    return 6.0/(1.0+z) * xi_e(z);
 }
 
 double Cosmos :: gamma_con_0(double z, double eps, double md)
 {
-    double gamma_con_0;
     double H_eV = H(z)*const_hbar_GeV*1.0e+9; // converts into eV
     double T_eV = Get_T_CMB_eV(z);            // CMB temperature at conversion redshift in eV
-
-    gamma_con_0 = PI*eps*eps*md*md/(T_eV*H_eV*6.0*lambda_0(z));
     
-    return gamma_con_0;
+    return PI*eps*eps*md*md/(6.0*T_eV*H_eV*xi_e(z));
 }
 
-double Cosmos :: dlngamma_con_0_dlnz(double z, double eps, double md)
+double Cosmos :: dlngamma_con_0_dlnz(double z)
 {
-    double delta_z=1.0e-4; // Small redshift step for numerical derivative
-    double dz=z*delta_z;  // Small redshift step for numerical derivative
-    
+    double delta_z=1.0e-2; // Small redshift step for numerical derivative but not too small...
+    double dz=z*delta_z;   // Small redshift step for numerical derivative but not too small...
+    double dlnH_dlnz=log( H(z+dz)/H(z-dz) )/(2.0*delta_z);
+    // 3 point stencil for second order derivative
+    // double d2lnXe_dlnz2=( log(Xe(z+dz)) - 2.0*log(Xe(z)) + log(Xe(z-dz)) )/(delta_z*delta_z);
+    // 5 point stencil second order derivative
+    double d2lnXe_dlnz2=( - log(Xe(z+2.0*dz)) + 16.0*log(Xe(z+dz))
+                          - 30.0*log(Xe(z))   + 16.0*log(Xe(z-dz))
+                          - log(Xe(z-2.0*dz)) )/(12.0*delta_z*delta_z);
 
-    return (-1-(log(H(z+dz))-log(H(z-dz)))/(2.0*delta_z) - (log(lambda_0(z+dz))-log(lambda_0(z-dz)))/(2.0*delta_z)) ;
+    return -1.0-dlnH_dlnz-d2lnXe_dlnz2/(3.0*xi_e(z));
 }
-
-
 
 //========================================================================================
 // Finding z_con given a dark photon mass
