@@ -1964,17 +1964,21 @@ double Cosmos :: gamma_con_0(double z, double eps, double md)
     return PI*eps*eps*md*md/(6.0*T_eV*H_eV*xi_e(z));
 }
 
-double Cosmos :: dlngamma_con_0_dlnz(double z)
+double Cosmos :: dlngamma_con_0_dlnz(double z, bool include_Xe_terms)
 {
     double delta_z=1.0e-2; // Small redshift step for numerical derivative but not too small...
     double dz=z*delta_z;   // Small redshift step for numerical derivative but not too small...
     double dlnH_dlnz=log( H(z+dz)/H(z-dz) )/(2.0*delta_z);
-    // 3 point stencil for second order derivative
-    // double d2lnXe_dlnz2=( log(Xe(z+dz)) - 2.0*log(Xe(z)) + log(Xe(z-dz)) )/(delta_z*delta_z);
-    // 5 point stencil second order derivative
-    double d2lnXe_dlnz2=( - log(Xe(z+2.0*dz)) + 16.0*log(Xe(z+dz))
-                          - 30.0*log(Xe(z))   + 16.0*log(Xe(z-dz))
-                          - log(Xe(z-2.0*dz)) )/(12.0*delta_z*delta_z);
+    double d2lnXe_dlnz2=0.0;
+    
+    if(include_Xe_terms)
+    {
+        // 3 point stencil for second order derivative
+        // d2lnXe_dlnz2=( log(Xe(z+dz)) - 2.0*log(Xe(z)) + log(Xe(z-dz)) )/(delta_z*delta_z);
+        // 5 point stencil second order derivative
+        d2lnXe_dlnz2=( - log(Xe(z+2.0*dz)) + 16.0*log(Xe(z+dz)) - 30.0*log(Xe(z))
+                       - log(Xe(z-2.0*dz)) + 16.0*log(Xe(z-dz)) )/(12.0*delta_z*delta_z);
+    }
 
     return -1.0-dlnH_dlnz-d2lnXe_dlnz2/(3.0*xi_e(z));
 }
