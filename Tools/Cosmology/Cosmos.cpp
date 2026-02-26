@@ -1945,7 +1945,7 @@ double Cosmos :: dm2_gamma_eV_dz(double z, double omega_phot_eV)
 double Cosmos :: xi_e(double z)
 {
     double delta_z=1.0e-4; // Small redshift step for numerical derivative
-    double dz=z*delta_z;   // Small redshift step for numerical derivative
+    double dz=z*delta_z;   
     double dlnXe_dlnz=log( Xe(z+dz)/Xe(z-dz) )/ (2.0*delta_z);
     
     return 1.0 + dlnXe_dlnz/3.0;
@@ -1964,11 +1964,12 @@ double Cosmos :: gamma_con_0(double z, double eps, double md)
     return PI*eps*eps*md*md/(6.0*T_eV*H_eV*xi_e(z));
 }
 
-double Cosmos :: dlngamma_con_0_dlnz(double z, bool include_Xe_terms)
+double Cosmos :: dlngamma_con_0_dlnz(double z, bool include_Xe_terms, bool include_H_terms, bool include_T_terms)
 {
     double delta_z=1.0e-2; // Small redshift step for numerical derivative but not too small...
-    double dz=z*delta_z;   // Small redshift step for numerical derivative but not too small...
-    double dlnH_dlnz=log( H(z+dz)/H(z-dz) )/(2.0*delta_z);
+    double dz=z*delta_z;   
+    double dlnH_dlnz=0.0;
+    double dlnT_dlnz=0.0;
     double d2lnXe_dlnz2=0.0;
     
     if(include_Xe_terms)
@@ -1979,8 +1980,10 @@ double Cosmos :: dlngamma_con_0_dlnz(double z, bool include_Xe_terms)
         d2lnXe_dlnz2=( - log(Xe(z+2.0*dz)) + 16.0*log(Xe(z+dz)) - 30.0*log(Xe(z))
                        - log(Xe(z-2.0*dz)) + 16.0*log(Xe(z-dz)) )/(12.0*delta_z*delta_z);
     }
+    if(include_H_terms) dlnH_dlnz=log( H(z+dz)/H(z-dz) )/(2.0*delta_z);
+    if(include_T_terms) dlnT_dlnz=log( TCMB(z+dz)/TCMB(z-dz) )/(2.0*delta_z);
 
-    return -1.0-dlnH_dlnz-d2lnXe_dlnz2/(3.0*xi_e(z));
+    return -dlnT_dlnz-dlnH_dlnz-d2lnXe_dlnz2/(3.0*xi_e(z));
 }
 
 //========================================================================================

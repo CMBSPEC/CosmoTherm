@@ -605,7 +605,7 @@ public:
     double xi_e (double z);
     double lambda_0 (double z);
     double gamma_con_0 (double z, double eps, double md);
-    double dlngamma_con_0_dlnz (double z, bool include_Xe_terms=0);
+    double dlngamma_con_0_dlnz (double z, bool include_Xe_terms=0, bool include_He_terms=0, bool include_T_terms=0);
 
     vector<double> m_X_to_zcon  (double m_X, double omega_phot_eV);
     vector<double> m_X_to_zcon_x(double m_X, double x);
