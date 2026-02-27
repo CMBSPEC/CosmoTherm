@@ -188,7 +188,7 @@ Source_function* create_source_function(Parameters_from_initfile* params, Cosmos
         return new Photon_Darkphoton_conversion{ params->FH.zcon, params->FH.m_dp,
                                                  params->FH.eps_dp, params->FH.gamma_dp,
                                                  params->FH.relative_width_heat,
-                                                 params->FH.Xe_evol, yn_max };
+                                                 *cosm, params->FH.Xe_evol, yn_max };
     
     if (params->FH.source_mode == "Inject_T_shift")
         return new Inject_Temperature_shift{ params->FH.zcon,

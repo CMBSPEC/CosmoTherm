@@ -1945,7 +1945,7 @@ double Cosmos :: dm2_gamma_eV_dz(double z, double omega_phot_eV)
 double Cosmos :: xi_e(double z)
 {
     double delta_z=1.0e-4; // Small redshift step for numerical derivative
-    double dz=z*delta_z;   
+    double dz=(1.0+z)*delta_z;   
     double dlnXe_dlnz=log( Xe(z+dz)/Xe(z-dz) )/ (2.0*delta_z);
     
     return 1.0 + dlnXe_dlnz/3.0;
@@ -1967,7 +1967,7 @@ double Cosmos :: gamma_con_0(double z, double eps, double md)
 double Cosmos :: dlngamma_con_0_dlnz(double z, bool include_Xe_terms, bool include_H_terms, bool include_T_terms)
 {
     double delta_z=1.0e-2; // Small redshift step for numerical derivative but not too small...
-    double dz=z*delta_z;   
+    double dz=(1.0+z)*delta_z;   
     double dlnH_dlnz=0.0;
     double dlnT_dlnz=0.0;
     double d2lnXe_dlnz2=0.0;

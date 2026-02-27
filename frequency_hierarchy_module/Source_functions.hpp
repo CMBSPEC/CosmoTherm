@@ -213,7 +213,7 @@ private:
 
     double zcon, sig;              // conversion redshift and width
     double m_dp, eps_dp, gamma_dp; // Dark photon mass, mixing parameter, conversion parameter and conversion redshift
-    double Xe_evol;
+    bool Xe_evol;
 
     const double kappa_d =-0.13551991832618863619; // == Gpl2/4.0/Gpl3-Gpl1/3.0/Gpl2;
     const double Dkappa_d=-0.22807212960336764596; // == -Gpl1/3.0/Gpl2;
@@ -225,7 +225,7 @@ public:
 
     Photon_Darkphoton_conversion(const double& zcon, const double& m,
                                  const double& eps, double& gamma, const double& rel_width,
-                                 bool Xe_evol, int ynmax_in);
+                                 Cosmos& cosm,bool Xe_evol, int ynmax_in);
 
     ~Photon_Darkphoton_conversion() = default;
 

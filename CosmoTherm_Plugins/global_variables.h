@@ -73,7 +73,8 @@ struct FH_info
     bool include_pol;
     string xc_treatment, M_treatment;
 
-    double m_dp, eps_dp, gamma_dp, Drho_rho_d, zcon, zcon_crit, Xe_evol; //variables for p-dp conversion
+    double m_dp, eps_dp, gamma_dp, Drho_rho_d, zcon, zcon_crit; //variables for p-dp conversion
+    bool Xe_evol;
 
     double Drho_rho, z_heat, relative_width_heat;
     double fdm, Gamma_X;

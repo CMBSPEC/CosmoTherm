@@ -154,7 +154,7 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
             else throw_error("initial_setup", "give zcon or m_dp", 1);
             
             // this is the default case
-            if(inp.FH.gamma_dp>0 && inp.FH.eps_dp>0) {}
+            if(inp.FH.eps_dp>0) {}
             // use direct analytic expression to convert to epsilon
             else if(inp.FH.gamma_dp>0 && inp.FH.eps_dp<=0.0)
                 inp.FH.eps_dp=convert_gamma_to_eps(inp.FH.gamma_dp, inp.FH.zcon, inp.FH.m_dp, cosm, "dark-photon");
@@ -535,7 +535,7 @@ void convert_entries(const struct file_content &pfc,
             //parser_read(pfc, "photon-conversion: zcon_crit", dval, found, show_params);
             //if(found) inp.FH.zcon_crit=dval;
             
-            parser_read(pfc, "photon-conversion: Drho_rho_d", dval, found, show_params);
+            parser_read(pfc, "photon-conversion: Drho_rho", dval, found, show_params);
             if(found) inp.FH.Drho_rho_d=dval;
 
             parser_read(pfc, "photon-conversion: zcon", dval, found, show_params);

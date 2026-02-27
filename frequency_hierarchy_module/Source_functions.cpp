@@ -84,8 +84,8 @@ double Approx_acoustic_heating::suggested_Dzabs(const bg_quantities& bg) const
 //============================================================================//
 Photon_Darkphoton_conversion::Photon_Darkphoton_conversion(const double& zcon, const double& m,
                                                            const double& eps, double& gamma, const double& rel_width,
-                                                           bool Xe_evol, int ynmax_in):
-zcon{zcon}, sig{rel_width}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}, Xe_evol{Xe_evol}
+                                                           Cosmos& cosm, bool Xe_evol, int ynmax_in):
+zcon{zcon}, sig{rel_width}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}, Xe_evol{Xe_evol}, cosm{cosm}
 {
     bool verbose=0;
     
@@ -184,7 +184,7 @@ vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg,
     double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
 
     for(int i = 0; i < number_eqs; ++i) // convert to dS_dz * (delta_b+psi + d_delta_b_dn / 3Ha) * Sd
-        if(Xe_evol) Source[i] *= dS_dz * (1 / cosm.xi_e(zcon) * ( - 1.0/3.0*dlngamma_con_0_dlnz(zcon,1,0,0,0) * delta_b  + ddelta_b/(3.0*bg.Hz*bg.a)) + psi); 
+        if(Xe_evol) Source[i] *= dS_dz * (1 / cosm.xi_e(zcon) * ( - 1.0/3.0*cosm.dlngamma_con_0_dlnz(zcon,1,1,1) * delta_b  + ddelta_b/(3.0*bg.Hz*bg.a)) + psi); 
         else Source[i] *= dS_dz * (delta_b + psi + ddelta_b/(3.0*bg.Hz*bg.a)); 
         
     // extra sources of fluctuating temperature anisotropies
