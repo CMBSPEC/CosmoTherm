@@ -535,7 +535,7 @@ void convert_entries(const struct file_content &pfc,
             //parser_read(pfc, "photon-conversion: zcon_crit", dval, found, show_params);
             //if(found) inp.FH.zcon_crit=dval;
             
-            parser_read(pfc, "photon-conversion: Drho_rho", dval, found, show_params);
+            parser_read(pfc, "photon-conversion: Drho_rho_d", dval, found, show_params);
             if(found) inp.FH.Drho_rho_d=dval;
 
             parser_read(pfc, "photon-conversion: zcon", dval, found, show_params);
