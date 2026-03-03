@@ -121,7 +121,7 @@ void FH_info::show() const
     cout << " include_pol       : " << include_pol << endl;
 
     cout << " T injection model : " << model << endl
-         << " T injection beta  : " << beta  << " injection zstart = " << zstart << endl;
+         << " T injection beta  : " << beta  << "\t injection zstart = " << zstart << endl;
     
     cout  << " m_dp: " << m_dp << "\t"
           << "eps_dp: " << eps_dp << "\t"
