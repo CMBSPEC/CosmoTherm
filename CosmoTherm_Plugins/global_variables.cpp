@@ -120,8 +120,8 @@ void FH_info::show() const
     cout << " M treatment       : " << M_treatment << endl;
     cout << " include_pol       : " << include_pol << endl;
 
-    cout << " T injection model :" << model << endl
-         << " T injection beta  :" << beta  << " zstart = " << zstart << endl;
+    cout << " T injection model : " << model << endl
+         << " T injection beta  : " << beta  << " injection zstart = " << zstart << endl;
     
     cout  << " m_dp: " << m_dp << "\t"
           << "eps_dp: " << eps_dp << "\t"
