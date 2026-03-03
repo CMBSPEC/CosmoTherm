@@ -1362,10 +1362,15 @@ void yn_T_aniso_system::j_source_update()
     
     j_update_z = _state.z;
 
+    def_ODE(_state.neq, _state.z, &_state.y[0], &_state.dy[0], -1);
+
     double delta_b  = _state.y[index_delta_b];
     double theta_0  = _state.y[index_theta+0];
     double v_b      = _state.y[index_v_b    ];
     
+    pv.dphi     = _state.dy[index_phi           ]/bg.deta_dz;
+    del_pv.dphi = _state.dy[index_phi+shift_corr]/bg.deta_dz;
+
     double psi_prime=Get_psi_prime(0, pv);
 
     //---------------------------------------------------------------------------------------
@@ -1456,9 +1461,6 @@ double yn_T_aniso_system::get_j_00_source(PS_request req)
 {
     if (req == E) return 0.0;
 
-    algebraic_update(_state.z, &_state.y[0], -1);
-    SD_vector_update(_state.z, &_state.y[0], -1);
-    algebraic_update_pert(_state.z, &_state.y[0], -1);
     j_source_update();
 
     if(r_converter.Get_rmax()!=6)
@@ -1483,9 +1485,6 @@ double yn_T_aniso_system::get_j_10_source(PS_request req)
 {
     if (req == E) return 0.0;
 
-    algebraic_update(_state.z, &_state.y[0], -1);
-    SD_vector_update(_state.z, &_state.y[0], -1);
-    algebraic_update_pert(_state.z, &_state.y[0], -1);
     j_source_update();
 
     if(r_converter.Get_rmax()!=6)
@@ -1510,9 +1509,6 @@ double yn_T_aniso_system::get_j_20_source(PS_request req)
 {
     if (req == E) return 0.0;
 
-    algebraic_update(_state.z, &_state.y[0], -1);
-    SD_vector_update(_state.z, &_state.y[0], -1);
-    algebraic_update_pert(_state.z, &_state.y[0], -1);
     j_source_update();
 
     if(r_converter.Get_rmax()!=6)
@@ -1535,11 +1531,10 @@ double yn_T_aniso_system::get_j_20_source(PS_request req)
 //============================================================================//
 double yn_T_aniso_system::get_j_22_source(PS_request req)
 {
-    algebraic_update(_state.z, &_state.y[0], -1);
-    algebraic_update_pert(_state.z, &_state.y[0], -1);
-
     if (req == E)
     {
+        j_source_update();
+
         double Eterms=_state.y[index_theta  +2]
                      +_state.y[index_theta_P+0]
                      +_state.y[index_theta_P+2];
