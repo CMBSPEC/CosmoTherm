@@ -133,7 +133,7 @@ private:
 
     void Get_y0_0(double* state, vector<double> &y);
     void Get_y1_ell(double* state, int ell, vector<double> &y);
-    double Get_FH_epsilon_SS(int iy);
+    double Get_FH_epsilon_S(int iy);
     double Get_epsilon(const vector<double> &yell);
     void SD_vector_update(double, double*, int);
 
