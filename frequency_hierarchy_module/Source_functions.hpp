@@ -219,7 +219,7 @@ private:
     const double betaM   = 2.1922889082043154962;  // == 18 zeta(3)/Pi^2
 
     // anisotropic heating parameters at zcon
-    double xi_e, dlngamma_dlnz_0;
+    double xi_e, dlngamma_dlnz_0, Hc;
 
 public:
 

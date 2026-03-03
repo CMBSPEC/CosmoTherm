@@ -727,7 +727,6 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
             double delta_dm = state[index_delta_dm];
             double delta_b  = state[index_delta_b ];
             double theta0   = state[index_theta   ];
-            
             double ddelta_b = - 3.0*pv.dphi - kv*state[index_v_b];
 
             Q1_vec[1] = -heater->eval_pert(bg, delta_dm, delta_b, pv.psi)/bg.deta_dz/4.0;

@@ -132,6 +132,7 @@ zcon{zcon}, sig{rel_width}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
     // set parameters for anisotropic heating
     xi_e=(Xe_evol ? cosm.xi_e(zcon) : 1);
     dlngamma_dlnz_0=cosm.dlngamma_con_0_dlnz(zcon, Xe_evol, 1, 1);
+    Hc=cosm.H(zcon)/const_cl/(1.0+zcon);
 
     if(verbose) show();
 }
@@ -180,11 +181,11 @@ vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg,
 {
     vector<double> Source = coeffs;                            // Copy template coefficients for D
     double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
-    double chi   = ( ddelta_b/(3.0*bg.Hc) - dlngamma_dlnz_0/3.0 * delta_b )/xi_e;
+    double chi   = ( ddelta_b/(3.0*Hc) - dlngamma_dlnz_0/3.0 * delta_b )/xi_e;
 
     for(int i = 0; i < number_eqs; ++i) // convert to dS_dz * (delta_b+psi + d_delta_b_dn / 3 Hc) * Sd
         Source[i] *= dS_dz * (chi + psi);
-        
+
     // extra sources of fluctuating temperature anisotropies
     Source[0]    += dS_dz * (chi + psi) * Dkappa_d;
     Source[0]    += dS_dz * theta0 * (-1.0/betaM);
