@@ -621,16 +621,19 @@ void yn_T_aniso_system::Get_y1_ell(double* state, int ell, vector<double> &y)
 }
 
 //============================================================================//
+double yn_T_aniso_system::Get_FH_epsilon_S(int iy)
+{
+    return (iy < pars.n_max+2 ? FH_epsilon_S[iy] : FH_epsilon_S.back());
+}
+
+//============================================================================//
 double yn_T_aniso_system::Get_epsilon(const vector<double> &yell)
 {
     double epsilon_ell=0.0;
     
     // all theta and yn contributions
-    for (int n{0}; n<(int)yell.size()-1; ++n)
-        epsilon_ell+= 4.0*yell[n];
-        
-    // contribution from mu_bg
-    epsilon_ell+= FH_epsilon_S.back()*yell.back();
+    for (int n{0}; n<(int)yell.size(); ++n)
+        epsilon_ell+= Get_FH_epsilon_S(n)*yell[n];
     
     return epsilon_ell;
 }
@@ -766,19 +769,19 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
     if(pars.calc_corrs && pars.kinematic_corrs)
     {
         if(col>=index_theta_bg && col<=index_mu_bg)
-            del_pv.depsilon0_0=FH_epsilon_S[col-index_theta_bg];
+            del_pv.depsilon0_0=Get_FH_epsilon_S(col-index_theta_bg);
         
-        if(col==index_theta+shift_corr+0) del_pv.depsilon1_0=FH_epsilon_S[0];
-        if(col==index_theta+shift_corr+1) del_pv.depsilon1_1=FH_epsilon_S[0];
-        if(col==index_theta+shift_corr+2) del_pv.depsilon1_2=FH_epsilon_S[0];
+        if(col==index_theta+shift_corr+0) del_pv.depsilon1_0=Get_FH_epsilon_S(0);
+        if(col==index_theta+shift_corr+1) del_pv.depsilon1_1=Get_FH_epsilon_S(0);
+        if(col==index_theta+shift_corr+2) del_pv.depsilon1_2=Get_FH_epsilon_S(0);
 
         for (int iy{1}; iy<pars.n_max+3; ++iy)
         {
             int SD_index = index_y + (iy-1)*n_FH;
             
-            if(col==SD_index+0) del_pv.depsilon1_0=FH_epsilon_S[iy];
-            if(col==SD_index+1) del_pv.depsilon1_1=FH_epsilon_S[iy];
-            if(col==SD_index+2) del_pv.depsilon1_2=FH_epsilon_S[iy];
+            if(col==SD_index+0) del_pv.depsilon1_0=Get_FH_epsilon_S(iy);
+            if(col==SD_index+1) del_pv.depsilon1_1=Get_FH_epsilon_S(iy);
+            if(col==SD_index+2) del_pv.depsilon1_2=Get_FH_epsilon_S(iy);
         }
     }
     
@@ -1316,7 +1319,7 @@ double yn_T_aniso_system::Get_psi_prime(int shift, const pert_vars &p)
     {
         double depsilon1_2_dz=0.0;
         for(int iy=0; iy<(int)y12.size()-1; iy++) // exclude theta term which was added above
-            depsilon1_2_dz+=FH_epsilon_S[iy+1]*_state.dy[index_y + iy*n_FH+2];
+            depsilon1_2_dz+=Get_FH_epsilon_S(iy+1)*_state.dy[index_y + iy*n_FH+2];
         
         del_rho_r2_prime+=bg.rho_g*depsilon1_2_dz/4.0-4.0*theta_bar*_state.dy[index_theta+2+shift];
     }
