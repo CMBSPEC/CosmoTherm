@@ -1316,7 +1316,7 @@ double yn_T_aniso_system::Get_psi_prime(int shift, const pert_vars &p)
     {
         double depsilon1_2_dz=0.0;
         for(int iy=0; iy<(int)y12.size()-1; iy++) // exclude theta term which was added above
-            depsilon1_2_dz+=FH_epsilon_S[iy+1]*_state.dy[index_y + iy*n_FH+2];
+            depsilon1_2_dz+=FH_epsilon_S[iy+1]*_state.dy[index_y + iy*n_FH+2+shift];
         
         del_rho_r2_prime+=bg.rho_g*depsilon1_2_dz/4.0-4.0*theta_bar*_state.dy[index_theta+2+shift];
     }
