@@ -106,10 +106,14 @@ zcon{zcon}, sig{rel_width}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
                    "Requested row out of bounds in coefficient data file", 1);
     }
 
+    // representation of D(x)
     coeffs.resize(number_eqs, 0.0); // Resize coeffs to hold all data columns
     for (int i=0; i<number_eqs; ++i) {
         coeffs[i] = data[row][i];   // Fill coeffs with the corresponding row from data
     }
+    
+    // add G term to make it S_d(x)
+    coeffs[0]+=Dkappa_d;
 
     //definition of gamma parameter if not provided
     if (gamma_dp == 0.0)
@@ -163,9 +167,6 @@ vector<double> Photon_Darkphoton_conversion::eval(const bg_quantities& bg) const
     vector<double> Source = coeffs;                            // Copy template coefficients for D
     double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
     
-    // add G term
-    Source[0]+=Dkappa_d;
-    
     for(int i = 0; i < number_eqs; ++i) // comment: dS_dz > 0 by definition
         Source[i] *= dS_dz;
 
@@ -183,14 +184,13 @@ vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg,
     double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
     double chi   = ( ddelta_b/(3.0*Hc) - dlngamma_dlnz_0/3.0 * delta_b )/xi_e;
 
-    for(int i = 0; i < number_eqs; ++i) // convert to dS_dz * (delta_b+psi + d_delta_b_dn / 3 Hc) * Sd
+    for(int i = 0; i < number_eqs; ++i) // add S_d terms
         Source[i] *= dS_dz * (chi + psi);
 
-    // extra sources of fluctuating temperature anisotropies
-    Source[0]    += dS_dz * (chi + psi) * Dkappa_d;
+    // extra sources of fluctuating temperature anisotropies from DS_d
     Source[0]    += dS_dz * theta0 * (-1.0/betaM);
     
-    // extra source of mu distortion fluctuations
+    // extra source of mu distortion fluctuations from DS_d
     Source.back()+= dS_dz * theta0;
 
     return Source;
