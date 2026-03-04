@@ -1316,11 +1316,18 @@ double yn_T_aniso_system::Get_psi_prime(int shift, const pert_vars &p)
     // psi derivative from distortion terms
     if(shift>0)
     {
-        double depsilon1_2_dz=0.0;
-        for(int iy=0; iy<(int)y12.size()-1; iy++) // exclude theta term which was added above
-            depsilon1_2_dz+=Get_FH_epsilon_S(iy+1)*_state.dy[index_y + iy*n_FH+2];
+        // check if variable was actually used
+        double eps=p.epsilon1_2/4.0-4.0*theta_bar*_state.y[index_theta+2];
         
-        del_rho_r2_prime+=bg.rho_g*(depsilon1_2_dz/4.0-4.0*theta_bar*_state.dy[index_theta+2]);
+        if(fabs(eps)<1.0e-15) {} // don't add any corrections if terms were neglected...
+        else
+        {
+            double depsilon1_2_dz=0.0;
+            for(int iy=0; iy<(int)y12.size()-1; iy++) // exclude theta term which was added above
+                depsilon1_2_dz+=Get_FH_epsilon_S(iy+1)*_state.dy[index_y + iy*n_FH+2];
+            
+            del_rho_r2_prime+=bg.rho_g*(depsilon1_2_dz/4.0-4.0*theta_bar*_state.dy[index_theta+2]);
+        }
     }
      
     del_rho_r2_prime/=bg.deta_dz;
