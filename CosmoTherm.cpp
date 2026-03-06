@@ -173,9 +173,10 @@ void run_CosmoTherm_batch(Parameters_from_initfile &parameters)
         call_file << "cd .." << endl;
         call_file << "export OMP_NUM_THREADS=1" << endl;
         
+        int npts_actual = (int)pv.size();
         int zeros_name=3;
-        if(b.np>999) zeros_name=4;
-        if(b.np>9999) zeros_name=5;
+        if(npts_actual>999) zeros_name=4;
+        if(npts_actual>9999) zeros_name=5;
 
         for(int r=s_index[s]; r<s_index[s+1]; r++)
         {

@@ -21,7 +21,7 @@ struct batch_info
     string fixed_pname;        // these are used internally only...
     double fixed_pval;
     
-    batch_info(){ pcallid=pname=fixed_pname=""; logscaling=1; }
+    batch_info(){ pcallid=pname=fixed_pname=""; logscaling=1; np=0; pmin=pmax=0; chunk=1; }
     
     void check();
 
