@@ -880,13 +880,18 @@ int main(int narg, char *args[])
 
         run_CosmoTherm_default(parameters, cosmos);
 
-    else if(parameters.runmode=="default-batch" ||
-            parameters.runmode=="default-Analysis-batch" ||
-            parameters.runmode=="Freq_hierarchy_sing-batch")
+    // else if(parameters.runmode=="default-batch" ||
+    //         parameters.runmode=="default-Analysis-batch" ||
+    //         parameters.runmode=="Freq_hierarchy_sing-batch")
+
+    else if( parameters.runmode.size() >= 6 &&
+             parameters.runmode.compare(parameters.runmode.size() - 6, 6, "-batch") == 0
+             && parameters.runmode != "visibility-batch") // this case is already treated below in a different way
 
         run_CosmoTherm_batch(parameters);
 
-    else if(parameters.runmode=="default-loop")
+    else if(parameters.runmode.size() >= 5 &&
+            parameters.runmode.compare(parameters.runmode.size() - 5, 5, "-loop") == 0)
 
         run_CosmoTherm_default_loop(parameters);
 
