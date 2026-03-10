@@ -540,7 +540,10 @@ void convert_entries(const struct file_content &pfc,
 
             parser_read(pfc, "photon-conversion: zcon", dval, found, show_params);
             if(found) inp.FH.zcon=dval;
-            
+
+            parser_read(pfc, "photon-conversion: Xe_evol   ", dval, found, show_params);
+            if(found) inp.FH.Xe_evol=dval;
+
             parser_read(pfc, "FH: relative_width_heat", dval, found, show_params);
             if(found) inp.FH.relative_width_heat=dval;
         }
