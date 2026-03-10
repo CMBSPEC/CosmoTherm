@@ -202,7 +202,7 @@ shared(cout, request, data, kvals, all_ells, eta_min, eta_max, eta0, eta_samples
     string path=params->path+"./FH/";
     create_directory_if_it_does_not_exist(path, 1);
 
-    string fname{ path + "power_spectra" + params->addname + ".dat" };
+    string fname{ path + "power_spectra" + params->addname };
     ofstream ofile{ fname.c_str() };
     if(!ofile) throw_error("FH_power_spectrum_macro", "Unable to open output file " + fname, 1);
     ofile.precision(16);
@@ -1074,7 +1074,7 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
     //========================================================================//
     cout << "Performing k integral" << endl;
 
-    string fname{ path + "power_spectra" + label + params->addname + ".dat"};
+    string fname{ path + "power_spectra" + label + params->addname};
     ofstream ofile{ fname.c_str() };
     if(!ofile) throw_error("FH_power_spectrum_macro", "Unable to open output file " + fname, 1);
     ofile.precision(16);

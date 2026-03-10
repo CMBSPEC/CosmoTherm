@@ -494,7 +494,7 @@ void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
 #pragma omp barrier
 #endif
 
-    string fname=path + "custom_all_final" + params->addname + ".dat";
+    string fname=path + "custom_all_final" + params->addname;
     ofstream ofile(fname.c_str());
     ofile.precision(6);
 

@@ -558,7 +558,7 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
     //========================================================================//
     cout << "Performing k integral" << endl;
 
-    string fname{ path + "power_spectra" + label + params->addname + ".dat"};
+    string fname{ path + "power_spectra" + label + params->addname};
     ofstream ofile{ fname.c_str() };
     if(!ofile) throw_error("FH_power_spectrum_macro", "Unable to open output file " + fname, 1);
     ofile.precision(16);
@@ -855,7 +855,7 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
     //========================================================================//
     cout << "Performing k integral" << flush;
 
-    string fname{ path + "power_spectra" + label + params->addname + ".dat"};
+    string fname{ path + "power_spectra" + label + params->addname};
     ofstream ofile{ fname.c_str() };
     if(!ofile) throw_error("FH_power_spectrum_macro", "Unable to open output file " + fname, 1);
     ofile.precision(16);
@@ -1141,7 +1141,7 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j22_splin
     //========================================================================//
     cout << "Performing k integral" << flush;
 
-    string fname{ path + "power_spectra_tensor" + label + params->addname + ".dat"};
+    string fname{ path + "power_spectra_tensor" + label + params->addname};
     ofstream ofile{ fname.c_str() };
     if(!ofile) throw_error("FH_power_spectrum_macro", "Unable to open output file " + fname, 1);
     ofile.precision(16);
@@ -1480,7 +1480,7 @@ shared(cout, params, lkvec, solvers)
     //========================================================================//
     cout << "Performing Cell integrals " << endl;
 
-    string fname{ path + "power_spectra" + label + params->addname + ".dat"};
+    string fname{ path + "power_spectra" + label + params->addname};
     ofstream ofile{ fname.c_str() };
     if(!ofile) throw_error("FH_power_spectrum_macro", "Unable to open output file " + fname, 1);
     ofile.precision(16);
