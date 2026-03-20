@@ -240,6 +240,7 @@ public:
                              double ddelta_b) const override;
 
     void show();
+    void write_spectrum(vector<vector<double>>& data);
 
     double suggested_Dzabs(const bg_quantities& bg) const override;
 };

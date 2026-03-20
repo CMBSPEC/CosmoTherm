@@ -10,6 +10,8 @@
 #include "Anisotropies.hpp"    // For Anisotropies_approx
 #include "routines.h"          // For Gaussian function
 #include "Cosmos.h"            // For Cosmos class
+#include "spectral_shapes.hpp" // For yspectrum_builder class, writing the dark_photon spectrum
+#include "observers.cpp"       // For output_spec_file_TK
 
 //============================================================================//
 // Gaussian_heating implementation
@@ -115,6 +117,9 @@ zcon{zcon}, sig{rel_width}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
     // add G term to make it S_d(x)
     coeffs[0]+=Dkappa_d;
 
+    //print for our interest the D(x) spectrum with the coefficients loaded from file
+    write_spectrum(data);
+
     //definition of gamma parameter if not provided
     if (gamma_dp == 0.0)
     {
@@ -208,6 +213,28 @@ double Photon_Darkphoton_conversion::suggested_Dzabs(const bg_quantities& bg) co
     if(fabs(bg.zv-zcon)/std<=100.0) return 2.0*std;
 
     return bg.zv;
+}
+//============================================================================//
+void Photon_Darkphoton_conversion::write_spectrum(vector<vector<double>>& data)
+{
+    yspectrum_builder builder;
+    vector<double> xs = builder.get_xvals();
+    vector<vector<double>> spectrum;
+    vector<double> coeffs;
+    vector<double> nmax = {0,1,3,5, 9,7,11,13,15}; // default to y0 only, we want to cycle to all the coefficients
+
+    for (int row = 0; row < int(data.size()); ++row) {
+        for (int i = 0; i < nmax[row]+3; ++i) {
+            coeffs[i] = data[row][i];
+        }
+        coeffs.resize(number_eqs); // Ensure coeffs has the correct size for the builder
+        spectrum[row] = builder.get_distortion(coeffs);
+
+        if (number_eqs ==3){ number_eqs += 1; }
+        else { number_eqs += 2; };
+    }
+    output_spec_file("D(x)_spectrum_nmax" + std::to_string(number_eqs-3) + ".dat", xs, nmax , spectrum);
+    
 }
 
 //============================================================================//

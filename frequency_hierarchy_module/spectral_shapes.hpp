@@ -92,7 +92,7 @@ private:
     vector<double> calc_spectrum(const vector<double> &yi, bool add_G=1);
 
 public:
-    yspectrum_builder(string M_treatment);
+    yspectrum_builder(string M_treatment = "analytical");
     ~yspectrum_builder();
 
     vector<double> get_xvals(){ return xvals; }
