@@ -323,7 +323,6 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
 
         rval->set_heating(create_heating_function(params, cosm));
         rval->set_source(create_source_function(params, cosm, p.n_max));
-        
         rval->set_adiabatic(params->FH.zs);
         return rval;
     }

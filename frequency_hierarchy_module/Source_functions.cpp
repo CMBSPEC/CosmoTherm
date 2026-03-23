@@ -237,18 +237,17 @@ void Photon_Darkphoton_conversion::write_spectrum(vector<vector<double>>& data)
     vector<double> nmax = {0,1,3,5,7,9,11,13,15}; // default to y0 only, we want to cycle to all the coefficients
     vector<vector<double>> spectrum(nmax.size());
 
-    for (int row = 0; row < int(data.size()); ++row) {
-        for (int i = 0; i < nmax[row]+3; ++i) {
-            coeffs[i] = data[row][i];
-        }
-        coeffs.resize(number_eqs); // Ensure coeffs has the correct size for the builder
-        spectrum[row] = builder.get_distortion(coeffs);
-
-        if (number_eqs ==3){ number_eqs += 1; }
-        else { number_eqs += 2; };
+    for (int row = 0; row < (int)data.size(); ++row)
+    {
+        vector<double> yi(nmax[row]+3, 0.0);
+        
+        for (int i = 0; i < (int)nmax[row]+3; ++i)
+            yi[i] = data[row][i];
+        
+        spectrum[row] = builder.get_distortion(yi);
     }
-    output_spec_file("D(x)_spectrum_nmax" + std::to_string(number_eqs-3) + ".dat", xs, nmax , spectrum);
     
+    output_spec_file("D(x)_spectrum_nmax_0_15.dat", xs, nmax, spectrum);
 }
 
 //============================================================================//
