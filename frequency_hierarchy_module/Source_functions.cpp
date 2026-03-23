@@ -219,9 +219,8 @@ void Photon_Darkphoton_conversion::write_spectrum(vector<vector<double>>& data)
 {
     yspectrum_builder builder;
     vector<double> xs = builder.get_xvals();
-    vector<vector<double>> spectrum;
-    vector<double> coeffs;
-    vector<double> nmax = {0,1,3,5, 9,7,11,13,15}; // default to y0 only, we want to cycle to all the coefficients
+    vector<double> nmax = {0,1,3,5,7,9,11,13,15}; // default to y0 only, we want to cycle to all the coefficients
+    vector<vector<double>> spectrum(nmax.size());
 
     for (int row = 0; row < int(data.size()); ++row) {
         for (int i = 0; i < nmax[row]+3; ++i) {
