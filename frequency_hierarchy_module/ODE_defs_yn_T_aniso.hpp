@@ -101,7 +101,7 @@ private:
     vector<double> Q0_vec;
     vector<double> Q1_vec, dQ1_vec;                  // These include theta
     vector<double> S0_vec;                           // Treat sources separated
-    vector<double> S1_vec, dS1_vec;                  // These include theta
+    vector<vector<double>> S1_vec, dS1_vec;                  // These include theta
     double epsilon_QS{0};                            // energy density injection from sources
 
     // These include kinematic corrections

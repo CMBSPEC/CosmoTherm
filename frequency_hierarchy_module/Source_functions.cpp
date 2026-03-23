@@ -118,7 +118,7 @@ zcon{zcon}, sig{rel_width}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
     coeffs[0]+=Dkappa_d;
 
     //print for our interest the D(x) spectrum with the coefficients loaded from file
-    write_spectrum(data);
+    //write_spectrum(data); exit(0);
 
     //definition of gamma parameter if not provided
     if (gamma_dp == 0.0)
@@ -192,15 +192,30 @@ vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg,
     for(int i = 0; i < number_eqs; ++i) // add S_d terms
         Source[i] *= dS_dz * (chi + psi);
 
-    // extra sources of fluctuating temperature anisotropies from DS_d
+    //extra sources of fluctuating temperature anisotropies from DS_d
     Source[0]    += dS_dz * theta0 * (-1.0/betaM);
     
-    // extra source of mu distortion fluctuations from DS_d
+    //extra source of mu distortion fluctuations from DS_d
     Source.back()+= dS_dz * theta0;
 
     return Source;
 }
+//============================================================================//
+vector<double> Photon_Darkphoton_conversion::eval_pert_ell(const bg_quantities& bg,
+                                                       double theta_ell) const
+{
+    vector<double> Source;                            
+    Source.resize(number_eqs, 0.0); // set all the coefficients to zero at first 
+    double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
 
+    // extra sources of fluctuating temperature anisotropies from DS_d for ell > 0
+    Source[0]    += dS_dz * theta_ell * (-1.0/betaM);
+    
+    // extra source of mu distortion fluctuations from DS_d
+    Source.back()+= dS_dz * theta_ell;
+
+    return Source;
+}
 //============================================================================//
 double Photon_Darkphoton_conversion::suggested_Dzabs(const bg_quantities& bg) const
 {

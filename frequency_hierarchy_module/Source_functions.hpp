@@ -175,6 +175,9 @@ public:
                                      double psi,
                                      double ddelta_b) const = 0;
 
+    virtual vector<double> eval_pert_ell(const bg_quantities& bg,
+                                     double theta_ell) const = 0;
+
     // to communicate stepsize suggestions
     virtual double suggested_Dzabs(const bg_quantities& bg) const = 0;
 };
@@ -200,6 +203,10 @@ public:
                              double delta_b,
                              double psi,
                              double ddelta_b) const override
+    { return coeffs; } // no heating
+
+    vector<double> eval_pert_ell(const bg_quantities& bg,
+                                 double theta_ell) const override
     { return coeffs; } // no heating
 
     double suggested_Dzabs(const bg_quantities& bg) const override
@@ -238,6 +245,9 @@ public:
                              double delta_b,
                              double psi,
                              double ddelta_b) const override;
+                    
+    virtual vector<double> eval_pert_ell(const bg_quantities& bg,
+                                     double theta_ell) const override;
 
     void show();
     void write_spectrum(vector<vector<double>>& data);
@@ -276,6 +286,10 @@ public:
                              double delta_b,
                              double psi,
                              double ddelta_b) const override;
+
+    vector<double> eval_pert_ell(const bg_quantities& bg,
+                                     double theta_ell) const override
+    { return coeffs; } // no perturbed source
 
     void show();
 

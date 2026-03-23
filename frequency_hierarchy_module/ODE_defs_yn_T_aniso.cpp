@@ -134,8 +134,9 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     dQ1_vec.resize(pars.n_max+3, 0.0);
     
     S0_vec.resize(pars.n_max+3, 0.0);
-    S1_vec.resize(pars.n_max+3, 0.0);
-    dS1_vec.resize(pars.n_max+3, 0.0);
+
+    S1_vec.resize(n_theta, vector<double>(pars.n_max+3, 0.0));
+    dS1_vec.resize(n_theta, vector<double>(pars.n_max+3, 0.0));
     
     dS_dz.resize(pars.n_max+3, 0.0);
     dS1_dz.resize(pars.n_max+3, 0.0);
@@ -648,7 +649,9 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
     for(int i=0; i<pars.n_max+3; i++)
     {
         db_vec_p[i]=db_vec_v[i]=0.0;
-        dQ1_vec [i]=dS1_vec [i]=dS1_dz[i]=0.0;
+        dQ1_vec [i]=dS1_dz[i]=0.0;
+
+        for (int ell=0; ell<n_theta; ell++) { dS1_vec[ell][i]=0.0; }
     }
 
     del_pv.depsilon0_0=0.0;
@@ -662,7 +665,10 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         {
             b_vec_p[i]=b_vec_v[i]=0.0;
             Q0_vec [i]=S0_vec [i]=0.0;
-            Q1_vec [i]=S1_vec [i]=0.0;
+            Q1_vec [i]=0.0;
+            
+            for (int ell=0; ell<n_theta; ell++) { S1_vec[ell][i]=0.0; }
+
             C1[i]=0.0;
         }
 
@@ -735,8 +741,18 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
             Q1_vec[1] = -heater->eval_pert(bg, delta_dm, delta_b, pv.psi)/bg.deta_dz/4.0;
             
             dS1_dz=source->eval_pert(bg, theta0, delta_b, pv.psi, ddelta_b);
+
             for (int i=0; i<(int)dS1_dz.size(); i++)
-                S1_vec[i]+=-dS1_dz[i]/bg.deta_dz;
+                S1_vec[0][i]+=-dS1_dz[i]/bg.deta_dz;
+
+
+            // saving the perturbed source term for higher multipoles
+            for(int ell=1; ell<n_theta; ell++)
+            {
+                dS1_dz = source->eval_pert_ell(bg, state[index_theta+ell]);
+                for (int i=0; i<(int)dS1_dz.size(); i++)
+                    S1_vec[ell][i]+=-dS1_dz[i]/bg.deta_dz;
+            }
 
             // C1 term
             if(pars.perturbed_therm_sc)
@@ -791,12 +807,21 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
     if(pars.perturbed_heating)
     {
         double dQ1_dz=0.0;
-        
-        if(col==index_theta)
+
+        int multipole_ell = 0; // set to the monopole by default, will be updated if source has higher multipole contributions
+        for (int ell=1; ell<n_theta; ell++) // the source can give perturbations to higher multipoles
         {
-            dS1_dz = source->eval_pert(bg, 1.0, 0, pv.dpsi, -3.0*pv.ddphi);
+            if(col==index_theta+ell)
+            {
+                dS1_dz = source->eval_pert_ell(bg, 1.0);
+                multipole_ell = ell;
+            }
         }
-        else if(col==index_delta_dm)
+        if(col == index_theta)
+        {
+            dS1_dz = source->eval_pert(bg, 1.0, 0, pv.psi, -3.0*pv.ddphi);
+        }
+        if(col==index_delta_dm)  //TO DO: is it okay without else here?
         {
             dQ1_dz = heater->eval_pert(bg, 1.0, 0, pv.dpsi);
         }
@@ -819,7 +844,7 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         dQ1_vec[1]=-dQ1_dz/bg.deta_dz/4.0;
 
         for (int i=0; i<(int)dS1_dz.size(); i++)
-            dS1_vec[i]+=-dS1_dz[i]/bg.deta_dz;
+            dS1_vec[multipole_ell][i]+=-dS1_dz[i]/bg.deta_dz;
     }
 }
 
@@ -1016,12 +1041,21 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
     // Q1_vec[1...n_max+1] -> y_n monopole perturbations
     // Q1_vec.back() -> mu perturbations
     //---------------------------------------------------------------------------
-    for (int i{0}; i<(int)Q1_vec.size()-2; ++i)               // subtract theta and mu
-        f[index_y + i*n_FH] += Q1_vec[i+1]+S1_vec[i+1];       // Add to monopole of each y_n
+    for (int ell{0}; ell<n_theta; ell++){  
+        for (int i{0}; i<(int)Q1_vec.size()-2; ++i) // subtract theta and mu
+        {
+            if (ell == 0) f[index_y + i*n_FH + ell] += Q1_vec[i];  // Add to monopole of each y_n for the heater
+            f[index_y + i*n_FH + ell] += S1_vec[ell][i]; // Add to monopole of each y_n for the source
+        }
+        if (ell == 0)
+        {
+            f[index_theta+shift_corr+ell] += Q1_vec[0];  // Add to theta correction for the monopole
+            f[index_mu+ell]               += Q1_vec.back(); // Add to mu monopole
+        }
+        f[index_theta+shift_corr+ell] += S1_vec[ell][0];     // Add theta multipoles
+        f[index_mu+ell]               += S1_vec[ell].back();     // Add to mu multipole
+    }           
     
-    f[index_theta+shift_corr] += Q1_vec[0]    +S1_vec[0];     // Add theta correction
-    f[index_mu]               += Q1_vec.back()+S1_vec.back(); // Add to mu monopole
-
     // do not evolve delta vars at all
     if(!pars.calc_corrs)
         for(int i=index_phi+shift_corr; i<index_y; ++i) f[i]=0.0;
@@ -1277,11 +1311,20 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
     //---------------------------------------------------------------------------
     if(pars.perturbed_heating)
     {
-        for(int i{0}; i<(int)dQ1_vec.size()-2; ++i)                 // subtract theta and mu
-            f[index_y + i*n_FH] += dQ1_vec[i+1]+dS1_vec[i+1];       // Add to monopole of each y_n
-        
-        f[index_theta+shift_corr] += dQ1_vec[0]    +dS1_vec[0];     // Add theta correction
-        f[index_mu]               += dQ1_vec.back()+dS1_vec.back(); // Add to mu monopole
+        for (int ell{0}; ell<n_theta; ell++){  
+            for (int i{0}; i<(int)dQ1_vec.size()-2; ++i) // subtract theta and mu
+            {
+                if (ell == 0) f[index_y + i*n_FH + ell] += dQ1_vec[i];  // Add to monopole of each y_n for the heater
+                f[index_y + i*n_FH + ell] += dS1_vec[ell][i]; // Add to monopole of each y_n for the source
+            }
+            if (ell == 0)
+            {
+                f[index_theta+shift_corr+ell] += dQ1_vec[0];  // Add to theta correction for the monopole
+                f[index_mu+ell]               += dQ1_vec.back(); // Add to mu monopole
+            }
+            f[index_theta+shift_corr+ell] += dS1_vec[ell][0];     // Add theta multipoles
+            f[index_mu+ell]               += dS1_vec[ell].back();     // Add to mu multipole
+        }  
     }
     
     // do not evolve delta vars at all
@@ -1424,7 +1467,7 @@ void yn_T_aniso_system::j_source_update()
         
         // perturbed heating / sourcing
         if(pars.perturbed_heating)
-            j00_source_y[n] += (Q1_vec[n] + S1_vec[n])/bg.dtau_deta;
+            j00_source_y[n] += (Q1_vec[n] + S1_vec[0][n])/bg.dtau_deta; //TO DO: do it for all ell
 
         //---------------------------------------------------------------------------------------
         // standard terms but with generalized Doppler driving
