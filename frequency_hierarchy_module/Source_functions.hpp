@@ -245,9 +245,9 @@ public:
                              double delta_b,
                              double psi,
                              double ddelta_b) const override;
-                    
+
     virtual vector<double> eval_pert_ell(const bg_quantities& bg,
-                                     double theta_ell) const override;
+                                         double theta_ell) const override;
 
     void show();
     void write_spectrum(vector<vector<double>>& data);
