@@ -1467,7 +1467,7 @@ void yn_T_aniso_system::j_source_update()
         // perturbed heating / sourcing
         if(pars.perturbed_heating)
         {
-            j00_source_y[n] += Q1_vec[n] + S1_vec[0][n])/bg.dtau_deta;
+            j00_source_y[n] += (Q1_vec[n] + S1_vec[0][n])/bg.dtau_deta;
             
             // only including direct sources up to quadrupole
             j10_source_y[n] +=             S1_vec[1][n] /bg.dtau_deta;
