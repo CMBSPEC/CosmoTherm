@@ -1052,8 +1052,8 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
             f[index_y + i*n_FH + ell] += S1_vec[ell][i+1];   // Add to each y_n_ell for the source
 
         f[index_theta+shift_corr+ell] += S1_vec[ell][0];     // Add theta multipoles
-        f[index_mu+ell]               += S1_vec[ell].back(); // Add to mu multipole
-    }           
+        f[index_mu              +ell] += S1_vec[ell].back(); // Add to mu multipole
+    }
     
     // do not evolve delta vars at all
     if(!pars.calc_corrs)
@@ -1322,7 +1322,7 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
                 f[index_y + i*n_FH + ell] += dS1_vec[ell][i+1];   // Add to each y_n_ell for the source
 
             f[index_theta+shift_corr+ell] += dS1_vec[ell][0];     // Add theta multipoles
-            f[index_mu+ell]               += dS1_vec[ell].back(); // Add to mu multipole
+            f[index_mu              +ell] += dS1_vec[ell].back(); // Add to mu multipole
         }
     }
     
