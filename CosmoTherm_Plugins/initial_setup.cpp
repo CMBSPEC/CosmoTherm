@@ -922,6 +922,9 @@ void convert_entries(const struct file_content &pfc,
         {
             parser_read(pfc, "soft emission: model", sval, found, show_params);
             if(found) vars.SEpars.model=sval;
+            
+            parser_read(pfc, "soft emission: emission model", sval, found, show_params);
+            if(found) vars.SEpars.emission_model=sval;
 
             parser_read(pfc, "soft emission: cutoff frequency xinj0", dval, found, show_params);
             if(found) vars.SEpars.xinj=dval;
@@ -966,8 +969,11 @@ void convert_entries(const struct file_content &pfc,
                 {
                     vars.SEpars.zinj=dval;
                     vars.z_h=dval; // to make the energy integrals more accurate
+                    vars.f_h=vars.SEpars.Drho_rho;
                 }
             }
+            
+            if(vars.SEpars.emission_model=="M2") vars.SEpars.xinj=1.0;
         }
 
         //-----------------------------------------------------------------------------------------

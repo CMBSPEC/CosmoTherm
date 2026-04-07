@@ -100,6 +100,10 @@ public:
                              // power  : power-law f(z)
                              // single : single-injection f(z)
 
+    // options for emission model
+    string emission_model;   // M1: dn/dt ~ exp(-x/xav) / x^gamma
+                             // M2: dn/dt ~ 1 / x^gamma at x<xmax
+
     // input parameters
     double fdm, Drho_rho, xinj;
     double Gamma_inj;
@@ -119,6 +123,7 @@ public:
     Soft_Photon_Injection_pars()
     {
         model="decay";
+        emission_model="M1";
         fdm=Drho_rho=xinj=Gamma_inj=0.0;
         eps_soft=1.0, gamma=3.0;
         ion_exc_heat=0;
@@ -142,6 +147,7 @@ public:
     {
         str << " soft emission: input parameters:" << endl;
         str << " soft emission: model = " << model << endl;
+        str << " soft emission: emission model = " << emission_model << endl;
         str << " soft emission: fdm = " << fdm << endl;
         str << " soft emission: Drho_rho = " << Drho_rho << endl;
         str << " soft emission: xinj = " << xinj << endl;

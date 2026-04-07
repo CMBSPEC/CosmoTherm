@@ -139,8 +139,9 @@ void Soft_Photon_Injection_pars::set_params(double Ir, double O_DM_Og)
     if(gamma>=4.0)
         throw_error("Soft_Photon_Injection_pars::set_params", "soft emission gamma > 4", 1);
 
-    Gamma_norm = Gamma_JC(4.0-gamma);
-    
+    if(emission_model=="M1") Gamma_norm = Gamma_JC(4.0-gamma);
+    else Gamma_norm = 1.0;
+
     if(fdm>0.0) Drho_rho = fdm * Ir * O_DM_Og;
     else fdm=Drho_rho/(Ir * O_DM_Og);
 
@@ -174,7 +175,11 @@ double Soft_Photon_Injection_pars::fz_func(double z, double t)
 }
 
 //==================================================================================================
-void add_soft_photon_emission(double z, const vars_PDE_def &V, vector<double> &Di)
+//
+// injection for emission spectrum dn/dt ~ exp(-x/xav) / x^gamma [JC]
+//
+//==================================================================================================
+void add_soft_photon_emission_M1(double z, const vars_PDE_def &V, vector<double> &Di)
 {
     // injection for emission spectrum dn/dt ~ exp(-x/xav) / x^gamma [JC]
     Soft_Photon_Injection_pars SEpars=V.inputs.initial.SEpars;
@@ -205,7 +210,7 @@ void add_soft_photon_emission(double z, const vars_PDE_def &V, vector<double> &D
 //==================================================================================================
 // Heating terms for soft emission + high energy spectrum
 //==================================================================================================
-double compute_soft_photon_heating_term_Drho_rho_g_dt_tot(double z, const vars_PDE_def &V)
+double compute_soft_photon_heating_term_Drho_rho_g_dt_tot_M1(double z, const vars_PDE_def &V)
 {
     Soft_Photon_Injection_pars SEpars=V.inputs.initial.SEpars;
     double xav = SEpars.xinj/(1.0+z);
@@ -218,9 +223,9 @@ double compute_soft_photon_heating_term_Drho_rho_g_dt_tot(double z, const vars_P
 //==================================================================================================
 // heating from outside of the domain [but excluding the heating at >10.2eV at z<zion]
 //==================================================================================================
-double compute_soft_photon_heating_term_Drho_rho_g_dt(double z, const vars_PDE_def &V)
+double compute_soft_photon_heating_term_Drho_rho_g_dt_M1(double z, const vars_PDE_def &V)
 {
-    double Drho_rho_g_dt_tot=compute_soft_photon_heating_term_Drho_rho_g_dt_tot(z, V);
+    double Drho_rho_g_dt_tot=compute_soft_photon_heating_term_Drho_rho_g_dt_tot_M1(z, V);
     
     // this is call without any setup yet --> full heating requested
     if(V.x.size()==0) return Drho_rho_g_dt_tot;
@@ -272,9 +277,9 @@ double compute_soft_photon_heating_term_Drho_rho_g_dt(double z, const vars_PDE_d
 //==================================================================================================
 // photons above 10.2 eV
 //==================================================================================================
-double compute_soft_photon_heating_term_Drho_rho_g_dz_high(double z, const vars_PDE_def &V)
+double compute_soft_photon_heating_term_Drho_rho_g_dz_high_M1(double z, const vars_PDE_def &V)
 {
-    double Drho_rho_g_dt_tot=compute_soft_photon_heating_term_Drho_rho_g_dt_tot(z, V);
+    double Drho_rho_g_dt_tot=compute_soft_photon_heating_term_Drho_rho_g_dt_tot_M1(z, V);
 
     Soft_Photon_Injection_pars SEpars=V.inputs.initial.SEpars;
     double xav = SEpars.xinj/(1.0+z);
@@ -301,6 +306,153 @@ double compute_soft_photon_heating_term_Drho_rho_g_dz_high(double z, const vars_
 
     // total heating
     return Drho_rho_g_dt_tot * (frac_hard+frac_soft) * V.cosm->dt_dz(z);
+}
+
+//==================================================================================================
+//
+// injection for emission spectrum dn/dt ~ 1 / x^gamma with no emission above xmax
+//
+//==================================================================================================
+void add_soft_photon_emission_M2(double z, const vars_PDE_def &V, vector<double> &Di)
+{
+    // injection for emission spectrum dn/dt ~ 1 / x^gamma at x<xmax
+    Soft_Photon_Injection_pars SEpars=V.inputs.initial.SEpars;
+    //SEpars.show();
+    double f = SEpars.finj_E * G31_Int_pl;
+    double gamma = SEpars.gamma;
+    // <E> = int_0^xmax x^3 /pow(x, gamma)/norm dx == 1
+    double norm = pow(V.x.back(), 4.0-gamma)/(4.0-gamma);
+    // Comment: need factor 1/(1+z) to obtain correct normalization [JC]
+    double Ainj = V.dt_dz * f * SEpars.fz_func(z, V.t_dec)/(1.0+z);
+    
+#ifdef OPENMP_ACTIVATED_DEFPDE
+#pragma omp parallel for default(shared)
+#endif
+    for(int k=0; k<V.nx; k++)
+    {
+        // stop adding emission where the effective treatment is being done
+        if(z<=SEpars.zion && V.x[k]>=10.2/V.cosm->Get_T_CMB_eV(z)) break;
+
+        double x=V.x[k];
+        Di[k]+= Ainj / pow(x, gamma)/norm;
+    }
+
+    return;
+}
+
+//==================================================================================================
+// Heating terms for soft emission + high energy spectrum
+//==================================================================================================
+double compute_soft_photon_heating_term_Drho_rho_g_dt_tot_M2(double z, const vars_PDE_def &V)
+{
+    Soft_Photon_Injection_pars SEpars=V.inputs.initial.SEpars;
+    double finj = SEpars.finj_E;
+
+    // analytic integral Drho/rho
+    // Comment: need factor 1/(1+z) to obtain correct normalization [JC]
+    return finj * SEpars.fz_func(z, V.t_dec)/(1.0+z);
+}
+
+//==================================================================================================
+// heating from outside of the domain [but excluding the heating at >10.2eV at z<zion]
+//==================================================================================================
+double compute_soft_photon_heating_term_Drho_rho_g_dt_M2(double z, const vars_PDE_def &V)
+{
+    double Drho_rho_g_dt_tot=compute_soft_photon_heating_term_Drho_rho_g_dt_tot_M2(z, V);
+    
+    // this is call without any setup yet --> full heating requested
+    if(V.x.size()==0) return Drho_rho_g_dt_tot;
+    
+    Soft_Photon_Injection_pars SEpars=V.inputs.initial.SEpars;
+    double gamma = SEpars.gamma;
+    double frac_soft=0.0;
+
+    //---------------------------------------------------------------------------------------
+    // always add correction from low frequency tail at x < xmin
+    //---------------------------------------------------------------------------------------
+    if(V.runflags.include_H_DCBR)
+        frac_soft+= pow(V.x[0]/V.x.back(), 4.0-gamma);
+
+    // total heating
+    return Drho_rho_g_dt_tot * frac_soft;
+}
+
+//==================================================================================================
+// photons above 10.2 eV
+//==================================================================================================
+double compute_soft_photon_heating_term_Drho_rho_g_dz_high_M2(double z, const vars_PDE_def &V)
+{
+    double Drho_rho_g_dt_tot=compute_soft_photon_heating_term_Drho_rho_g_dt_tot_M2(z, V);
+
+    Soft_Photon_Injection_pars SEpars=V.inputs.initial.SEpars;
+    double gamma = SEpars.gamma;
+    double TCMB_eV = V.cosm->Get_T_CMB_eV(z);
+    double xLya=10.2/TCMB_eV;
+    double frac_high;
+
+    //---------------------------------------------------------------------------------------
+    // treatment of part x >= xLya [for ion_exc_heat=1 only up to 10.2 eV is integrated here]
+    //---------------------------------------------------------------------------------------
+    if(z<=SEpars.zion && V.x.back()>xLya) frac_high = 1.0-pow(xLya/V.x.back(), 4.0-gamma);
+    else frac_high = 0.0;
+    
+    // total heating
+    return Drho_rho_g_dt_tot * frac_high * V.cosm->dt_dz(z);
+}
+
+//==================================================================================================
+//
+// overall model selection
+//
+//==================================================================================================
+void add_soft_photon_emission(double z, const vars_PDE_def &V, vector<double> &Di)
+{
+    if(V.inputs.initial.SEpars.emission_model=="M1") add_soft_photon_emission_M1(z, V, Di);
+    else if(V.inputs.initial.SEpars.emission_model=="M2") add_soft_photon_emission_M2(z, V, Di);
+
+    return;
+}
+
+//==================================================================================================
+// Heating terms for soft emission + high energy spectrum
+//==================================================================================================
+double compute_soft_photon_heating_term_Drho_rho_g_dt_tot(double z, const vars_PDE_def &V)
+{
+    double r=0.0;
+    if(V.inputs.initial.SEpars.emission_model=="M1")
+        r=compute_soft_photon_heating_term_Drho_rho_g_dt_tot_M1(z, V);
+    else if(V.inputs.initial.SEpars.emission_model=="M2")
+        r=compute_soft_photon_heating_term_Drho_rho_g_dt_tot_M2(z, V);
+
+    return r;
+}
+
+//==================================================================================================
+// heating from outside of the domain [but excluding the heating at >10.2eV at z<zion]
+//==================================================================================================
+double compute_soft_photon_heating_term_Drho_rho_g_dt(double z, const vars_PDE_def &V)
+{
+    double r=0.0;
+    if(V.inputs.initial.SEpars.emission_model=="M1")
+        r=compute_soft_photon_heating_term_Drho_rho_g_dt_M1(z, V);
+    else if(V.inputs.initial.SEpars.emission_model=="M2")
+        r=compute_soft_photon_heating_term_Drho_rho_g_dt_M2(z, V);
+
+    return r;
+}
+
+//==================================================================================================
+// photons above 10.2 eV
+//==================================================================================================
+double compute_soft_photon_heating_term_Drho_rho_g_dz_high(double z, const vars_PDE_def &V)
+{
+    double r=0.0;
+    if(V.inputs.initial.SEpars.emission_model=="M1")
+        r=compute_soft_photon_heating_term_Drho_rho_g_dz_high_M1(z, V);
+    else if(V.inputs.initial.SEpars.emission_model=="M2")
+        r=compute_soft_photon_heating_term_Drho_rho_g_dz_high_M2(z, V);
+
+    return r;
 }
 
 //==================================================================================================
