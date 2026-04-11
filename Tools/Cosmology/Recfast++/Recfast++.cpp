@@ -129,13 +129,13 @@ void evaluate_Saha_solution(double z, int j, double Xe, RFSolution &RFSol, const
     double fHe=f_He();
     
     RFSol.za[j]     = z;
-    RFSol.Xe[j]     = Xe;
+    RFSol.Xe[j]     = max(Xe, 1.0e-10);
     RFSol.TM[j]     = Te_QS(z, RFSol.Xe[j], VC_Data.fC);
-    RFSol.XHI[j]    = SahaBoltz_HI1s(RFSol.Xe[j], NH(z), RFSol.TM[j], VC_Data);
-    RFSol.XHII[j]   = 1.0-RFSol.XHI[j];
-    RFSol.XHeI[j]   = SahaBoltz_HeI1s (RFSol.Xe[j], NH(z), fHe, RFSol.TM[j], VC_Data);
-    RFSol.XHeII[j]  = SahaBoltz_HeII1s(RFSol.Xe[j], NH(z), fHe, RFSol.TM[j], VC_Data);
-    RFSol.XHeIII[j] = fHe-RFSol.XHeI[j]-RFSol.XHeII[j];
+    RFSol.XHI[j]    = max(SahaBoltz_HI1s(RFSol.Xe[j], NH(z), RFSol.TM[j], VC_Data), 1.0e-300);
+    RFSol.XHII[j]   = max(1.0-RFSol.XHI[j], 1.0e-300);
+    RFSol.XHeI[j]   = max(SahaBoltz_HeI1s (RFSol.Xe[j], NH(z), fHe, RFSol.TM[j], VC_Data), 1.0e-300);
+    RFSol.XHeII[j]  = max(SahaBoltz_HeII1s(RFSol.Xe[j], NH(z), fHe, RFSol.TM[j], VC_Data), 1.0e-300);
+    RFSol.XHeIII[j] = max(fHe-RFSol.XHeI[j]-RFSol.XHeII[j], 1.0e-300);
 
     static double y[6]={RFSol.XHI[j], RFSol.XHeI[j], RFSol.XHeII[j], RFSol.XHeIII[j], RFSol.TM[j], 0.0}, f[6];
     evaluate_Recfast_System(z, y, f, 6);
