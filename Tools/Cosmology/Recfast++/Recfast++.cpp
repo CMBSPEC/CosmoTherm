@@ -87,6 +87,33 @@ double SahaBoltz_HI1s(double Xe, double NHm3, double T, const Variables_Fund_Con
 }
 
 //====================================================================================================================
+// Solutions assuming well-separated recombination eras
+//====================================================================================================================
+double SahaBoltz_HeIII(double NHm3, double fHe, double T, const Variables_Fund_Consts &VC_Data)
+{
+    double c1 = 2.0*RF_PI*RF_mElect*VC_Data.fm/(1.0+RF_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+    double gHeII = pow(c1, 1.5)*exp(-RF_EionHeII*VC_Data.fT/(RF_kBoltz*T))/NHm3;
+    
+    return 2.0*fHe*gHeII/( 1.0+fHe+gHeII+sqrt(4.0*fHe*gHeII+pow(1.0+fHe+gHeII, 2)) );
+}
+
+double SahaBoltz_HeII(double NHm3, double fHe, double T, const Variables_Fund_Consts &VC_Data)
+{
+    double c1 = 2.0*RF_PI*RF_mElect*VC_Data.fm/(1.0+RF_me_malp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+    double gHeI = 4.0*pow(c1, 1.5)*exp(-RF_EionHeI *VC_Data.fT/(RF_kBoltz*T))/NHm3;
+
+    return 2.0*fHe*gHeI/( 1.0+gHeI+sqrt(4.0*fHe*gHeI+pow(1.0+gHeI, 2)) );
+}
+
+double SahaBoltz_HII(double NHm3, double fHe, double T, const Variables_Fund_Consts &VC_Data)
+{
+    double c1 = 2.0*RF_PI*RF_mElect*VC_Data.fm/(1.0+RF_me_mp)*RF_kBoltz*T/(RF_hPlanck*RF_hPlanck);
+    double g = pow(c1, 1.5)*exp(-RF_EionHI*VC_Data.fT/(RF_kBoltz*T))/NHm3;
+
+    return 2.0/( 1.0+sqrt(1.0+4.0/(1.0e-300+g)) );
+}
+
+//====================================================================================================================
 // compute quasi-stationary Te temperature (with sigT rescaling...)
 //====================================================================================================================
 double Te_QS(double z, double Xe, double fC=1.0)
@@ -97,12 +124,12 @@ double Te_QS(double z, double Xe, double fC=1.0)
     return TR*(1.0-1.0/(1.0+kappa_cool));
 }
 
-void evaluate_Saha_solution(double z, int j, RFSolution &RFSol, const Variables_Fund_Consts &VC_Data)
+void evaluate_Saha_solution(double z, int j, double Xe, RFSolution &RFSol, const Variables_Fund_Consts &VC_Data)
 {
     double fHe=f_He();
     
     RFSol.za[j]     = z;
-    RFSol.Xe[j]     = 1.0+2.0*fHe;
+    RFSol.Xe[j]     = Xe;
     RFSol.TM[j]     = Te_QS(z, RFSol.Xe[j], VC_Data.fC);
     RFSol.XHI[j]    = SahaBoltz_HI1s(RFSol.Xe[j], NH(z), RFSol.TM[j], VC_Data);
     RFSol.XHII[j]   = 1.0-RFSol.XHI[j];
@@ -121,6 +148,12 @@ void evaluate_Saha_solution(double z, int j, RFSolution &RFSol, const Variables_
     RFSol.dXe[j]     = -f[0]+f[2]+2.0*f[3];
     RFSol.dTM[j]     =  f[4];
     
+    return;
+}
+
+void evaluate_Saha_solution(double z, int j, RFSolution &RFSol, const Variables_Fund_Consts &VC_Data)
+{
+    evaluate_Saha_solution(z, j, 1.0+2.0*f_He(), RFSol, VC_Data);
     return;
 }
 
@@ -414,6 +447,108 @@ int Xe_frac_rescaled(const CosmoPars &Cosmo, const RecPars &Rec, RFSolution &RFS
             save_solution(ze, Rec.include_CF, Sz, VC_Data, RFSol, i);
 
             zs=ze;
+        }
+    }
+    
+    return 0;
+}
+
+//====================================================================================================================
+// compute ionization history using Saha solutions only
+//====================================================================================================================
+int Xe_frac_Saha(const CosmoPars &Cosmo, const RecPars &Rec, RFSolution &RFSol)
+{
+    //====================================================================================
+    // Set the cosmology object and evalode parts
+    //====================================================================================
+    Set_Cosmology(Cosmo);
+    Set_evalode_Vars(Rec);
+
+    long int j=0, nz=Rec.npts;
+    if(RFSol.Get_nz()!=nz) RFSol.init(nz);
+    int n_low_res=100;
+    
+    //====================================================================================
+    // setting for quasi-constant parts and recombination parts
+    //====================================================================================
+    double fHe=f_He();
+    double zc_HeIII=9000.0*2.726/Cosmo.T0;
+    double zc_HeII =3500.0*2.726/Cosmo.T0;
+    double zc_HII  =2000.0*2.726/Cosmo.T0;
+    
+    //====================================================================================
+    // inclusion of fundamental constants [04.12.16: added JC]
+    //====================================================================================
+    Variables_Fund_Consts VC_Data=Variables_Fund_Consts();
+
+    //====================================================================================
+    // Rescale the pivot redshifts for the different regions of recombination
+    // as defined in Variations_constants.Recfast.cpp [added LH]
+    //====================================================================================
+    Rescale_redshift_switch(zc_HeIII);             // HeIII recombined from ionized states
+    Rescale_redshift_switch(zc_HeII );             // HeII  recombined from ionized states
+    Rescale_redshift_switch(zc_HII  );             // HII   recombined from ionized states
+
+    //====================================================================================
+    // above zc_HeIII everything is completely ionized
+    //====================================================================================
+    double z=Rec.zstart, zend=max(zc_HeIII, Rec.zend), Dz=(z-zend)/n_low_res;
+    if (z > zc_HeIII && z > zend)
+    {
+        for (j=0; z>=zend+Dz; z-=Dz, j++)
+        {
+            Set_var_const_scale_factors(z, VC_Data);
+            RF_Saha::evaluate_Saha_solution(z, j, RFSol, VC_Data);
+        }
+    }
+
+    //====================================================================================
+    // start recombination calculation
+    //====================================================================================
+    z=zend;
+    Set_var_const_scale_factors(z, VC_Data);
+    RF_Saha::evaluate_Saha_solution(z, j, RFSol, VC_Data);
+
+    if (z > Rec.zend)
+    {
+        //================================================================================
+        // initialise zarr (linear in z until reionization and log after)
+        //================================================================================
+        double Dz=(z-Rec.zend)/(double)(nz-j-1);
+        long int i;
+        // standard part
+        for(RFSol.za[j]=z, i=j+1; i<nz && RFSol.za[i-1]>800.0; i++) RFSol.za[i]=RFSol.za[i-1]-Dz;
+        // reionization
+        double zfac=exp(log(RFSol.za[i-1]/max(Rec.zend, 1.0e-2))/(double)(nz-i));
+        for(; i<nz && RFSol.za[i-1]>Rec.zend; i++) RFSol.za[i]=RFSol.za[i-1]/zfac;
+        // last redshift point
+        RFSol.za[nz-1]=max(0.0, Rec.zend);
+
+        //================================================================================
+        // evaluate Saha solution
+        //================================================================================
+        for(i=j+1; i<nz; i++)
+        {
+            z=RFSol.za[i];
+            Set_var_const_scale_factors(z, VC_Data);
+
+            //============================================================================
+            // set Xe according to simple Saha solutions
+            //============================================================================
+            // HeIII --> HeII recombination
+            if(z>=zc_HeII)
+                RFSol.Xe[i] = 1.0+fHe+RF_Saha::SahaBoltz_HeIII(NH(z), fHe, TCMB(z), VC_Data);
+            // HeII --> HeI recombination
+            else if(z>=zc_HII)
+                RFSol.Xe[i] = 1.0+RF_Saha::SahaBoltz_HeII(NH(z), fHe, TCMB(z), VC_Data);
+            // HII --> HI recombination
+            else
+                RFSol.Xe[i] = RF_Saha::SahaBoltz_HII(NH(z), fHe, TCMB(z), VC_Data);
+
+            //============================================================================
+            // now use solutions relative to continuum to get estimates for all parts
+            //============================================================================
+            RF_Saha::evaluate_Saha_solution(z, i, RFSol.Xe[i], RFSol, VC_Data);
         }
     }
     

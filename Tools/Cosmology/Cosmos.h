@@ -112,6 +112,7 @@ struct Cosmos_parameters
     double Omega_L, Omega_k; // if Omega_L <= 0 set internally assuming Omega_tot=1
     double Fb;               // baryon density enhancement
     double sigma_b;          // baryon variance
+    bool Saha_recombination; // use Saha solution throughout
 
     //================================================================================
     // recombination specific for Recfast++
@@ -126,6 +127,7 @@ struct Cosmos_parameters
         h100=0.71; T0=2.726; Yp=0.24, Nnu=3.046;
         Omega_m=0.26, Omega_b=0.044, Omega_L=0.0; Omega_k=0.0;
         Fb=1.0; sigma_b=0.0;
+        Saha_recombination=0;
     }
     
     //================================================================================
@@ -141,6 +143,7 @@ struct Cosmos_parameters
             << " Omega_L= " << Omega_L   << " Omega_k= " << Omega_k
             << " Fb= " << Fb << " Neff= " << Nnu
             << " sigma_b = " << sigma_b << endl;
+        if(Saha_recombination) str << " Will use Saha recombination history " << endl;
         str << " Hubble constant in units of 100 km s^-1 Mpc^-1: " << h100 << endl;
         
         Rec.create_sstring(str);
@@ -174,6 +177,7 @@ private:
     double O_L;                                 // cosmological constant
     double Fb;                                  // baryon density enhancement
     double sigma_b;                             // baryon variance
+    bool Saha_recombination;                    // use Saha solution
 
     //====================================================================================
     // dependent consts

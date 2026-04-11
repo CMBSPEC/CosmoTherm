@@ -35,6 +35,7 @@ void set_cosmology(const Cosmos_parameters &cosm_pars, Cosmos &cosm, int mess)
         cout << " Fudge factor for H recombination: " << cosm_pars.Rec.F << endl << endl;
         cout << " Baryon density enhancement: " << cosm_pars.Fb << endl;
         cout << " Baryon density variance: " << cosm_pars.sigma_b << endl << endl;
+        if(cosm_pars.Saha_recombination) cout << " Using Saha recombination" << endl;
     }
     
     //==============================================================================================
@@ -336,6 +337,7 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cosm, int wait)
         inp.cosm_pars.Rec.collisions=2;
     }
     
+    inp.cosm_pars.Saha_recombination=1;
     set_cosmology(inp.cosm_pars, cosm, inp.verbosity);
     
     //==============================================================================================

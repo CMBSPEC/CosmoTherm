@@ -224,6 +224,7 @@ void Cosmos :: init(const Cosmos_parameters &pars)
 
     O_m=pars.Omega_m; O_b=pars.Omega_b; O_L=pars.Omega_L, O_k=pars.Omega_k;
     Fb=pars.Fb; sigma_b=pars.sigma_b;
+    Saha_recombination=pars.Saha_recombination;
 
     //====================================================================================
     // compute Omega_L assuming Omega_tot=1.0 if requested
@@ -400,7 +401,8 @@ int Cosmos :: recombination_history(int nzpts, double zstart, double zend,
     GSL_cosmosptr=this;
     Recfastpp_Cosmology::set_H_pointer(Hfunction);
 
-    Xe_frac(CosmoRF, Rec, RFSol);
+    if(Saha_recombination) Xe_frac_Saha(CosmoRF, Rec, RFSol);
+    else Xe_frac(CosmoRF, Rec, RFSol);
 
     Recfastpp_Cosmology::reset_H_pointer();
     GSL_cosmosptr=NULL;
@@ -561,6 +563,7 @@ void Cosmos :: display_cosmology()
          << " 1Mpc= " << const_Mpc << " cm " << endl;
     cout << " radiation-matter equality redshift z_eq: " << z_eq << endl;
     cout << " Fb = " << Fb << " sigma_b = " << sigma_b << endl;
+    if(Saha_recombination) cout << " Will use Saha recombination history " << endl;
 
     //CosmoRF.show();
     //RecRF.show();
