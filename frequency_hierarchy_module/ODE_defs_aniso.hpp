@@ -60,7 +60,6 @@ private:
     aniso_system_pars pars;
     
     int n_neutrino, n_theta;
-    int tight_coupling_approx; // set the tight coupling approximation level 
     int index_phi{-1};
     int index_delta_dm{-1}, index_v_dm{-1};
     int index_delta_b{-1}, index_v_b{-1};
@@ -91,6 +90,7 @@ private:
     void background_update(double);
     void algebraic_update(double, double*, int);
     void set_tight_coupling(double* state);
+    void reset_tight_coupling(double* state, double* f, int col);
 
     void add_Psi_terms(double Psi, double *f);
     void add_Phidot_terms(double Phidot, double *f);

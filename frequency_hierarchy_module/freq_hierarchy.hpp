@@ -229,6 +229,10 @@ protected:
     void set_abs_tol() { tolerance.abs.resize(number_eqs, tol_abs); }
     void set_rel_tol() { tolerance.rel.resize(number_eqs, tol_rel); }
     
+    // for use in tight coupling treatments
+    int tight_coupling_approx{0}; // set the tight coupling approximation level
+    vector<double> saved_state;
+    
     //========================================================================//
     // This function sets all important parameters, and must be called by any
     // derived class unless neq is specified upon construction
@@ -239,6 +243,7 @@ protected:
         _state.y.resize(number_eqs, 0.0); _state.dy.resize(number_eqs, 0.0);
         dum_state_vector.resize(number_eqs, 0.0);
         set_abs_tol(); set_rel_tol();
+        saved_state.resize(number_eqs, 0.0);
     }
 
     virtual double get_j_00_source(PS_request) { return 0.0; };

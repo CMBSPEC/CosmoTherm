@@ -20,14 +20,15 @@
 aniso_system::aniso_system(Cosmos* cosm_ptr, double k_in, aniso_system_pars pars):
 FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
 {
-    num_jac = 1;
+    num_jac = 0;
 
-    k_Mpc=k_in; 
+    k_Mpc=k_in;
     kv=k_in/const_Mpc; // [cm^-1]
     n_neutrino=max(pars.ell_max_nu, 4)+1;
     n_theta   =max(pars.ell_max_T , 4)+1;
 
-    if (pars.ell_max_T == 1 )
+    // selections for numerical tight-coupling approximations
+    if (pars.ell_max_T == 1)
         tight_coupling_approx = 1; // only tight coupling with no damping effect
     else if (pars.ell_max_T == 2 && pars.include_pol== 0)
         tight_coupling_approx = 2; // tight coupling with damping effect but no polarization
@@ -35,6 +36,12 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
         tight_coupling_approx = 3; // tight coupling with damping effect and polarization
     else
         tight_coupling_approx = 0; // no tight coupling approximation
+    
+    if(tight_coupling_approx !=0)
+    {
+        num_jac=1; // use numerical derivatives when TC solutions are called for
+        n_theta=5; // limit equations for T and P to ell_max=5
+    }
     
     splines = &(spline_cache::get_instance());
     if (!splines->check_initialised())
@@ -252,9 +259,11 @@ void aniso_system::add_Phidot_terms(double Phidot, double *f)
 //============================================================================//
 void aniso_system::set_tight_coupling(double* state)
 {
-    
+    // save the input solution for later use
+    for (int i{0}; i<number_eqs; ++i) saved_state[i]=state[i];
+
     // set all multipoles above ell_max to zero, and set polarization multipoles to zero
-    for (int k{0}; k<n_theta; ++k) 
+    for (int k{0}; k<n_theta; ++k)
     {
         if (k >= 2) state[index_theta+k] = 0.0;
         state[index_theta_P+k] = 0.0;
@@ -262,7 +271,8 @@ void aniso_system::set_tight_coupling(double* state)
 
     // kv / dtau_deta is adimensional, both in cm^-1
     if (tight_coupling_approx == 1) return; // only tight coupling with no damping effect    
-    else if (tight_coupling_approx == 2) state[index_theta+2] = 4.0/9.0 * kv/bg.dtau_deta * state[index_theta+1];     
+    else if (tight_coupling_approx == 2)
+        state[index_theta+2] = 4.0/9.0 * kv/bg.dtau_deta * state[index_theta+1];
     else if (tight_coupling_approx == 3)
     {
         state[index_theta+2] = 8.0/15.0 * kv/bg.dtau_deta * state[index_theta+1]; 
@@ -271,6 +281,22 @@ void aniso_system::set_tight_coupling(double* state)
         state[index_theta_P+1] = 0.0;
         state[index_theta_P+2] = 1.0/4.0 * state[index_theta+2]; // tight coupling with damping effect and polarization
     }
+
+    return;
+}
+
+void aniso_system::reset_tight_coupling(double* state, double* f, int col)
+{
+    // reset the input solution
+    for (int i{0}; i<number_eqs; ++i) state[i]=saved_state[i];
+    
+    // reset f[i] for variables that are dropped in tight coupling limit
+    for (int k{0}; k<n_theta; ++k)
+    {
+        if (k >= 2) f[index_theta+k] = 0.0;
+        f[index_theta_P+k] = 0.0;
+    }
+
     return;
 }
 
@@ -371,12 +397,10 @@ void aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
 //============================================================================//
 void aniso_system::def_ODE(int neq, double z, double* state, double *f, int col)
 {
-    vector<double> state_copy(number_eqs);
-    for (int i{0}; i<number_eqs; ++i) state_copy[i]=state[i];
     background_update(z);
 
     if (tight_coupling_approx != 0)
-        set_tight_coupling(state_copy);
+        set_tight_coupling(state);
 
     algebraic_update(z, state, col);
 
@@ -384,23 +408,15 @@ void aniso_system::def_ODE(int neq, double z, double* state, double *f, int col)
         f[i] = 0.0;
 
     if (col < 0 || num_jac == 1)
-        def_ODE_full(neq, z, state_copy, f);
+        def_ODE_full(neq, z, state, f);
     else
-        def_ODE_jac(neq, z, state_copy, f, col);
+        def_ODE_jac(neq, z, state, f, col);
 
     for (int i{0}; i<number_eqs; ++i)
         f[i] *= bg.deta_dz;
 
-
     if (tight_coupling_approx != 0)
-    {
-        for (int k{0}; k<n_theta; ++k) 
-        {
-            if (k >= 2) f[index_theta+k] = 0.0;
-            f[index_theta_P+k] = 0.0;
-        }   
-    }
-    
+        reset_tight_coupling(state, f, col);
 }
 
 //============================================================================//
