@@ -22,8 +22,8 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
 {
     num_jac = 1;
 
-    k_Mpc=k_in;
-    kv=k_in/const_Mpc;
+    k_Mpc=k_in; 
+    kv=k_in/const_Mpc; // [cm^-1]
     n_neutrino=max(pars.ell_max_nu, 4)+1;
     n_theta   =max(pars.ell_max_T , 4)+1;
 
@@ -260,6 +260,7 @@ void aniso_system::set_tight_coupling(double* state)
         state[index_theta_P+k] = 0.0;
     }
 
+    // kv / dtau_deta is adimensional, both in cm^-1
     if (tight_coupling_approx == 1) return; // only tight coupling with no damping effect    
     else if (tight_coupling_approx == 2) state[index_theta+2] = 4.0/9.0 * kv/bg.dtau_deta * state[index_theta+1];     
     else if (tight_coupling_approx == 3)
@@ -370,10 +371,12 @@ void aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
 //============================================================================//
 void aniso_system::def_ODE(int neq, double z, double* state, double *f, int col)
 {
+    vector<double> state_copy(number_eqs);
+    for (int i{0}; i<number_eqs; ++i) state_copy[i]=state[i];
     background_update(z);
 
     if (tight_coupling_approx != 0)
-        set_tight_coupling(state);
+        set_tight_coupling(state_copy);
 
     algebraic_update(z, state, col);
 
@@ -381,14 +384,14 @@ void aniso_system::def_ODE(int neq, double z, double* state, double *f, int col)
         f[i] = 0.0;
 
     if (col < 0 || num_jac == 1)
-        def_ODE_full(neq, z, state, f);
+        def_ODE_full(neq, z, state_copy, f);
     else
-        def_ODE_jac(neq, z, state, f, col);
+        def_ODE_jac(neq, z, state_copy, f, col);
 
     for (int i{0}; i<number_eqs; ++i)
         f[i] *= bg.deta_dz;
 
-        
+
     if (tight_coupling_approx != 0)
     {
         for (int k{0}; k<n_theta; ++k) 
