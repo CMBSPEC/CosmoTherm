@@ -483,6 +483,19 @@ double aniso_system::get_j_20_source(PS_request req)
     double G0    =(pars.include_pol ? _state.y[index_theta_P+0] : 0);
     double G2    =(pars.include_pol ? _state.y[index_theta_P+2] : 0);
     
+    // use tight coupling solution for Theta2, G0 and G2
+    if (tight_coupling_approx == 2)
+    {
+        Theta2 = 4.0/9.0 * kv/bg.dtau_deta * _state.y[index_theta+1];
+        G0 = G2 = 0.0;
+    }
+    else if (tight_coupling_approx == 3)
+    {
+        Theta2 = 8.0/15.0 * kv/bg.dtau_deta * _state.y[index_theta+1];
+        G0 = 5.0/4.0 * Theta2;
+        G2 = 1.0/4.0 * Theta2;
+    }
+
     double S_20=bg.g_visi*(Theta2+G0+G2)/2.0;
     
     if(pars.delta_e_model!="none")
@@ -501,6 +514,19 @@ double aniso_system::get_j_22_source(PS_request req)
     double Theta2=_state.y[index_theta  +2];
     double G0    =(pars.include_pol ? _state.y[index_theta_P+0] : 0);
     double G2    =(pars.include_pol ? _state.y[index_theta_P+2] : 0);
+
+    // use tight coupling solution for Theta2, G0 and G2
+    if (tight_coupling_approx == 2)
+    {
+        Theta2 = 4.0/9.0 * kv/bg.dtau_deta * _state.y[index_theta+1];
+        G0 = G2 = 0.0;
+    }
+    else if (tight_coupling_approx == 3)
+    {
+        Theta2 = 8.0/15.0 * kv/bg.dtau_deta * _state.y[index_theta+1];
+        G0 = 5.0/4.0 * Theta2;
+        G2 = 1.0/4.0 * Theta2;
+    }
 
     double S_22=bg.g_visi*(Theta2+G0+G2)/2.0;
 
