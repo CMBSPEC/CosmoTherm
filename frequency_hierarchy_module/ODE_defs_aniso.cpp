@@ -20,12 +20,13 @@
 aniso_system::aniso_system(Cosmos* cosm_ptr, double k_in, aniso_system_pars pars):
 FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
 {
-    num_jac = 0;
+    num_jac = 1;
 
     k_Mpc=k_in;
     kv=k_in/const_Mpc;
     n_neutrino=max(pars.ell_max_nu, 4)+1;
-    n_theta   =max(pars.ell_max_T , 4)+1;
+    //n_theta   =max(pars.ell_max_T , 4)+1;
+    n_theta = pars.ell_max_T + 1;    // tight-coupling approximation, we need only the first multipoles 
     
     splines = &(spline_cache::get_instance());
     if (!splines->check_initialised())
@@ -244,6 +245,7 @@ void aniso_system::add_Phidot_terms(double Phidot, double *f)
 //============================================================================//
 void aniso_system::def_ODE_full(int, double z, double* state, double *f)
 {
+    
     double Phi     = state[index_phi    ];
     double vt_dm   = state[index_v_dm   ];
     double delta_b = state[index_delta_b];
@@ -336,9 +338,23 @@ void aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
 void aniso_system::def_ODE(int neq, double z, double* state, double *f, int col)
 {
     background_update(z);
-    algebraic_update(z, state, col);
+ 
+    // tight-coupling approximation without damping effect, we need only the first multipoles for photons
+    for (int k{0}; k<n_theta; ++k) 
+    {
+        if (k >= 2) state[index_theta+k] = 0.0;
+        state[index_theta_P+k] = 0.0;
+    }
 
-    for (int i{0}; i<number_eqs; ++i)
+    // include damping [with polarization]
+    state[index_theta+2] = 8.0/15.0 * kv/bg.dtau_deta * state[index_theta+1]; 
+    state[index_theta_P+1] = 0.0;
+    state[index_theta_P+0] = 5.0/4.0 * state[index_theta+2];
+    state[index_theta_P+2] = 1.0/4.0 * state[index_theta+2];
+
+   algebraic_update(z, state, col);
+
+   for (int i{0}; i<number_eqs; ++i)
         f[i] = 0.0;
 
     if (col < 0 || num_jac == 1)
@@ -348,6 +364,13 @@ void aniso_system::def_ODE(int neq, double z, double* state, double *f, int col)
 
     for (int i{0}; i<number_eqs; ++i)
         f[i] *= bg.deta_dz;
+
+    // tight-coupling approximation without damping effect, we need only the first multipoles for photons
+    for (int k{0}; k<n_theta; ++k) 
+    {
+        if (k >= 2) f[index_theta+k] = 0.0;
+        f[index_theta_P+k] = 0.0;
+    }
 }
 
 //============================================================================//
