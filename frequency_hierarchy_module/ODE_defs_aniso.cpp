@@ -27,7 +27,9 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     n_neutrino=max(pars.ell_max_nu, 4)+1;
     n_theta   =max(pars.ell_max_T , 4)+1;
 
+    //------------------------------------------------------------------------
     // selections for numerical tight-coupling approximations
+    //------------------------------------------------------------------------
     if (pars.ell_max_T == 1)
         tight_coupling_approx = 1; // only tight coupling with no damping effect
     else if (pars.ell_max_T == 2 && pars.include_pol== 0)
@@ -39,10 +41,14 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     
     if(tight_coupling_approx !=0)
     {
+        // check if mode is too large scale to use TC with damping
+        if(kv/cosm->dtau_deta(1100.0)<=0.25) tight_coupling_approx=1;
+        
         num_jac=1; // use numerical derivatives when TC solutions are called for
         n_theta=5; // limit equations for T and P to ell_max=5
     }
-    
+    //------------------------------------------------------------------------
+
     splines = &(spline_cache::get_instance());
     if (!splines->check_initialised())
         splines->initialise(*cosm);
