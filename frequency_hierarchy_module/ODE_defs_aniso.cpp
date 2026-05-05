@@ -32,12 +32,8 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     //------------------------------------------------------------------------
     if (pars.ell_max_T == 1)
         tight_coupling_approx = 1; // only tight coupling with no damping effect
-    else if (pars.ell_max_T == 2 && pars.include_pol== 0)
-        tight_coupling_approx = 2; // tight coupling with damping effect but no polarization
-    else if (pars.ell_max_T == 2 && pars.include_pol== 1)
-        tight_coupling_approx = 3; // tight coupling with damping effect and polarization
-    else
-        tight_coupling_approx = 0; // no tight coupling approximation
+    else if (pars.ell_max_T == 2)
+        tight_coupling_approx = 2; // tight coupling with damping effect (depends on polarization)
     
     if(tight_coupling_approx !=0)
     {
@@ -265,6 +261,8 @@ void aniso_system::add_Phidot_terms(double Phidot, double *f)
 //============================================================================//
 void aniso_system::set_tight_coupling(double* state)
 {
+    //if(bg.zv<=1100.0) tight_coupling_approx=1;
+    
     // save the input solution for later use
     for (int i{0}; i<number_eqs; ++i) saved_state[i]=state[i];
 
@@ -272,20 +270,20 @@ void aniso_system::set_tight_coupling(double* state)
     for (int k{0}; k<n_theta; ++k)
     {
         if (k >= 2) state[index_theta+k] = 0.0;
-        state[index_theta_P+k] = 0.0;
+        if(pars.include_pol) state[index_theta_P+k] = 0.0;
     }
 
     // kv / dtau_deta is adimensional, both in cm^-1
     if (tight_coupling_approx == 1) return; // only tight coupling with no damping effect    
     else if (tight_coupling_approx == 2)
-        state[index_theta+2] = 4.0/9.0 * kv/bg.dtau_deta * state[index_theta+1];
-    else if (tight_coupling_approx == 3)
     {
-        state[index_theta+2] = 8.0/15.0 * kv/bg.dtau_deta * state[index_theta+1]; 
-
-        state[index_theta_P+0] = 5.0/4.0 * state[index_theta+2];
-        state[index_theta_P+1] = 0.0;
-        state[index_theta_P+2] = 1.0/4.0 * state[index_theta+2]; // tight coupling with damping effect and polarization
+        state[index_theta+2] = (pars.include_pol ? 8.0/15.0 : 4.0/9.0) * kv/bg.dtau_deta * state[index_theta+1];
+        
+        if(pars.include_pol)
+        {
+            state[index_theta_P+0] = 5.0/4.0 * state[index_theta+2];
+            state[index_theta_P+2] = 1.0/4.0 * state[index_theta+2]; // tight coupling with damping effect and polarization
+        }
     }
 
     return;
@@ -300,7 +298,7 @@ void aniso_system::reset_tight_coupling(double* state, double* f, int col)
     for (int k{0}; k<n_theta; ++k)
     {
         if (k >= 2) f[index_theta+k] = 0.0;
-        f[index_theta_P+k] = 0.0;
+        if(pars.include_pol) f[index_theta_P+k] = 0.0;
     }
 
     return;
