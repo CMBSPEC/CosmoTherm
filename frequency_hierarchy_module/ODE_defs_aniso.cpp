@@ -34,7 +34,9 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
         tight_coupling_approx = 1; // only tight coupling with no damping effect
     else if (pars.ell_max_T == 2)
         tight_coupling_approx = 2; // tight coupling with damping effect (depends on polarization)
-    
+    else if (pars.ell_max_T == 3)
+        tight_coupling_approx = 3; // set all modes ell>2 --> 0
+
     if(tight_coupling_approx !=0)
     {
         // check if mode is too large scale to use TC with damping
@@ -269,7 +271,7 @@ void aniso_system::set_tight_coupling(double* state)
     // set all multipoles above ell_max to zero, and set polarization multipoles to zero
     for (int k{0}; k<n_theta; ++k)
     {
-        if (k >= 2) state[index_theta+k] = 0.0;
+        if (k >= 3) state[index_theta+k] = 0.0;
         if(pars.include_pol) state[index_theta_P+k] = 0.0;
     }
 
@@ -297,7 +299,7 @@ void aniso_system::reset_tight_coupling(double* state, double* f, int col)
     // reset f[i] for variables that are dropped in tight coupling limit
     for (int k{0}; k<n_theta; ++k)
     {
-        if (k >= 2) f[index_theta+k] = 0.0;
+        if (k >= 3) f[index_theta+k] = 0.0;
         if(pars.include_pol) f[index_theta_P+k] = 0.0;
     }
 
