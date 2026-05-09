@@ -1638,12 +1638,12 @@ vector<double> yn_T_aniso_system::get_redshift_info()
     //dum.push_back(del_pv.psi);
     
     // output approximate solutions
-    dum.push_back(MB_y00[0]     * _state.y[index_theta+0+shift_corr]);
-    dum.push_back(MB_y00[0]     * _state.y[index_theta+1+shift_corr]);
-    dum.push_back(MB_y00[1]     * _state.y[index_theta+0+shift_corr]);
-    dum.push_back(MB_y00[1]     * _state.y[index_theta+1+shift_corr]);
-    dum.push_back(MB_y00.back() * _state.y[index_theta+0+shift_corr]);
-    dum.push_back(MB_y00.back() * _state.y[index_theta+1+shift_corr]);
+    dum.push_back(MB_y00[0]     * _state.y[index_theta+0]);
+    dum.push_back(MB_y00[0]     * _state.y[index_theta+1]);
+    dum.push_back(MB_y00[1]     * _state.y[index_theta+0]);
+    dum.push_back(MB_y00[1]     * _state.y[index_theta+1]);
+    dum.push_back(MB_y00.back() * _state.y[index_theta+0]);
+    dum.push_back(MB_y00.back() * _state.y[index_theta+1]);
 
     dum.push_back(1.0/(1.0+bg.zv));
 
