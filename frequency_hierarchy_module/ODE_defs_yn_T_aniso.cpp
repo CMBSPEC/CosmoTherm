@@ -1444,8 +1444,8 @@ void yn_T_aniso_system::j_source_update()
             j00_source_y[n] += (Q1_vec[n] + S1_vec[0][n])/bg.dtau_deta;
             
             // only including direct sources up to quadrupole
-            j10_source_y[n] +=             S1_vec[1][n] /bg.dtau_deta;
-            j20_source_y[n] +=             S1_vec[2][n] /bg.dtau_deta;
+            j10_source_y[n] += 3.0*S1_vec[1][n]/bg.dtau_deta;
+            j20_source_y[n] += 5.0*S1_vec[2][n]/bg.dtau_deta;
         }
 
         //---------------------------------------------------------------------------------------
