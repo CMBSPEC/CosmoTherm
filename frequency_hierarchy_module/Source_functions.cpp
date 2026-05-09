@@ -200,6 +200,7 @@ vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg,
 
     return Source;
 }
+
 //============================================================================//
 vector<double> Photon_Darkphoton_conversion::eval_pert_ell(const bg_quantities& bg,
                                                            double theta_ell) const
@@ -215,6 +216,7 @@ vector<double> Photon_Darkphoton_conversion::eval_pert_ell(const bg_quantities& 
 
     return Source;
 }
+
 //============================================================================//
 double Photon_Darkphoton_conversion::suggested_Dzabs(const bg_quantities& bg) const
 {
@@ -228,6 +230,7 @@ double Photon_Darkphoton_conversion::suggested_Dzabs(const bg_quantities& bg) co
 
     return bg.zv;
 }
+
 //============================================================================//
 void Photon_Darkphoton_conversion::write_spectrum(vector<vector<double>>& data)
 {
