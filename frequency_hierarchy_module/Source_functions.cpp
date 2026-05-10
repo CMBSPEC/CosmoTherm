@@ -169,6 +169,7 @@ vector<double> Photon_Darkphoton_conversion::y_initial(const bg_quantities& bg, 
 //============================================================================//
 vector<double> Photon_Darkphoton_conversion::eval(const bg_quantities& bg) const
 {
+//    vector<double> null_vec(number_eqs, 0.0); return null_vec;
     vector<double> Source = coeffs;                            // Copy template coefficients for D
     double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
     
@@ -185,6 +186,7 @@ vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg,
                                                        double psi,
                                                        double ddelta_b) const
 {
+//    vector<double> null_vec(number_eqs, 0.0); return null_vec;
     vector<double> Source = coeffs;                            // Copy template coefficients for D
     double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
     double chi   = ( ddelta_b/(3.0*Hc) - dlngamma_dlnz_0/3.0 * delta_b )/xi_e;
@@ -205,6 +207,7 @@ vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg,
 vector<double> Photon_Darkphoton_conversion::eval_pert_ell(const bg_quantities& bg,
                                                            double theta_ell) const
 {
+//    vector<double> null_vec(number_eqs, 0.0); return null_vec;
     vector<double> Source(number_eqs, 0.0); // set all the coefficients to zero at first
     double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
 
