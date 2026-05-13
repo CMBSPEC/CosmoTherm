@@ -237,6 +237,7 @@ double Photon_Darkphoton_conversion::suggested_Dzabs(const bg_quantities& bg) co
 //============================================================================//
 void Photon_Darkphoton_conversion::write_spectrum(vector<vector<double>>& data)
 {
+
     yspectrum_builder builder;
     vector<double> xs = builder.get_xvals();
     vector<double> nmax = {0,1,3,5,7,9,11,13,15}; // default to y0 only, we want to cycle to all the coefficients
