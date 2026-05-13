@@ -138,6 +138,12 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     j00_source_y.resize(pars.n_max+3, 0.0);
     j10_source_y.resize(pars.n_max+3, 0.0);
     j20_source_y.resize(pars.n_max+3, 0.0);
+
+    //============================================================================//
+    // call function that print the D(x) coefficients in a different basis
+    // for the dark photon conversion case only
+    //============================================================================//
+    change_basis_D(scattering_basis); exit(0);
 }
 
 //============================================================================//
@@ -1651,6 +1657,31 @@ vector<double> yn_T_aniso_system::get_redshift_info()
     dum.push_back(1.0/(1.0+bg.zv));
 
     return dum;
+}
+
+// Function to change the basis of the D(x) coefficients and output them to a file for testing purposes
+void yn_T_aniso_system::change_basis_D( const basis_request &basis)
+{
+    string Jbb_filename=(string)THERMALIZEPATH+"./frequency_hierarchy_module/Photon-conversion-data/Dp_conv_coefs.dat";
+    vector<vector<double>> data = load_data_from_file(Jbb_filename, 18, 0); // File has 18 columns
+
+    rdistortion_converter converter(basis);
+
+    vector<double> nmax = {0,1,3,5,7,9,11,13,15}; // default to y0 only, we want to cycle to all the coefficients
+    vector<string> r_header = {"nmax", "theta", "y", "r1", "r2", "r3", "r4", "r5", "r6", "mu"};
+    vector<vector<double>> coefs(nmax.size());
+
+    for (int row = 0; row < (int)data.size(); ++row)
+    {
+        vector<double> yi(nmax[row]+3, 0.0);
+        
+        for (int i = 0; i < (int)nmax[row]+3; ++i)
+            yi[i] = data[row][i];
+        
+        coefs[row] = converter.convert_w_theta(yi);
+    }
+    
+    output_state_file("D(x)_newbasis.dat", r_header, coefs, nmax);
 }
 
 //============================================================================//

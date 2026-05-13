@@ -170,6 +170,7 @@ public:
 
     vector<string> get_redshift_info_header();
     vector<double> get_redshift_info();
+    void change_basis_D(const basis_request &basis);
     double get_eta(double z){ return splines->eta(z); };
     double get_k_Mpc(){ return k_Mpc; }
 
