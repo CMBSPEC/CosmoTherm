@@ -143,7 +143,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     // call function that print the D(x) coefficients in a different basis
     // for the dark photon conversion case only
     //============================================================================//
-    change_basis_D(scattering_basis); exit(0);
+    //change_basis_D(scattering_basis); exit(0);
 }
 
 //============================================================================//
@@ -1412,6 +1412,7 @@ void yn_T_aniso_system::j_source_update()
     //---------------------------------------------------------------------------------------
     for (int n{0}; n<pars.n_max+3; ++n)
     {
+        bool test_tc = true; // for testing the tight couling approzimation
         // reset everything
         j00_source_y[n]=j10_source_y[n]=j20_source_y[n]=0.0;
         
@@ -1424,7 +1425,8 @@ void yn_T_aniso_system::j_source_update()
         //---------------------------------------------------------------------------------------
         // standard terms but with generalized potential driving
         //---------------------------------------------------------------------------------------
-        if(n>0) j00_source_y[n] += y10[n];
+        if(!test_tc) // for testing the tight coupling approximation
+            if(n>0) j00_source_y[n] += y10[n];
         j00_source_y[n] += (pv.psi + (psi_prime - pv.dphi)/bg.dtau_deta)*b_vec_p[n];
         
         //---------------------------------------------------------------------------------------
@@ -1471,7 +1473,8 @@ void yn_T_aniso_system::j_source_update()
         //---------------------------------------------------------------------------------------
         // quadrupole term
         //---------------------------------------------------------------------------------------
-        if(n>0) j20_source_y[n] += y12[n]/2.0;
+        if (!test_tc) // for testing the tight coupling approximation
+            if(n>0) j20_source_y[n] += y12[n]/2.0;
     }
 
     // add visibility factors for temperature terms
@@ -1603,15 +1606,15 @@ vector<string> yn_T_aniso_system::get_redshift_info_header()
     vector<string> dum;
     
     dum.push_back("z");
-    dum.push_back("Tcmb");
-    dum.push_back("H");
+    // dum.push_back("Tcmb");
+    // dum.push_back("H");
     // dum.push_back("xi_e");
     // dum.push_back("lambda_0");
     // dum.push_back("gamma_con_0");
     // dum.push_back("dlngamma_con_0_dlnz-no_Xe");
     // dum.push_back("dlngamma_con_0_dlnz");
-    dum.push_back("dlngamma_con_0_dlnz-T");
-    dum.push_back("dlngamma_con_0_dlnz-H");
+    // dum.push_back("dlngamma_con_0_dlnz-T");
+    // dum.push_back("dlngamma_con_0_dlnz-H");
     //dum.push_back("psi");
     //dum.push_back("del_psi");
     
@@ -1620,6 +1623,7 @@ vector<string> yn_T_aniso_system::get_redshift_info_header()
     dum.push_back("delta_Theta_1_approx");
     dum.push_back("y_0_approx");
     dum.push_back("y_1_approx");
+    dum.push_back("y_2_approx");
     dum.push_back("mu_0_approx");
     dum.push_back("mu_1_approx");
 
@@ -1633,13 +1637,12 @@ vector<double> yn_T_aniso_system::get_redshift_info()
     vector<double> dum;
     
     dum.push_back(bg.zv);
-    dum.push_back(cosm->TCMB(bg.zv));
-    dum.push_back(cosm->H(bg.zv));
+    // dum.push_back(cosm->TCMB(bg.zv));
+    // dum.push_back(cosm->H(bg.zv));
     // dum.push_back(cosm->xi_e(bg.zv));
     // dum.push_back(cosm->lambda_0(bg.zv));
     // dum.push_back(cosm->gamma_con_0(bg.zv, 1e-8, 1e-8)); // just some example values...
-    dum.push_back(cosm->dlngamma_con_0_dlnz(bg.zv, 0, 0, 1));
-    dum.push_back(cosm->dlngamma_con_0_dlnz(bg.zv, 0, 1, 0));
+    // bando ba
     //dum.push_back(pv.psi);
     //dum.push_back(del_pv.psi);
     
@@ -1647,12 +1650,13 @@ vector<double> yn_T_aniso_system::get_redshift_info()
     rdistortion_converter converter(scattering_basis);
     vector<double> b_00=converter.convert_w_theta(MB_y00);
 
-    dum.push_back(b_00[0]     * _state.y[index_theta+0]);
-    dum.push_back(b_00[0]     * _state.y[index_theta+1]);
-    dum.push_back(b_00[1]     * _state.y[index_theta+0]);
-    dum.push_back(b_00[1]     * _state.y[index_theta+1]);
-    dum.push_back(b_00.back() * _state.y[index_theta+0]);
-    dum.push_back(b_00.back() * _state.y[index_theta+1]);
+    dum.push_back(b_00[0]     * _state.y[index_theta+0]); // delta_Theta_0_approx
+    dum.push_back(b_00[0]     * _state.y[index_theta+1]); // delta_Theta_1_approx
+    dum.push_back(b_00[1]     * _state.y[index_theta+0]); // y^(1)_0_approx 
+    dum.push_back(b_00[1]     * _state.y[index_theta+1]); // y^(1)_1_approx 
+    dum.push_back(b_00[1]     * _state.y[index_theta+2]); // y^(1)_2_approx 
+    dum.push_back(b_00.back() * _state.y[index_theta+0]); // mu_0_approx
+    dum.push_back(b_00.back() * _state.y[index_theta+1]); // mu_1_approx
 
     dum.push_back(1.0/(1.0+bg.zv));
 
