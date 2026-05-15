@@ -1621,11 +1621,13 @@ vector<string> yn_T_aniso_system::get_redshift_info_header()
     // output special solutions
     dum.push_back("delta_Theta_0_approx");
     dum.push_back("delta_Theta_1_approx");
+    dum.push_back("delta_Theta_2_approx");
     dum.push_back("y_0_approx");
     dum.push_back("y_1_approx");
     dum.push_back("y_2_approx");
     dum.push_back("mu_0_approx");
     dum.push_back("mu_1_approx");
+    dum.push_back("mu_2_approx");
 
     dum.push_back("a=1/(1+z)");
 
@@ -1652,11 +1654,14 @@ vector<double> yn_T_aniso_system::get_redshift_info()
 
     dum.push_back(b_00[0]     * _state.y[index_theta+0]); // delta_Theta_0_approx
     dum.push_back(b_00[0]     * _state.y[index_theta+1]); // delta_Theta_1_approx
+    dum.push_back(b_00[0]     * _state.y[index_theta+2]); // delta_Theta_2_approx
     dum.push_back(b_00[1]     * _state.y[index_theta+0]); // y^(1)_0_approx 
     dum.push_back(b_00[1]     * _state.y[index_theta+1]); // y^(1)_1_approx 
     dum.push_back(b_00[1]     * _state.y[index_theta+2]); // y^(1)_2_approx 
     dum.push_back(b_00.back() * _state.y[index_theta+0]); // mu_0_approx
     dum.push_back(b_00.back() * _state.y[index_theta+1]); // mu_1_approx
+    dum.push_back(b_00.back() * _state.y[index_theta+2]); // mu_2_approx
+
 
     dum.push_back(1.0/(1.0+bg.zv));
 
