@@ -1494,6 +1494,72 @@ void yn_T_aniso_system::j_source_update()
 }
 
 //============================================================================//
+void yn_T_aniso_system::j_source_update_approx()
+{
+  if (j_update_z == _state.z) return;
+
+  j_update_z = _state.z;
+
+  double delta_b = _state.y[index_delta_b];
+  double theta_0 = _state.y[index_theta+0];
+  double v_b   = _state.y[index_v_b  ];
+
+  pv.dphi   = _state.dy[index_phi      ]/bg.deta_dz;
+  double psi_prime=Get_psi_prime(0, pv);
+
+  //---------------------------------------------------------------------------------------
+  // standard temperature terms
+  //---------------------------------------------------------------------------------------
+  j_source_update_T(0, pv, j00_source_T, j10_source_T, j20_source_T);
+
+  //---------------------------------------------------------------------------------------
+  // all source distortion vectors for are being set here. No need to reset them
+  //---------------------------------------------------------------------------------------
+  for (int n{0}; n<pars.n_max+3; ++n)
+  {
+    // reset everything
+    j00_source_y[n]=j10_source_y[n]=j20_source_y[n]=0.0;
+
+    //---------------------------------------------------------------------------------------
+    // corrections to standard temperature terms
+    //---------------------------------------------------------------------------------------
+    // if(n==0)
+    //   j_source_update_T(shift_corr, del_pv, j00_source_y[0], j10_source_y[0], j20_source_y[0]);
+
+    //---------------------------------------------------------------------------------------
+    // standard terms but with generalized potential driving
+    //---------------------------------------------------------------------------------------
+    if(n>0) j00_source_y[n] += _state.y[index_theta+0]*MB_y00[n];
+    j00_source_y[n] += (pv.psi + (psi_prime - pv.dphi)/bg.dtau_deta)*b_vec_p[n];
+
+    //---------------------------------------------------------------------------------------
+    // standard terms but with generalized Doppler driving
+    //---------------------------------------------------------------------------------------
+    j10_source_y[n] += b_vec_v[n] * v_b;
+
+    //---------------------------------------------------------------------------------------
+    // quadrupole term
+    //---------------------------------------------------------------------------------------
+    if(n>0) j20_source_y[n] += _state.y[index_theta+2]*MB_y00[n]/2.0;
+  }
+
+  // add visibility factors for temperature terms
+  j00_source_T*=bg.g_visi; j10_source_T*=bg.g_visi; j20_source_T*=bg.g_visi;
+
+  // E sources are computed directly below. [comment: had to make sure not to drop the theta terms]
+  j00_source_r = r_converter.convert_w_theta(j00_source_y);
+  j10_source_r = r_converter.convert_w_theta(j10_source_y);
+  j20_source_r = r_converter.convert_w_theta(j20_source_y);
+
+  // multiply by visiblity [comment: r-basis vector usually has a different size that the computation basis vector...]
+  for (int n{0}; n<(int)j00_source_r.size(); ++n)
+  { j00_source_r[n]*=bg.g_visi; j10_source_r[n]*=bg.g_visi; j20_source_r[n]*=bg.g_visi; }
+
+  // reset whatever is in the theta terms if the corrections are not requested
+  if(!pars.calc_corrs){ j00_source_r[0]=j10_source_r[0]=j20_source_r[0]=0.0; return; }
+}
+
+//============================================================================//
 double yn_T_aniso_system::get_j_00_source(PS_request req)
 {
     if (req == E) return 0.0;
@@ -1501,7 +1567,7 @@ double yn_T_aniso_system::get_j_00_source(PS_request req)
     algebraic_update(_state.z, &_state.y[0], -1);
     SD_vector_update(_state.z, &_state.y[0], -1);
     algebraic_update_pert(_state.z, &_state.y[0], -1);
-    j_source_update();
+    j_source_update_approx();
 
     if(r_converter.Get_rmax()!=6)
         throw_error("yn_T_aniso_system::get_j_00_source", "check converter", 40);
@@ -1528,7 +1594,7 @@ double yn_T_aniso_system::get_j_10_source(PS_request req)
     algebraic_update(_state.z, &_state.y[0], -1);
     SD_vector_update(_state.z, &_state.y[0], -1);
     algebraic_update_pert(_state.z, &_state.y[0], -1);
-    j_source_update();
+    j_source_update_approx();
 
     if(r_converter.Get_rmax()!=6)
         throw_error("yn_T_aniso_system::get_j_10_source", "check converter", 40);
@@ -1555,7 +1621,7 @@ double yn_T_aniso_system::get_j_20_source(PS_request req)
     algebraic_update(_state.z, &_state.y[0], -1);
     SD_vector_update(_state.z, &_state.y[0], -1);
     algebraic_update_pert(_state.z, &_state.y[0], -1);
-    j_source_update();
+    j_source_update_approx();
 
     if(r_converter.Get_rmax()!=6)
         throw_error("yn_T_aniso_system::get_j_20_source", "check converter", 40);

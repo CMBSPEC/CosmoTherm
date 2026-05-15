@@ -140,6 +140,7 @@ private:
     void j_source_update_T(int shift, const pert_vars &p,
                            double &j00_T, double &j10_T, double &j20_T);
     void j_source_update();
+    void j_source_update_approx();
 
 
     void add_potential_terms_SD(double val, int ell, const vector<double> &b, double *f);
