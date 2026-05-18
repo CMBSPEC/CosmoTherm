@@ -1388,7 +1388,7 @@ void yn_T_aniso_system::j_source_update_T(int shift,
 }
 
 //============================================================================//
-void yn_T_aniso_system::j_source_update()
+void yn_T_aniso_system::j_source_update_full()
 {
     if (j_update_z == _state.z) return;
     
@@ -1412,7 +1412,7 @@ void yn_T_aniso_system::j_source_update()
     //---------------------------------------------------------------------------------------
     for (int n{0}; n<pars.n_max+3; ++n)
     {
-        bool test_tc = false; // for testing the tight couling approzimation
+        bool test_tc = false; // for testing the tight couling approzimation [TODO: remove!]
         // reset everything
         j00_source_y[n]=j10_source_y[n]=j20_source_y[n]=0.0;
         
@@ -1442,8 +1442,8 @@ void yn_T_aniso_system::j_source_update()
         {
             j00_source_y[n] += bg.theta_cmb * theta_0 * MOK_y00[n];
 
-            if(pars.perturbed_heating)
-                j00_source_y[n] += theta_0 * C1[n];
+            if(pars.perturbed_heating)  // bug fixed [JC]
+                j00_source_y[n] += theta_0 * C1[n]/bg.dtau_deta;
         }
         
         // perturbed heating / sourcing
@@ -1500,10 +1500,6 @@ void yn_T_aniso_system::j_source_update_approx()
 
   j_update_z = _state.z;
 
-  double delta_b = _state.y[index_delta_b];
-  double theta_0 = _state.y[index_theta+0];
-  double v_b   = _state.y[index_v_b  ];
-
   pv.dphi   = _state.dy[index_phi      ]/bg.deta_dz;
   double psi_prime=Get_psi_prime(0, pv);
 
@@ -1535,7 +1531,7 @@ void yn_T_aniso_system::j_source_update_approx()
     //---------------------------------------------------------------------------------------
     // standard terms but with generalized Doppler driving
     //---------------------------------------------------------------------------------------
-    j10_source_y[n] += b_vec_v[n] * v_b;
+    j10_source_y[n] += b_vec_v[n] * _state.y[index_v_b];
 
     //---------------------------------------------------------------------------------------
     // quadrupole term
@@ -1560,6 +1556,13 @@ void yn_T_aniso_system::j_source_update_approx()
 }
 
 //============================================================================//
+void yn_T_aniso_system::j_source_update()
+{
+    if (pars.PS_tight_coupling) j_source_update_approx();
+    else j_source_update_full();
+}
+
+//============================================================================//
 double yn_T_aniso_system::get_j_00_source(PS_request req)
 {
     if (req == E) return 0.0;
@@ -1567,9 +1570,7 @@ double yn_T_aniso_system::get_j_00_source(PS_request req)
     algebraic_update(_state.z, &_state.y[0], -1);
     SD_vector_update(_state.z, &_state.y[0], -1);
     algebraic_update_pert(_state.z, &_state.y[0], -1);
-
-    if (pars.PS_tight_coupling) j_source_update_approx();
-    else    j_source_update();
+    j_source_update();
 
     if(r_converter.Get_rmax()!=6)
         throw_error("yn_T_aniso_system::get_j_00_source", "check converter", 40);
@@ -1596,9 +1597,7 @@ double yn_T_aniso_system::get_j_10_source(PS_request req)
     algebraic_update(_state.z, &_state.y[0], -1);
     SD_vector_update(_state.z, &_state.y[0], -1);
     algebraic_update_pert(_state.z, &_state.y[0], -1);
-
-    if (pars.PS_tight_coupling) j_source_update_approx();
-    else    j_source_update();
+    j_source_update();
 
     if(r_converter.Get_rmax()!=6)
         throw_error("yn_T_aniso_system::get_j_10_source", "check converter", 40);
@@ -1625,9 +1624,7 @@ double yn_T_aniso_system::get_j_20_source(PS_request req)
     algebraic_update(_state.z, &_state.y[0], -1);
     SD_vector_update(_state.z, &_state.y[0], -1);
     algebraic_update_pert(_state.z, &_state.y[0], -1);
-    
-    if (pars.PS_tight_coupling) j_source_update_approx();
-    else    j_source_update();
+    j_source_update();
 
     if(r_converter.Get_rmax()!=6)
         throw_error("yn_T_aniso_system::get_j_20_source", "check converter", 40);
