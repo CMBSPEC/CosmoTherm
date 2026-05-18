@@ -1218,6 +1218,9 @@ void convert_entries(const struct file_content &pfc,
     if(found) inp.batch.chunk=ival;
     else inp.batch.chunk=(inp.batch.pvals.size()==0 ? inp.batch.np : inp.batch.pvals.size());
 
+    parser_read(pfc, "batch: NUM_threads", ival, found, show_params);
+    if(found) inp.batch.NUM_threads=ival;
+
     inp.batch.check();
 
     //==============================================================================================

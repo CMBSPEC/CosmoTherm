@@ -17,11 +17,12 @@ struct batch_info
     int np;                    // number points
     vector<double> pvals;      // given parameter values
     int chunk;
+    int NUM_threads;
 
     string fixed_pname;        // these are used internally only...
     double fixed_pval;
     
-    batch_info(){ pcallid=pname=fixed_pname=""; logscaling=1; np=0; pmin=pmax=0; chunk=1; }
+    batch_info(){ pcallid=pname=fixed_pname=""; logscaling=1; np=0; pmin=pmax=0; chunk=1; NUM_threads=1; }
     
     void check();
 

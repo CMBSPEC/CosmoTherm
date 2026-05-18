@@ -171,7 +171,7 @@ void run_CosmoTherm_batch(Parameters_from_initfile &parameters)
         call_file << "echo '\n'" << endl;
         call_file << "echo ' executing file " + path + jobfile + "'" << endl;
         call_file << "cd .." << endl;
-        call_file << "export OMP_NUM_THREADS=1" << endl;
+        call_file << "export OMP_NUM_THREADS=" + int_to_string(b.NUM_threads) << endl;
         
         int npts_actual = (int)pv.size();
         int zeros_name=3;
