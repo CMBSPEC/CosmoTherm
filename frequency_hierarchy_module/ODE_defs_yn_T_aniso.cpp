@@ -1412,7 +1412,7 @@ void yn_T_aniso_system::j_source_update()
     //---------------------------------------------------------------------------------------
     for (int n{0}; n<pars.n_max+3; ++n)
     {
-        bool test_tc = true; // for testing the tight couling approzimation
+        bool test_tc = false; // for testing the tight couling approzimation
         // reset everything
         j00_source_y[n]=j10_source_y[n]=j20_source_y[n]=0.0;
         
@@ -1523,8 +1523,8 @@ void yn_T_aniso_system::j_source_update_approx()
     //---------------------------------------------------------------------------------------
     // corrections to standard temperature terms
     //---------------------------------------------------------------------------------------
-    // if(n==0)
-    //   j_source_update_T(shift_corr, del_pv, j00_source_y[0], j10_source_y[0], j20_source_y[0]);
+    if(n==0)
+      j_source_update_T(shift_corr, del_pv, j00_source_y[0], j10_source_y[0], j20_source_y[0]);
 
     //---------------------------------------------------------------------------------------
     // standard terms but with generalized potential driving
