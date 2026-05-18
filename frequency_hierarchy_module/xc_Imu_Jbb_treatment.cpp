@@ -47,9 +47,9 @@ void xc_Imu_Jbb_treatment::init(Cosmos &cosm, string selection)
     spline_mem_dlnJbb_dz=calc_spline_coeffies_JC((int)nz, &lzarr[0], &dlnJ_dz[0]," dlnJ_dz-spline "); //imu spline
     spline_mem_Imu=calc_spline_coeffies_JC((int)nz, &lzarr[0], &Imuz[0]," Imu-spline "); //imu spline
 
-    output_Jbb("./outputs/Jbb.dat");
-    output_dlnJbb_dz("./outputs/dlnJbb_dlnz.dat");
-    output_all_info("./outputs/all_info_xc_Imu_Jbb_treatment.dat");
+    //output_Jbb("./outputs/Jbb.dat");
+    //output_dlnJbb_dz("./outputs/dlnJbb_dlnz.dat");
+    //output_all_info("./outputs/all_info_xc_Imu_Jbb_treatment.dat");
     //exit(1);
 }
 
