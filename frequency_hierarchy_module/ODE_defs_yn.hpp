@@ -26,9 +26,9 @@ struct yn_system_pars
                             // "xc_corr"     : DC*Imu at high redshift, DC+BR at low redshift
                             // "no_emission" : set xc=0 to mimic no emission
     
-    bool initial_distortion;// modified initial spectrum
+    bool initial_distortion, PS_tight_coupling;// modified initial spectrum
 
-    yn_system_pars(){ n_max=0; initial_distortion=0; xc_treatment="xc_dc+xc_br"; }
+    yn_system_pars(){ n_max=0; initial_distortion=0; PS_tight_coupling=0; xc_treatment="xc_dc+xc_br"; }
 };
 
 //============================================================================//

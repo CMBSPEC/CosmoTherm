@@ -1567,7 +1567,9 @@ double yn_T_aniso_system::get_j_00_source(PS_request req)
     algebraic_update(_state.z, &_state.y[0], -1);
     SD_vector_update(_state.z, &_state.y[0], -1);
     algebraic_update_pert(_state.z, &_state.y[0], -1);
-    j_source_update_approx();
+
+    if (pars.PS_tight_coupling) j_source_update_approx();
+    else    j_source_update();
 
     if(r_converter.Get_rmax()!=6)
         throw_error("yn_T_aniso_system::get_j_00_source", "check converter", 40);
@@ -1594,7 +1596,9 @@ double yn_T_aniso_system::get_j_10_source(PS_request req)
     algebraic_update(_state.z, &_state.y[0], -1);
     SD_vector_update(_state.z, &_state.y[0], -1);
     algebraic_update_pert(_state.z, &_state.y[0], -1);
-    j_source_update_approx();
+
+    if (pars.PS_tight_coupling) j_source_update_approx();
+    else    j_source_update();
 
     if(r_converter.Get_rmax()!=6)
         throw_error("yn_T_aniso_system::get_j_10_source", "check converter", 40);
@@ -1621,7 +1625,9 @@ double yn_T_aniso_system::get_j_20_source(PS_request req)
     algebraic_update(_state.z, &_state.y[0], -1);
     SD_vector_update(_state.z, &_state.y[0], -1);
     algebraic_update_pert(_state.z, &_state.y[0], -1);
-    j_source_update_approx();
+    
+    if (pars.PS_tight_coupling) j_source_update_approx();
+    else    j_source_update();
 
     if(r_converter.Get_rmax()!=6)
         throw_error("yn_T_aniso_system::get_j_20_source", "check converter", 40);

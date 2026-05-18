@@ -646,6 +646,9 @@ void convert_entries(const struct file_content &pfc,
         
         parser_read(pfc, "FH: zpts", ival, found, show_params);
         if(found) inp.FH.zpts=ival;
+
+        parser_read(pfc, "FH: PS_tight_coupling", ival, found, show_params);
+        if(found) inp.FH.PS_tight_coupling=ival;
         
         //==============================================================================================
         // output parameters

@@ -215,6 +215,7 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         p.n_max       =params->FH.yn_max;
         p.xc_treatment=params->FH.xc_treatment;
         p.initial_distortion=params->FH.initial_distortion;
+        p.PS_tight_coupling=params->FH.PS_tight_coupling;
 
         yn_system* rval = new yn_system{cosm, p};
         
