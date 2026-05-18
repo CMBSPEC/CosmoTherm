@@ -90,7 +90,7 @@ private:
     vector<double> MT_y00, MT_y10;                  // MT y^(0)_0 and MT y^(1)_0
     vector<double> MB_y00, MOK_y00;                 // MB y^(0)_0 and MS y^(0)_0
     vector<double> Memsc_y00;                       // to switch perturbed scattering & emission terms
-    vector<double> C1;                              // for perturbed heating
+    vector<double> C0;                              // for perturbed heating
 
     // potential and Doppler driving terms
     vector<double> b_vec_p, db_vec_p;               // These include theta

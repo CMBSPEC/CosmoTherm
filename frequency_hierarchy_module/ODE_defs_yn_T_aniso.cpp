@@ -110,7 +110,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     Memsc_y00.resize(pars.n_max+3, 0.0);
 
     // perturbed heating terms
-    C1.resize(pars.n_max+3, 0.0);
+    C0.resize(pars.n_max+3, 0.0);
     
     // driving terms
     b_vec_p.resize(pars.n_max+3, 0.0); b_vec_v.resize(pars.n_max+3, 0.0);
@@ -154,7 +154,7 @@ void yn_T_aniso_system::clear_all_vectors()
     MT_y00.clear(); MT_y10.clear();
     MB_y00.clear(); MOK_y00.clear();
     Memsc_y00.clear();
-    C1.clear();
+    C0.clear();
     
     b_vec_p.clear(); b_vec_v.clear();
     db_vec_p.clear(); db_vec_v.clear();
@@ -663,7 +663,7 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
             
             for (int ell=0; ell<n_FH; ell++) { S1_vec[ell][i]=0.0; }
 
-            C1[i]=0.0;
+            C0[i]=0.0;
         }
 
         // SD vectors background and perturbed level
@@ -741,11 +741,11 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
                     S1_vec[ell][i]+=-dS1_dz[i]/bg.deta_dz;
             }
 
-            // C1 term
+            // C0 term
             if(pars.perturbed_therm_sc)
             {
-                C1[1]=-4.0*Q0_vec[1];
-                if(pars.n_max>0) C1[2]=4.0*Q0_vec[1];
+                C0[1]=-4.0*Q0_vec[1];
+                if(pars.n_max>0) C0[2]=4.0*Q0_vec[1];
             }
         }
 
@@ -1015,7 +1015,7 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
         {
             f[SD_index+0] += bg.dysc_deta * theta0 * MOK_y00[iy];
             
-            if(pars.perturbed_heating) f[SD_index+0] += theta0 * C1[iy];
+            if(pars.perturbed_heating) f[SD_index+0] += theta0 * C0[iy];
         }
     }
 
@@ -1257,7 +1257,7 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
             {
                 f[SD_index+0] += bg.dysc_deta * MOK_y00[iy10];
 
-                if(pars.perturbed_heating) f[SD_index+0] += C1[iy10];
+                if(pars.perturbed_heating) f[SD_index+0] += C0[iy10];
             }
         }
     }
@@ -1443,7 +1443,7 @@ void yn_T_aniso_system::j_source_update_full()
             j00_source_y[n] += bg.theta_cmb * theta_0 * MOK_y00[n];
 
             if(pars.perturbed_heating)  // bug fixed [JC]
-                j00_source_y[n] += theta_0 * C1[n]/bg.dtau_deta;
+                j00_source_y[n] += theta_0 * C0[n]/bg.dtau_deta;
         }
         
         // perturbed heating / sourcing
