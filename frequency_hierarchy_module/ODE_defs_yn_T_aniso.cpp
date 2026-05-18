@@ -1540,7 +1540,7 @@ void yn_T_aniso_system::j_source_update_approx()
     //---------------------------------------------------------------------------------------
     // quadrupole term
     //---------------------------------------------------------------------------------------
-    if(n>0) j20_source_y[n] += _state.y[index_theta+2]*MB_y00[n]/2.0;
+    if(n>0) j20_source_y[n] += (_state.y[index_theta+2]+_state.y[index_theta_P]+_state.y[index_theta_P+2])*MB_y00[n]/2.0;
   }
 
   // add visibility factors for temperature terms
