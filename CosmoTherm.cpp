@@ -28,6 +28,7 @@
 #include <cmath>
 #include <limits.h>
 #include <vector>
+#include <thread>
 
 //==================================================================================================
 // required libs
@@ -164,7 +165,8 @@ void run_CosmoTherm_batch(Parameters_from_initfile &parameters)
     s_index.back()=pv.size();
     
     // check for how many max threads
-    int numthreads=max(1, min(get_max_threads()/((int)pv.size()), b.NUM_threads));
+    //int numthreads=max(1, min(get_max_threads()/((int)pv.size()), b.NUM_threads));
+    int numthreads=max(1, min(std::thread::hardware_concurrency()/((int)pv.size()), b.NUM_threads));
 
     for(int s=0; s<(int)s_index.size()-1; s++)
     {
@@ -825,11 +827,12 @@ int main(int narg, char *args[])
     //=======================================================================================
     system("clear");
 
-    int numthreads=min(get_max_threads(), 32);
-    string str_numthreads=int_to_string(numthreads);
-    system(("export OMP_NUM_THREADS="+str_numthreads).c_str());
-    setenv("OMP_NUM_THREADS", str_numthreads.c_str(), true);
-    set_num_threads(numthreads);
+    //int numthreads=min(get_max_threads(), 32);
+    //int numthreads=std::thread::hardware_concurrency();
+    //string str_numthreads=int_to_string(numthreads);
+    //system(("export OMP_NUM_THREADS="+str_numthreads).c_str());
+    //setenv("OMP_NUM_THREADS", str_numthreads.c_str(), true);
+    //set_num_threads(numthreads);
 
     //=======================================================================================
     // preparing all arguments
