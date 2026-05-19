@@ -163,6 +163,9 @@ void run_CosmoTherm_batch(Parameters_from_initfile &parameters)
     while (s_index.back()<(int)pv.size());
     s_index.back()=pv.size();
     
+    // check for how many max threads
+    int numthreads=max(1, min(get_max_threads()/((int)pv.size()), b.NUM_threads));
+
     for(int s=0; s<(int)s_index.size()-1; s++)
     {
         string jobfile=path+"job.batch." + int_to_string(s);
@@ -171,7 +174,7 @@ void run_CosmoTherm_batch(Parameters_from_initfile &parameters)
         call_file << "echo '\n'" << endl;
         call_file << "echo ' executing file " + path + jobfile + "'" << endl;
         call_file << "cd .." << endl;
-        call_file << "export OMP_NUM_THREADS=" + int_to_string(b.NUM_threads) << endl;
+        call_file << "export OMP_NUM_THREADS=" + int_to_string(numthreads) << endl;
         
         int npts_actual = (int)pv.size();
         int zeros_name=3;
