@@ -1442,7 +1442,7 @@ void yn_T_aniso_system::j_source_update_full()
         {
             j00_source_y[n] += bg.theta_cmb * theta_0 * MOK_y00[n];
 
-            if(pars.perturbed_heating)  // bug fixed [JC]
+            if(pars.perturbed_heating)  // bug fixed: 1/bg.dtau_deta was missing [JC, 18/05/26]
                 j00_source_y[n] += theta_0 * C0[n]/bg.dtau_deta;
         }
         
