@@ -163,7 +163,16 @@ void run_CosmoTherm_batch(Parameters_from_initfile &parameters)
     do { s_index.push_back(b.chunk+s_index.back()); }
     while (s_index.back()<(int)pv.size());
     s_index.back()=pv.size();
-    
+
+    // create info file
+    string info_filename=parameters.path+"Info_file_"+b.pname+parameters.addname;
+    cout << " Writing batch info file " << info_filename << endl;
+    ofstream info_file(info_filename.c_str());
+    info_file << "# pcallid  = " << b.pcallid << endl;
+    info_file << "# n values = " << pv.size() << endl;
+    for(int s=0; s<(int)pv.size(); s++) info_file << s+1 << " " << scientific << pv[s] << endl;
+    info_file.close();
+
     // check for how many max threads
     //int numthreads=max(1, min(get_max_threads()/((int)pv.size()), b.NUM_threads));
     int numthreads=max(1, min(std::thread::hardware_concurrency()/((int)pv.size()), b.NUM_threads));
