@@ -1412,7 +1412,6 @@ void yn_T_aniso_system::j_source_update_full()
     //---------------------------------------------------------------------------------------
     for (int n{0}; n<pars.n_max+3; ++n)
     {
-        bool test_tc = false; // for testing the tight couling approzimation [TODO: remove!]
         // reset everything
         j00_source_y[n]=j10_source_y[n]=j20_source_y[n]=0.0;
         
@@ -1425,8 +1424,7 @@ void yn_T_aniso_system::j_source_update_full()
         //---------------------------------------------------------------------------------------
         // standard terms but with generalized potential driving
         //---------------------------------------------------------------------------------------
-        if(!test_tc) // for testing the tight coupling approximation
-            if(n>0) j00_source_y[n] += y10[n];
+        j00_source_y[n] += y10[n];
         j00_source_y[n] += (pv.psi + (psi_prime - pv.dphi)/bg.dtau_deta)*b_vec_p[n];
         
         //---------------------------------------------------------------------------------------
@@ -1473,8 +1471,7 @@ void yn_T_aniso_system::j_source_update_full()
         //---------------------------------------------------------------------------------------
         // quadrupole term
         //---------------------------------------------------------------------------------------
-        if (!test_tc) // for testing the tight coupling approximation
-            if(n>0) j20_source_y[n] += y12[n]/2.0;
+        if(n>0) j20_source_y[n] += y12[n]/2.0;
     }
 
     // add visibility factors for temperature terms
