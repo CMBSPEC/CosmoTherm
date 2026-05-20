@@ -674,7 +674,7 @@ void FH_power_spectrum_macro_JC(Parameters_from_initfile* params, Cosmos* cosm)
     //========================================================================//
     cout << "Creating all the containers" << endl;
     
-    int logdens=50; // set how many points per decade [50-70 is recommended]
+    int logdens=100; // set how many points per decade [50-70 is recommended]
 
     // k-grid
     vector<double> lk_dense = get_chebyshev_spacing(log(params->FH.kmin), log(params->FH.kmax), FH_LOS_settings::k_chebyshev_power);
@@ -982,7 +982,7 @@ void FH_power_spectrum_macro_tensor(Parameters_from_initfile* params, Cosmos* co
     //========================================================================//
     cout << "Creating all the containers" << endl;
     
-    int logdens=50; // set how many points per decade [50-70 is recommended]
+    int logdens=100; // set how many points per decade [50-70 is recommended]
 
     // k-grid
     vector<double> lk_dense = get_chebyshev_spacing(log(params->FH.kmin), log(params->FH.kmax), FH_LOS_settings::k_chebyshev_power);
@@ -1360,7 +1360,7 @@ void FH_power_spectrum_macro_adaptive(Parameters_from_initfile* params, Cosmos* 
     //========================================================================//
     cout << "Creating k-grid and integration tables" << endl;
     
-    int logdens=50; // set how many points per decade [50-70 is recommended]
+    int logdens=100; // set how many points per decade [50-70 is recommended]
     
     // Chebyshev tables for integration in k and eta
     setup_nested_Chebyshev_table(max(FH_LOS_settings::k_chebyshev_power, FH_LOS_settings::keta_chebyshev_power));
