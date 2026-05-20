@@ -883,7 +883,8 @@ int main(int narg, char *args[])
     //output_approximate_limits(parameters.path, 2.7255, "axion", cosmos);
     //output_approximate_limits(parameters.path, 2.7255, "dark-photon", cosmos);
     //output_Ne_visibility(parameters.path, parameters.addname, cosmos);
-    //exit(0);
+    output_conversion_function(1.0e-5, cosmos);
+    exit(0);
 
     //=======================================================================================
     //
