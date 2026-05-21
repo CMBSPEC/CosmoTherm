@@ -141,11 +141,11 @@ void output_conversion_function(double Drho_rho_d, Cosmos &cosm)
     for(int k=0; k<np; k++)
     {
         double zcon=zarr[k];
-        double m_pd = sqrt(cosm.m2_gamma_eV(zcon, 0.0));
+        double m_dp = cosm.m_gamma_eV(zcon);
         double gamma_dp=-Drho_rho_d/(G21_Int_pl/G31_Int_pl-4.0/3.0*G11_Int_pl/G21_Int_pl);
-        double eps_dp=convert_gamma_to_eps(gamma_dp, zcon, m_pd, cosm, "dark-photon");
+        double gamma_0=cosm.gamma_con_0(zcon, 1.0, m_dp);
         
-        ofile << zcon << " " << m_pd << " " << gamma_dp << " " << eps_dp << " " << eps_dp*eps_dp << endl;
+        ofile << zcon << " " << m_dp << " " << gamma_dp << " " << gamma_0 << " " << gamma_0/gamma_dp << endl;
     }
     
     ofile.close();
