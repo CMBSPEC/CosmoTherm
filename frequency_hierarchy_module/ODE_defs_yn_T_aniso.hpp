@@ -64,9 +64,9 @@ private:
     Source_function* source;
     
     // this is only for the power spectrum conversions and hence the natural basis
-    rdistortion_converter r_converter{observer_basis};
+    rdistortion_converter r_converter_obs{observer_basis};
     // this basis changes the power spectra but is observationally not as meaningful [one cannot put a photon # constraint...]
-    //rdistortion_converter r_converter{scattering_basis};
+    rdistortion_converter r_converter_sc{scattering_basis};
 
     spline_cache* splines;
     xc_Imu_Jbb_treatment xc_functions;

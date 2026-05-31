@@ -1508,9 +1508,9 @@ void yn_T_aniso_system::j_source_update_full()
     j00_source_T*=bg.g_visi; j10_source_T*=bg.g_visi; j20_source_T*=bg.g_visi;
 
     // E sources are computed directly below. [comment: had to make sure not to drop the theta terms]
-    j00_source_r = r_converter.convert_w_theta(j00_source_y);
-    j10_source_r = r_converter.convert_w_theta(j10_source_y);
-    j20_source_r = r_converter.convert_w_theta(j20_source_y);
+    j00_source_r = r_converter_obs.convert_w_theta(j00_source_y);
+    j10_source_r = r_converter_obs.convert_w_theta(j10_source_y);
+    j20_source_r = r_converter_obs.convert_w_theta(j20_source_y);
     
     // multiply by visiblity [comment: r-basis vector usually has a different size that the computation basis vector...]
     for (int n{0}; n<(int)j00_source_r.size(); ++n)
@@ -1571,9 +1571,9 @@ void yn_T_aniso_system::j_source_update_approx()
     j00_source_T*=bg.g_visi; j10_source_T*=bg.g_visi; j20_source_T*=bg.g_visi;
 
     // E sources are computed directly below. [comment: had to make sure not to drop the theta terms]
-    j00_source_r = r_converter.convert_w_theta(j00_source_y);
-    j10_source_r = r_converter.convert_w_theta(j10_source_y);
-    j20_source_r = r_converter.convert_w_theta(j20_source_y);
+    j00_source_r = r_converter_obs.convert_w_theta(j00_source_y);
+    j10_source_r = r_converter_obs.convert_w_theta(j10_source_y);
+    j20_source_r = r_converter_obs.convert_w_theta(j20_source_y);
 
     // multiply by visiblity [comment: r-basis vector usually has a different size that the computation basis vector...]
     for (int n{0}; n<(int)j00_source_r.size(); ++n)
@@ -1600,7 +1600,7 @@ double yn_T_aniso_system::get_j_00_source(PS_request req)
     algebraic_update_pert(_state.z, &_state.y[0], -1);
     j_source_update();
 
-    if(r_converter.Get_rmax()!=6)
+    if(r_converter_obs.Get_rmax()!=6)
         throw_error("yn_T_aniso_system::get_j_00_source", "check converter", 40);
     
     if (req == T ) return j00_source_T+j00_source_r[0];
@@ -1627,7 +1627,7 @@ double yn_T_aniso_system::get_j_10_source(PS_request req)
     algebraic_update_pert(_state.z, &_state.y[0], -1);
     j_source_update();
 
-    if(r_converter.Get_rmax()!=6)
+    if(r_converter_obs.Get_rmax()!=6)
         throw_error("yn_T_aniso_system::get_j_10_source", "check converter", 40);
     
     if (req == T ) return j10_source_T+j10_source_r[0];
@@ -1654,7 +1654,7 @@ double yn_T_aniso_system::get_j_20_source(PS_request req)
     algebraic_update_pert(_state.z, &_state.y[0], -1);
     j_source_update();
 
-    if(r_converter.Get_rmax()!=6)
+    if(r_converter_obs.Get_rmax()!=6)
         throw_error("yn_T_aniso_system::get_j_20_source", "check converter", 40);
     
     if (req == T ) return j20_source_T+j20_source_r[0];
@@ -1746,8 +1746,7 @@ vector<double> yn_T_aniso_system::get_redshift_info()
     //dum.push_back(del_pv.psi);
     
     // output approximate solutions
-    rdistortion_converter converter(scattering_basis);
-    vector<double> b_00=converter.convert_w_theta(MB_y00);
+    vector<double> b_00=r_converter_sc.convert_w_theta(MB_y00);
 
     dum.push_back(b_00[0]     * _state.y[index_theta+0]); // delta_Theta_0_approx
     dum.push_back(b_00[0]     * _state.y[index_theta+1]); // delta_Theta_1_approx
