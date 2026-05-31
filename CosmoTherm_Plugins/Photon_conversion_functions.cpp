@@ -134,9 +134,9 @@ void output_conversion_function(double Drho_rho_d, Cosmos &cosm)
     ofile.precision(16);
     cout << fname << endl;
 
-    int np=1000;
+    int np=1500;
     vector<double> zarr(np);
-    init_xarr(5e+2, 5e+6, zarr, np, 1, 0);
+    init_xarr(5e+1, 5e+6, zarr, np, 1, 0);
     
     for(int k=0; k<np; k++)
     {
