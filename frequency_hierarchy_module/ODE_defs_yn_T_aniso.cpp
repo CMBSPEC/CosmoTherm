@@ -1396,7 +1396,7 @@ void yn_T_aniso_system::j_source_update_full()
 
     bool include_Thz_terms   =1;
     bool include_source_terms=1;
-    bool include_b_0_terms   =0;
+    bool include_b_0_terms   =1;
 
     double delta_b  = _state.y[index_delta_b];
     double theta_0  = _state.y[index_theta+0];
