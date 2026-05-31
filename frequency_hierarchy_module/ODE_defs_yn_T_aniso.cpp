@@ -1394,6 +1394,10 @@ void yn_T_aniso_system::j_source_update_full()
     
     j_update_z = _state.z;
 
+    bool include_Thz_terms   =1;
+    bool include_source_terms=1;
+    bool include_b_0_terms   =0;
+
     double delta_b  = _state.y[index_delta_b];
     double theta_0  = _state.y[index_theta+0];
     double v_b      = _state.y[index_v_b    ];
@@ -1401,6 +1405,18 @@ void yn_T_aniso_system::j_source_update_full()
     pv.dphi     = _state.dy[index_phi           ]/bg.deta_dz;
     del_pv.dphi = _state.dy[index_phi+shift_corr]/bg.deta_dz;
     double psi_prime=Get_psi_prime(0, pv);
+
+    //---------------------------------------------------------------------------------------
+    // prepare new terms from partial_eta b_0
+    //---------------------------------------------------------------------------------------
+    vector<double> MBMT_y00, MB_Q0, MB_S0;
+
+    if(include_b_0_terms)
+    {
+        MBMT_y00=M_dot_V(Boost_matrix, MT_y00);
+        MB_Q0   =M_dot_V(Boost_matrix, Q0_vec);
+        MB_S0   =M_dot_V(Boost_matrix, S0_vec);
+    }
 
     //---------------------------------------------------------------------------------------
     // standard temperature terms
@@ -1426,52 +1442,66 @@ void yn_T_aniso_system::j_source_update_full()
         //---------------------------------------------------------------------------------------
         j00_source_y[n] += y10[n];
         j00_source_y[n] += (pv.psi + (psi_prime - pv.dphi)/bg.dtau_deta)*b_vec_p[n];
-        
-        //---------------------------------------------------------------------------------------
-        // new terms from scattering
-        //---------------------------------------------------------------------------------------
-        // scattering of the present distortions [will be small at relevant times...]
-        j00_source_y[n] += bg.theta_cmb * MT_y10[n];
-
-        if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
-            j00_source_y[n] += bg.theta_cmb * (delta_b+pv.psi+theta_0) * Memsc_y00[n];
-
-        if(pars.perturbed_therm_sc)
-        {
-            j00_source_y[n] += bg.theta_cmb * theta_0 * MOK_y00[n];
-
-            if(pars.perturbed_heating)  // bug fixed: 1/bg.dtau_deta was missing [JC, 18/05/26]
-                j00_source_y[n] += theta_0 * C0[n]/bg.dtau_deta;
-        }
-        
-        // perturbed heating / sourcing
-        if(pars.perturbed_heating)
-        {
-            j00_source_y[n] += (Q1_vec[n] + S1_vec[0][n])/bg.dtau_deta;
-            
-            // only including direct sources up to quadrupole
-            j10_source_y[n] += 3.0*S1_vec[1][n]/bg.dtau_deta;
-            j20_source_y[n] += 5.0*S1_vec[2][n]/bg.dtau_deta;
-        }
 
         //---------------------------------------------------------------------------------------
-        // standard terms but with generalized Doppler driving
+        // dipole term
         //---------------------------------------------------------------------------------------
         j10_source_y[n] += b_vec_v[n] * v_b;
-
-        // additional kinematic corrections
-        if(pars.kinematic_corrs)
-        {
-            // kinematic corrections from scattering
-            j10_source_y[n] +=-bg.theta_cmb * kin_MT_y00[n]*v_b;
-            // kinematic corrections from sources
-            j10_source_y[n] +=-(kin_Q0[n]+kin_S0[n])*v_b/bg.dtau_deta;
-        }
 
         //---------------------------------------------------------------------------------------
         // quadrupole term
         //---------------------------------------------------------------------------------------
         if(n>0) j20_source_y[n] += y12[n]/2.0;
+
+        //---------------------------------------------------------------------------------------
+        // new terms from scattering [COMMENT: usually small around last scattering]
+        //---------------------------------------------------------------------------------------
+        if(include_Thz_terms)
+        {
+            // scattering of present distortion
+            j00_source_y[n] += bg.theta_cmb * MT_y10[n];
+
+            if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
+                j00_source_y[n] += bg.theta_cmb * (delta_b+pv.psi+theta_0) * Memsc_y00[n];
+
+            if(pars.perturbed_therm_sc)
+                j00_source_y[n] += bg.theta_cmb * theta_0 * MOK_y00[n];
+
+            // kinematic corrections from scattering
+            if(pars.kinematic_corrs)
+                j10_source_y[n] +=-bg.theta_cmb * kin_MT_y00[n]*v_b;
+            
+            // new terms from partial_eta b_0
+            if(include_b_0_terms)
+                j00_source_y[n] += bg.theta_cmb * MBMT_y00[n];
+        }
+        
+        //---------------------------------------------------------------------------------------
+        // explicit source terms
+        //---------------------------------------------------------------------------------------
+        if(include_source_terms)
+        {
+            // perturbed heating / sourcing
+            if(pars.perturbed_heating)
+            {
+                j00_source_y[n] += (Q1_vec[n] + S1_vec[0][n])/bg.dtau_deta;
+                
+                if(pars.perturbed_therm_sc)  // bug fixed: 1/bg.dtau_deta was missing [JC, 18/05/26]
+                    j00_source_y[n] += theta_0 * C0[n]/bg.dtau_deta;
+                
+                // only including direct sources up to quadrupole
+                j10_source_y[n] += 3.0*S1_vec[1][n]/bg.dtau_deta;
+                j20_source_y[n] += 5.0*S1_vec[2][n]/bg.dtau_deta;
+            }
+            
+            // kinematic corrections from sources
+            if(pars.kinematic_corrs)
+                j10_source_y[n] +=-(kin_Q0[n]+kin_S0[n])*v_b/bg.dtau_deta;
+
+            // new terms from partial_eta b_0
+            if(include_b_0_terms)
+                j00_source_y[n] += (MB_Q0[n]+MB_S0[n])*pv.psi/bg.dtau_deta;
+        }
     }
 
     // add visibility factors for temperature terms
