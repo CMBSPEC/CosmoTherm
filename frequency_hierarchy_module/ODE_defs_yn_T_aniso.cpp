@@ -1394,9 +1394,9 @@ void yn_T_aniso_system::j_source_update_full()
     
     j_update_z = _state.z;
 
-    bool include_Thz_terms   =0;
-    bool include_source_terms=0;
-    bool include_b_0_terms   =0;
+    bool include_Thz_terms   =1;
+    bool include_source_terms=1;
+    bool include_b_0_terms   =1;
 
     double delta_b  = _state.y[index_delta_b];
     double theta_0  = _state.y[index_theta+0];
@@ -1469,7 +1469,7 @@ void yn_T_aniso_system::j_source_update_full()
 
             // kinematic corrections from scattering
             if(pars.kinematic_corrs)
-                j10_source_y[n] +=-bg.theta_cmb * kin_MT_y00[n]*v_b;
+                j10_source_y[n] +=-bg.theta_cmb * v_b * kin_MT_y00[n];
             
             // new terms from partial_eta b_0
             if(include_b_0_terms)
