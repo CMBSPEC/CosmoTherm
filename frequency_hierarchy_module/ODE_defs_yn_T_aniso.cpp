@@ -62,7 +62,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     //FH_show_matrix(Boost_matrix);  wait_f_r();
 
     // MOK=MB MK - MK MB
-    OK_matrix=Boost_matrix;
+    BK_matrix=Boost_matrix;
     KD_matrix=Kompaneets_matrix;
 
     vector<double> av(pars.n_max+3, 0), bv(pars.n_max+3, 0);
@@ -78,14 +78,14 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
         vector<double> dumv2=M_dot_V(Kompaneets_matrix, bv);
         for(int r=0; r<pars.n_max+3; r++)
         {
-            OK_matrix[r][c]=dumv1[r]-dumv2[r];
+            BK_matrix[r][c]=dumv1[r]-dumv2[r];
 
             if(!pars.perturbed_therm_sc) KD_matrix[r][c]=0.0;
         }
     }
 
     av.clear(); bv.clear();
-    //FH_show_matrix(OK_matrix); wait_f_r();
+    //FH_show_matrix(BK_matrix); wait_f_r();
     //FH_show_matrix(KB_matrix); wait_f_r();
 
     // matrix for kinematic corrections
@@ -106,7 +106,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     MT_y00.resize(pars.n_max+3, 0.0);
     MT_y10.resize(pars.n_max+3, 0.0);
     MB_y00.resize(pars.n_max+3, 0.0);
-    MOK_y00.resize(pars.n_max+3, 0.0);
+    MBK_y00.resize(pars.n_max+3, 0.0);
     Memsc_y00.resize(pars.n_max+3, 0.0);
 
     // perturbed heating terms
@@ -152,7 +152,7 @@ void yn_T_aniso_system::clear_all_vectors()
     y00.clear(); y10.clear(); y11.clear(); y12.clear();
     
     MT_y00.clear(); MT_y10.clear();
-    MB_y00.clear(); MOK_y00.clear();
+    MB_y00.clear(); MBK_y00.clear();
     Memsc_y00.clear();
     C0.clear();
     
@@ -172,7 +172,7 @@ void yn_T_aniso_system::clear_all_vectors()
     j00_source_r.clear(); j10_source_r.clear(); j20_source_r.clear();
 
     Kompaneets_matrix.clear(); Boost_matrix.clear();
-    OK_matrix.clear();
+    BK_matrix.clear();
     Thermalization_matrix.clear();
     KD_matrix.clear();
     kinBoost_matrix.clear();
@@ -686,7 +686,7 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         MT_y10 = M_dot_V(Thermalization_matrix , y10);
         
         if(pars.perturbed_therm_sc)
-            MOK_y00 = M_dot_V(OK_matrix, y00);
+            MBK_y00 = M_dot_V(BK_matrix, y00);
 
         if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
             Memsc_y00=M_dot_V(KD_matrix, y00);
@@ -1013,7 +1013,7 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
         
         if(pars.perturbed_therm_sc)
         {
-            f[SD_index+0] += bg.dysc_deta * theta0 * MOK_y00[iy];
+            f[SD_index+0] += bg.dysc_deta * theta0 * MBK_y00[iy];
             
             if(pars.perturbed_heating) f[SD_index+0] += theta0 * C0[iy];
         }
@@ -1216,7 +1216,7 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
                 f[SD_index+0] += bg.dysc_deta * (delta_b+theta0+pv.psi) * KD_matrix[iy10][iy00];
 
             if(pars.perturbed_therm_sc)
-                f[SD_index+0] += bg.dysc_deta * theta0 * OK_matrix [iy10][iy00];
+                f[SD_index+0] += bg.dysc_deta * theta0 * BK_matrix [iy10][iy00];
         }
     }
     //---------------------------------------------------------------------------
@@ -1255,7 +1255,7 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
         {
             if(col==index_theta)
             {
-                f[SD_index+0] += bg.dysc_deta * MOK_y00[iy10];
+                f[SD_index+0] += bg.dysc_deta * MBK_y00[iy10];
 
                 if(pars.perturbed_heating) f[SD_index+0] += C0[iy10];
             }
@@ -1394,9 +1394,9 @@ void yn_T_aniso_system::j_source_update_full()
     
     j_update_z = _state.z;
 
-    bool include_Thz_terms   =1;
-    bool include_source_terms=1;
-    bool include_b_0_terms   =1;
+    bool include_Thz_terms   =0;
+    bool include_source_terms=0;
+    bool include_b_0_terms   =0;
 
     double delta_b  = _state.y[index_delta_b];
     double theta_0  = _state.y[index_theta+0];
@@ -1465,7 +1465,7 @@ void yn_T_aniso_system::j_source_update_full()
                 j00_source_y[n] += bg.theta_cmb * (delta_b+pv.psi+theta_0) * Memsc_y00[n];
 
             if(pars.perturbed_therm_sc)
-                j00_source_y[n] += bg.theta_cmb * theta_0 * MOK_y00[n];
+                j00_source_y[n] += bg.theta_cmb * theta_0 * MBK_y00[n];
 
             // kinematic corrections from scattering
             if(pars.kinematic_corrs)
@@ -1473,7 +1473,7 @@ void yn_T_aniso_system::j_source_update_full()
             
             // new terms from partial_eta b_0
             if(include_b_0_terms)
-                j00_source_y[n] += bg.theta_cmb * MBMT_y00[n];
+                j00_source_y[n] += bg.theta_cmb * pv.psi * MBMT_y00[n];
         }
         
         //---------------------------------------------------------------------------------------
@@ -1757,7 +1757,6 @@ vector<double> yn_T_aniso_system::get_redshift_info()
     dum.push_back(b_00.back() * _state.y[index_theta+0]); // mu_0_approx
     dum.push_back(b_00.back() * _state.y[index_theta+1]); // mu_1_approx
     dum.push_back(b_00.back() * _state.y[index_theta+2]); // mu_2_approx
-
 
     dum.push_back(1.0/(1.0+bg.zv));
 

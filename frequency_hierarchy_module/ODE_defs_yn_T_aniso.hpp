@@ -88,7 +88,7 @@ private:
     double theta_bar{0.0};
     vector<double> y00, y10, y11, y12;              // y^(0)_0 and y^(1)_ell
     vector<double> MT_y00, MT_y10;                  // MT y^(0)_0 and MT y^(1)_0
-    vector<double> MB_y00, MOK_y00;                 // MB y^(0)_0 and MS y^(0)_0
+    vector<double> MB_y00, MBK_y00;                 // MB y^(0)_0 and MBK y^(0)_0
     vector<double> Memsc_y00;                       // to switch perturbed scattering & emission terms
     vector<double> C0;                              // for perturbed heating
 
@@ -111,7 +111,7 @@ private:
     vector<double> j00_source_r, j10_source_r, j20_source_r; // In the r basis
 
     vector<vector<double>> Kompaneets_matrix, Boost_matrix;
-    vector<vector<double>> OK_matrix;               // MOK = MB MK - MK MB
+    vector<vector<double>> BK_matrix;               // MBK = MB MK - MK MB
     vector<vector<double>> Thermalization_matrix;   // models MK + DC&BR terms
     vector<vector<double>> KD_matrix;               // to switch perturbed scattering & emission terms
     vector<vector<double>> kinBoost_matrix;         // 1-MB
