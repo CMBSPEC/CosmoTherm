@@ -94,7 +94,7 @@ FH_info::FH_info()
     zs = ze = 0.0;
     kpts = zpts = 0;
     pert_mode="adiabatic";
-    PS_tight_coupling=0;
+    PS_tight_coupling=0; // COMMENT: it very important to set default values! [JC]
     r=nT=0;
 
     screen_print = state_file = spectrum_file = 0;
