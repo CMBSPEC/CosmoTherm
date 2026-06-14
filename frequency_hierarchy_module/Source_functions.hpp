@@ -176,7 +176,7 @@ public:
                                      double ddelta_b) const = 0;
 
     virtual vector<double> eval_pert_ell(const bg_quantities& bg,
-                                     double theta_ell) const = 0;
+                                         double theta_ell) const = 0;
 
     // to communicate stepsize suggestions
     virtual double suggested_Dzabs(const bg_quantities& bg) const = 0;
@@ -288,7 +288,7 @@ public:
                              double ddelta_b) const override;
 
     vector<double> eval_pert_ell(const bg_quantities& bg,
-                                     double theta_ell) const override
+                                 double theta_ell) const override
     { return coeffs; } // no perturbed source
 
     void show();
