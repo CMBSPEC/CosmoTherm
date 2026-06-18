@@ -271,9 +271,9 @@ vector<double> FH_transfer_dump::extract_data(const vector<double>& state)
 {
     // add theta_1 - vb/3
     constexpr int z_offset = 1;
-    vector<double> rval{ state[0], };
+    vector<double> rval{ state[0] };
     for (int n=0; is_in("theta_"s + to_string(n), index_map) && n<=ell_max; ++n)
-        rval.push_back( state[n + z_offset] );
+        rval.push_back( state[index_map["theta_"s + to_string(n)] + z_offset] );
     return rval;
 }
 
@@ -287,12 +287,9 @@ void FH_transfer_dump::update(size_t subject_id, const FH_events& event)
     {
         data[subject_id].push_back(extract_data(subjects[subject_id]->get_state()));
         
-        // gauge independent theta variables
-        double v_b=subjects[subject_id]->get_v_b();
-        double psi=subjects[subject_id]->get_psi();
-        
-        data[subject_id].back()[0]+=psi;
-        data[subject_id].back()[1]-=v_b/3.0;
+        // gauge independent theta variables [Comment: data[subject_id].back()[0] == z]
+        data[subject_id].back()[1]+=subjects[subject_id]->get_psi();
+        data[subject_id].back()[2]-=subjects[subject_id]->get_v_b()/3.0;
     }
     else if (event == solver_destroyed)
         subjects.erase(subject_id);
@@ -319,25 +316,26 @@ void FH_transfer_dump::write_files()
     for (size_t var=1; var<example_data[0].size()-1; ++var)
     {
         ofstream ofile;
-        string fn=fname + "_theta_"s + to_string(var-1) + ".dat";
+        string fn=fname + "Theta_"s + to_string(var-1) + ".dat";
         ofile.open(fn.c_str());
         if(!ofile) throw_error("FH_transfer_dump::FH_transfer_dump"s, "Unable to open output file "s + fn, 1);
  
         // Output k values
-        ofile << "#";
+        ofile << "# " << kvector.size() << " ";
         for (const double& k : kvector)
-            ofile << setprecision(16) << scientific << k << " ";
+            ofile << setprecision(12) << scientific << k << " ";
         ofile << endl;
 
         // Output z values
-        ofile << "#";
+        ofile << "# " << zvector.size() << " ";
         for (const double& z : zvector)
-            ofile << setprecision(16) << scientific << z << " ";
+            ofile << setprecision(12) << scientific << z << " ";
         ofile << endl;
 
         // Output data
         for (size_t i=0; i<example_data.size(); ++i)
         {
+            ofile << 1.0/(1.0+zvector[i]) << " ";
             for (const size_t& j : solver_order)
                 ofile << setprecision(8) << scientific << data[j][i][var] << " ";
             ofile << endl;

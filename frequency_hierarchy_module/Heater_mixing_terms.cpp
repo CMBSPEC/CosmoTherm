@@ -43,24 +43,27 @@ using namespace std;
 //==================================================================================================
 // constructor and destructor
 //==================================================================================================
-Heater_mixing::Heater_mixing(Cosmos &cosm)
+Heater_mixing::Heater_mixing(Cosmos &cosm, int lmax)
 {
     this->cosm=cosm;
+    this->lmax=lmax;
 
     init();
 }
 
-Heater_mixing::Heater_mixing(Cosmos &cosm, double k)
+Heater_mixing::Heater_mixing(Cosmos &cosm, double k, int lmax)
 {
     this->cosm=cosm;
+    this->lmax=lmax;
     this->k=k;
 
     init();
 }
 
-Heater_mixing::Heater_mixing(Cosmos &cosm, double k, double k0, double AS, double nS, double nrun)
+Heater_mixing::Heater_mixing(Cosmos &cosm, double k, double k0, double AS, double nS, double nrun, int lmax)
 {
     this->cosm=cosm;
+    this->lmax=lmax;
     this->k=k;
     this->k0=k0;
     this->AS=AS;
@@ -72,7 +75,6 @@ Heater_mixing::Heater_mixing(Cosmos &cosm, double k, double k0, double AS, doubl
 
 Heater_mixing::~Heater_mixing()
 {
-
 }
 
 //==================================================================================================
@@ -85,7 +87,7 @@ void Heater_mixing::init()
     //----------------------------------------------------------------------------------------------
     // load database
     //----------------------------------------------------------------------------------------------
-    string path="frequency_hierarchy_module/Database/", str;
+    string path=(string)THERMALIZEPATH+"./Transfer_Database/", str;
     ifstream ifile;
     int numk, numz;
     
@@ -95,7 +97,7 @@ void Heater_mixing::init()
     
     for(int ell=0; ell<=lmax; ell++)
     {
-        ifile.open((path+"Trans_theta_"+int_to_string(ell)+".dat").c_str());
+        ifile.open((path+"Theta_"+int_to_string(ell)+".dat").c_str());
         if(!ifile) throw_error("Heater_mixing::init","file not found", 5);
  
         // get kvalues
@@ -119,6 +121,26 @@ void Heater_mixing::init()
 
     lk_arr.resize(numk);
     for(int ik=0; ik<numk; ik++) lk_arr[ik]=log(k_arr[ik]);
+}
+
+void Heater_mixing::write_k_slices(string fname, int ell)
+{
+    ofstream ofile(fname.c_str());
+    ofile.precision(12);
+    
+    vector<vector<double>> Theta_k=Theta_arr[ell];
+
+    for(int ik=0; ik<Get_nk(); ik++)
+    {
+        ofile << k_arr[ik] << " ";
+        
+        for(int iz=0; iz<Get_nz(); iz++)
+            ofile << Theta_k[iz][ik] << " ";
+        
+        ofile << endl;
+    }
+    
+    ofile.close();
 }
 
 //==================================================================================================

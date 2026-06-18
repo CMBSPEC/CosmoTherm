@@ -1414,6 +1414,11 @@ int main(int narg, char *args[])
         cout << endl << " Starting Database run " << endl;
 
         FH_Database_macro(parameters, &cosmos);
+        
+        Heater_mixing HH(cosmos, 3);
+        HH.write_k_slices("./test_0.dat", 0);
+        HH.write_k_slices("./test_1.dat", 1);
+        HH.write_k_slices("./test_2.dat", 2);
 
         cout << " Database run done " << endl;
     }

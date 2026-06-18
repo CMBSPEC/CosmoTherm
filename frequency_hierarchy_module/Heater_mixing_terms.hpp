@@ -84,17 +84,21 @@ public:
     double kt_integral(int iz, double kp, int ell);
     double kp_integral(int iz, int ell);
 
+    int Get_nk(){ return k_arr.size(); }
     vector<double> Get_k_arr(){ return k_arr; }
     vector<double> Get_Theta_ell_k(int iz, int ell){ return Theta_arr[ell][iz]; }
     
-    Heater_mixing(Cosmos &cosm);
-    Heater_mixing(Cosmos &cosm, double k);
-    Heater_mixing(Cosmos &cosm, double k, double k0, double AS, double nS, double nrun);
+    Heater_mixing(Cosmos &cosm, int lmax=2);
+    Heater_mixing(Cosmos &cosm, double k, int lmax=2);
+    Heater_mixing(Cosmos &cosm, double k, double k0, double AS, double nS, double nrun, int lmax=2);
     ~Heater_mixing();
 
     void Set_k(double kv){ k=kv; return; }
     int Get_nz(){ return z_arr.size(); }
     double Get_z(int iz){ return z_arr[iz]; }
+    vector<double> Get_z_arr(){ return z_arr; }
+
+    void write_k_slices(string fname, int ell);
     
     double eval(const bg_quantities&) const override { return 0.0; }
     double eval_pert(const bg_quantities&,
