@@ -174,6 +174,8 @@ public:
     void change_basis_D(const basis_request &basis);
     double get_eta(double z){ return splines->eta(z); };
     double get_k_Mpc(){ return k_Mpc; }
+    double get_v_b(){ return _state.y[index_v_b]; }
+    double get_psi(){ return pv.psi; }
 
     double check_Dz(double z);                  // check what Dz ODE_def signals
 

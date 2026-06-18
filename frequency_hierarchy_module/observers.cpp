@@ -284,8 +284,16 @@ void FH_transfer_dump::update(size_t subject_id, const FH_events& event)
         return;
 
     else if (event == solver_step || event == solver_start)
+    {
         data[subject_id].push_back(extract_data(subjects[subject_id]->get_state()));
-
+        
+        // gauge independent theta variables
+        double v_b=subjects[subject_id]->get_v_b();
+        double psi=subjects[subject_id]->get_psi();
+        
+        data[subject_id].back()[0]+=psi;
+        data[subject_id].back()[1]-=v_b/3.0;
+    }
     else if (event == solver_destroyed)
         subjects.erase(subject_id);
 }
@@ -311,27 +319,27 @@ void FH_transfer_dump::write_files()
     for (size_t var=1; var<example_data[0].size()-1; ++var)
     {
         ofstream ofile;
-        ofile.open(fname + "_theta_"s + to_string(var-1) + ".dat"s);
-        if(!ofile) throw_error("FH_transfer_dump::FH_transfer_dump"s, "Unable to open output file "s + fname + "_theta_"s + to_string(var-1) + ".dat"s, 1);
-        ofile.precision(16);
-
+        string fn=fname + "_theta_"s + to_string(var-1) + ".dat";
+        ofile.open(fn.c_str());
+        if(!ofile) throw_error("FH_transfer_dump::FH_transfer_dump"s, "Unable to open output file "s + fn, 1);
+ 
         // Output k values
         ofile << "#";
         for (const double& k : kvector)
-            ofile << left << setw(14) << setprecision(5) << k << " ";
+            ofile << setprecision(16) << scientific << k << " ";
         ofile << endl;
 
         // Output z values
         ofile << "#";
         for (const double& z : zvector)
-            ofile << left << setw(14) << setprecision(5) << z << " ";
+            ofile << setprecision(16) << scientific << z << " ";
         ofile << endl;
 
         // Output data
         for (size_t i=0; i<example_data.size(); ++i)
         {
             for (const size_t& j : solver_order)
-                ofile << left << setw(14) << setprecision(5) << data[j][i][var] << " ";
+                ofile << setprecision(8) << scientific << data[j][i][var] << " ";
             ofile << endl;
         }
 

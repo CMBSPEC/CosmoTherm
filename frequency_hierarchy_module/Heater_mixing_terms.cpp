@@ -85,14 +85,7 @@ void Heater_mixing::init()
     //----------------------------------------------------------------------------------------------
     // load database
     //----------------------------------------------------------------------------------------------
-    //string path="./outputs-FH/Database/", str;
-    //string path="frequency_hierarchy_module/Database-II/", str;
-    //string path="frequency_hierarchy_module/Database-III/", str;
-    //string path="frequency_hierarchy_module/Database-IV/", str;
-    //string path="frequency_hierarchy_module/Database-V/", str;
-    //string path="frequency_hierarchy_module/Database-VI/", str;
-    //string path="frequency_hierarchy_module/Database-VI-lin/", str;
-    string path="frequency_hierarchy_module/Database-VI-nopol/", str;
+    string path="frequency_hierarchy_module/Database/", str;
     ifstream ifile;
     int numk, numz;
     
@@ -138,15 +131,17 @@ void Heater_mixing::update_redshift(int z)
         zeval=z;
         
         // polarization included
-        //kD=cosm.k_D(z);
-        //polfac=8.0/15.0;
-        
-        //cout << cosm.k_D_nopol(1e6)/cosm.k_D(1e6) << " ff= " << 1.0/sqrt(5.0/6.0) << endl;
-        //exit(1);
-        
+        if(with_polarization)
+        {
+            kD=cosm.k_D(z);
+            polfac=8.0/15.0;
+        }
         // no polarization
-        kD=cosm.k_D_nopol(z);
-        polfac=4.0/9.0;
+        else
+        {
+            kD=cosm.k_D_nopol(z);
+            polfac=4.0/9.0;
+        }
 
         rs=cosm.r_s(z);
         
@@ -159,6 +154,38 @@ void Heater_mixing::update_redshift(int z)
     }
     
     return;
+}
+
+//==================================================================================================
+// quickly generate all Pell(x) up to lmax
+//==================================================================================================
+vector<double> Heater_mixing::generate_Legendre_P(double x, int lmax)
+{
+    vector<double> Pell(lmax+1, 0.0);
+    Pell[0]=1.0; Pell[1]=x;
+    
+    // generate all values for P_ell(mu12)
+    for(int l=2; l<=lmax; l++)
+        Pell[l]=( (2.0*l-1)*x*Pell[l-1]-(l-1)*Pell[l-2] ) / l;
+    
+    return Pell;
+}
+
+//==================================================================================================
+// quickly generate all dPell(x)/dx up to lmax
+//==================================================================================================
+vector<double> Heater_mixing::generate_Legendre_dP(double x, vector<double> &Pell)
+{
+    int lmax=Pell.size()-1;
+    vector<double> dPell(lmax+1, 0.0);
+    dPell[0]=0.0; dPell[1]=1;
+    
+    // generate all values for P_ell(mu12)
+    for(int l=2; l<=lmax; l++)
+        dPell[l]= l*Pell[l-1]+x*dPell[l-2];
+    
+    return dPell;
+
 }
 
 //==================================================================================================
@@ -219,25 +246,10 @@ double Heater_mixing::Theta(int iz, double k, int ell)
 {
     if(ell>lmax) return 0.0;
     
-    //return Theta_tc(iz, k, ell);
+    if(use_TC_approx) return Theta_tc(iz, k, ell);
     
-    // use tight coupling approximation at high z
-    //if(z_arr[iz]>5.0e+4 || k>1.0e+2) return Theta_tc(iz, k, ell);
-    //if(z_arr[iz]>5.0e+4) return Theta_tc(iz, k, ell);
-    
-    //if(log(k)>lk_arr.back()) return Theta_tc(iz, k, ell);
-
-    if(k>1.0e+2) return Theta_tc(iz, k, ell);
-
     // get k-index
     if(!check_xrange(log(k), lk_arr, 0, "Heater_mixing::Theta")) return 0.0;
-
-    // interpolate in k
-    //double y, dy;
-    //int ik=get_start_index_interpol(k, k_arr, npol);
-    //polint_JC(&k_arr[ik], &Theta_arr[ell][iz][ik], npol+1, k, npol, &y, &dy);
-    //polint_JC(&k_arr[0], &Theta_arr[ell][iz][0], k_arr.size(), k, npol, &y, &dy);
-    //polint_JC(&lk_arr[0], &Theta_arr[ell][iz][0], k_arr.size(), log(k), npol, &y, &dy);
 
     // interpolate in logk
     double y, dy;
@@ -270,6 +282,73 @@ double Heater_mixing::Mhat(int iz, double kp, double kt, int ell)
                           +      6.0*Theta(iz, kp, 5)*Theta(iz, kt, 6);
     
     else if(ell==2) Mell= -9.0/14.0*Theta(iz, kp, 2)*Theta(iz, kt, 2);
+
+    return Mell*dtau_C_dlnz;
+}
+
+//==================================================================================================
+// general heating element with angle dependence of modes
+//==================================================================================================
+double Heater_mixing::Mhat(int iz, double k, double k1, double k2, int ell)
+{
+    update_redshift(z_arr[iz]);
+
+    double Mell=0.0;
+    double mu1 =( k*k + (k1-k2)*(k1+k2) )/(2.0*k *k1);
+    double mu2 =(-k*k + (k1-k2)*(k1+k2) )/(2.0*k *k2);
+    double mu12=(-k*k +  k1*k1 + k2*k2  )/(2.0*k1*k2);
+
+    if(ell==0)
+    {
+        vector<double> Pell=generate_Legendre_P(mu12, lmax);
+        
+        // quadrupole and dipole terms always
+        Mell = 9.0/2.0*Theta(iz, k1, 2)*Theta(iz, k2, 2) * Pell[2]
+                 + 3.0*Theta(iz, k1, 1)*Theta(iz, k2, 1) * Pell[1];
+        
+        for(int l=3; l<=lmax; l++)
+            Mell += (2.0*l+1)*Theta(iz, k1, l)*Theta(iz, k2, l) * Pell[l];
+    }
+    
+    else if(ell==1)
+    {
+        vector<double> Pell =generate_Legendre_P (mu12, lmax);
+        vector<double> dPell=generate_Legendre_dP(mu12, Pell);
+
+        // quadrupole and dipole terms always
+        Mell=-0.5*(Theta(iz, k1, 0)*Theta(iz, k2, 1)*mu2 + Theta(iz, k2, 0)*Theta(iz, k1, 1)*mu1)
+             -0.4* Theta(iz, k1, 1)*Theta(iz, k2, 2)*(mu2*dPell[2]-mu1*dPell[1])
+             +0.5* Theta(iz, k2, 1)*Theta(iz, k1, 2)*(mu1*dPell[2]-mu2*dPell[1]);
+        
+        for(int l=2; l<lmax; l++)
+        {
+            double P1llp1=mu2*dPell[l+1]-mu1*dPell[l];
+            double P1lp1l=mu1*dPell[l+1]-mu2*dPell[l];
+            
+            Mell +=-0.5*Theta(iz, k1, l)*Theta(iz, k2, l+1)*P1llp1
+                   +0.5*Theta(iz, k2, l)*Theta(iz, k1, l+1)*P1lp1l;
+            
+            if(l==3) Mell += -0.1 * Theta(iz, k2, l)*Theta(iz, k1, l+1)*P1lp1l;
+        }
+    }
+    
+    else if(ell==2)
+    {
+        vector<double> P1ell=generate_Legendre_P(mu1, 2);
+        vector<double> P2ell=generate_Legendre_P(mu2, 2);
+
+        // only up to quadrupole terms
+        Mell = 9.0/20.0*(Theta(iz, k1, 0)*Theta(iz, k2, 2)*P2ell[2] - Theta(iz, k2, 0)*Theta(iz, k1, 2)*P1ell[2]);
+        Mell+=-0.33    * Theta(iz, k1, 1)*Theta(iz, k2, 1)*(3.0*mu1*mu2-mu12    );
+        Mell+=-9.0/28.0* Theta(iz, k1, 2)*Theta(iz, k2, 2)*(3.0*mu1*mu2*mu12-1.0);
+    }
+
+    else if(ell==3)
+    {
+        // only up to quadrupole terms
+        Mell = 9.0/35.0* Theta(iz, k1, 1)*Theta(iz, k2, 2)*(5.0*mu1*mu2*mu2-2.0*mu2*mu12-mu1);
+        Mell+=-9.0/28.0* Theta(iz, k2, 1)*Theta(iz, k1, 1)*(5.0*mu2*mu1*mu1-2.0*mu1*mu12-mu2);
+    }
 
     return Mell*dtau_C_dlnz;
 }

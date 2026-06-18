@@ -1409,6 +1409,14 @@ int main(int narg, char *args[])
         }
     }
 
+    else if(parameters.runmode=="Freq_hierarchy_HR-Database")
+    {
+        cout << endl << " Starting Database run " << endl;
+
+        FH_Database_macro(parameters, &cosmos);
+
+        cout << " Database run done " << endl;
+    }
     else if(parameters.runmode=="Freq_hierarchy_HR")
     {
 //        int nkT=100, ell=0;

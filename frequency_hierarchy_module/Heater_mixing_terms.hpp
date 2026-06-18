@@ -51,11 +51,16 @@ private:
     
     double k0{0.002}, AS{2.4e-9}, nS{0.96}, nrun{0.0};
     int npol{5}, lmax{4};
+    bool use_TC_approx{1};
+    bool with_polarization{0};
 
     double kD, polfac, cs, rs, taudot, R_b, R_nu, dtau_C_dlnz, Hc, zeval{-1.0};
     
     void update_redshift(int z);
     
+    vector<double> generate_Legendre_P (double x, int lmax);
+    vector<double> generate_Legendre_dP(double x, vector<double> &Pell);
+
     vector<double> k_arr, lk_arr, z_arr;
     vector<vector<vector<double> > > Theta_arr;
     void init();
@@ -63,7 +68,8 @@ private:
 public:
 
     double Get_k(){ return k; }
-    double P_S(double k){ return 2.0*PI2/pow(k, 3)*AS*pow(k/k0, nS-1.0+0.5*nrun*log(k/k0)); }
+    double Delta_S(double k){ return AS*pow(k/k0, nS-1.0+0.5*nrun*log(k/k0)); }
+    double P_S(double k){ return 2.0*PI2*Delta_S(k)/pow(k, 3); }
 
     double Theta1g_tc(int iz, double k);
     double Theta2_tc_CG(int iz, double k);
@@ -72,6 +78,7 @@ public:
     double Theta(int iz, double k, int ell);
 
     double Mhat(int iz, double kp, double kt, int ell);
+    double Mhat(int iz, double k , double k1, double k2, int ell);
 
     double kt_integral_full(int iz, double kp, int ell);
     double kt_integral(int iz, double kp, int ell);

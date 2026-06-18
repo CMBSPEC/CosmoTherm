@@ -108,7 +108,7 @@ struct FH_info
     // mode info
     //==============================================================================================
     double ksing, kmin, kmax;
-    double zs, ze;
+    double zs, ze, zc;
     int kpts, zpts;
     bool PS_tight_coupling;
     string pert_mode;       // "adiabatic", "baryon-iso", "CDM-iso", "nu-iso", "nuv-iso"

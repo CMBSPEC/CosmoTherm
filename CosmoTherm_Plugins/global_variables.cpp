@@ -91,7 +91,7 @@ FH_info::FH_info()
 
     ksing = 0.0;
     kmin=1.0e-4; kmax=1.0e+0;
-    zs = ze = 0.0;
+    zs = ze = zc = 0.0;
     kpts = zpts = 0;
     pert_mode="adiabatic";
     PS_tight_coupling=0; // COMMENT: it very important to set default values! [JC]
@@ -157,7 +157,8 @@ void FH_info::show() const
          << "kmax: " << kmax << endl;
 
     cout << " zs: " << zs << "\t"
-         << "ze: " << ze << endl;
+         << "ze: " << ze << "\t"
+         << "zc: " << zc << " (critical redshift if set) "<< endl;
 
     cout << " kpts: " << kpts << "\t"
          << "zpts: " << zpts << endl;
