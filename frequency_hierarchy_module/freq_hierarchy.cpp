@@ -646,7 +646,7 @@ void FH_Database_macro(const Parameters_from_initfile& params, Cosmos* cosm)
     //--------------------------------------------------------------------------------
     // create transfer function database
     //--------------------------------------------------------------------------------
-    double kmin=1.0e-4, kmax=1.0e+0;
+    double kmin=1.0e-4, kmax=1.0e+2;
     int nkint=log10(kmax/kmin);
     vector<double> kTint;
     init_xarr(kmin, kmax, kTint, nkint+1, 1, 0);
@@ -663,7 +663,7 @@ void FH_Database_macro(const Parameters_from_initfile& params, Cosmos* cosm)
         // set k-resolution
         double eta_c=cosm->eta(zcrit)/const_Mpc; // eta in Mpc
         double Dketal=(kTint[nk+1]-kTint[nk])*eta_c;
-        int kpts=max(10, 2*Dketal/PI);
+        int kpts=max(10, Dketal/PI);
         
         // Even spacing in logk space
         vector<double> dumv;

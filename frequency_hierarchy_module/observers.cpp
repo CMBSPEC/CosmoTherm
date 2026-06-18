@@ -335,7 +335,7 @@ void FH_transfer_dump::write_files()
         // Output data
         for (size_t i=0; i<example_data.size(); ++i)
         {
-            ofile << 1.0/(1.0+zvector[i]) << " ";
+            //ofile << 1.0/(1.0+zvector[i]) << " ";
             for (const size_t& j : solver_order)
                 ofile << setprecision(8) << scientific << data[j][i][var] << " ";
             ofile << endl;
