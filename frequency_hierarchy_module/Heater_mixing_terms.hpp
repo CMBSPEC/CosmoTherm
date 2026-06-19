@@ -50,9 +50,9 @@ private:
     Cosmos cosm;
     
     double k0{0.002}, AS{2.4e-9}, nS{0.96}, nrun{0.0};
-    int npol{5}, lmax{4};
-    bool use_TC_approx{1};
-    bool with_polarization{0};
+    int istart{0}, npol{3}, lmax{4};
+    bool use_TC_approx{0};
+    bool with_polarization{1};
 
     double kD, polfac, cs, rs, taudot, R_b, R_nu, dtau_C_dlnz, Hc, zeval{-1.0};
     
@@ -77,12 +77,13 @@ public:
     double Theta_tc(int iz, double k, int ell);
     double Theta(int iz, double k, int ell);
 
-    double Mhat(int iz, double kp, double kt, int ell);
+    double Mhat(int iz, double k1, double k2, int ell);
     double Mhat(int iz, double k , double k1, double k2, int ell);
+    double Mhat_av(int iz, double k, double k1, int ell);
 
-    double kt_integral_full(int iz, double kp, int ell);
-    double kt_integral(int iz, double kp, int ell);
-    double kp_integral(int iz, int ell);
+    double k2_integral_full(int iz, double k1, int ell); // do full k2 integral
+    double k2_integral(int iz, double k1, int ell);      // do full k2 integral for k ~ k1
+    double k1_integral(int iz, int ell);
 
     int Get_nk(){ return k_arr.size(); }
     vector<double> Get_k_arr(){ return k_arr; }
@@ -93,10 +94,14 @@ public:
     Heater_mixing(Cosmos &cosm, double k, double k0, double AS, double nS, double nrun, int lmax=2);
     ~Heater_mixing();
 
+    void Switch_to_using_approximation(){ use_TC_approx = 1; }
+    void Switch_to_using_Database(){ use_TC_approx = 0; }
+    
     void Set_k(double kv){ k=kv; return; }
     int Get_nz(){ return z_arr.size(); }
     double Get_z(int iz){ return z_arr[iz]; }
     vector<double> Get_z_arr(){ return z_arr; }
+    unsigned long Get_z_index(double z);
 
     void write_k_slices(string fname, int ell);
     

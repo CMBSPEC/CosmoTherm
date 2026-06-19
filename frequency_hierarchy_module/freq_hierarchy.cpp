@@ -639,7 +639,7 @@ void FH_Database_macro(const Parameters_from_initfile& params, Cosmos* cosm)
 
     p.FH.zs=1.0e+11;
     p.FH.ze=1.0e+2;
-    p.FH.zpts=10*log10(p.FH.zs/p.FH.ze);
+    p.FH.zpts=100*log10(p.FH.zs/p.FH.ze);
     p.FH.screen_print=0;
     //p.FH.show();
 
@@ -647,7 +647,7 @@ void FH_Database_macro(const Parameters_from_initfile& params, Cosmos* cosm)
     // create transfer function database
     //--------------------------------------------------------------------------------
     double kmin=1.0e-4, kmax=1.0e+2;
-    int nkint=log10(kmax/kmin);
+    int nkint=5*log10(kmax/kmin);
     vector<double> kTint;
     init_xarr(kmin, kmax, kTint, nkint+1, 1, 0);
     
@@ -663,7 +663,7 @@ void FH_Database_macro(const Parameters_from_initfile& params, Cosmos* cosm)
         // set k-resolution
         double eta_c=cosm->eta(zcrit)/const_Mpc; // eta in Mpc
         double Dketal=(kTint[nk+1]-kTint[nk])*eta_c;
-        int kpts=max(10, Dketal/PI);
+        int kpts=max(10, 2.0*Dketal/PI);
         
         // Even spacing in logk space
         vector<double> dumv;
@@ -677,18 +677,18 @@ void FH_Database_macro(const Parameters_from_initfile& params, Cosmos* cosm)
         
         for(int ik=0; ik<(int)dumv.size(); ik++) kvec.push_back(dumv[ik]);
     }
-    cout << " Total number of k-values = " << kvec.size() << endl;
+    cout << " Total number of k-values = " << kvec.size() << endl << endl;
     
     //--------------------------------------------------------------------------------
     // setup solvers
     //--------------------------------------------------------------------------------
-    cout << "\n Creating solvers" << flush << endl << "\033[25G";
-
     vector<FH_solver*> solvers;
     string path=(string)THERMALIZEPATH+"./Transfer_Database/";
-    //if(check_if_dir_exists(path)) throw_error("FH_Database_macro", "make sure to move existing database", 2);
+    if(check_if_dir_exists(path)) throw_error("FH_Database_macro", "make sure to move existing database", 2);
     create_directory_if_it_does_not_exist(path, 1);
     FH_transfer_dump transfer_dump(path);
+
+    cout << "\n Creating solvers" << flush << "\033[25G";
 
     for (int i=0; i<(int)kvec.size(); ++i)
     {
