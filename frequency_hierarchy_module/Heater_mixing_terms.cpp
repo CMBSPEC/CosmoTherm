@@ -791,7 +791,7 @@ void compute_coefficients_pol_Heater(double *a, double x, double *xv)
 //==================================================================================================
 double Heater_mixing::eval_Source_function(double z, double k, int ell)
 {
-    double lk=log(k), lz=log(z);
+    double lk=max(log(k), lka_S[0]+log(1.05)), lz=log(z);
     
     if(lk<lka_S[0] || lk>lka_S.back() || lz<lza_S[0] || lz>lza_S.back()) return 0.0;
     

@@ -385,15 +385,33 @@ kval{kval}, lmax{lmax}, ynmax{ynmax}, use_TC_approx{use_TC_approx}
 {
     bool verbose=0;
 
-    if(kval<1.0e-3) kval=1.0e-3;
-    
     number_eqs = ynmax + 3;         // Basis size from parameter file
     coeffs.resize(number_eqs, 0.0); // Resize coeffs to hold all data columns
 
     HH=new Heater_mixing(cosm, kval, -2);
     HH->load_Heating_rate_Database(lmax, use_TC_approx);
     
+    HR_Tables.resize(lmax+1, vector<double>(nz));
+    init_xarr(1.0e+2, 5.0e+6, zarr, nz, 1, 0);
+
+    for(int ell=0; ell<=lmax; ell++)
+        for(int iz=0; iz<nz; iz++)
+            HR_Tables[ell][iz]=HH->eval_Source_function(zarr[iz], kval, ell);
+    
+    for(int iz=0; iz<nz; iz++) zarr[iz]=log(zarr[iz]);
+    
+    delete HH;
+    
     if(verbose) show();
+}
+
+//============================================================================//
+double Anisotropic_dissipation::Compute_interpolated_value(double z, int ell) const
+{
+    double y, dy;
+    int istart=0;
+    polint_JC(&zarr[0], &HR_Tables[ell][0], nz, log(z), istart, 3, &y, &dy);
+    return y;
 }
 
 //============================================================================//
@@ -422,13 +440,16 @@ vector<double> Anisotropic_dissipation::eval_pert_ell(const bg_quantities& bg,
                                                       int ell,
                                                       bool eval_deriv) const
 {
-    if(eval_deriv || kval>0.1) return coeffs;
+    if(eval_deriv || kval>0.3) return coeffs;
     
     vector<double> Source=coeffs;  // set all the coefficients to zero at first
     
-    double dSell_dz = 0.0;
-    if(ell<=lmax) dSell_dz = 12.0/5.0*HH->eval_Source_function(bg.zv, kval, ell);
-    Source[1] = dSell_dz;
+    double dSell_dz = 0.0, z=bg.zv;
+    if(ell<=lmax)
+        //dSell_dz = HH->eval_Source_function(z, kval, ell);
+        dSell_dz = 12.0/5.0*1.0e+3*Compute_interpolated_value(z, ell);
+
+    Source[1] = dSell_dz/(1.0+z); // COMMENT: heating rates are stored as dS/dlnz
 
     return Source;
 }

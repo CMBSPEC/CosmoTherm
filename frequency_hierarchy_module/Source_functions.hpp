@@ -319,6 +319,11 @@ private:
     bool use_TC_approx{0};
     Heater_mixing *HH;
     
+    int nz{1000};
+    vector<double> zarr;
+    vector<vector<double>> HR_Tables;
+    double Compute_interpolated_value(double z, int ell) const;
+
 public:
 
     Anisotropic_dissipation(Cosmos& cosm, double kval, int lmax, int ynmax, bool use_TC_approx);
