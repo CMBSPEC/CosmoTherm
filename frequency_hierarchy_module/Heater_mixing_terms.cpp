@@ -22,6 +22,7 @@
 #include <cmath>
 #include <limits.h>
 #include <vector>
+#include <omp.h>
 
 //==================================================================================================
 // required libs
@@ -31,14 +32,14 @@
 #include "routines.h"
 #include "Integration_routines.h"
 #include "Cosmos.h"
-
-#include "freq_hierarchy.hpp"
 #include "Heater_mixing_terms.hpp"
 
 //==================================================================================================
 // namespaces
 //==================================================================================================
 using namespace std;
+
+static string Heater_mixing_path=(string)THERMALIZEPATH+"./Transfer_Database/";
 
 //==================================================================================================
 // constructor and destructor
@@ -82,12 +83,21 @@ Heater_mixing::~Heater_mixing()
 //==================================================================================================
 void Heater_mixing::init()
 {
+    Chebyshev_pmax=9;
     R_nu=cosm.R_Nu(1.0e+10);
+    
+    if(lmax<0)
+    {
+        use_TC_approx=1;
+        lmax=-lmax;
+        init_xarr(1.0e+2, 5.0e+6, z_arr, 800, 1, 0);
+        return;
+    }
     
     //----------------------------------------------------------------------------------------------
     // load database
     //----------------------------------------------------------------------------------------------
-    string path=(string)THERMALIZEPATH+"./Transfer_Database/", str;
+    string path=Heater_mixing_path, str;
     ifstream ifile;
     int numk, numz;
     
@@ -427,8 +437,27 @@ double Heater_mixing::Mhat_av(int iz, double k, double k1, int ell)
 //==================================================================================================
 // k2 integral
 //==================================================================================================
-double epsrel_g1=1.0e-4;
-double epsrel_g2=1.0e-5;
+double epsrel_g1=1.0e-6;
+double epsrel_g2=1.0e-6;
+
+double epsabs_k2(int ell)
+{
+    if(ell==0) return 1.0e-8;
+    if(ell==1) return 1.0e-8;
+    if(ell==2) return 1.0e-8;
+    
+    return 1.0e-4;
+}
+
+double epsabs_k1(int ell)
+{
+    if(ell==0) return 1.0e-16;
+    if(ell==1) return 1.0e-18;
+    if(ell==2) return 1.0e-18;
+    if(ell==3) return 1.0e-20;
+
+    return 1.0e-16;
+}
 
 struct k2_integral_info
 {
@@ -454,7 +483,7 @@ double dk2_integral(double k2, void *p)
 double Heater_mixing::k2_integral_full(int iz, double k1, int ell)
 {
     double kl=fabs(k-k1), ku=fabs(k+k1);
-    double epsabs=1.0e-4, epsrel=epsrel_g1;
+    double epsabs=epsabs_k2(ell)/(ku-kl), epsrel=epsrel_g1;
 
     k2_integral_info D={k1, ell, iz, this};
 
@@ -463,12 +492,13 @@ double Heater_mixing::k2_integral_full(int iz, double k1, int ell)
 
 double Heater_mixing::k2_integral(int iz, double k1, int ell)
 {
-    double r=1.0e-50;
+    double r=1.0e-300;
 
     //return Mhat_av(iz, k, k1, ell);
     
     // when the k-vector is a very small perturbation, integral analytic
-    if(k/k1<1.0e-3) r=Mhat_av(iz, k, k1, ell);
+    if(k/k1<1.0e-3 && k1<=kD/4.0) r=Mhat_av(iz, k, k1, ell);
+    //if(k/k1<1.0e-3) r=Mhat_av(iz, k, k1, ell);
     else r=k2_integral_full(iz, k1, ell);
         
     return r;
@@ -501,32 +531,302 @@ double dk1_integral_log(double lk1, void *p)
 double Heater_mixing::k1_integral(int iz, int ell)
 {
     update_redshift(z_arr[iz]);
-    no_Chebyshev_alert();
     
-    double kmin=1.0e-4, kmax=5.0*max(1.0, kD*const_Mpc);
-    //double kmin=1.0e-4, kmax=1.0e+6;
+    //double kmin=1.0e-4, kmax=5.0*max(1.0, kD*const_Mpc);
+    double kmin=1.0e-4, kmax=1.0e+6;
     double kl=log(kmin), ku=log(kmax);
-    double r=0.0, epsabs=1.0e-15, epsrel=epsrel_g2;
+    double r=0.0, epsabs=epsabs_k1(ell), epsrel=epsrel_g2;
     int neval=0;
 
     k1_integral_info D={ell, iz, this};
 
     double ka=kl, kb, r1;
-    int nkint=25*log10(kmax/kmin);
+    int nkint=10*log10(kmax/kmin);
     vector<double> kTint;
     init_xarr(kmin, kmax, kTint, nkint, 1, 0);
     
     for(int j=0; j<nkint; j++)
     {
         kb=min(ku, log(kTint[j])); r1=0.0;
-        Integrate_using_Chebyshev(ka, kb, 8, epsrel, epsabs, dk1_integral_log, &D, &neval, &r1);
-        r+=r1; epsabs=max(epsabs, abs(r)*epsrel/1.0);
+        Integrate_using_Chebyshev(ka, kb, Chebyshev_pmax, -epsrel, epsabs, dk1_integral_log, &D, &neval, &r1);
+        r+=r1; epsabs=max(epsabs, abs(r)*epsrel);
         ka=kb;
     }
     
-    Chebyshev_alert();
-
     return r;
+}
+
+//==================================================================================================
+void Heater_mixing::output_Theta_ell_k_examples(double z, string fname, bool use_approx)
+{
+    ofstream ofile(fname.c_str());
+    ofile.precision(16);
+
+    vector<double> kvals;
+    int nk=3000, iz=Get_z_index(z);
+    init_xarr(0.01, 99.0, kvals, nk, 1, 0);
+
+    if(use_approx) Switch_to_using_approximation();
+    
+    for(int ik=0; ik<nk; ik++)
+    {
+        ofile << kvals[ik] << " "
+              << Theta(iz, kvals[ik], 0) << " "
+              << Theta(iz, kvals[ik], 1) << " "
+              << Theta(iz, kvals[ik], 2) << endl;
+    }
+
+    Switch_to_using_Database();
+    
+    ofile.close();
+}
+
+//==================================================================================================
+void Heater_mixing::output_Heating_rates_examples(double kv, string fname, bool use_approx)
+{
+    ofstream ofile(fname.c_str());
+    ofile.precision(16);
+    Set_k(kv);
+
+    if(use_approx) Switch_to_using_approximation();
+
+    cout << "\n Starting output" << flush << "\033[25G";
+
+    for(int iz=Get_nz()-1; iz>=0; iz--)
+    {
+        double zv=z_arr[iz];
+        cout << setw(14) << iz << "\t"
+             << scientific << setprecision(6) << zv
+             << flush << "\033[0E" << "\033[25G";
+        
+        ofile << 1.0/(1.0+zv) << " "
+              << k1_integral(iz, 0) << " "
+              << k1_integral(iz, 1) << " "
+              << k1_integral(iz, 2) << " "
+              << k1_integral(iz, 3) << " "
+              << endl;
+    }
+
+    cout << "\033[0E" << " --> Done " << "\033[0K" << endl;
+
+    Switch_to_using_Database();
+    ofile.close();
+}
+
+//==================================================================================================
+void Heater_mixing::create_Heating_rate_Database(vector<double> kvals, int lmax, bool use_approx)
+{
+    if(use_approx) Switch_to_using_approximation();
+
+    cout << " Computing heating rates up to lmax = " << lmax << endl;
+
+    for(int ell=0; ell<=lmax; ell++)
+    {
+        string add=(use_approx ? "_TC.dat" : ".dat");
+        ofstream ofile((Heater_mixing_path+"./Heating_rate_Database_ell_"+int_to_string(ell)+add).c_str());
+        ofile.precision(16);
+
+        cout << "\n Starting output for ell= " << ell << flush << "\033[40G";
+
+        for(int iz=Get_nz()-1; iz>=0; iz--)
+        {
+            cout << setw(14) << iz << "\t"
+                 << scientific << setprecision(6) << z_arr[iz]
+                 << flush << "\033[0E" << "\033[40G";
+            
+            ofile << z_arr[iz] << " ";
+            for(int ik=0; ik<(int)kvals.size(); ik++)
+            {
+                Set_k(kvals[ik]);
+                ofile << k1_integral(iz, ell) << " ";
+            }
+            ofile << endl;
+        }
+        cout << "\033[0E" << " --> ell= " << ell << " Done " << "\033[0K";
+        
+        ofile.close();
+    }
+
+    cout << endl << endl;
+    
+    Switch_to_using_Database();
+}
+
+//==================================================================================================
+void Heater_mixing::create_Heating_rate_Database(int nthreads, vector<double> kvals, int lmax, bool use_approx)
+{
+    if(use_approx) Switch_to_using_approximation();
+
+    nthreads=min(kvals.size(), min(get_max_threads(), nthreads));
+    string str_nthreads=int_to_string(nthreads);
+    system(("export OMP_NUM_THREADS="+str_nthreads).c_str());
+    setenv("OMP_NUM_THREADS", str_nthreads.c_str(), true);
+    set_num_threads(nthreads);
+
+    // create copies of the heater according to the number of threads that a being used
+    vector<Heater_mixing> Hk(nthreads, *this);  // kvalues are the ones that are being split up across cores
+    setup_nested_Chebyshev_table(Chebyshev_pmax, 0);
+
+    cout << " Computing heating rates up to lmax = " << lmax << " nthreads = " << nthreads << endl;
+
+    vector<vector<vector<double>>> data(lmax+1, vector<vector<double>>(Get_nz(), vector<double>(kvals.size(), 0)));
+    
+    for(int ell=0; ell<=lmax; ell++)
+    {
+        cout << "\n Starting output for ell= " << ell << flush << "\033[40G";
+        
+        for(int iz=Get_nz()-1; iz>=0; iz--)
+        {
+            cout << setw(14) << iz << "\t"
+                 << scientific << setprecision(6) << z_arr[iz]
+                 << flush << "\033[0E" << "\033[40G";
+            
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for num_threads(nthreads) schedule(dynamic, 1) shared(ell, Hk, iz, kvals, data)
+#endif
+            for(int ik=0; ik<(int)kvals.size(); ik++)
+            {
+                int tid = omp_get_thread_num(); // use the copy of the database for each tid
+                Hk[tid].Set_k(kvals[ik]);
+                data[ell][iz][ik] = Hk[tid].k1_integral(iz, ell);
+            }
+        }
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp barrier
+#endif
+        cout << "\033[0E" << " --> ell= " << ell << " Done " << "\033[0K";
+    }
+
+    cout << " Writing output" << endl;
+
+    for(int ell=0; ell<=lmax; ell++)
+    {
+        string add=(use_approx ? "_TC.dat" : ".dat");
+        ofstream ofile((Heater_mixing_path+"./Heating_rate_Database_ell_"+int_to_string(ell)+add).c_str());
+        ofile.precision(16);
+        
+        // nk and nz + kvalues
+        ofile << "# " << kvals.size() << " " << Get_nz() << endl << "# ";
+        for(int ik=0; ik<(int)kvals.size(); ik++)
+            ofile << kvals[ik] << " ";
+        ofile << endl;
+        
+        for(int iz=Get_nz()-1; iz>=0; iz--)
+        {
+            double zv=z_arr[iz];
+            ofile << scientific << zv << " ";
+            for(int ik=0; ik<(int)kvals.size(); ik++)
+                ofile << data[ell][iz][ik] << " ";
+            ofile << endl;
+        }
+        
+        ofile.close();
+    }
+
+    cout << "\033[0E" << " --> Done " << endl << endl;
+    
+    Switch_to_using_Database();
+}
+
+//==================================================================================================
+void Heater_mixing::load_Heating_rate_Database(int lmax, bool use_approx)
+{
+    //----------------------------------------------------------------------------------------------
+    // load database
+    //----------------------------------------------------------------------------------------------
+    string str;
+    ifstream ifile;
+    int numk, numz;
+    
+    cout << " Heater_mixing::load_Heating_rate_Database() : loading source function database from directory "
+         << Heater_mixing_path << endl << endl;
+    
+    lza_S.clear();
+    lka_S.clear();
+    S_arr.clear();
+    S_arr.resize(1+lmax);
+    
+    for(int ell=0; ell<=lmax; ell++)
+    {
+        string add=(use_approx ? "_TC.dat" : ".dat");
+        ifile.open((Heater_mixing_path+"./Heating_rate_Database_ell_"+int_to_string(ell)+add).c_str());
+        if(!ifile) throw_error("Heater_mixing::load_Heating_rate_Database","file not found", 5);
+ 
+        // get kvalues
+        ifile >> str; ifile >> numk; ifile >> numz;
+        if(ell==0) { lka_S.resize(numk, 0.0); lza_S.resize(numz, 0.0); }
+        ifile >> str;
+        for(int ik=0; ik<numk; ik++){ ifile >> lka_S[ik]; lka_S[ik]=log(lka_S[ik]); }
+
+        // read data block
+        S_arr[ell].resize(numz, vector<double>(numk));
+
+        for(int iz=0; iz<numz; iz++)
+        {
+            // reorder in redshift
+            ifile >> lza_S[numz-1-iz]; lza_S[numz-1-iz]=log(lza_S[numz-1-iz]);
+            for(int ik=0; ik<numk; ik++) ifile >> S_arr[ell][numz-1-iz][ik];
+        }
+        
+        ifile.close();
+    }
+}
+
+//==================================================================================================
+void compute_coefficients_pol_Heater(double *a, double x, double *xv)
+{
+//    a[0]=a[3]=0.0; a[1]= (x - xv[2])/(xv[1] - xv[2]); a[2]= (x - xv[1])/(xv[2] - xv[1]); // linear interpolation
+
+    a[0]= (x - xv[1])*(x - xv[2])*(x - xv[3])/((xv[0] - xv[1])*(xv[0] - xv[2])*(xv[0] - xv[3]));
+    a[1]= (x - xv[0])*(x - xv[2])*(x - xv[3])/((xv[1] - xv[0])*(xv[1] - xv[2])*(xv[1] - xv[3]));
+    a[2]= (x - xv[0])*(x - xv[1])*(x - xv[3])/((xv[2] - xv[0])*(xv[2] - xv[1])*(xv[2] - xv[3]));
+    a[3]= (x - xv[0])*(x - xv[1])*(x - xv[2])/((xv[3] - xv[0])*(xv[3] - xv[1])*(xv[3] - xv[2]));
+
+    return;
+}
+
+//==================================================================================================
+// mixing source function
+//==================================================================================================
+double Heater_mixing::eval_Source_function(double z, double k, int ell)
+{
+    double lk=log(k), lz=log(z);
+    
+    if(lk<lka_S[0] || lk>lka_S.back() || lz<lza_S[0] || lz>lza_S.back()) return 0.0;
+    
+    unsigned long lx=0, ly=0;
+    locate_JC(&lza_S[0], lza_S.size(), lz, &lx);
+    locate_JC(&lka_S[0], lka_S.size(), lk, &ly);
+    
+    lx=max(0, min(lx, lza_S.size()-4));
+    ly=max(0, min(ly, lka_S.size()-4));
+
+    //============================================================================================
+    // center interpolation point
+    //============================================================================================
+    if(lx>=1) lx-=1;
+    if(ly>=1) ly-=1;
+
+    //============================================================================================
+    // Coefficients for 1-D interpolations
+    //============================================================================================
+    double a[4], b[4];
+    compute_coefficients_pol_Heater(a, lz, &lza_S[lx]);
+    compute_coefficients_pol_Heater(b, lk, &lka_S[ly]);
+
+    //============================================================================================
+    // The 2-D interpolate value
+    //============================================================================================
+    double fxy=0.0, fx;
+    for(int i=0; i<4; i++)
+    {
+        fx=0.0;
+        for(int k=0; k<4; k++) fx+=a[k]*S_arr[ell][k+lx][i+ly]; // interpolation in x == z
+        fxy+=b[i]*fx;                                           // interpolation in y == k
+    }
+    
+    return fxy;
 }
 
 //==================================================================================================

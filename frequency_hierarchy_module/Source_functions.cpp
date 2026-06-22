@@ -12,6 +12,7 @@
 #include "Cosmos.h"            // For Cosmos class
 #include "spectral_shapes.hpp" // For yspectrum_builder class, writing the dark_photon spectrum
 #include "observers.cpp"       // For output_spec_file_TK
+#include "Heater_mixing_terms.hpp"
 
 //============================================================================//
 // Gaussian_heating implementation
@@ -205,7 +206,8 @@ vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg,
 
 //============================================================================//
 vector<double> Photon_Darkphoton_conversion::eval_pert_ell(const bg_quantities& bg,
-                                                           double theta_ell) const
+                                                           double theta_ell,
+                                                           int ell) const
 {
 //    vector<double> null_vec(number_eqs, 0.0); return null_vec;
     vector<double> Source(number_eqs, 0.0); // set all the coefficients to zero at first
@@ -366,6 +368,48 @@ double Inject_Temperature_shift::suggested_Dzabs(const bg_quantities& bg) const
     if(fabs(bg.zv-zcon)/std<=100.0) return 2.0*std;
 
     return bg.zv;
+}
+
+//============================================================================//
+// Acoustic heating
+//============================================================================//
+Anisotropic_dissipation::Anisotropic_dissipation(Cosmos& cosm,
+                                                 double kval,
+                                                 int lmax, bool use_TC_approx,
+                                                 int ynmax):
+kval{kval}, lmax{lmax}, use_TC_approx{use_TC_approx}, ynmax{ynmax}
+{
+    bool verbose=0;
+
+    number_eqs = ynmax + 3;         // Basis size from parameter file
+    coeffs.resize(number_eqs, 0.0); // Resize coeffs to hold all data columns
+
+    HH=new Heater_mixing(cosm, kval, -lmax);
+    HH->load_Heating_rate_Database(lmax, use_TC_approx);
+    
+    if(verbose) show();
+}
+
+//============================================================================//
+void Anisotropic_dissipation::show()
+{
+    cout << " Anisotropic_dissipation parameters: " << endl;
+    cout << " Anisotropic_dissipation:" << endl;
+    cout << " kval = " << kval << endl;
+    cout << " lmax = " << lmax << " ynmax = " << ynmax << endl;
+}
+
+//============================================================================//
+vector<double> Anisotropic_dissipation::eval_pert_ell(const bg_quantities& bg,
+                                                      double theta_ell,
+                                                      int ell) const
+{
+//    vector<double> null_vec(number_eqs, 0.0); return null_vec;
+    vector<double> Source=coeffs;  // set all the coefficients to zero at first
+
+    double dSell_dz = HH->eval_Source_function(bg.zv, kval, ell);
+    Source[1] = dSell_dz;
+    return Source;
 }
 
 //========================================================================================

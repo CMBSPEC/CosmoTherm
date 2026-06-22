@@ -179,7 +179,7 @@ Heating_function* create_heating_function(Parameters_from_initfile* params, Cosm
     return nullptr;
 }
 
-Source_function* create_source_function(Parameters_from_initfile* params, Cosmos* cosm, int yn_max)
+Source_function* create_source_function(Parameters_from_initfile* params, Cosmos* cosm, double k_in, int yn_max)
 {
     if (params->FH.source_mode == "no_source")
         return new No_Source{yn_max};
@@ -197,6 +197,9 @@ Source_function* create_source_function(Parameters_from_initfile* params, Cosmos
                                              params->FH.model,
                                              params->FH.beta, params->FH.zstart,
                                              *cosm, yn_max };
+
+    if (params->FH.source_mode == "Acoustic_heating")
+        return new Anisotropic_dissipation{ *cosm, k_in, params->FH.damping_lmax, params->FH.use_TC_approx, yn_max };
 
     throw_error("FH_module: create_source_function", "Source mode not recognised");
     return nullptr;  // Never reached, but silences compiler warning
@@ -219,7 +222,7 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         yn_system* rval = new yn_system{cosm, p};
         
         rval->set_heating(create_heating_function(params, cosm)); 
-        rval->set_source(create_source_function(params, cosm, p.n_max));
+        rval->set_source(create_source_function(params, cosm, k_in, p.n_max));
         rval->set_initial_spectrum(params->FH.zs);
 
         return rval;
@@ -294,7 +297,7 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         yn_aniso_system* rval = new yn_aniso_system{cosm, k_in, p};
 
         rval->set_heating(create_heating_function(params, cosm)); 
-        rval->set_source(create_source_function(params, cosm, p.n_max));
+        rval->set_source(create_source_function(params, cosm, k_in, p.n_max));
         rval->set_adiabatic(params->FH.zs);
         return rval;
     }
@@ -323,7 +326,7 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         yn_T_aniso_system* rval = new yn_T_aniso_system{cosm, k_in, p};
 
         rval->set_heating(create_heating_function(params, cosm));
-        rval->set_source(create_source_function(params, cosm, p.n_max));
+        rval->set_source(create_source_function(params, cosm, k_in, p.n_max));
         rval->set_adiabatic(params->FH.zs);
         return rval;
     }
@@ -639,7 +642,7 @@ void FH_Database_macro(const Parameters_from_initfile& params, Cosmos* cosm)
 
     p.FH.zs=1.0e+11;
     p.FH.ze=1.0e+2;
-    p.FH.zpts=100*log10(p.FH.zs/p.FH.ze);
+    p.FH.zpts=200*log10(p.FH.zs/p.FH.ze);
     p.FH.screen_print=0;
     //p.FH.show();
 
@@ -647,7 +650,7 @@ void FH_Database_macro(const Parameters_from_initfile& params, Cosmos* cosm)
     // create transfer function database
     //--------------------------------------------------------------------------------
     double kmin=1.0e-4, kmax=1.0e+2;
-    int nkint=5*log10(kmax/kmin);
+    int nkint=25*log10(kmax/kmin);
     vector<double> kTint;
     init_xarr(kmin, kmax, kTint, nkint+1, 1, 0);
     
@@ -663,7 +666,7 @@ void FH_Database_macro(const Parameters_from_initfile& params, Cosmos* cosm)
         // set k-resolution
         double eta_c=cosm->eta(zcrit)/const_Mpc; // eta in Mpc
         double Dketal=(kTint[nk+1]-kTint[nk])*eta_c;
-        int kpts=max(10, 2.0*Dketal/PI);
+        int kpts=max(2, 4.0*Dketal/PI);
         
         // Even spacing in logk space
         vector<double> dumv;

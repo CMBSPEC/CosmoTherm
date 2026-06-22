@@ -622,7 +622,7 @@ public:
 // FH macros for various runmodes
 //============================================================================//
 Heating_function* create_heating_function(Parameters_from_initfile*, Cosmos*);
-Source_function* create_source_function(Parameters_from_initfile*, Cosmos*, int);
+Source_function* create_source_function(Parameters_from_initfile*, Cosmos*, double, int);
 
 FH_ODE_def* create_ode_def(Parameters_from_initfile*, Cosmos*, double);
 FH_ODE_def* create_ode_def(Parameters_from_initfile*, Cosmos*);

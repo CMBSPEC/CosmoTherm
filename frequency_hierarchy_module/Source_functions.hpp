@@ -14,6 +14,7 @@
 
 #include "Cosmos.h"
 #include "Anisotropies.hpp"
+#include "Heater_mixing_terms.hpp"
 
 //============================================================================//
 // Forward declarations
@@ -176,7 +177,8 @@ public:
                                      double ddelta_b) const = 0;
 
     virtual vector<double> eval_pert_ell(const bg_quantities& bg,
-                                         double theta_ell) const = 0;
+                                         double theta_ell,
+                                         int ell) const = 0;
 
     // to communicate stepsize suggestions
     virtual double suggested_Dzabs(const bg_quantities& bg) const = 0;
@@ -206,7 +208,8 @@ public:
     { return coeffs; } // no heating
 
     vector<double> eval_pert_ell(const bg_quantities& bg,
-                                 double theta_ell) const override
+                                 double theta_ell,
+                                 int ell) const override
     { return coeffs; } // no heating
 
     double suggested_Dzabs(const bg_quantities& bg) const override
@@ -247,7 +250,8 @@ public:
                              double ddelta_b) const override;
 
     virtual vector<double> eval_pert_ell(const bg_quantities& bg,
-                                         double theta_ell) const override;
+                                         double theta_ell,
+                                         int ell) const override;
 
     void show();
     void write_spectrum(vector<vector<double>>& data);
@@ -288,12 +292,52 @@ public:
                              double ddelta_b) const override;
 
     vector<double> eval_pert_ell(const bg_quantities& bg,
-                                 double theta_ell) const override
+                                 double theta_ell,
+                                 int ell) const override
     { return coeffs; } // no perturbed source
 
     void show();
 
     double suggested_Dzabs(const bg_quantities& bg) const override;
+};
+
+//----------------------------------------------------------------------------//
+class Anisotropic_dissipation final : public Source_function
+{
+private:
+
+    double kval;
+    int lmax{0}, ynmax;
+    bool use_TC_approx{0};
+    Heater_mixing *HH;
+    
+public:
+
+    Anisotropic_dissipation(Cosmos& cosm, double kval, int lmax, bool use_TC_approx, int ynmax);
+
+    ~Anisotropic_dissipation() = default;
+
+    vector<double> y_initial(const bg_quantities& bg, int ymax) const override
+    { return coeffs; } // no initial distortion
+
+    vector<double> eval(const bg_quantities& bg) const override
+    { return coeffs; } // no isotropic source
+
+    vector<double> eval_pert(const bg_quantities& bg,
+                             double theta0,
+                             double delta_b,
+                             double psi,
+                             double ddelta_b) const override
+    { return coeffs; } // ell-independent source
+
+    vector<double> eval_pert_ell(const bg_quantities& bg,
+                                 double theta_ell,
+                                 int ell) const override;
+
+    void show();
+
+    double suggested_Dzabs(const bg_quantities& bg) const override
+    { return 1e+300; } // no limit on stepsize
 };
 
 //----------------------------------------------------------------------------//

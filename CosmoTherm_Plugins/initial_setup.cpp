@@ -567,6 +567,14 @@ void convert_entries(const struct file_content &pfc,
             parser_read(pfc, "FH: T injection zstart", dval, found, show_params);
             if(found) inp.FH.zstart=dval;
         }
+        else if(inp.FH.source_mode=="Acoustic_heating")
+        {
+            parser_read(pfc, "FH: damping_lmax", ival, found, show_params);
+            if(found) inp.FH.damping_lmax=ival;
+
+            parser_read(pfc, "FH: use_TC_approx", ival, found, show_params);
+            if(found) inp.FH.use_TC_approx=ival;
+        }
         else throw_error("convert_entries", "source_mode " + inp.FH.heating_mode + " not recognized!", 1);
         
         //==============================================================================================

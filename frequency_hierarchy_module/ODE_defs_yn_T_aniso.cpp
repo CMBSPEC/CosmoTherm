@@ -736,7 +736,7 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
             // saving the perturbed source term for higher multipoles
             for(int ell=1; ell<n_FH; ell++)
             {
-                dS1_dz = source->eval_pert_ell(bg, state[index_theta+ell]);
+                dS1_dz = source->eval_pert_ell(bg, state[index_theta+ell], ell);
                 for (int i=0; i<(int)dS1_dz.size(); i++)
                     S1_vec[ell][i]+=-dS1_dz[i]/bg.deta_dz;
             }
@@ -800,7 +800,7 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         {
             if(col==index_theta+ell)
             {
-                dS1_dz = source->eval_pert_ell(bg, 1.0);
+                dS1_dz = source->eval_pert_ell(bg, 1.0, ell);
                 multipole_ell = ell;
             }
         }

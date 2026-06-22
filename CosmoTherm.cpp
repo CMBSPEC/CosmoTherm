@@ -1424,53 +1424,36 @@ int main(int narg, char *args[])
     }
     else if(parameters.runmode=="Freq_hierarchy_HR")
     {
-        Heater_mixing HH(cosmos, 5);
-/*
+        Heater_mixing HH(cosmos, -5);
+        
+        //HH.output_Theta_ell_k_examples(5.0e+4, "./test.dat", 0);
+        //HH.output_Heating_rates_examples(1.0e-2, "./test_heating_0.01.dat", 0);
+        
+        //vector<double> kvals={0.001, 0.01, 0.1, 1.0};
+        //HH.create_Heating_rate_Database(kvals, 2, 0);
+        
+        //vector<double> kvals; init_xarr(1.0e-3, 1.0, kvals, 200, 1, 0);
+        //HH.create_Heating_rate_Database(12, kvals, 2, 1);
+        
+        HH.load_Heating_rate_Database(2, 0);
+        
+        vector<double> z_arr;
+        init_xarr(1.0e+2, 5.0e+6, z_arr, 800, 1, 0);
+
         ofstream ofile("./test.dat");
         ofile.precision(16);
-
-        vector<double> kvals;
-        int nk=3000, iz=HH.Get_z_index(5.0e+4);
-        init_xarr(0.01, 99.0, kvals, nk, 1, 0);
-
-        HH.Switch_to_using_approximation();
+        for(int iz=0; iz<(int)z_arr.size(); iz++)
+        {
+            ofile << z_arr[iz] << " "
+                  << HH.eval_Source_function(z_arr[iz], 0.001, 0) << " "
+                  << HH.eval_Source_function(z_arr[iz], 0.01, 0) << " "
+                  << HH.eval_Source_function(z_arr[iz], 0.1, 0) << " "
+                  << HH.eval_Source_function(z_arr[iz], 0.999, 0) << " "
+            << endl;
+        }
+        ofile.close();
         
-        for(int ik=0; ik<nk; ik++)
-        {
-            ofile << kvals[ik] << " "
-                  << HH.Theta(iz, kvals[ik], 0) << " "
-                  << HH.Theta(iz, kvals[ik], 1) << " "
-                  << HH.Theta(iz, kvals[ik], 2) << endl;
-        }
-
-        ofile.close(); exit(1);
-*/
-        ofstream ofile("./test_heating_0.01.dat");
-        ofile.precision(16);
-
-        //HH.Switch_to_using_approximation();
-        HH.Set_k(1.0e-2);
-        vector<double> zvals=HH.Get_z_arr();
-
-        cout << "\n Starting output" << flush << "\033[25G";
-
-        //for(int iz=0; iz<HH.Get_nz(); iz++)
-        for(int iz=HH.Get_nz()-1; iz>=0; iz--)
-        {
-            double zv=HH.Get_z(iz);
-            cout << setw(14) << iz << "\t" << scientific << setprecision(6) << zv << flush << "\033[0E" << "\033[25G";
-            
-            ofile << 1.0/(1.0+zv) << " "
-                  << HH.k1_integral(iz, 0) << " "
-                  << HH.k1_integral(iz, 1) << " "
-                  << HH.k1_integral(iz, 2) << " "
-                  << HH.k1_integral(iz, 3) << " "
-                  << endl;
-        }
- 
-        cout << "\033[0E" << " --> Done " << "\033[0K" << endl;
-
-        ofile.close(); exit(1);
+        exit(1);
     }
     //=======================================================================================
     else

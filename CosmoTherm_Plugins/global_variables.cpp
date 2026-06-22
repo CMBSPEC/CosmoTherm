@@ -97,6 +97,9 @@ FH_info::FH_info()
     PS_tight_coupling=0; // COMMENT: it very important to set default values! [JC]
     r=nT=0;
 
+    damping_lmax=0;
+    use_TC_approx=0;
+    
     screen_print = state_file = spectrum_file = 0;
 }
 
@@ -165,6 +168,9 @@ void FH_info::show() const
 
     cout << " pert_mode: " << pert_mode << endl;
     cout << " r: " << r << "\t" << "nT: " << nT << endl;
+
+    cout << " damping_lmax : " << damping_lmax << endl;
+    cout << " use_TC_approx: " << use_TC_approx << endl;
 
     cout << " screen_print: " << screen_print << "\t"
          << "state_file: " << state_file << "\t"
