@@ -800,13 +800,13 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         {
             if(col==index_theta+ell)
             {
-                dS1_dz = source->eval_pert_ell(bg, 1.0, ell);
+                dS1_dz = source->eval_pert_ell(bg, 1.0, ell, 1);
                 multipole_ell = ell;
             }
         }
         if(col == index_theta)
         {
-            dS1_dz = source->eval_pert(bg, 1.0, 0, pv.psi, -3.0*pv.ddphi);
+            dS1_dz = source->eval_pert(bg, 1.0, 0, pv.psi, -3.0*pv.ddphi, 1);
         }
         if(col==index_delta_dm)  //TO DO: is it okay without else here?
         {
@@ -815,16 +815,16 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         else if(col==index_delta_b)
         {
             dQ1_dz = heater->eval_pert(bg, 0, 1.0, pv.dpsi);
-            dS1_dz = source->eval_pert(bg, 0, 1.0, pv.dpsi, -3.0*pv.ddphi);
+            dS1_dz = source->eval_pert(bg, 0, 1.0, pv.dpsi, -3.0*pv.ddphi, 1);
         }
         else if (col==index_v_b)
         {
-            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*pv.ddphi-kv);
+            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*pv.ddphi-kv, 1);
         }
         else if(pv.dpsi!=0.0 || pv.ddphi!=0.0)
         {
             dQ1_dz = heater->eval_pert(bg, 0, 0, pv.dpsi);
-            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*pv.ddphi);
+            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*pv.ddphi, 1);
         }
         
         // copy source into required vector

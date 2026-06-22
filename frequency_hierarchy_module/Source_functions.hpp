@@ -174,11 +174,13 @@ public:
                                      double theta0,
                                      double delta_b,
                                      double psi,
-                                     double ddelta_b) const = 0;
+                                     double ddelta_b,
+                                     bool eval_deriv=0) const = 0;
 
     virtual vector<double> eval_pert_ell(const bg_quantities& bg,
                                          double theta_ell,
-                                         int ell) const = 0;
+                                         int ell,
+                                         bool eval_deriv=0) const = 0;
 
     // to communicate stepsize suggestions
     virtual double suggested_Dzabs(const bg_quantities& bg) const = 0;
@@ -204,12 +206,14 @@ public:
                              double theta0,
                              double delta_b,
                              double psi,
-                             double ddelta_b) const override
+                             double ddelta_b,
+                             bool eval_deriv=0) const override
     { return coeffs; } // no heating
 
     vector<double> eval_pert_ell(const bg_quantities& bg,
                                  double theta_ell,
-                                 int ell) const override
+                                 int ell,
+                                 bool eval_deriv=0) const override
     { return coeffs; } // no heating
 
     double suggested_Dzabs(const bg_quantities& bg) const override
@@ -247,11 +251,13 @@ public:
                              double theta0,
                              double delta_b,
                              double psi,
-                             double ddelta_b) const override;
+                             double ddelta_b,
+                             bool eval_deriv=0) const override;
 
     virtual vector<double> eval_pert_ell(const bg_quantities& bg,
                                          double theta_ell,
-                                         int ell) const override;
+                                         int ell,
+                                         bool eval_deriv=0) const override;
 
     void show();
     void write_spectrum(vector<vector<double>>& data);
@@ -289,11 +295,13 @@ public:
                              double theta0,
                              double delta_b,
                              double psi,
-                             double ddelta_b) const override;
+                             double ddelta_b,
+                             bool eval_deriv=0) const override;
 
     vector<double> eval_pert_ell(const bg_quantities& bg,
                                  double theta_ell,
-                                 int ell) const override
+                                 int ell,
+                                 bool eval_deriv=0) const override
     { return coeffs; } // no perturbed source
 
     void show();
@@ -313,7 +321,7 @@ private:
     
 public:
 
-    Anisotropic_dissipation(Cosmos& cosm, double kval, int lmax, bool use_TC_approx, int ynmax);
+    Anisotropic_dissipation(Cosmos& cosm, double kval, int lmax, int ynmax, bool use_TC_approx);
 
     ~Anisotropic_dissipation() = default;
 
@@ -327,12 +335,13 @@ public:
                              double theta0,
                              double delta_b,
                              double psi,
-                             double ddelta_b) const override
-    { return coeffs; } // ell-independent source
+                             double ddelta_b,
+                             bool eval_deriv=0) const override;
 
     vector<double> eval_pert_ell(const bg_quantities& bg,
                                  double theta_ell,
-                                 int ell) const override;
+                                 int ell,
+                                 bool eval_deriv=0) const override;
 
     void show();
 

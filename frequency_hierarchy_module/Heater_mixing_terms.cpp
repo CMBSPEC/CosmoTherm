@@ -739,8 +739,8 @@ void Heater_mixing::load_Heating_rate_Database(int lmax, bool use_approx)
     ifstream ifile;
     int numk, numz;
     
-    cout << " Heater_mixing::load_Heating_rate_Database() : loading source function database from directory "
-         << Heater_mixing_path << endl << endl;
+    //cout << " Heater_mixing::load_Heating_rate_Database() : loading source function database from directory "
+    //     << Heater_mixing_path << endl << endl;
     
     lza_S.clear();
     lka_S.clear();
