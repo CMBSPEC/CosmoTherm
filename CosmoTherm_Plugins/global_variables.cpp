@@ -99,6 +99,7 @@ FH_info::FH_info()
 
     damping_lmax=0;
     use_TC_approx=0;
+    HH=NULL;
     
     screen_print = state_file = spectrum_file = 0;
 }

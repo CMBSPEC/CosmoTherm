@@ -172,6 +172,13 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
             // otherwise start before the critical redshift
             // else inp.SPDE_pars.zs=max(5.0e+4, inp.FH.zcon_crit*1.2);
         }
+        
+        if(inp.FH.source_mode=="Acoustic_heating")
+        {
+            // need to set the heater which then is copied to the heating constructurs
+            inp.FH.HH=new Heater_mixing(cosm, 0.01, -2);
+            inp.FH.HH->load_Heating_rate_Database(inp.FH.damping_lmax, inp.FH.use_TC_approx);
+        }
     }
     
     return;

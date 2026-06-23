@@ -1703,7 +1703,7 @@ vector<string> yn_T_aniso_system::get_redshift_info_header()
     vector<string> dum;
     
     dum.push_back("z");
-    // dum.push_back("Tcmb");
+    dum.push_back("Tcmb");
     // dum.push_back("H");
     // dum.push_back("xi_e");
     // dum.push_back("lambda_0");
@@ -1712,9 +1712,9 @@ vector<string> yn_T_aniso_system::get_redshift_info_header()
     // dum.push_back("dlngamma_con_0_dlnz");
     // dum.push_back("dlngamma_con_0_dlnz-T");
     // dum.push_back("dlngamma_con_0_dlnz-H");
-    //dum.push_back("psi");
-    //dum.push_back("del_psi");
-    
+    dum.push_back("psi");
+    dum.push_back("del_psi");
+/*
     // output special solutions
     dum.push_back("delta_Theta_0_approx");
     dum.push_back("delta_Theta_1_approx");
@@ -1725,7 +1725,7 @@ vector<string> yn_T_aniso_system::get_redshift_info_header()
     dum.push_back("mu_0_approx");
     dum.push_back("mu_1_approx");
     dum.push_back("mu_2_approx");
-
+*/
     dum.push_back("a=1/(1+z)");
 
     return dum;
@@ -1736,15 +1736,15 @@ vector<double> yn_T_aniso_system::get_redshift_info()
     vector<double> dum;
     
     dum.push_back(bg.zv);
-    // dum.push_back(cosm->TCMB(bg.zv));
+    dum.push_back(cosm->TCMB(bg.zv));
     // dum.push_back(cosm->H(bg.zv));
     // dum.push_back(cosm->xi_e(bg.zv));
     // dum.push_back(cosm->lambda_0(bg.zv));
     // dum.push_back(cosm->gamma_con_0(bg.zv, 1e-8, 1e-8)); // just some example values...
     // bando ba
-    //dum.push_back(pv.psi);
-    //dum.push_back(del_pv.psi);
-    
+    dum.push_back(pv.psi);
+    dum.push_back(del_pv.psi);
+/*
     // output approximate solutions
     vector<double> b_00=r_converter_sc.convert_w_theta(MB_y00);
 
@@ -1757,7 +1757,7 @@ vector<double> yn_T_aniso_system::get_redshift_info()
     dum.push_back(b_00.back() * _state.y[index_theta+0]); // mu_0_approx
     dum.push_back(b_00.back() * _state.y[index_theta+1]); // mu_1_approx
     dum.push_back(b_00.back() * _state.y[index_theta+2]); // mu_2_approx
-
+*/
     dum.push_back(1.0/(1.0+bg.zv));
 
     return dum;

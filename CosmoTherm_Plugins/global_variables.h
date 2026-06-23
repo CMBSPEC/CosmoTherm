@@ -4,6 +4,7 @@
 #include "Solve_PDE.h"
 #include "Cosmos.h"
 #include "parameters_21cm_modelling.h" //JDMOD: Added 21cm modelling
+#include "Heater_mixing_terms.hpp"
 
 //==================================================================================================
 // Info for batch and loop modes
@@ -119,6 +120,7 @@ struct FH_info
     //==============================================================================================
     int damping_lmax;
     bool use_TC_approx;
+    Heater_mixing *HH;
     
     //==============================================================================================
     // output parameters

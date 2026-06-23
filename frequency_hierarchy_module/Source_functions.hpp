@@ -316,8 +316,6 @@ private:
 
     double kval;
     int lmax{0}, ynmax;
-    bool use_TC_approx{0};
-    Heater_mixing *HH;
     
     int nz{1000};
     vector<double> zarr;
@@ -327,6 +325,7 @@ private:
 public:
 
     Anisotropic_dissipation(Cosmos& cosm, double kval, int lmax, int ynmax, bool use_TC_approx);
+    Anisotropic_dissipation(Heater_mixing HH, double kval, int lmax, int ynmax); // copy of HH needed
 
     ~Anisotropic_dissipation() = default;
 
