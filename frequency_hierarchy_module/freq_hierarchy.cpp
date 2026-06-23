@@ -642,7 +642,7 @@ void FH_Database_macro(const Parameters_from_initfile& params, Cosmos* cosm)
 
     p.FH.zs=1.0e+11;
     p.FH.ze=1.0e+2;
-    p.FH.zpts=200*log10(p.FH.zs/p.FH.ze);
+    p.FH.zpts=400*log10(p.FH.zs/p.FH.ze);
     p.FH.screen_print=0;
     //p.FH.show();
 
@@ -666,7 +666,7 @@ void FH_Database_macro(const Parameters_from_initfile& params, Cosmos* cosm)
         // set k-resolution
         double eta_c=cosm->eta(zcrit)/const_Mpc; // eta in Mpc
         double Dketal=(kTint[nk+1]-kTint[nk])*eta_c;
-        int kpts=max(2, 4.0*Dketal/PI);
+        int kpts=max(2, 8.0*Dketal/PI);
         
         // Even spacing in logk space
         vector<double> dumv;

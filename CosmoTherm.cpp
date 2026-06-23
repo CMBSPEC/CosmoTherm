@@ -1424,7 +1424,7 @@ int main(int narg, char *args[])
     }
     else if(parameters.runmode=="Freq_hierarchy_HR")
     {
-        Heater_mixing HH(cosmos, -5);
+        Heater_mixing HH(cosmos, 5);
         
         //HH.output_Theta_ell_k_examples(5.0e+4, "./test.dat", 0);
         //HH.output_Heating_rates_examples(1.0e-2, "./test_heating_0.01.dat", 0);
@@ -1432,9 +1432,9 @@ int main(int narg, char *args[])
         //vector<double> kvals={0.001, 0.01, 0.1, 1.0};
         //HH.create_Heating_rate_Database(kvals, 2, 0);
         
-        //vector<double> kvals; init_xarr(1.0e-3, 1.0, kvals, 200, 1, 0);
-        //HH.create_Heating_rate_Database(12, kvals, 2, 1);
-        
+        vector<double> kvals; init_xarr(1.0e-3, 1.0, kvals, 500, 0, 0);
+        HH.create_Heating_rate_Database(120, kvals, 2, 0);
+/*
         HH.load_Heating_rate_Database(2, 0);
         
         vector<double> z_arr;
@@ -1452,7 +1452,7 @@ int main(int narg, char *args[])
             << endl;
         }
         ofile.close();
-        
+*/
         exit(1);
     }
     //=======================================================================================
