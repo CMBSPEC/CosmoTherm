@@ -4,6 +4,7 @@
 .DS_Store
 outputs*
 plots*
+Documentation/
 runfiles_old/
 runfiles-*/
 runfiles/tmp*
