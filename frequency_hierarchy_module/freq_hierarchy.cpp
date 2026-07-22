@@ -318,6 +318,7 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         p.Doppler_driving   =params->FH.Doppler_driving;
         p.calc_corrs        =params->FH.calc_corrs;
         p.kinematic_corrs   =params->FH.kinematic_corrs;
+        p.PS_tight_coupling =params->FH.PS_tight_coupling;
 
         yn_T_aniso_system* rval = new yn_T_aniso_system{cosm, k_in, p};
 

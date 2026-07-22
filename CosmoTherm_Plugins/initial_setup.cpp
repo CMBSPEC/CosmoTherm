@@ -646,6 +646,9 @@ void convert_entries(const struct file_content &pfc,
         
         parser_read(pfc, "FH: zpts", ival, found, show_params);
         if(found) inp.FH.zpts=ival;
+
+        parser_read(pfc, "FH: PS_tight_coupling", ival, found, show_params);
+        if(found) inp.FH.PS_tight_coupling=ival;
         
         //==============================================================================================
         // output parameters
@@ -1214,6 +1217,9 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "batch: chunk", ival, found, show_params);
     if(found) inp.batch.chunk=ival;
     else inp.batch.chunk=(inp.batch.pvals.size()==0 ? inp.batch.np : inp.batch.pvals.size());
+
+    parser_read(pfc, "batch: NUM_threads", ival, found, show_params);
+    if(found) inp.batch.NUM_threads=ival;
 
     inp.batch.check();
 

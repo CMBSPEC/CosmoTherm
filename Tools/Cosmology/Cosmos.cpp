@@ -1815,7 +1815,7 @@ double kappa_HI_func(double E_m)
 }
 
 double Cosmos :: omega_Plasma_eV(double z)
-{ return 3.712e-11*sqrt(Ne(z)); }
+{ return 3.712e-11*sqrt(Ne(z)); } // sqrt( 4 * PI * alpha_em * Ne / me ) in eV
 //{ return 7.3e-17*const_me*1.0e+3*sqrt(Ne(z)); }
 //BC: alternative form:
 //{ return sqrt(Ne(z)*7.676e-15*4.0*const_alpha*PI/(const_me*1.0e+3)); }
@@ -1953,7 +1953,8 @@ double Cosmos :: xi_e(double z)
 
 double Cosmos :: lambda_0(double z)
 {
-    return 6.0/(1.0+z) * xi_e(z);
+    //return 6.0/(1.0+z) * xi_e(z);
+    return 3.0 * xi_e(z); // redefined version [May 2026 JC]
 }
 
 double Cosmos :: gamma_con_0(double z, double eps, double md)
@@ -1961,7 +1962,8 @@ double Cosmos :: gamma_con_0(double z, double eps, double md)
     double H_eV = H(z)*const_hbar_GeV*1.0e+9; // converts into eV
     double T_eV = Get_T_CMB_eV(z);            // CMB temperature at conversion redshift in eV
     
-    return PI*eps*eps*md*md/(6.0*T_eV*H_eV*xi_e(z));
+    //return PI*eps*eps*md*md/(6.0*T_eV*H_eV*xi_e(z));
+    return PI*eps*eps*md*md/(3.0*T_eV*H_eV*xi_e(z)); // redefined version [May 2026 JC]
 }
 
 double Cosmos :: dlngamma_con_0_dlnz(double z, bool include_Xe_terms, bool include_H_terms, bool include_T_terms)
