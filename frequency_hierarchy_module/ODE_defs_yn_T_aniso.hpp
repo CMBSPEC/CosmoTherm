@@ -64,9 +64,9 @@ private:
     Source_function* source;
     
     // this is only for the power spectrum conversions and hence the natural basis
-    rdistortion_converter r_converter{observer_basis};
+    rdistortion_converter r_converter_obs{observer_basis};
     // this basis changes the power spectra but is observationally not as meaningful [one cannot put a photon # constraint...]
-    //rdistortion_converter r_converter{scattering_basis};
+    rdistortion_converter r_converter_sc{scattering_basis};
 
     spline_cache* splines;
     xc_Imu_Jbb_treatment xc_functions;
@@ -87,11 +87,10 @@ private:
 
     double theta_bar{0.0};
     vector<double> y00, y10, y11, y12;              // y^(0)_0 and y^(1)_ell
-    vector<double> y0_qs, MKB_y0_qs;                // y^(0)_qs and MK MB y^(0)_qs
     vector<double> MT_y00, MT_y10;                  // MT y^(0)_0 and MT y^(1)_0
-    vector<double> MB_y00, MS_y00;                  // MB y^(0)_0 and MS y^(0)_0
+    vector<double> MB_y00, MBK_y00;                 // MB y^(0)_0 and MBK y^(0)_0
     vector<double> Memsc_y00;                       // to switch perturbed scattering & emission terms
-    vector<double> C1;                              // for perturbed heating
+    vector<double> C0;                              // for perturbed heating
 
     // potential and Doppler driving terms
     vector<double> b_vec_p, db_vec_p;               // These include theta
@@ -112,7 +111,7 @@ private:
     vector<double> j00_source_r, j10_source_r, j20_source_r; // In the r basis
 
     vector<vector<double>> Kompaneets_matrix, Boost_matrix;
-    vector<vector<double>> MS_matrix, KB_matrix;
+    vector<vector<double>> BK_matrix;               // MBK = MB MK - MK MB
     vector<vector<double>> Thermalization_matrix;   // models MK + DC&BR terms
     vector<vector<double>> KD_matrix;               // to switch perturbed scattering & emission terms
     vector<vector<double>> kinBoost_matrix;         // 1-MB
@@ -140,8 +139,9 @@ private:
     double Get_psi_prime(int shift, const pert_vars &p);
     void j_source_update_T(int shift, const pert_vars &p,
                            double &j00_T, double &j10_T, double &j20_T);
+    void j_source_update_full();
+    void j_source_update_approx();
     void j_source_update();
-
 
     void add_potential_terms_SD(double val, int ell, const vector<double> &b, double *f);
     void add_Psi_terms(double Psi, double *f);
@@ -171,6 +171,7 @@ public:
 
     vector<string> get_redshift_info_header();
     vector<double> get_redshift_info();
+    void change_basis_D(const basis_request &basis);
     double get_eta(double z){ return splines->eta(z); };
     double get_k_Mpc(){ return k_Mpc; }
 
