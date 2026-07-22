@@ -1,0 +1,30 @@
+# Unifies contributor identities for `git log`/`git shortlog`/`git blame` output.
+# Does not rewrite any commit history — purely a display-time mapping.
+# Format: Proper Name <proper-email> [Commit Name] <commit-email>
+# See: https://git-scm.com/docs/gitmailmap
+
+Sara Evangelista <sara.evangelista001@gmail.com> Sara <sara.evangelista001@gmail.com>
+Sara Evangelista <sara.evangelista001@gmail.com> Sara <sareva00@hotmail.com>
+Sara Evangelista <sara.evangelista001@gmail.com> Sara Evangelista (Jens erasmus student) <seva@styx.jb.man.ac.uk>
+
+Tom Kite <thomas.kite@manchester.ac.uk> TKite <thomas.kite@manchester.ac.uk>
+Tom Kite <thomas.kite@manchester.ac.uk> Thomas Kite <thomas.kite@manchester.ac.uk>
+Tom Kite <thomas.kite@manchester.ac.uk> Thomas Kite <tkite@sirius2.jb.man.ac.uk>
+Tom Kite <thomas.kite@manchester.ac.uk> Thomas Kite <tkite@sirius3.jb.man.ac.uk>
+Tom Kite <thomas.kite@manchester.ac.uk> Thomas Kite <tkite@styx.jb.man.ac.uk>
+Tom Kite <thomas.kite@manchester.ac.uk> Tom Kite <root@localhost.localdomain>
+
+Jiten Dhandha <jiten.dhandha@student.manchester.ac.uk> Jiten_D <jiten.dhandha@student.manchester.ac.uk>
+
+Jens Chluba <jens.chluba@manchester.ac.uk> Jens Chluba <Jens.Chluba@Manchester.ac.uk>
+Jens Chluba <jens.chluba@manchester.ac.uk> Jens Chluba <Jens@Chluba.de>
+Jens Chluba <jens.chluba@manchester.ac.uk> Jens Chluba <jchluba@Jenss-MacBook-Pro-2.local>
+Jens Chluba <jens.chluba@manchester.ac.uk> Jens Chluba <jchluba@dhcp-10-249-178-64.eduroam.wireless.private.cam.ac.uk>
+Jens Chluba <jens.chluba@manchester.ac.uk> Jens Chluba <jchluba@sirius6.jb.man.ac.uk>
+Jens Chluba <jens.chluba@manchester.ac.uk> Jens Chluba <jchluba@vpn73.its.manchester.ac.uk>
+
+Andrea Ravenni <andrea.ravenni@manchester.ac.uk> Andrea Ravenni <andrea.ravenni@pd.infn.it>
+Andrea Ravenni <andrea.ravenni@manchester.ac.uk> Andrea Ravenni <ravenni@pd.infn.it>
+
+Boris Bolliet <boris.bolliet@manchester.ac.uk> Boris Bolliet <boris@Boriss-MacBook-Pro.local>
+Boris Bolliet <boris.bolliet@manchester.ac.uk> borisbolliet <boris.bolliet@manchester.ac.uk>
