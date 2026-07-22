@@ -4,6 +4,8 @@
 .DS_Store
 outputs*
 plots*
+Documentation/html/
+Documentation/latex/
 runfiles_old/
 runfiles-*/
 runfiles/tmp*
