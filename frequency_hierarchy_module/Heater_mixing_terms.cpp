@@ -42,12 +42,31 @@ using namespace std;
 static string Heater_mixing_path=(string)THERMALIZEPATH+"./Transfer_Database/";
 
 //==================================================================================================
+// power spectrum handling
+//==================================================================================================
+Multiple_PS::Multiple_PS(vector<Gaussian_curvature_PS*> PSM)
+{
+    this->PSM=PSM;
+    model=PSM[0]->Get_model();
+    for(int i=1; i<(int)PSM.size(); i++) model+="+"+PSM[i]->Get_model();
+}
+
+double Multiple_PS::Delta_Multiple(double k)
+{
+    double r=0;
+    for(int i=0; i<(int)PSM.size(); i++) r+=PSM[i]->Delta_S(k);
+    return r;
+}
+
+//==================================================================================================
 // constructor and destructor
 //==================================================================================================
 Heater_mixing::Heater_mixing(Cosmos &cosm, int lmax)
 {
     this->cosm=cosm;
     this->lmax=lmax;
+
+    PSM=new LCDM_PS(0.002, 2.4e-9, 0.96, 0.0);
 
     init();
 }
@@ -58,18 +77,17 @@ Heater_mixing::Heater_mixing(Cosmos &cosm, double k, int lmax)
     this->lmax=lmax;
     this->k=k;
 
+    PSM=new LCDM_PS(0.002, 2.4e-9, 0.96, 0.0);
+
     init();
 }
 
-Heater_mixing::Heater_mixing(Cosmos &cosm, double k, double k0, double AS, double nS, double nrun, int lmax)
+Heater_mixing::Heater_mixing(Cosmos &cosm, double k, Gaussian_curvature_PS* PSM, int lmax)
 {
     this->cosm=cosm;
     this->lmax=lmax;
     this->k=k;
-    this->k0=k0;
-    this->AS=AS;
-    this->nS=nS;
-    this->nrun=nrun;
+    this->PSM=PSM;
 
     init();
 }
@@ -614,15 +632,17 @@ void Heater_mixing::output_Heating_rates_examples(double kv, string fname, bool 
 }
 
 //==================================================================================================
-void Heater_mixing::create_Heating_rate_Database(vector<double> kvals, int lmax, bool use_approx)
+void Heater_mixing::create_Heating_rate_Database(string addname, vector<double> kvals, int lmax, bool use_approx)
 {
     if(use_approx) Switch_to_using_approximation();
+
+    if(addname.size() >= 4 && addname.substr(addname.size() - 4) == ".dat") addname.erase(addname.size() - 4);
 
     cout << " Computing heating rates up to lmax = " << lmax << endl;
 
     for(int ell=0; ell<=lmax; ell++)
     {
-        string add=(use_approx ? "_TC.dat" : ".dat");
+        string add=addname+(use_approx ? "_TC.dat" : ".dat");
         ofstream ofile((Heater_mixing_path+"./Heating_rate_Database_ell_"+int_to_string(ell)+add).c_str());
         ofile.precision(16);
 
@@ -653,9 +673,11 @@ void Heater_mixing::create_Heating_rate_Database(vector<double> kvals, int lmax,
 }
 
 //==================================================================================================
-void Heater_mixing::create_Heating_rate_Database(int nthreads, vector<double> kvals, int lmax, bool use_approx)
+void Heater_mixing::create_Heating_rate_Database(string addname, int nthreads, vector<double> kvals, int lmax, bool use_approx)
 {
     if(use_approx) Switch_to_using_approximation();
+
+    if(addname.size() >= 4 && addname.substr(addname.size() - 4) == ".dat") addname.erase(addname.size() - 4);
 
     nthreads=min(kvals.size(), min(get_max_threads(), nthreads));
     string str_nthreads=int_to_string(nthreads);
@@ -702,7 +724,7 @@ void Heater_mixing::create_Heating_rate_Database(int nthreads, vector<double> kv
 
     for(int ell=0; ell<=lmax; ell++)
     {
-        string add=(use_approx ? "_TC.dat" : ".dat");
+        string add=addname+(use_approx ? "_TC.dat" : ".dat");
         ofstream ofile((Heater_mixing_path+"./Heating_rate_Database_ell_"+int_to_string(ell)+add).c_str());
         ofile.precision(16);
         

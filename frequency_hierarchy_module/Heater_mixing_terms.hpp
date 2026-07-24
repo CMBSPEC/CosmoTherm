@@ -42,6 +42,86 @@
 using namespace std;
 
 //==================================================================================================
+// class for power spectra
+//==================================================================================================
+class Gaussian_curvature_PS
+{
+private:
+
+    string model{"None"};
+
+public:
+
+    Gaussian_curvature_PS() = default;
+    virtual ~Gaussian_curvature_PS() = default;
+
+    string Get_model(){ return model; }
+    double P_S(double k){ return 2.0*PI2*Delta_S(k)/pow(k, 3); }
+    virtual double Delta_S(double k) = 0;
+};
+
+//==================================================================================================
+class LCDM_PS final : public Gaussian_curvature_PS
+{
+private:
+    
+    string model{"LCDM"};
+    
+    double k0{0.002}, AS{2.4e-9}, nS{0.96}, nrun{0.0};
+    double Delta_LCDM(double k) { return AS*pow(k/k0, nS-1.0+0.5*nrun*log(k/k0)); }
+
+public:
+    
+    LCDM_PS(){}
+    LCDM_PS(double k0, double AS, double nS, double nrun) : k0{k0}, AS{AS}, nS{nS}, nrun{nrun} {}
+    ~LCDM_PS(){}
+
+    // standard power-law with running
+    double Delta_S(double k) override { return Delta_LCDM(k); }
+};
+
+//==================================================================================================
+class M1_PS final : public Gaussian_curvature_PS
+{
+private:
+    
+    string model{"M1"};
+    
+    // M1 = Ap (k/kp)^np-1 exp(-k/kc)
+    double kp{1.0e+0}, Ap{1.0e-5}, np{2.0}, kc{1.0e+3};
+    double Delta_M1(double k) { return Ap*pow(k/kp, np-1.0) * exp(-k/kc); }
+
+public:
+    
+    M1_PS(){}
+    M1_PS(double kp, double Ap, double np, double kc) : kp{kp}, Ap{Ap}, np{np}, kc{kc} {}
+    ~M1_PS(){}
+
+    // standard power-law with running
+    double Delta_S(double k) override { return Delta_M1(k); }
+};
+
+//==================================================================================================
+class Multiple_PS final : public Gaussian_curvature_PS
+{
+private:
+    
+    string model{"Multiple"};
+    
+    vector<Gaussian_curvature_PS*> PSM;
+    double Delta_Multiple(double k);
+
+public:
+    
+    Multiple_PS(){}
+    Multiple_PS(vector<Gaussian_curvature_PS*> PSM);
+    ~Multiple_PS(){}
+
+    // standard power-law with running
+    double Delta_S(double k) override { return Delta_Multiple(k); }
+};
+
+//==================================================================================================
 // main heater class
 //==================================================================================================
 class Heater_mixing
@@ -50,7 +130,7 @@ private:
     double k{0.01};                                               // heater at this large scale mode
     Cosmos cosm;
     
-    double k0{0.002}, AS{2.4e-9}, nS{0.96}, nrun{0.0};
+    Gaussian_curvature_PS *PSM;
     int istart{0}, npol{5}, lmax{4};
     bool use_TC_approx{0};
     bool with_polarization{1};
@@ -73,8 +153,9 @@ private:
 public:
     
     double Get_k(){ return k; }
-    double Delta_S(double k){ return AS*pow(k/k0, nS-1.0+0.5*nrun*log(k/k0)); }
-    double P_S(double k){ return 2.0*PI2*Delta_S(k)/pow(k, 3); }
+    string Get_model(){ return PSM->Get_model(); }
+    double Delta_S(double k){ return PSM->Delta_S(k); }
+    double P_S(double k){ return PSM->P_S(k); }
     
     double Theta1g_tc(int iz, double k);
     double Theta2_tc_CG(int iz, double k);
@@ -97,7 +178,7 @@ public:
     // when lmax<0 --> transfer database is not loaded and TC solutions are being offered only
     Heater_mixing(Cosmos &cosm, int lmax=2);
     Heater_mixing(Cosmos &cosm, double k, int lmax=2);
-    Heater_mixing(Cosmos &cosm, double k, double k0, double AS, double nS, double nrun, int lmax=2);
+    Heater_mixing(Cosmos &cosm, double k, Gaussian_curvature_PS *PSM, int lmax=2);
     ~Heater_mixing();
     
     void Switch_to_using_approximation(){ use_TC_approx = 1; }
@@ -112,8 +193,8 @@ public:
     void write_k_slices(string fname, int ell);
     void output_Theta_ell_k_examples(double z, string fname, bool use_approx=0);
     void output_Heating_rates_examples(double kv, string fname, bool use_approx=0);
-    void create_Heating_rate_Database(vector<double> kvals, int lmax, bool use_approx=0);
-    void create_Heating_rate_Database(int nthreads, vector<double> kvals, int lmax, bool use_approx=0);
+    void create_Heating_rate_Database(string addname, vector<double> kvals, int lmax, bool use_approx=0);
+    void create_Heating_rate_Database(string addname, int nthreads, vector<double> kvals, int lmax, bool use_approx=0);
 
     void load_Heating_rate_Database(int lmax, bool use_approx=0);
     double eval_Source_function(double z, double k, int ell);
