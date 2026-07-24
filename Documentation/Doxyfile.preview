@@ -1,0 +1,59 @@
+# ==============================================================================
+# Doxyfile.preview --- Phase 1 documentation DEMO configuration.
+#
+# Throwaway scaffold to preview how in-source Doxygen comments render, on a small
+# hand-picked set of files rather than the whole tree. Not the long-term docs
+# pipeline (that will be Sphinx + breathe reading Doxygen XML; see CosmoTherm_Roadmap.md).
+#
+# Build with:   doxygen Documentation/Doxyfile.preview
+# Then open:    Documentation/preview/html/index.html
+# ==============================================================================
+
+PROJECT_NAME           = "CosmoTherm"
+PROJECT_BRIEF          = "Phase 1 developer-documentation preview"
+
+OUTPUT_DIRECTORY       = ./Documentation/preview
+
+# Only the files we have actually documented so far, so the demo stays focused.
+INPUT                  = ./Thermalization_Module/Solve_PDE.h \
+                         ./Tools/Cosmology/Cosmos.h
+RECURSIVE              = NO
+
+# Show ONLY the things we have actually documented, so the pages look finished rather
+# than full of blank, un-commented members. (Set back to YES to see the coverage gaps.)
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = NO
+JAVADOC_AUTOBRIEF      = YES
+
+# Keep the FULL public interface visible in the member summary, even for members we
+# have not documented yet (so the reference shows every function, descriptions filling
+# in over time). Undocumented members appear in the summary but get no detail section.
+HIDE_UNDOC_MEMBERS     = NO
+
+# Don't repeat the one-line brief in the detailed section. Effect: a member with only a
+# short `///<` brief shows once in the summary and gets NO detail entry; a member with a
+# longer comment (first sentence = brief, rest = detail) still gets a detail entry. So
+# the "Member Function Documentation" section only holds the ones with real detail.
+REPEAT_BRIEF           = NO
+
+# Drop the alphabetical class index to keep the menu tidy.
+ALPHABETICAL_INDEX     = NO
+
+# Output: clean HTML only (no LaTeX) for a fast, browsable demo.
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_XML           = NO
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO
+
+# Diagrams via Graphviz --- nice visual for the demo.
+HAVE_DOT               = YES
+DOT_IMAGE_FORMAT       = svg
+CLASS_GRAPH            = YES
+COLLABORATION_GRAPH    = YES
+
+# Keep source browsing OFF. With it on, every member (documented or not) gets a
+# "Definition at line X of file ..." source link, and that link alone makes Doxygen
+# emit a detailed entry for it --- filling the "Member Function Documentation" section
+# with undocumented stubs. Off, that section holds only members with real descriptions.
+SOURCE_BROWSER         = NO
