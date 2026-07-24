@@ -1,8 +1,10 @@
 //========================================================================================
-// Author: Jens Chluba (May 2003)
-// Last modification: March 2020
-// CITA, University of Toronto
+// Author: Jens Chluba (May 2003), CITA, University of Toronto
 // All rights reserved.
+//
+// The dated notes below are a hand-picked highlight list, not a full history, and they
+// stop in 2020. For the complete and up-to-date record of who changed what and when,
+// use `git log Tools/Cosmology/Cosmos.cpp`.
 //========================================================================================
 // 03.03.2020: setup with Recfast++ v2.2 added. Functionality more limited though [JC]
 // 19.05.2018: updated Recfast++ part with better parameter control [JC]
@@ -11,45 +13,12 @@
 // 04.12.2017: restructured Saha solution parts
 // 16.05.2017: added sigT(z) to explicitly account for variations of fundamental constants
 // 06.05.2017: added several useful cosmology functions [JC & Luke Hart]
-
-//========================================================================================
-// 22.07.2015
-//========================================================================================
-// fixed Saha populations for helium (not used before...)
-//========================================================================================
-
-//========================================================================================
-// 20.10.2014
-//========================================================================================
-// y-parameter of photon and electron temperature
-//========================================================================================
-
-//========================================================================================
-// 18.06.2012
-//========================================================================================
-// added possibility to set Hubble factor using external function pointer
-//========================================================================================
-
-//========================================================================================
-// 08.06.2012
-//========================================================================================
-// added possibility to load Hubble factor from some external table
-//========================================================================================
-
-//========================================================================================
-// 15.10.2011
-//========================================================================================
-// added simple routines that are needed to describe acoustic damping of modes
-//========================================================================================
-
-//========================================================================================
-// 28.05.2008
-//========================================================================================
-// Set the variable fac_mHemH in "physical_consts.h" to take into
-// account the fact that the helium mass is not 4*mH (Wong et al 2008)
-// However, we only changed those variables that are important for the
-// recombination computations.
-//========================================================================================
+// 22.07.2015: fixed Saha populations for helium (not used before...)
+// 20.10.2014: added y-parameter of photon and electron temperature
+// 18.06.2012: added possibility to set Hubble factor using external function pointer
+// 08.06.2012: added possibility to load Hubble factor from some external table
+// 15.10.2011: added simple routines needed to describe acoustic damping of modes
+// 28.05.2008: set fac_mHemH in physical_consts.h to account for helium mass not being 4*mH (Wong et al 2008); only recombination-relevant variables changed
 
 #include <iostream>
 #include <iomanip>
@@ -98,22 +67,37 @@ Photoionization_cross_section_SH LycHeII(1, 0, 2, const_malpha_mp);
 
 //========================================================================================
 // Konstructors and Destructors
+//
+// A Hubble can hold an H(z) in one of two ways, tracked by two flags:
+//   loaded  -> true once an H(z) has been supplied (either way below)
+//   pointer -> true if that H(z) is a function pointer; false if it is a stored table
+// There are three constructors, one per way of starting off:
 //========================================================================================
+
+// (1) empty: nothing supplied yet. Cosmos uses its own standard formula until one of the
+//     init() calls below is made.
 Hubble :: Hubble(){ loaded=pointer=0; mem_index_Hz=-10; ext_Hptr=NULL; }
 
+// (2) from a table of (z, Hz) values: init() builds a spline through them (see below)
 Hubble :: Hubble(const vector<double> &z, const vector<double> &Hz)
 {
     loaded=pointer=0; mem_index_Hz=-10; ext_Hptr=NULL;
     init(z, Hz);
 }
 
+// (3) from a function pointer: H(z) is computed by calling the user's function directly
 Hubble :: Hubble(double (*Hptr)(const double *))
 {
     loaded=pointer=1; mem_index_Hz=-10; ext_Hptr=Hptr;
 }
 
+// free the spline (if we built one) when the object goes away
 Hubble :: ~Hubble(){ if(loaded) clear(); }
 
+//========================================================================================
+// Store a table of (z, Hz) as a spline in log-log space, so H(z) can be read back later
+// by interpolation. The input table may be ordered either way in z, so both cases are
+// handled; zmin/zmax record the range the table covers (used by check_limits below).
 //========================================================================================
 void Hubble :: init(const double *z, const double *Hz, const int nz)
 {
@@ -187,6 +171,12 @@ void Hubble :: clear()
     return;
 }
 
+// Can this Hubble give a usable H(z) at this redshift?
+//  - function pointer: always yes (it works at any z)
+//  - stored table:     only inside the z-range the table actually covers
+//  - nothing supplied: no
+// Cosmos::H() calls this first and only uses H() below when it returns true, so the
+// standard formula is used whenever we cannot (or should not) use the supplied H(z).
 bool Hubble :: check_limits(double z)
 {
     if(pointer) return 1;

@@ -11,45 +11,25 @@
 // 04.12.2017: restructured Saha solution parts
 // 16.05.2017: added sigT(z) to explicitly account for variations of fundamental constants
 // 06.05.2017: added several useful cosmology functions [JC & Luke Hart]
+// 22.07.2015: fixed Saha populations for helium (not used before...)
+// 20.10.2014: added y-parameter of photon and electron temperature
+// 18.06.2012: added possibility to set Hubble factor using external function pointer
+// 08.06.2012: added possibility to load Hubble factor from some external table
+// 15.10.2011: added simple routines needed to describe acoustic damping of modes
+// 28.05.2008: set fac_mHemH in physical_consts.h to account for helium mass not being 4*mH (Wong et al 2008); only recombination-relevant variables changed
 
-//========================================================================================
-// 22.07.2015
-//========================================================================================
-// fixed Saha populations for helium (not used before...)
-//========================================================================================
-
-//========================================================================================
-// 20.10.2014
-//========================================================================================
-// y-parameter of photon and electron temperature
-//========================================================================================
-
-//========================================================================================
-// 18.06.2012
-//========================================================================================
-// added possibility to set Hubble factor using external function pointer
-//========================================================================================
-
-//========================================================================================
-// 08.06.2012
-//========================================================================================
-// added possibility to load Hubble factor from some external table
-//========================================================================================
-
-//========================================================================================
-// 15.10.2011
-//========================================================================================
-// added simple routines that are needed to describe acoustic damping of modes
-//========================================================================================
-
-//========================================================================================
-// 28.05.2008
-//========================================================================================
-// Set the variable fac_mHemH in "physical_consts.h" to take into
-// account the fact that the helium mass is not 4*mH (Wong et al 2008)
-// However, we only changed those variables that are important for the
-// recombination computations.
-//========================================================================================
+/**
+ * @file Cosmos.h
+ * @brief The background cosmological model that every physics module evolves against.
+ *
+ * Declares @ref Cosmos, the central object describing the homogeneous expanding
+ * universe --- its expansion rate H(z), energy densities, temperatures, and
+ * (via a vendored Recfast++ tree) its recombination and ionization history. Nearly
+ * every calculation in CosmoTherm takes @ref Cosmos by reference to ask "what is
+ * the universe doing at redshift z?". Also declares @ref Cosmos_parameters, the
+ * plain-value struct used to configure one, and @ref Hubble, a small helper for
+ * supplying a non-standard expansion history.
+ */
 
 #ifndef COSMOS_H
 #define COSMOS_H
@@ -66,9 +46,16 @@
 
 using namespace std;
 
-//========================================================================================
-// first added 08.06.2012
-//========================================================================================
+/**
+ * @brief Holds a user-supplied H(z), used in place of the standard formula
+ *        where one has been loaded into @ref Cosmos.
+ *
+ * By default @ref Cosmos works out H(z) from its density parameters. This small
+ * helper lets you give it your own H(z) instead --- either as a table of (z, H)
+ * values (which it interpolates between) or as a function pointer. @ref Cosmos only
+ * uses it where a value has been loaded and z is in range (checked by
+ * check_limits()); outside that range it goes back to the standard formula.
+ */
 class Hubble
 {
 
@@ -99,25 +86,32 @@ public:
 };
 
 
-//====================================================================================
-// structure to communicate parameters. Default values are set
-//====================================================================================
+/**
+ * @brief The cosmological parameters used to build a @ref Cosmos object.
+ *
+ * These are the inputs a user sets (typically from the `.ini` parameter file); the
+ * constructor fills them with a standard flat-LCDM set. Everything else a
+ * @ref Cosmos object provides (densities, temperatures, expansion rate) is worked out
+ * from these. Recombination options live in the @c Rec member.
+ */
 struct Cosmos_parameters
 {
     //================================================================================
     // usual cosmological parameters
     //================================================================================
-    double h100, T0, Yp, Nnu;
-    double Omega_m, Omega_b; // Omega_m == Omega_cdm + Omega_b
-    double Omega_L, Omega_k; // if Omega_L <= 0 set internally assuming Omega_tot=1
-    double Fb;               // baryon density enhancement
-    double sigma_b;          // baryon variance
-    bool Saha_recombination; // use Saha solution throughout
+    double h100;             ///< Hubble constant H0 in units of 100 km/s/Mpc.
+    double T0;               ///< CMB temperature today [K].
+    double Yp;               ///< Primordial helium mass fraction.
+    double Nnu;              ///< Effective number of neutrino species.
+    double Omega_m, Omega_b; ///< Total-matter and baryon density parameters (Omega_m = Omega_cdm + Omega_b).
+    double Omega_L, Omega_k; ///< Dark-energy and curvature density parameters (Omega_L <= 0 => set internally for a flat universe).
+    double Fb;               ///< Baryon density enhancement factor.
+    double sigma_b;          ///< Baryon density variance.
 
     //================================================================================
     // recombination specific for Recfast++
     //================================================================================
-    RecPars Rec; // some settings will be overwritten in init(const parameters &pars)
+    RecPars Rec; ///< Recfast++ recombination settings (some are overwritten during @ref Cosmos initialisation).
     
     //================================================================================
     // default values set through constructor
@@ -154,7 +148,30 @@ struct Cosmos_parameters
     { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
 };
 
-//========================================================================================
+/**
+ * @brief The background (homogeneous, isotropic) cosmological model --- CosmoTherm's
+ *        description of the expanding universe.
+ *
+ * @ref Cosmos is built once from a @ref Cosmos_parameters set and then asked
+ * throughout a run for the state of the universe at any redshift @c z. It provides:
+ *
+ * - **Expansion & time**: the Hubble rate H(), cosmological time t(), and expansion
+ *   time t_exp(). A non-standard history can be supplied via init_Hubble().
+ * - **Temperatures**: the CMB temperature TCMB() and its dimensionless form
+ *   ThetaCMB() = k*Tg / (m_e c^2), plus the electron temperature Te().
+ * - **Densities**: photon, baryon, matter and total energy densities, and the number
+ *   densities of hydrogen, helium and free electrons (NH(), Ne(), Np(), ...).
+ * - **Ionization history**: the free-electron fraction Xe() and level populations,
+ *   worked out by a copied-in Recfast++ recombination code and stored as splines.
+ *
+ * Build one directly from parameters, or make an empty one and call init() later.
+ * Because it is passed by reference into the physics modules (e.g.
+ * Solve_Thermalization_Problem()), a single @ref Cosmos object defines the universe
+ * the whole calculation shares.
+ *
+ * @note Values are stored in CosmoTherm's internal (mostly CGS) unit system; see the
+ *       individual comments for the units they return.
+ */
 class Cosmos
 {
 
@@ -264,16 +281,16 @@ public:
     { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
 
     //====================================================================================
-    // Konstructors and Destructors
+    // Constructors and Destructors
     //====================================================================================
-    Cosmos();
-    Cosmos(const Cosmos_parameters &pars);
+    Cosmos();                               ///< Default constructor; call init() before use.
+    Cosmos(const Cosmos_parameters &pars);  ///< Construct and fully initialise from a parameter set.
 
     ~Cosmos();
 
-    void init(const Cosmos_parameters &pars);
+    void init(const Cosmos_parameters &pars); ///< (Re)initialise the model from @p pars, computing all derived constants and recombination splines.
 
-    void init_splines();
+    void init_splines();                    ///< Build the cached ionization/temperature history splines (called by init()).
 
     //====================================================================================
     // to load an external hubble function from a table (08.06.2012)
@@ -317,8 +334,8 @@ public:
     //====================================================================================
     // CMB temperature
     //====================================================================================
-    double TCMB(double z)    {return T_CMB0*(1.0+z);}
-    double Ttoz(double T_g)  {return T_g/T_CMB0-1.0;}
+    double TCMB(double z)    {return T_CMB0*(1.0+z);}   ///< CMB temperature at redshift @p z [K].
+    double Ttoz(double T_g)  {return T_g/T_CMB0-1.0;}   ///< Inverse of TCMB(): redshift at which the CMB has temperature @p T_g.
     double Get_T_CMB_eV(double z) {return TCMB(z)*const_kB/const_e;}
 
     //====================================================================================
@@ -413,8 +430,8 @@ public:
     //====================================================================================
     // (approximate) free proton fraction from Recfast
     //====================================================================================
-    double Xe(double z){ return Xe_Seager(z); }                                   // Ne/NH
-    double Xp(double z){ return 1.0-X1s(z);}
+    double Xe(double z){ return Xe_Seager(z); }   ///< Free-electron fraction Ne/NH at redshift @p z (from the recombination history).
+    double Xp(double z){ return 1.0-X1s(z);}      ///< Free-proton fraction (1 minus the fraction of hydrogen in the ground state).
 
     //====================================================================================
     // Te_Tg from Recfast
@@ -457,7 +474,7 @@ public:
     //====================================================================================
     // Hubble parameter
     //====================================================================================
-    double H(double z);
+    double H(double z);   ///< Hubble expansion rate at redshift @p z [1/s], using an injected history if one was set via init_Hubble().
 
     //====================================================================================
     // different derivatives

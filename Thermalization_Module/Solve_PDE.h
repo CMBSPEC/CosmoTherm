@@ -17,6 +17,25 @@
 // 08.04.2013: added possibility to reset reference temperature
 // 14.10.2013: changed step-size setting and update function for temperature shift
 
+/**
+ * @file Solve_PDE.h
+ * @brief Public entry point of the Thermalization_Module, it drives the CMB
+ *        spectral-distortion thermalization solve.
+ *
+ * This header declares the single function the rest of CosmoTherm calls to run a
+ * thermalization simulation, Solve_Thermalization_Problem(), together with the
+ * structures used to configure a run (::inputs_Solve_PDE, ::Solver_Run_parameters)
+ * and to hand its results back to the caller (::Results_Data, ::py_Results).
+ *
+ * @par Where this sits in the code
+ * `CosmoTherm.cpp` (the program entry point) and the pybind11 Python bindings both
+ * call Solve_Thermalization_Problem(). Internally, the solver advances a partial
+ * differential equation (PDE) for the photon occupation number through cosmic history
+ * (from high redshift down to low); the right-hand side of that PDE (every physical
+ * heating/source term) is built in `define_PDE.cpp`. A @ref Cosmos object supplies the background
+ * cosmology (expansion rate, recombination history) the solve evolves against.
+ */
+
 #ifndef Solve_PDE_H
 #define Solve_PDE_H
 
@@ -33,23 +52,31 @@ using namespace std;
 // General control of runs
 //
 //==================================================================================================
+/**
+ * @brief Settings that control *how* the solver runs (accuracy, stepping,
+ *        verbosity), rather than *what* physics it solves.
+ *
+ * Every field has a sensible default set in the constructor, so most callers only
+ * change one or two through the small helper functions below (e.g. Silence_PDE_Solver()).
+ * This struct is held inside ::inputs_Solve_PDE as the `RP` member.
+ */
 struct Solver_Run_parameters
 {
-    bool do_temperature_shift;      // default == 0
-    double eps_thresh;              // default == 0.5, threshold for temperature shifting
-    double eps_dis;                 // default == 0.0, Drho_rho_d threshold for stopping T shifting
-    bool do_fine_start;             // default == 0
-    bool num_jac_PDE;               // numerical derivative just for testing
-    bool overshoot;                 // decide if overshooting is allowed
-    bool solve_g_energetics;        // default == 1; estimates energetics using ODE solve.
+    bool do_temperature_shift;      ///< Re-reference the CMB temperature between output steps to keep the distortion small (default off). (runfile: `solver do T shift`)
+    double eps_thresh;              ///< Threshold on the temperature shift that triggers a re-referencing (default 0.5). (runfile: `solver T shift eps T`)
+    double eps_dis;                 ///< Distortion energy density (Drho/rho) below which temperature shifting stops (default 0.0). (runfile: `solver T shift eps dis`)
+    bool do_fine_start;             ///< Sample the first ~2% of the redshift range very finely, for high accuracy (default off). (runfile: `solver careful initial part`)
+    bool num_jac_PDE;               ///< Use a numerical Jacobian instead of the analytic one, for testing only.
+    bool overshoot;                 ///< Allow the stepper to overshoot an output redshift and interpolate back. (runfile: `solver overshooting`)
+    bool solve_g_energetics;        ///< Estimate the run's energetics via an auxiliary ODE solve (default on).
 
     // verbosity
-    int show_messages;
-    int glob_message_injection;
+    int show_messages;              ///< Verbosity level for solver progress messages (-1 silences output).
+    int glob_message_injection;     ///< Verbosity level for energy-injection messages.
 
     // output counter for files and Grace
-    int output_count;
-    bool output_headers;
+    int output_count;               ///< Running index appended to output file names / Grace frames.
+    bool output_headers;            ///< Whether to write column headers into output files.
 
     // default values
     Solver_Run_parameters()
@@ -99,49 +126,56 @@ struct Solver_Run_parameters
 // structure with additional information relevant to the Solve_PDE-part only
 //
 //==================================================================================================
+/**
+ * @brief Complete description of a single thermalization run --- the main input
+ *        object passed to Solve_Thermalization_Problem().
+ *
+ * Holds the frequency grid, redshift range, output selection, solver choice, and
+ * the physics settings (::def_PDE_vars, which is where the heating mode is chosen).
+ * The constructor fills every field with defaults for a plain adiabatic cooling run,
+ * so you can make one, change only the fields you care about, and pass it straight
+ * to the solver.
+ */
 struct inputs_Solve_PDE
 {
     // frequency grid
-    int npts;
-    double xmin, xmax;
+    int npts;               ///< Number of points in the dimensionless frequency grid x = h*nu / k*Tg.
+    double xmin, xmax;      ///< Lower/upper bounds of the frequency grid in x.
 
     // redshifts
-    double zs, ze;
-    double zlate;           // redshift below which only sources are integrated [semi-analytic...]
-    
+    double zs, ze;          ///< Start and end redshift of the solve (integrated from high z downwards). (runfile: `zstart`, `zend`)
+    /// Redshift at which Compton (electron) scattering switches to a cheaper "late-time"
+    /// treatment, used at low z where scattering is too weak to reshape the spectrum much:
+    /// below zlate the full frequency-redistribution term is dropped and only the source term
+    /// from the electron-photon temperature difference (Te != Tz) is kept, with the electron
+    /// temperature set by Compton equilibrium. Above zlate the full treatment is used; -1
+    /// disables the switch (full treatment at all redshifts).
+    double zlate;
+
     // file for external heating rate
-    string heating_file_name;
-    
+    string heating_file_name; ///< Path to a tabulated dQ/dz energy-injection history (used by tabulated heating modes).
+
     // file name setup
-    int write_outputs;      // <=0: none;
-                            //   1: just spectrum at final redshift
-                            //   2: 1 + temperature info
-                            //   3: 2 + Xi and rho info
-                            // >=4: all standard outputs
-    string path, addname;
+    int write_outputs;      ///< Output verbosity: <=0 none; 1 final spectrum; 2 +temperatures; 3 +ionization/energy; >=4 all.
+    string path, addname;   ///< Output directory (`path`) and filename suffix (`addname`).
 
     // special output setups for spectrum
-    string special_outputs;  // 'Greens'    --> energy Greens function
-                            // 'Greens-nu' --> photon-injection Greens function
-    
+    string special_outputs;  ///< Special run type: "Greens" (energy Green's function), "Greens-nu" (photon-injection), or "none".
+
     // Settings for Grace output et al.
-    bool Grace_video, Grace_file_save, Grace_JPEG_save;
-    string Grace_print_sel; // values DIx and Ix (the latter for total Ix)
-    
+    bool Grace_video, Grace_file_save, Grace_JPEG_save; ///< Live xmgrace plotting / file / JPEG dumps (disable for the Python interface).
+    string Grace_print_sel; ///< Which quantity Grace plots: "DIx" (distortion) or "Ix" (total intensity).
+
     // input variables for def_PDE part
-    initial_def_PDE_vars def_PDE_vars;
+    initial_def_PDE_vars def_PDE_vars; ///< Physics settings handed to define_PDE.cpp --- in particular the heating mode (see Solve_Thermalization_Problem()).
 
     // main run parameters for solver
-    Solver_Run_parameters RP;
+    Solver_Run_parameters RP; ///< Low-level solver control (accuracy, stepping, verbosity).
 
     // solver setup
-    string solver;         // == 'exact', 'exact-Msc', 'PDE', 'PDE-non-linear'
-    
-    string setup;          // == 'single' [also default]
-                           //    'PDE_treatments'
-                           //    'PDE_lin_nonlin'
-                           //    'PDE_kernel'
-                           //    'convergence'
+    string solver;         ///< Solver backend: "exact", "exact-Msc", "PDE", or "PDE-non-linear". (runfile: `solver selection`)
+
+    string setup;          ///< Run structure: "single" (default), or a comparison sweep ("PDE_treatments", "PDE_lin_nonlin", "PDE_kernel", "convergence"). (runfile: `solver setup`)
     
     //================================================================================
     // default values set through constructor. This will do adiabatic heating case
@@ -192,6 +226,16 @@ struct inputs_Solve_PDE
 // (may also be useful for accessing these results elsewhere) 
 //
 //==================================================================================================
+/**
+ * @brief Full solution history collected during a run, arranged for easy use
+ *        from Python.
+ *
+ * Where ::Results_Data holds single-number summaries of a finished run, this class
+ * keeps the redshift-by-redshift arrays a user usually wants to plot: the distortion
+ * spectrum, the various temperatures, and the ionization fractions. It is filled in
+ * step by step by update_solution() as the solver advances, then made available
+ * through the pybind11 bindings as numpy arrays.
+ */
 class py_Results{
 
 public:
@@ -200,20 +244,19 @@ public:
     // Variables of interest
     //==============================================================================================
 
-    vector<double> z; //Redshifts
+    vector<double> z; ///< Redshifts at which the solution was recorded.
 
-    vector<double> x; //Frequency grid (len(z) !=len(x))
+    vector<double> x; ///< Dimensionless frequency grid (fixed; note len(x) != len(z)).
 
-    //Spectral distortion
-    vector<vector<double>> Dnx;      // Dnx  == nx-npl(x, Tg) is the distortion
-                                     // the first dimension is frequency x, second is redshift z.
+    /// Spectral distortion Dnx = nx - npl(x, Tg), indexed [redshift][frequency].
+    vector<vector<double>> Dnx;
 
     //Temperature arrays -- radiation (both) and electron/mattter
-    vector<double> Tz, Tg, Te;
-    vector<double> Drho;  // Drho == Te/Tg - 1
+    vector<double> Tz, Tg, Te; ///< Reference/radiation temperature (Tz), photon temperature (Tg), electron temperature (Te).
+    vector<double> Drho;  ///< Fractional electron-to-photon temperature offset, Te/Tg - 1.
 
     //Fractional density arrays - useful for testing reionization
-    vector<double> Xe, XHI, XHII, XHeI, XHeII, XHeIII;
+    vector<double> Xe, XHI, XHII, XHeI, XHeII, XHeIII; ///< Ionization fractions (free electrons, HI, HII, HeI, HeII, HeIII).
 
     void init_xarr(const vector<double> x)
     {
@@ -245,34 +288,51 @@ public:
 // structures to return solution info
 //
 //==================================================================================================
+/**
+ * @brief The 21cm temperature history: one value per output redshift, recorded during a
+ *        run when 21cm modelling is switched on. Held in ::Results_Data as `Sol21cm`.
+ */
 struct Temperature_Data
 {
-    vector<double> za, TMa, TRa, TSa, dTba;
+    vector<double> za;    ///< Redshift of each entry.
+    vector<double> TMa;   ///< Matter (gas) temperature [K].
+    vector<double> TRa;   ///< Radiation (CMB) temperature [K].
+    vector<double> TSa;   ///< 21cm spin temperature [K].
+    vector<double> dTba;  ///< 21cm brightness temperature dTb [mK].
 };
 
+/**
+ * @brief Single-number summary of a finished run, plus the full solution arrays.
+ *
+ * One of these is returned per run. It stores the distortion "visibility" measures
+ * (how much of an injected energy release survives as a distortion we could observe,
+ * under several definitions), the final temperature ratios, the final spectrum, and
+ * through the `pyRes` member, the complete redshift history for further
+ * analysis in Python.
+ */
 struct Results_Data
 {
-    string solver_mode;  // stores solver mode (e.g., "PDE" or "exact" or "PDE-non-linear")
-    
-    double Drho_rho_inj; // total injected Drho_rho
-    double Drho_rho_d;   // total Drho_rho in distortion
-    double f_X;          // derived f_X in decaying particle case
-    
-    double Jmu;          // distortion visibility based on final mu value at x=10
-    double Jd;           // distortion visibility based on final distortion energy density
-    
+    string solver_mode;  ///< Solver mode this result came from ("PDE", "exact", "PDE-non-linear", ...).
+
+    double Drho_rho_inj; ///< Total injected fractional energy release, Drho/rho.
+    double Drho_rho_d;   ///< Total Drho/rho left in the distortion at the end (the fraction of the injected energy is Jd = this / Drho_rho_inj).
+    double f_X;          ///< Decay efficiency factor f_X (decaying-particle runs, heating mode 2); the particle lifetime is set separately by z_X, and it may be back-solved to hit a target Drho/rho.
+
+    double Jmu;          ///< Distortion visibility from the final mu value (measured at x=10).
+    double Jd;           ///< Distortion visibility from the final distortion energy density.
+
     // from photon injection greens function paper [JC 2015 http://arxiv.org/abs/1506.06582]
-    double JN;           // distortion visibility based on final photon number
-    double Jrho;         // distortion visibility based on final photon energy density
-    double JrhoN;        // distortion visibility based on final difference between photon energy and number
-    double Tg_Tz, Te_Tg;
-    
+    double JN;           ///< Visibility based on final photon number (Chluba 2015, arXiv:1506.06582).
+    double Jrho;         ///< Visibility based on final photon energy density.
+    double JrhoN;        ///< Visibility based on the final energy-minus-number difference.
+    double Tg_Tz, Te_Tg; ///< Final photon-to-reference and electron-to-photon temperature ratios.
+
     // python solution for processing
-    py_Results pyRes;    //JDMOD: See above for class definition
-    Temperature_Data Sol21cm;
-    
+    py_Results pyRes;    ///< Full redshift-by-redshift solution history.
+    Temperature_Data Sol21cm; ///< 21cm temperature history over redshift.
+
     // save spectrum and other info
-    vector<double> nu, DI;
+    vector<double> nu, DI; ///< Final spectrum: frequency `nu` and distortion intensity `DI`.
     
     Results_Data()
     {
@@ -280,37 +340,74 @@ struct Results_Data
         f_X=0.0;
     }
     
+    /// Fill the final-spectrum fields (`nu`, `DI`) in physical units from the final PDE state.
+    /// Called once when the solve finishes, together with the scalar summaries above
     void update_Results(const vars_PDE_def &V, double T0);
 };
 
-//==================================================================================================
-//
-// call solver to get solutions at different redshifts
-//
-//--------------------------------------------------------------------------------------------------
-// Heating modes are set using 'inputs_SPDE.def_PDE_vars.heating_mode'
-//--------------------------------------------------------------------------------------------------
-//
-//    heating_mode==0: no extra heating;
-//    heating_mode==1: DM annihilation;
-//    heating_mode==2: decaying particles;
-//    heating_mode==3: quasi-instantaneous injection (Gaussian in cosmic time or redshift)
-//    heating_mode==4: damping of acoustic waves;
-//    heating_mode==5: tabulated energy injection history
-//    heating_mode==6: const mu=1.4 Drho/rho at zi
-//    heating_mode==7: photon injection [following C2015]
-//    heating_mode==8: soft emission + heating setup
-//    heating_mode==9: cosmic string setup
-//
-//==================================================================================================
+/**
+ * @brief Solve the thermalization problem: evolve the photon spectrum through cosmic
+ *        history and return the resulting CMB spectral distortion.
+ *
+ * This is the single public entry point of the Thermalization_Module. Given a run
+ * description and a background cosmology, it integrates the photon-field PDE from
+ * `inputs_SPDE.zs` down to `inputs_SPDE.ze` and reports the distortion together with
+ * derived quantities (visibilities, temperatures) in @p results.
+ *
+ * The physical heating mechanism is selected by
+ * `inputs_SPDE.def_PDE_vars.heating_mode`:
+ *
+ * Value | Heating mechanism
+ * ----- | -----------------
+ * 0     | No extra heating (standard adiabatic cooling)
+ * 1     | Particle annihilation (e.g. dark matter)
+ * 2     | Decaying particles
+ * 3     | Quasi-instantaneous injection (Gaussian in cosmic time or redshift)
+ * 4     | Damping of acoustic waves
+ * 5     | Tabulated energy-injection history (from an external file)
+ * 6     | Start already in a constant mu-distortion (mu from the runfile `initial mu-parameter`)
+ * 7     | Photon injection (Chluba 2015)
+ * 8     | Soft-photon emission + heating
+ * 9     | Cosmic strings
+ * 10    | Photon-to-dark-photon / axion conversion
+ *
+ * @note This picks *what* physics is injected. It is separate from the *numerical method*,
+ *       which is chosen by `inputs_SPDE.solver` ("PDE", "PDE-non-linear", "exact", "exact-Msc").
+ *
+ * @par The three overloads
+ * There is one solver; the three overloads below differ only in what they hand back:
+ * - this one fills a `vector<Results_Data>` --- the general form, since a single run can
+ *   produce several solutions at once (an `inputs_SPDE.setup` comparison sweep runs a few
+ *   solver treatments together and returns one result each);
+ * - the `Results_Data&` form is for the usual single-solution case and just returns the first;
+ * - the no-results form runs purely for its file output and keeps nothing in memory.
+ *
+ * @param[in]  inputs_SPDE  Full run configuration (grid, redshifts, solver, physics).
+ * @param[in]  cosm         Background cosmology the solve evolves against.
+ * @param[out] results      One ::Results_Data per solution produced (usually one; more when
+ *                          `inputs_SPDE.setup` requests a comparison sweep).
+ */
 void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE,
                                   Cosmos &cosm,
                                   vector<Results_Data> &results);
 
+/**
+ * @brief Convenience form returning a single ::Results_Data (the first solution) instead
+ *        of a vector, for the common case of one solution per run.
+ * @param[in]  inputs_SPDE  Full run configuration.
+ * @param[in]  cosm         Background cosmology.
+ * @param[out] results      The single solve's result.
+ */
 void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE,
                                   Cosmos &cosm,
                                   Results_Data &results);
 
+/**
+ * @brief Convenience form that runs the solve purely for its file output and returns
+ *        nothing (output is still written to disk per `write_outputs`).
+ * @param[in]  inputs_SPDE  Full run configuration.
+ * @param[in]  cosm         Background cosmology.
+ */
 void Solve_Thermalization_Problem(const inputs_Solve_PDE &inputs_SPDE,
                                   Cosmos &cosm);
 
