@@ -191,6 +191,7 @@ OBJSFREQ = ./frequency_hierarchy_module/freq_hierarchy.o \
            ./frequency_hierarchy_module/ODE_defs_yn_aniso.o \
            ./frequency_hierarchy_module/ODE_defs_yn_T_aniso.o \
            ./frequency_hierarchy_module/observers.o \
+           ./frequency_hierarchy_module/PS_models.o \
            ./frequency_hierarchy_module/Heater_mixing_terms.o
            
 OBJSMEAS = ./Measurements/Measurement_Likelihoods.o \

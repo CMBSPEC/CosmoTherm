@@ -44,6 +44,7 @@
 #include "spectral_shapes.hpp"
 #include "freq_hierarchy.hpp"
 #include "parameters_21cm_modelling.h" //JDMOD: Added 21cm modelling
+#include "PS_models.hpp"
 #include "Heater_mixing_terms.hpp"
 
 //==================================================================================================
@@ -1424,6 +1425,16 @@ int main(int narg, char *args[])
     }
     else if(parameters.runmode=="Freq_hierarchy_HR")
     {
+        //LCDM_PS PS; PS.output_Delta("./", 1.0e-4, 1.0e+6, 1000);
+        //M1_PS PS1; PS1.output_Delta("./", 1.0e-4, 1.0e+6, 1000);
+        //Multiple_PS PSM({&PS, &PS1}); PSM.output_Delta("./", 1.0e-4, 1.0e+6, 1000);
+        Box_PS PSB; PSB.output_Delta("./", 1.0e-4, 1.0e+6, 1000);
+        //NG_PS PSNG1(&PS1, 10.0); PSNG1.output_Delta("./", 1.0e-4, 1.0e+6, 1000);
+        NG_PS PSNG2(&PSB, 10.0); PSNG2.output_Delta("./", 1.0e-4, 1.0e+6, 1000);
+
+        
+        exit(1);
+        
         Heater_mixing HH(cosmos, -5);
         
         //HH.output_Theta_ell_k_examples(5.0e+4, "./test.dat", 0);

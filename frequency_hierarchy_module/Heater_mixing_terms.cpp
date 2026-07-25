@@ -32,6 +32,8 @@
 #include "routines.h"
 #include "Integration_routines.h"
 #include "Cosmos.h"
+
+#include "PS_models.hpp"
 #include "Heater_mixing_terms.hpp"
 
 //==================================================================================================
@@ -40,23 +42,6 @@
 using namespace std;
 
 static string Heater_mixing_path=(string)THERMALIZEPATH+"./Transfer_Database/";
-
-//==================================================================================================
-// power spectrum handling
-//==================================================================================================
-Multiple_PS::Multiple_PS(vector<Gaussian_curvature_PS*> PSM)
-{
-    this->PSM=PSM;
-    model=PSM[0]->Get_model();
-    for(int i=1; i<(int)PSM.size(); i++) model+="+"+PSM[i]->Get_model();
-}
-
-double Multiple_PS::Delta_Multiple(double k)
-{
-    double r=0;
-    for(int i=0; i<(int)PSM.size(); i++) r+=PSM[i]->Delta_S(k);
-    return r;
-}
 
 //==================================================================================================
 // constructor and destructor

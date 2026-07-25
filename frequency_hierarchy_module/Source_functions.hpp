@@ -119,30 +119,6 @@ public:
     double suggested_Dzabs(const bg_quantities& bg) const override;
 };
 
-//----------------------------------------------------------------------------//
-class Approx_acoustic_heating final : public Heating_function
-{
-private:
-
-    mutable Anisotropies_approx aniso_obj; // to allow const eval function, in principle one should set heat_approx as const inseatd
-
-public:
-
-    Approx_acoustic_heating(Parameters_from_initfile* params_in, Cosmos *cosm_ptr):
-    aniso_obj{params_in, cosm_ptr} {}
-    ~Approx_acoustic_heating() = default;
-
-    double eval(const bg_quantities& bg) const override;
-    
-    double eval_pert(const bg_quantities& bg,
-                     double delta_cdm,
-                     double delta_b,
-                     double psi) const override
-    { return 0; } // No perturbations
-
-    double suggested_Dzabs(const bg_quantities& bg) const override;
-};
-
 //============================================================================//
 // Source Functions
 //============================================================================//

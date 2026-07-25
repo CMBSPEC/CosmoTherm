@@ -7,7 +7,6 @@
 
 #include "Source_functions.hpp"
 #include "freq_hierarchy.hpp"  // For bg_quantities definition
-#include "Anisotropies.hpp"    // For Anisotropies_approx
 #include "routines.h"          // For Gaussian function
 #include "Cosmos.h"            // For Cosmos class
 #include "spectral_shapes.hpp" // For yspectrum_builder class, writing the dark_photon spectrum
@@ -64,17 +63,6 @@ double Decay_heating::eval_pert(const bg_quantities& bg,
 
 double Decay_heating::suggested_Dzabs(const bg_quantities& bg) const
 {  return bg.zv; } // no limit on stepsize
-
-//============================================================================//
-// Approx_acoustic_heating implementation
-//============================================================================//
-double Approx_acoustic_heating::eval(const bg_quantities& bg) const
-{
-    return aniso_obj.heat_approx(bg.zv);  // Store scalar result in y
-}
-
-double Approx_acoustic_heating::suggested_Dzabs(const bg_quantities& bg) const
-{ return bg.zv; } // no limit on stepsize
 
 //============================================================================//
 //

@@ -170,9 +170,6 @@ Heating_function* create_heating_function(Parameters_from_initfile* params, Cosm
     if (params->FH.heating_mode == "Decay_heating")
         return new Decay_heating{params->FH.fdm, params->FH.Gamma_X};
 
-    if (params->FH.heating_mode == "Approx_acoustic_heating")
-        return new Approx_acoustic_heating{params, cosm};
-
     throw_error("FH_module: create_heating_function", "Heating mode not recognised");
 
     // Useless return to make compiler stop crying...

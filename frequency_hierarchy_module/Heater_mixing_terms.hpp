@@ -32,94 +32,14 @@
 //==================================================================================================
 #include "Definitions.h"
 #include "physical_consts.h"
-#include "routines.h"
-#include "Integration_routines.h"
 #include "Cosmos.h"
+
+#include "PS_models.hpp"
 
 //==================================================================================================
 // namespaces
 //==================================================================================================
 using namespace std;
-
-//==================================================================================================
-// class for power spectra
-//==================================================================================================
-class Gaussian_curvature_PS
-{
-private:
-
-    string model{"None"};
-
-public:
-
-    Gaussian_curvature_PS() = default;
-    virtual ~Gaussian_curvature_PS() = default;
-
-    string Get_model(){ return model; }
-    double P_S(double k){ return 2.0*PI2*Delta_S(k)/pow(k, 3); }
-    virtual double Delta_S(double k) = 0;
-};
-
-//==================================================================================================
-class LCDM_PS final : public Gaussian_curvature_PS
-{
-private:
-    
-    string model{"LCDM"};
-    
-    double k0{0.002}, AS{2.4e-9}, nS{0.96}, nrun{0.0};
-    double Delta_LCDM(double k) { return AS*pow(k/k0, nS-1.0+0.5*nrun*log(k/k0)); }
-
-public:
-    
-    LCDM_PS(){}
-    LCDM_PS(double k0, double AS, double nS, double nrun) : k0{k0}, AS{AS}, nS{nS}, nrun{nrun} {}
-    ~LCDM_PS(){}
-
-    // standard power-law with running
-    double Delta_S(double k) override { return Delta_LCDM(k); }
-};
-
-//==================================================================================================
-class M1_PS final : public Gaussian_curvature_PS
-{
-private:
-    
-    string model{"M1"};
-    
-    // M1 = Ap (k/kp)^np-1 exp(-k/kc)
-    double kp{1.0e+0}, Ap{1.0e-5}, np{2.0}, kc{1.0e+3};
-    double Delta_M1(double k) { return Ap*pow(k/kp, np-1.0) * exp(-k/kc); }
-
-public:
-    
-    M1_PS(){}
-    M1_PS(double kp, double Ap, double np, double kc) : kp{kp}, Ap{Ap}, np{np}, kc{kc} {}
-    ~M1_PS(){}
-
-    // standard power-law with running
-    double Delta_S(double k) override { return Delta_M1(k); }
-};
-
-//==================================================================================================
-class Multiple_PS final : public Gaussian_curvature_PS
-{
-private:
-    
-    string model{"Multiple"};
-    
-    vector<Gaussian_curvature_PS*> PSM;
-    double Delta_Multiple(double k);
-
-public:
-    
-    Multiple_PS(){}
-    Multiple_PS(vector<Gaussian_curvature_PS*> PSM);
-    ~Multiple_PS(){}
-
-    // standard power-law with running
-    double Delta_S(double k) override { return Delta_Multiple(k); }
-};
 
 //==================================================================================================
 // main heater class
