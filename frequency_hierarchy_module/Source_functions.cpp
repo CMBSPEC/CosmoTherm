@@ -364,35 +364,6 @@ double Inject_Temperature_shift::suggested_Dzabs(const bg_quantities& bg) const
 //============================================================================//
 // Acoustic heating
 //============================================================================//
-Anisotropic_dissipation::Anisotropic_dissipation(Cosmos& cosm,
-                                                 double kval,
-                                                 int lmax,
-                                                 int ynmax,
-                                                 bool use_TC_approx):
-kval{kval}, lmax{lmax}, ynmax{ynmax}
-{
-    bool verbose=0;
-
-    number_eqs = ynmax + 3;         // Basis size from parameter file
-    coeffs.resize(number_eqs, 0.0); // Resize coeffs to hold all data columns
-
-    // create heaters
-    Heater_mixing HH(cosm, kval, -2);
-    HH.load_Heating_rate_Database(lmax, use_TC_approx);
-    
-    HR_Tables.resize(lmax+1, vector<double>(nz));
-    init_xarr(1.0e+2, 5.0e+6, zarr, nz, 1, 0);
-
-    for(int ell=0; ell<=lmax; ell++)
-        for(int iz=0; iz<nz; iz++)
-            HR_Tables[ell][iz]=HH.eval_Source_function(zarr[iz], kval, ell);
-    
-    for(int iz=0; iz<nz; iz++) zarr[iz]=log(zarr[iz]);
-    
-    if(verbose) show();
-}
-
-//============================================================================//
 Anisotropic_dissipation::Anisotropic_dissipation(Heater_mixing HH,
                                                  double kval,
                                                  int lmax,

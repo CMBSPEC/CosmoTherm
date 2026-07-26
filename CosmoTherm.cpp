@@ -1425,17 +1425,11 @@ int main(int narg, char *args[])
     }
     else if(parameters.runmode=="Freq_hierarchy_HR")
     {
-        //LCDM_PS PS; PS.output_Delta("./", 1.0e-4, 1.0e+6, 1000);
-        //M1_PS PS1; PS1.output_Delta("./", 1.0e-4, 1.0e+6, 1000);
-        //Multiple_PS PSM({&PS, &PS1}); PSM.output_Delta("./", 1.0e-4, 1.0e+6, 1000);
-        Box_PS PSB; PSB.output_Delta("./", 1.0e-4, 1.0e+6, 1000);
-        //NG_PS PSNG1(&PS1, 10.0); PSNG1.output_Delta("./", 1.0e-4, 1.0e+6, 1000);
-        NG_PS PSNG2(&PSB, 10.0); PSNG2.output_Delta("./", 1.0e-4, 1.0e+6, 1000);
-
-        
+        parameters.FH.init_PS();
+        parameters.FH.PSM->output_Delta("./", 1.0e-4, 1.0e+6, 1000);
         exit(1);
         
-        Heater_mixing HH(cosmos, -5);
+        Heater_mixing HH(cosmos, parameters.FH.PSM, -5);
         
         //HH.output_Theta_ell_k_examples(5.0e+4, "./test.dat", 0);
         //HH.output_Heating_rates_examples(1.0e-2, "./test_heating_0.01.dat", 0);
@@ -1445,8 +1439,7 @@ int main(int narg, char *args[])
         
         vector<double> kvals; init_xarr(1.0e-3, 1.0, kvals, 500, 0, 0);
         HH.create_Heating_rate_Database("_I", 120, kvals, 2, 1);
-
-        HH.load_Heating_rate_Database(2, 0);
+        HH.load_Heating_rate_Database("_I", 2, 1);
         
         vector<double> z_arr;
         init_xarr(1.0e+2, 5.0e+6, z_arr, 800, 1, 0);

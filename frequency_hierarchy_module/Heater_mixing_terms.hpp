@@ -60,6 +60,8 @@ private:
     
     void update_redshift(int z);
     
+    string generate_name(string addname, bool use_approx);
+    
     vector<double> generate_Legendre_P (double x, int lmax);
     vector<double> generate_Legendre_dP(double x, vector<double> &Pell);
     
@@ -98,7 +100,8 @@ public:
     // when lmax<0 --> transfer database is not loaded and TC solutions are being offered only
     Heater_mixing(Cosmos &cosm, int lmax=2);
     Heater_mixing(Cosmos &cosm, double k, int lmax=2);
-    Heater_mixing(Cosmos &cosm, double k, Gaussian_curvature_PS *PSM, int lmax=2);
+    Heater_mixing(Cosmos &cosm, Gaussian_curvature_PS *PSM, int lmax=2);
+    Heater_mixing(Cosmos &cosm, Gaussian_curvature_PS *PSM, double k, int lmax=2);
     ~Heater_mixing();
     
     void Switch_to_using_approximation(){ use_TC_approx = 1; }
@@ -116,7 +119,7 @@ public:
     void create_Heating_rate_Database(string addname, vector<double> kvals, int lmax, bool use_approx=0);
     void create_Heating_rate_Database(string addname, int nthreads, vector<double> kvals, int lmax, bool use_approx=0);
 
-    void load_Heating_rate_Database(int lmax, bool use_approx=0);
+    void load_Heating_rate_Database(string addname, int lmax, bool use_approx=0);
     double eval_Source_function(double z, double k, int ell);
 };
 

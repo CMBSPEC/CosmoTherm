@@ -333,6 +333,7 @@ void output_Sources(double eta0, double eta, vector<int> &all_ells,
 // initial power spectrum
 //
 //======================================================================================================
+// TODO: replace with PS_model in FH setup to make things uniform [JC: July 2026]
 struct PS_data{ double A_zeta{2.2e-9}, nS{0.96}, n_run{0.0}, k0{0.05}, r{0.0}, nT{0.0}; };
 
 double evaluate_Pk_cal(double k, const PS_data &d) // k^3 Pk / (2*Pi^2)
@@ -583,9 +584,7 @@ shared(cout, request, data, k_dense, all_ells, eta_min, eta_max, eta0, eta_sampl
     //========================================================================//
     // the actual integral
     //========================================================================//
-    PS_data PSd{params->SPDE_pars.def_PDE_vars.A0, params->SPDE_pars.def_PDE_vars.nS,
-                params->SPDE_pars.def_PDE_vars.nrun, params->SPDE_pars.def_PDE_vars.k0,
-                0, 0};
+    PS_data PSd{params->FH.A0, params->FH.nS, params->FH.nrun, params->FH.k0, 0, 0};
 
     int file_counter = 0;
     for (size_t i=0; i<requests.size(); ++i)
@@ -880,9 +879,7 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
     //========================================================================//
     // the actual integral
     //========================================================================//
-    PS_data PSd{params->SPDE_pars.def_PDE_vars.A0, params->SPDE_pars.def_PDE_vars.nS,
-                params->SPDE_pars.def_PDE_vars.nrun, params->SPDE_pars.def_PDE_vars.k0,
-                0, 0};
+    PS_data PSd{params->FH.A0, params->FH.nS, params->FH.nrun, params->FH.k0, 0, 0};
 
     int file_counter = 0;
     for (size_t i=0; i<requests.size(); ++i)
@@ -1166,9 +1163,7 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j22_splin
     //========================================================================//
     // the actual integral
     //========================================================================//
-    PS_data PSd{params->SPDE_pars.def_PDE_vars.A0, params->SPDE_pars.def_PDE_vars.nS,
-                params->SPDE_pars.def_PDE_vars.nrun, params->SPDE_pars.def_PDE_vars.k0,
-                params->FH.r, params->FH.nT};
+    PS_data PSd{params->FH.A0, params->FH.nS, params->FH.nrun, params->FH.k0, params->FH.r, params->FH.nT};
 
     int file_counter = 0;
     for (size_t i=0; i<requests.size(); ++i)
@@ -1504,8 +1499,7 @@ shared(cout, params, lkvec, solvers)
     //========================================================================//
     int file_counter = 0;
     
-    PS_data PSd{params->SPDE_pars.def_PDE_vars.A0, params->SPDE_pars.def_PDE_vars.nS,
-                params->SPDE_pars.def_PDE_vars.nrun, params->SPDE_pars.def_PDE_vars.k0};
+    PS_data PSd{params->FH.A0, params->FH.nS, params->FH.nrun, params->FH.k0};
     
     for(int ir=0; ir<nr; ir++)
     {

@@ -96,12 +96,31 @@ FH_info::FH_info()
     pert_mode="adiabatic";
     PS_tight_coupling=0; // COMMENT: it very important to set default values! [JC]
     r=nT=0;
+    PS_model="LCDM";
+    fNL=0;
 
     damping_lmax=0;
     use_TC_approx=0;
     HH=NULL;
     
     screen_print = state_file = spectrum_file = 0;
+}
+
+void FH_info::init_PS()
+{
+    if(PS_model=="LCDM") PSM=new LCDM_PS(k0, A0, nS, nrun);
+    else if(PS_model=="M1") PSM=new M1_PS(kp, Ap, np, kc);
+    else if(PS_model=="Box") PSM=new Box_PS();
+    else if(PS_model=="LCDM+M1")
+    { PSM=new Multiple_PS({new LCDM_PS(k0, A0, nS, nrun), new M1_PS(kp, Ap, np, kc)}); }
+    else if(PS_model=="LCDM+Box")
+    { PSM=new Multiple_PS({new LCDM_PS(k0, A0, nS, nrun), new Box_PS}); }
+    else if(PS_model=="PNG+LCDM") throw_error("FH_info", "PNG+LCDM is not allowed...", 6);
+    else if(PS_model=="PNG+M1")
+    { PSM=new NG_PS(new M1_PS(kp, Ap, np, kc), fNL); }
+    else if(PS_model=="PNG+Box")
+    { PSM=new NG_PS(new Box_PS, fNL); }
+    else throw_error("FH_info", "PS model unknown", 10);
 }
 
 void FH_info::show() const
@@ -169,7 +188,12 @@ void FH_info::show() const
 
     cout << " pert_mode: " << pert_mode << endl;
     cout << " r: " << r << "\t" << "nT: " << nT << endl;
-
+    
+    cout << " PS_model: " << PS_model << endl;
+    cout << " k0: " << k0 << "\t" << "A0: " << A0 << "\t" << "nS: " << nS << "\t" << "nrun: " << nrun << endl;
+    cout << " kp: " << kp << "\t" << "Ap: " << Ap << "\t" << "np: " << np << "\t" << "kc: " << kc << endl;
+    cout << " fNL: " << fNL << endl;
+    
     cout << " damping_lmax : " << damping_lmax << endl;
     cout << " use_TC_approx: " << use_TC_approx << endl;
 

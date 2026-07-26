@@ -47,14 +47,7 @@ static string Heater_mixing_path=(string)THERMALIZEPATH+"./Transfer_Database/";
 // constructor and destructor
 //==================================================================================================
 Heater_mixing::Heater_mixing(Cosmos &cosm, int lmax)
-{
-    this->cosm=cosm;
-    this->lmax=lmax;
-
-    PSM=new LCDM_PS(0.002, 2.4e-9, 0.96, 0.0);
-
-    init();
-}
+{ Heater_mixing(cosm, this->k, lmax); }
 
 Heater_mixing::Heater_mixing(Cosmos &cosm, double k, int lmax)
 {
@@ -67,7 +60,11 @@ Heater_mixing::Heater_mixing(Cosmos &cosm, double k, int lmax)
     init();
 }
 
-Heater_mixing::Heater_mixing(Cosmos &cosm, double k, Gaussian_curvature_PS* PSM, int lmax)
+Heater_mixing::Heater_mixing(Cosmos &cosm, Gaussian_curvature_PS* PSM, int lmax)
+{ Heater_mixing(cosm, PSM, this->k, lmax); }
+
+
+Heater_mixing::Heater_mixing(Cosmos &cosm, Gaussian_curvature_PS* PSM, double k, int lmax)
 {
     this->cosm=cosm;
     this->lmax=lmax;
@@ -78,8 +75,7 @@ Heater_mixing::Heater_mixing(Cosmos &cosm, double k, Gaussian_curvature_PS* PSM,
 }
 
 Heater_mixing::~Heater_mixing()
-{
-}
+{}
 
 //==================================================================================================
 // init function with real setup
@@ -617,17 +613,23 @@ void Heater_mixing::output_Heating_rates_examples(double kv, string fname, bool 
 }
 
 //==================================================================================================
+string Heater_mixing::generate_name(string addname, bool use_approx)
+{
+    if(addname.size() >= 4 && addname.substr(addname.size() - 4) == ".dat") addname.erase(addname.size() - 4);
+    
+    return addname+"_"+PSM->Get_model()+(use_approx ? "_TC.dat" : ".dat");
+}
+
+//==================================================================================================
 void Heater_mixing::create_Heating_rate_Database(string addname, vector<double> kvals, int lmax, bool use_approx)
 {
     if(use_approx) Switch_to_using_approximation();
-
-    if(addname.size() >= 4 && addname.substr(addname.size() - 4) == ".dat") addname.erase(addname.size() - 4);
 
     cout << " Computing heating rates up to lmax = " << lmax << endl;
 
     for(int ell=0; ell<=lmax; ell++)
     {
-        string add=addname+(use_approx ? "_TC.dat" : ".dat");
+        string add=generate_name(addname, use_approx);
         ofstream ofile((Heater_mixing_path+"./Heating_rate_Database_ell_"+int_to_string(ell)+add).c_str());
         ofile.precision(16);
 
@@ -661,8 +663,6 @@ void Heater_mixing::create_Heating_rate_Database(string addname, vector<double> 
 void Heater_mixing::create_Heating_rate_Database(string addname, int nthreads, vector<double> kvals, int lmax, bool use_approx)
 {
     if(use_approx) Switch_to_using_approximation();
-
-    if(addname.size() >= 4 && addname.substr(addname.size() - 4) == ".dat") addname.erase(addname.size() - 4);
 
     nthreads=min(kvals.size(), min(get_max_threads(), nthreads));
     string str_nthreads=int_to_string(nthreads);
@@ -709,7 +709,7 @@ void Heater_mixing::create_Heating_rate_Database(string addname, int nthreads, v
 
     for(int ell=0; ell<=lmax; ell++)
     {
-        string add=addname+(use_approx ? "_TC.dat" : ".dat");
+        string add=generate_name(addname, use_approx);
         ofstream ofile((Heater_mixing_path+"./Heating_rate_Database_ell_"+int_to_string(ell)+add).c_str());
         ofile.precision(16);
         
@@ -737,7 +737,7 @@ void Heater_mixing::create_Heating_rate_Database(string addname, int nthreads, v
 }
 
 //==================================================================================================
-void Heater_mixing::load_Heating_rate_Database(int lmax, bool use_approx)
+void Heater_mixing::load_Heating_rate_Database(string addname, int lmax, bool use_approx)
 {
     //----------------------------------------------------------------------------------------------
     // load database
@@ -756,7 +756,7 @@ void Heater_mixing::load_Heating_rate_Database(int lmax, bool use_approx)
     
     for(int ell=0; ell<=lmax; ell++)
     {
-        string add=(use_approx ? "_TC.dat" : ".dat");
+        string add=generate_name(addname, use_approx);
         ifile.open((Heater_mixing_path+"./Heating_rate_Database_ell_"+int_to_string(ell)+add).c_str());
         if(!ifile) throw_error("Heater_mixing::load_Heating_rate_Database","file not found", 5);
  

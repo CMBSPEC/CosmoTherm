@@ -98,7 +98,9 @@ double k12_integral_NG(double k, Gaussian_curvature_PS *PS)
 {
     k12_integral_info_NG Info{k, PS};
 
-    double kl=max(PS->Get_kmin(), 1.0e-6), ku=max(kl, min(PS->Get_kmax(), 1.0e+12));
+    double kl=max(PS->Get_kmin(), 1.0e-6), ku=min(PS->Get_kmax(), 1.0e+12);
+    if(ku<=kl) return 1.0e-30;
+
     double r=0.0, epsabs=1.0e-30, epsrel=1.0e-5;
     
     r=Integrate_gk_GSL(6, log(kl), log(ku), epsrel, epsabs, k2_integral_NG, &Info);
@@ -109,11 +111,11 @@ double k12_integral_NG(double k, Gaussian_curvature_PS *PS)
 
 NG_PS::NG_PS(Gaussian_curvature_PS *PS, double fNL) : fNL{fNL}
 {
-    model="PNG_"+PS->Get_model();
+    Set_model("PNG_"+PS->Get_model());
     
     kmin=1.0e-6;
     kmax=2.0*PS->Get_kmax();
-    nk=max(20, log10(kmax/kmin)*30);
+    nk=max(20, log10(kmax/kmin)*40);
     init_xarr(log(kmin), log(kmax), lka, nk, 0, 0);
     lDa.resize(nk, 0.0);
 
@@ -124,8 +126,16 @@ NG_PS::NG_PS(Gaussian_curvature_PS *PS, double fNL) : fNL{fNL}
         double k=exp(lka[ik]);
         lDa[ik]=log(norm*k12_integral_NG(k, PS));
     }
-    
-    mem_index=calc_spline_coeffies_JC(nk, &lka[0], &lDa[0], "NG_PS:Delta_S");
+}
+
+double NG_PS::Delta_NG(double k)
+{
+    if(log(k)<=lka[0] || log(k)>=lka.back()) return 1.0e-30;
+
+    double y, dy;
+    int istart=0;
+    polint_JC(&lka[0], &lDa[0], nk, log(k), istart, npol, &y, &dy);
+    return max(1.0e-30, exp(y));
 }
 
 //==================================================================================================

@@ -300,9 +300,7 @@ private:
 
 public:
 
-    Anisotropic_dissipation(Cosmos& cosm, double kval, int lmax, int ynmax, bool use_TC_approx);
     Anisotropic_dissipation(Heater_mixing HH, double kval, int lmax, int ynmax); // copy of HH needed
-
     ~Anisotropic_dissipation() = default;
 
     vector<double> y_initial(const bg_quantities& bg, int ymax) const override

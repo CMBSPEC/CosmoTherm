@@ -175,9 +175,11 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
         
         if(inp.FH.source_mode=="Acoustic_heating")
         {
+            inp.FH.init_PS();
+
             // need to set the heater which then is copied to the heating constructurs
-            inp.FH.HH=new Heater_mixing(cosm, 0.01, -2);
-            inp.FH.HH->load_Heating_rate_Database(inp.FH.damping_lmax, inp.FH.use_TC_approx);
+            inp.FH.HH=new Heater_mixing(cosm, inp.FH.PSM, 0.01, -2);
+            inp.FH.HH->load_Heating_rate_Database("", inp.FH.damping_lmax, inp.FH.use_TC_approx);
         }
     }
     
@@ -727,22 +729,40 @@ void convert_entries(const struct file_content &pfc,
     // power spectrum parameters
     //==============================================================================================
     parser_read(pfc, "amplitude of scalar perturbation A0", dval, found, show_params);
-    if(found) vars.A0=dval;
+    if(found) vars.A0=inp.FH.A0=dval;
 
     parser_read(pfc, "pivot scale k0", dval, found, show_params);
-    if(found) vars.k0=dval;
+    if(found) vars.k0=inp.FH.k0=dval;
 
     parser_read(pfc, "spectral index nS", dval, found, show_params);
-    if(found) vars.nS=dval;
+    if(found) vars.nS=inp.FH.nS=dval;
 
     parser_read(pfc, "running of spectral index nrun", dval, found, show_params);
-    if(found) vars.nrun=dval;
+    if(found) vars.nrun=inp.FH.nrun=dval;
 
     parser_read(pfc, "tensor to scalar ratio r", dval, found, show_params);
     if(found) inp.FH.r=dval;
 
     parser_read(pfc, "tensor to scalar index nT", dval, found, show_params);
     if(found) inp.FH.nT=dval;
+
+    parser_read(pfc, "curvature PS model M", sval, found, show_params);
+    if(found) inp.FH.PS_model=sval;
+
+    parser_read(pfc, "curvature PS model kp", dval, found, show_params);
+    if(found) inp.FH.kp=dval;
+
+    parser_read(pfc, "curvature PS model Ap", dval, found, show_params);
+    if(found) inp.FH.Ap=dval;
+
+    parser_read(pfc, "curvature PS model np", dval, found, show_params);
+    if(found) inp.FH.np=dval;
+
+    parser_read(pfc, "curvature PS model kc", dval, found, show_params);
+    if(found) inp.FH.kc=dval;
+
+    parser_read(pfc, "curvature PS model fNL", dval, found, show_params);
+    if(found) inp.FH.fNL=dval;
 
     //==============================================================================================
     // frequency grid setup and solver settings

@@ -116,6 +116,16 @@ struct FH_info
     double r, nT;
 
     //==============================================================================================
+    // power spectrum modeling
+    //==============================================================================================
+    Gaussian_curvature_PS *PSM;
+    string PS_model;
+    double k0, A0, nS, nrun; // LCDM model with running
+    double kp, Ap, np, kc;   // power-law with exponential cutoff at k>kc
+    double fNL;
+    void init_PS();
+
+    //==============================================================================================
     // acoustic heating
     //==============================================================================================
     int damping_lmax;

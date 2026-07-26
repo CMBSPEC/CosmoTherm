@@ -49,6 +49,7 @@ class Gaussian_curvature_PS
 protected:
 
     string model{"None"};
+    void Set_model(string M){ model=M; }
 
 public:
 
@@ -76,8 +77,8 @@ private:
 
 public:
     
-    LCDM_PS(){ model="LCDM"; }
-    LCDM_PS(double k0, double AS, double nS, double nrun) : k0{k0}, AS{AS}, nS{nS}, nrun{nrun} { LCDM_PS(); }
+    LCDM_PS(){ Set_model("LCDM"); }
+    LCDM_PS(double k0, double AS, double nS, double nrun) : k0{k0}, AS{AS}, nS{nS}, nrun{nrun} { Set_model("LCDM"); }
     ~LCDM_PS(){}
 
     // standard power-law with running
@@ -96,8 +97,8 @@ private:
 
 public:
     
-    M1_PS(){ model="M1"; }
-    M1_PS(double kp, double Ap, double np, double kc) : kp{kp}, Ap{Ap}, np{np}, kc{kc} { M1_PS(); }
+    M1_PS(){ Set_model("M1"); }
+    M1_PS(double kp, double Ap, double np, double kc) : kp{kp}, Ap{Ap}, np{np}, kc{kc} { Set_model("M1"); }
     ~M1_PS(){}
 
     // standard power-law with running
@@ -116,8 +117,8 @@ private:
 
 public:
     
-    Box_PS(){ model="Box"; }
-    Box_PS(double kmin, double AB, double nB, double kmax) : kmin{kmin}, AB{AB}, nB{nB}, kmax{kmax} { Box_PS(); }
+    Box_PS(){ Set_model("Box"); }
+    Box_PS(double kmin, double AB, double nB, double kmax) : kmin{kmin}, AB{AB}, nB{nB}, kmax{kmax} { Set_model("Box"); }
     ~Box_PS(){}
 
     // standard power-law with running
@@ -133,14 +134,15 @@ class NG_PS final : public Gaussian_curvature_PS
 private:
     
     double kmin, kmax;
-    int nk, mem_index{-5};
+    int nk, npol{4};
     vector<double> lka, lDa;
     
     double fNL{1.0};
-    double Delta_NG(double k) { return exp(calc_spline_JC(log(k), mem_index, "NG_PS:Delta_NG")); }
+    double Delta_NG(double k);
 
 public:
     
+    NG_PS(){ Set_model("PNG"); }
     NG_PS(Gaussian_curvature_PS *PS, double fNL=1.0);
     ~NG_PS(){}
 
@@ -161,7 +163,7 @@ private:
 
 public:
     
-    Multiple_PS(){ model="Multiple"; }
+    Multiple_PS(){ Set_model("Multiple"); }
     Multiple_PS(vector<Gaussian_curvature_PS*> PSM);
     ~Multiple_PS(){}
 
