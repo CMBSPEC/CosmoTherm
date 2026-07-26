@@ -1427,7 +1427,7 @@ int main(int narg, char *args[])
     {
         string tag="_I";
         parameters.FH.init_PS();
-        //parameters.FH.PSM->output_Delta("./", 1.0e-4, 1.0e+6, 1000);
+        //parameters.FH.PSM->output_Delta("./Transfer_Database/", 1.0e-4, 1.0e+6, 1000);
         //parameters.FH.show(); exit(2);
 
         // if tight coupling is used, do not load database when generating the tables
@@ -1441,7 +1441,7 @@ int main(int narg, char *args[])
         
         vector<double> kvals;
         // for fNL2 models the fNL^2 term is only needing average heating
-        if(parameters.FH.PSM->Get_model().compare(0, 3, "fNL2")==0) init_xarr(1.0e-4, 1.0e-3, kvals, 20, 0, 0);
+        if(parameters.FH.PSM->Get_model().compare(0, 4, "fNL2")==0) init_xarr(1.0e-4, 1.0e-3, kvals, 20, 0, 0);
         else init_xarr(1.0e-3, 1.0, kvals, 500, 0, 0);
         
         HH.create_Heating_rate_Database(tag, 120, kvals, parameters.FH.damping_lmax, parameters.FH.use_TC_approx);

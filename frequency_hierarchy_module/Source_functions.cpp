@@ -373,7 +373,7 @@ kval{kval}, lmax{lmax}, ynmax{ynmax}
     bool verbose=0;
     
     // for fNL2 models the fNL^2 term is only use average heating
-    if(HH.Get_model().compare(0, 3, "fNL2")==0) kval=0.0;
+    if(HH.Get_model().compare(0, 4, "fNL2")==0) kval=0.0;
     
     // check if average heating
     if(kval==0.0) lmax=0;
