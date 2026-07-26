@@ -1428,18 +1428,18 @@ int main(int narg, char *args[])
         parameters.FH.init_PS();
         parameters.FH.PSM->output_Delta("./", 1.0e-4, 1.0e+6, 1000);
         
-        Heater_mixing HH(cosmos, parameters.FH.PSM, -5);
+        // if tight coupling is used, do not load database when generating the tables
+        Heater_mixing HH(cosmos, parameters.FH.PSM, (parameters.FH.use_TC_approx ? -1 : 1)*parameters.FH.damping_lmax);
         
-        //HH.output_Theta_ell_k_examples(5.0e+4, "./test.dat", 0);
-        //HH.output_Heating_rates_examples(1.0e-2, "./test_heating_0.01.dat", 0);
+        //HH.output_Theta_ell_k_examples(5.0e+4, "./test.dat", parameters.FH.use_TC_approx);
+        //HH.output_Heating_rates_examples(1.0e-2, "./test_heating_0.01.dat", parameters.FH.use_TC_approx);
         
-        vector<double> kvals={0.001, 0.01, 0.1, 1.0};
-        HH.create_Heating_rate_Database("-Fig", kvals, 2, 1);
-        exit(1);
+        //vector<double> kvals={0.001, 0.01, 0.1, 1.0};
+        //HH.create_Heating_rate_Database("-Fig", kvals, parameters.FH.damping_lmax, parameters.FH.use_TC_approx);
         
-        //vector<double> kvals; init_xarr(1.0e-3, 1.0, kvals, 500, 0, 0);
-        HH.create_Heating_rate_Database("_I", 120, kvals, 2, 1);
-        HH.load_Heating_rate_Database("_I", 2, 1);
+        vector<double> kvals; init_xarr(1.0e-3, 1.0, kvals, 500, 0, 0);
+        HH.create_Heating_rate_Database("_I", 120, kvals, parameters.FH.damping_lmax, parameters.FH.use_TC_approx);
+        HH.load_Heating_rate_Database("_I", parameters.FH.damping_lmax, parameters.FH.use_TC_approx);
         
         vector<double> z_arr;
         init_xarr(1.0e+2, 5.0e+6, z_arr, 800, 1, 0);
@@ -1449,15 +1449,13 @@ int main(int narg, char *args[])
         for(int iz=0; iz<(int)z_arr.size(); iz++)
         {
             ofile << z_arr[iz] << " "
-                  << HH.eval_Source_function(z_arr[iz], 0.001, 0) << " "
-                  << HH.eval_Source_function(z_arr[iz], 0.01, 0) << " "
-                  << HH.eval_Source_function(z_arr[iz], 0.1, 0) << " "
-                  << HH.eval_Source_function(z_arr[iz], 0.999, 0) << " "
+                  << HH.eval_Source_function(z_arr[iz], 0.001, parameters.FH.use_TC_approx) << " "
+                  << HH.eval_Source_function(z_arr[iz], 0.01, parameters.FH.use_TC_approx) << " "
+                  << HH.eval_Source_function(z_arr[iz], 0.1, parameters.FH.use_TC_approx) << " "
+                  << HH.eval_Source_function(z_arr[iz], 1.0, parameters.FH.use_TC_approx) << " "
             << endl;
         }
         ofile.close();
-
-        exit(1);
     }
     //=======================================================================================
     else

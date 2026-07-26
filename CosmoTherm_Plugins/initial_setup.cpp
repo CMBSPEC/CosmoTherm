@@ -178,7 +178,7 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
             inp.FH.init_PS();
 
             // need to set the heater which then is copied to the heating constructurs
-            inp.FH.HH=new Heater_mixing(cosm, inp.FH.PSM, 0.01, -2);
+            inp.FH.HH=new Heater_mixing(cosm, inp.FH.PSM, 0.01, -inp.FH.damping_lmax);
             inp.FH.HH->load_Heating_rate_Database("", inp.FH.damping_lmax, inp.FH.use_TC_approx);
         }
     }
