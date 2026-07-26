@@ -1427,17 +1427,17 @@ int main(int narg, char *args[])
     {
         parameters.FH.init_PS();
         parameters.FH.PSM->output_Delta("./", 1.0e-4, 1.0e+6, 1000);
-        exit(1);
         
         Heater_mixing HH(cosmos, parameters.FH.PSM, -5);
         
         //HH.output_Theta_ell_k_examples(5.0e+4, "./test.dat", 0);
         //HH.output_Heating_rates_examples(1.0e-2, "./test_heating_0.01.dat", 0);
         
-        //vector<double> kvals={0.001, 0.01, 0.1, 1.0};
-        //HH.create_Heating_rate_Database("-Fig", kvals, 2, 0);
+        vector<double> kvals={0.001, 0.01, 0.1, 1.0};
+        HH.create_Heating_rate_Database("-Fig", kvals, 2, 1);
+        exit(1);
         
-        vector<double> kvals; init_xarr(1.0e-3, 1.0, kvals, 500, 0, 0);
+        //vector<double> kvals; init_xarr(1.0e-3, 1.0, kvals, 500, 0, 0);
         HH.create_Heating_rate_Database("_I", 120, kvals, 2, 1);
         HH.load_Heating_rate_Database("_I", 2, 1);
         

@@ -47,7 +47,14 @@ static string Heater_mixing_path=(string)THERMALIZEPATH+"./Transfer_Database/";
 // constructor and destructor
 //==================================================================================================
 Heater_mixing::Heater_mixing(Cosmos &cosm, int lmax)
-{ Heater_mixing(cosm, this->k, lmax); }
+{
+    this->cosm=cosm;
+    this->lmax=lmax;
+
+    PSM=new LCDM_PS(0.002, 2.4e-9, 0.96, 0.0);
+
+    init();
+}
 
 Heater_mixing::Heater_mixing(Cosmos &cosm, double k, int lmax)
 {
@@ -61,7 +68,13 @@ Heater_mixing::Heater_mixing(Cosmos &cosm, double k, int lmax)
 }
 
 Heater_mixing::Heater_mixing(Cosmos &cosm, Gaussian_curvature_PS* PSM, int lmax)
-{ Heater_mixing(cosm, PSM, this->k, lmax); }
+{
+    this->cosm=cosm;
+    this->lmax=lmax;
+    this->PSM=PSM;
+
+    init();
+}
 
 
 Heater_mixing::Heater_mixing(Cosmos &cosm, Gaussian_curvature_PS* PSM, double k, int lmax)
