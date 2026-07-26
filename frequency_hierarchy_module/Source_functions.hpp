@@ -306,8 +306,7 @@ public:
     vector<double> y_initial(const bg_quantities& bg, int ymax) const override
     { return coeffs; } // no initial distortion
 
-    vector<double> eval(const bg_quantities& bg) const override
-    { return coeffs; } // no isotropic source
+    vector<double> eval(const bg_quantities& bg) const override;
 
     vector<double> eval_pert(const bg_quantities& bg,
                              double theta0,

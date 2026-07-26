@@ -103,6 +103,7 @@ public:
 
     // standard power-law with running
     double Get_Norm() override { return Ap; }
+    double Get_kmax() override { return kc*20.0; }
     double Delta_S(double k) override { return Delta_M1(k); }
 };
 
@@ -142,7 +143,7 @@ private:
 
 public:
     
-    NG_PS(){ Set_model("PNG"); }
+    NG_PS(){ Set_model("fNL2"); }
     NG_PS(Gaussian_curvature_PS *PS, double fNL=1.0);
     ~NG_PS(){}
 

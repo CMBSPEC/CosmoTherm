@@ -111,7 +111,7 @@ double k12_integral_NG(double k, Gaussian_curvature_PS *PS)
 
 NG_PS::NG_PS(Gaussian_curvature_PS *PS, double fNL) : fNL{fNL}
 {
-    Set_model("PNG_"+PS->Get_model());
+    Set_model("fNL2_"+PS->Get_model());
     
     kmin=1.0e-6;
     kmax=2.0*PS->Get_kmax();

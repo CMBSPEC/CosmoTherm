@@ -115,10 +115,10 @@ void FH_info::init_PS()
     { PSM=new Multiple_PS({new LCDM_PS(k0, A0, nS, nrun), new M1_PS(kp, Ap, np, kc)}); }
     else if(PS_model=="LCDM+Box")
     { PSM=new Multiple_PS({new LCDM_PS(k0, A0, nS, nrun), new Box_PS}); }
-    else if(PS_model=="PNG+LCDM") throw_error("FH_info", "PNG+LCDM is not allowed...", 6);
-    else if(PS_model=="PNG+M1")
+    else if(PS_model=="fNL2+LCDM") throw_error("FH_info", "fNL2+LCDM is not allowed...", 6);
+    else if(PS_model=="fNL2+M1")
     { PSM=new NG_PS(new M1_PS(kp, Ap, np, kc), fNL); }
-    else if(PS_model=="PNG+Box")
+    else if(PS_model=="fNL2+Box")
     { PSM=new NG_PS(new Box_PS, fNL); }
     else throw_error("FH_info", "PS model unknown", 10);
 }

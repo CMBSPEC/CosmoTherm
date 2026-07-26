@@ -371,6 +371,12 @@ Anisotropic_dissipation::Anisotropic_dissipation(Heater_mixing HH,
 kval{kval}, lmax{lmax}, ynmax{ynmax}
 {
     bool verbose=0;
+    
+    // for fNL2 models the fNL^2 term is only use average heating
+    if(HH.Get_model().compare(0, 3, "fNL2")==0) kval=0.0;
+    
+    // check if average heating
+    if(kval==0.0) lmax=0;
 
     number_eqs = ynmax + 3;         // Basis size from parameter file
     coeffs.resize(number_eqs, 0.0); // Resize coeffs to hold all data columns
@@ -406,6 +412,15 @@ void Anisotropic_dissipation::show()
 }
 
 //============================================================================//
+vector<double> Anisotropic_dissipation::eval(const bg_quantities& bg) const
+{
+    // no average heating unless kval == 0
+    if(kval>0.0) return coeffs;
+    
+    return Anisotropic_dissipation::eval_pert_ell(bg, 0, 0, 0);
+}
+
+//============================================================================//
 vector<double> Anisotropic_dissipation::eval_pert(const bg_quantities& bg,
                                                   double theta0,
                                                   double delta_b,
@@ -413,6 +428,9 @@ vector<double> Anisotropic_dissipation::eval_pert(const bg_quantities& bg,
                                                   double ddelta_b,
                                                   bool eval_deriv) const
 {
+    // no perturbed heating unless kval > 0
+    if(kval==0.0) return coeffs;
+    
     return Anisotropic_dissipation::eval_pert_ell(bg, theta0, 0, eval_deriv);
 }
 
@@ -422,7 +440,8 @@ vector<double> Anisotropic_dissipation::eval_pert_ell(const bg_quantities& bg,
                                                       int ell,
                                                       bool eval_deriv) const
 {
-    if(eval_deriv || kval>0.3) return coeffs;
+    // no perturbed heating unless kval > 0
+    if(kval==0.0 || eval_deriv || kval>0.3) return coeffs;
     
     vector<double> Source=coeffs;  // set all the coefficients to zero at first
     

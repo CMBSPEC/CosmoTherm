@@ -545,7 +545,7 @@ double Heater_mixing::k1_integral(int iz, int ell)
     update_redshift(z_arr[iz]);
     
     //double kmin=1.0e-4, kmax=5.0*max(1.0, kD*const_Mpc);
-    double kmin=1.0e-4, kmax=1.0e+6;
+    double kmin=1.0e-4, kmax=min(1.0e+6, PSM->Get_kmax());
     double kl=log(kmin), ku=log(kmax);
     double r=0.0, epsabs=epsabs_k1(ell), epsrel=epsrel_g2;
     int neval=0;
@@ -811,7 +811,9 @@ void compute_coefficients_pol_Heater(double *a, double x, double *xv)
 //==================================================================================================
 double Heater_mixing::eval_Source_function(double z, double k, int ell)
 {
-    double lk=max(log(k), lka_S[0]+log(1.05)), lz=log(z);
+    double lk=max(log(k+1.0e-300), lka_S[0]+log(1.05)), lz=log(z);
+    // evaluate using kmax for k>kmax
+    lk=min(lk, lka_S.back()-log(1.05));
     
     if(lk<lka_S[0] || lk>lka_S.back() || lz<lza_S[0] || lz>lza_S.back()) return 0.0;
     
