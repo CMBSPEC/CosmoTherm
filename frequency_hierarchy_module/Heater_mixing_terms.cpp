@@ -300,8 +300,8 @@ double Heater_mixing::Theta(int iz, double k, int ell)
     
     if(use_TC_approx) return Theta_tc(iz, k, ell);
     
-    //if(k>k_arr.back() || (k<kD/2.0 && z_arr[iz]>5.0e+3) ) return Theta_tc(iz, k, ell);
-    if(k>k_arr.back()) return Theta_tc(iz, k, ell);
+    if(k>k_arr.back() || (k<kD/2.0 && z_arr[iz]>5.0e+3) ) return Theta_tc(iz, k, ell);
+    //if(k>k_arr.back()) return Theta_tc(iz, k, ell);
 
     // get k-index
     if(!check_xrange(log(k), lk_arr, 0, "Heater_mixing::Theta")) return 0.0;
@@ -604,7 +604,8 @@ double Heater_mixing::k1_integral_lin(int iz, int ell)
 }
 
 double Heater_mixing::k1_integral(int iz, int ell)
-{ return k1_integral_log(iz, ell); }
+//{ return k1_integral_log(iz, ell); }
+{ return k1_integral_lin(iz, ell); }
 
 //==================================================================================================
 void Heater_mixing::output_Theta_ell_k_examples(double z, string fname, bool use_approx)
