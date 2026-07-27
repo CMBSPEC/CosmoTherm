@@ -511,6 +511,9 @@ void convert_entries(const struct file_content &pfc,
         parser_read(pfc, "FH: tag of TransferDB", sval, found, show_params);
         if(found) inp.FH.TDB_tag=sval;
 
+        parser_read(pfc, "FH: dissipation mode", sval, found, show_params);
+        if(found) inp.FH.dissipation_mode=sval;
+
         //==============================================================================================
         // heating modes
         //==============================================================================================

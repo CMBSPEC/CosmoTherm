@@ -292,7 +292,8 @@ private:
 
     double kval;
     int lmax{0}, ynmax;
-    
+    string dissipation_mode{"anisotropic"};
+
     int nz{1000};
     vector<double> zarr;
     vector<vector<double>> HR_Tables;
@@ -300,7 +301,9 @@ private:
 
 public:
 
-    Anisotropic_dissipation(Heater_mixing HH, double kval, int lmax, int ynmax); // copy of HH needed
+    Anisotropic_dissipation(Heater_mixing HH,
+                            double kval, int lmax, int ynmax,
+                            string dissipation_mode="anisotropic"); // copy of HH needed
     ~Anisotropic_dissipation() = default;
 
     vector<double> y_initial(const bg_quantities& bg, int ymax) const override

@@ -131,6 +131,7 @@ struct FH_info
     int damping_lmax;
     bool use_TC_approx;
     string TDB_tag;
+    string dissipation_mode;
     Heater_mixing *HH;
     
     //==============================================================================================

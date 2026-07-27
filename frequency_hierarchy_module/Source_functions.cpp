@@ -365,18 +365,17 @@ double Inject_Temperature_shift::suggested_Dzabs(const bg_quantities& bg) const
 // Acoustic heating
 //============================================================================//
 Anisotropic_dissipation::Anisotropic_dissipation(Heater_mixing HH,
-                                                 double kval,
-                                                 int lmax,
-                                                 int ynmax):
+                                                 double kval, int lmax, int ynmax,
+                                                 string dissipation_mode):
 kval{kval}, lmax{lmax}, ynmax{ynmax}
 {
     bool verbose=0;
     
-    // for fNL2 models the fNL^2 term is only use average heating
-    if(HH.Get_model().compare(0, 4, "fNL2")==0) kval=0.0;
+    // for fNL2 models the fNL^2 term is only use for average heating
+    if(HH.Get_model().compare(0, 4, "fNL2")==0) dissipation_mode="isotropic";
     
     // check if average heating
-    if(kval==0.0) lmax=0;
+    if(dissipation_mode=="isotropic") lmax=0;
 
     number_eqs = ynmax + 3;         // Basis size from parameter file
     coeffs.resize(number_eqs, 0.0); // Resize coeffs to hold all data columns
@@ -414,8 +413,8 @@ void Anisotropic_dissipation::show()
 //============================================================================//
 vector<double> Anisotropic_dissipation::eval(const bg_quantities& bg) const
 {
-    // no average heating unless kval == 0
-    if(kval>0.0) return coeffs;
+    // no average heating unless dissipation_mode == "isotropic" || "isotropic+anisotropic"
+    if(dissipation_mode=="anisotropic") return coeffs;
     
     return Anisotropic_dissipation::eval_pert_ell(bg, 0, 0, 0);
 }
@@ -428,8 +427,8 @@ vector<double> Anisotropic_dissipation::eval_pert(const bg_quantities& bg,
                                                   double ddelta_b,
                                                   bool eval_deriv) const
 {
-    // no perturbed heating unless kval > 0
-    if(kval==0.0) return coeffs;
+    // no average heating unless dissipation_mode == "anisotropic" || "isotropic+anisotropic"
+    if(dissipation_mode=="isotropic") return coeffs;
     
     return Anisotropic_dissipation::eval_pert_ell(bg, theta0, 0, eval_deriv);
 }
@@ -440,8 +439,8 @@ vector<double> Anisotropic_dissipation::eval_pert_ell(const bg_quantities& bg,
                                                       int ell,
                                                       bool eval_deriv) const
 {
-    // no perturbed heating unless kval > 0
-    if(kval==0.0 || eval_deriv || kval>0.3) return coeffs;
+    // no average heating unless dissipation_mode == "anisotropic" || "isotropic+anisotropic"
+    if(dissipation_mode=="isotropic" || eval_deriv || kval>0.3) return coeffs;
     
     vector<double> Source=coeffs;  // set all the coefficients to zero at first
     
