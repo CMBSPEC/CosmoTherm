@@ -194,6 +194,8 @@ void Heater_mixing::update_redshift(int z)
             kD=cosm.k_D_nopol(z);
             polfac=4.0/9.0;
         }
+        kD_Mpc=kD*const_Mpc;  // convert to Mpc^-1
+        klim_z=max(4.0, kD_Mpc*4.0);
 
         rs=cosm.r_s(z);
         
@@ -300,8 +302,8 @@ double Heater_mixing::Theta(int iz, double k, int ell)
     
     if(use_TC_approx) return Theta_tc(iz, k, ell);
     
-    if(k>k_arr.back() || (k<kD/2.0 && z_arr[iz]>5.0e+3) ) return Theta_tc(iz, k, ell);
-    //if(k>k_arr.back()) return Theta_tc(iz, k, ell);
+    //if(k>k_arr.back() || (k<kD_Mpc/2.0 && z_arr[iz]>5.0e+3) ) return Theta_tc(iz, k, ell);
+    if(k>k_arr.back()) return Theta_tc(iz, k, ell);
 
     // get k-index
     if(!check_xrange(log(k), lk_arr, 0, "Heater_mixing::Theta")) return 0.0;
@@ -451,12 +453,12 @@ double Heater_mixing::Mhat_av(int iz, double k, double k1, int ell)
 //==================================================================================================
 // k2 integral
 //==================================================================================================
-double epsrel_g2=1.0e-5;
+double epsrel_g2=1.0e-6;
 double epsrel_g1=1.0e-5;
 
-double epsabs_k2(int ell)
+double epsabs_k2(int ell)            // IMPORTANT: k2 integral is ~1! Only Delta(k) * I2 is small...
 {
-    return 1.0e-18;
+    return 1.0e-7;                  // for > 1e-8 one see small noise at late times and small scales
     
     if(ell==0) return 1.0e-8;
     if(ell==1) return 1.0e-8;
@@ -467,7 +469,7 @@ double epsabs_k2(int ell)
 
 double epsabs_k1(int ell)
 {
-    return 1.0e-18;
+    return 1.0e-15;                 // average heating rate for LCDM model ~ 1e-11 at late times...
 
     if(ell==0) return 1.0e-16;
     if(ell==1) return 1.0e-18;
@@ -516,11 +518,40 @@ double Heater_mixing::k2_integral(int iz, double k1, int ell)
     //return Mhat_av(iz, k, k1, ell);
     
     // when the k-vector is a very small perturbation, integral analytic
-    if(k/k1<1.0e-3 && k1<=kD/4.0) r=Mhat_av(iz, k, k1, ell);
-    //if(k/k1<1.0e-3) r=Mhat_av(iz, k, k1, ell);
+    //if(k/k1<1.0e-3 && k1<=kD_Mpc/4.0) r=Mhat_av(iz, k, k1, ell);
+    if(k/k1<1.0e-3) r=Mhat_av(iz, k, k1, ell);
     else r=k2_integral_full(iz, k1, ell);
         
     return r;
+}
+
+//==================================================================================================
+void Heater_mixing::output_integrand_k1(double z, double k, string fname, bool use_approx)
+{
+    ofstream ofile(fname.c_str());
+    ofile.precision(16);
+
+    Set_k(k);
+    int iz=Get_z_index(z);
+    update_redshift(z_arr[iz]);
+
+    int nk=3000;
+    vector<double> ka;
+    init_xarr(1.0e-4, klim_z, ka, nk, 1, 0);
+
+    if(use_approx) Switch_to_using_approximation();
+    
+    for(int ik=0; ik<nk; ik++)
+    {
+        ofile << ka[ik] << " "
+              << k2_integral(iz, ka[ik], 0) << " "
+              << k2_integral(iz, ka[ik], 1) << " "
+              << k2_integral(iz, ka[ik], 2) << endl;
+    }
+
+    Switch_to_using_Database();
+    
+    ofile.close();
 }
 
 //==================================================================================================
@@ -551,8 +582,7 @@ double Heater_mixing::k1_integral_log(int iz, int ell)
 {
     update_redshift(z_arr[iz]);
     
-    //double kmin=1.0e-4, kmax=5.0*max(1.0, kD*const_Mpc);
-    double kmin=1.0e-4, kmax=min(1.0e+6, PSM->Get_kmax());
+    double kmin=1.0e-4, kmax=min(klim_z, PSM->Get_kmax());
     double kl=log(kmin), ku=log(kmax);
     double r=0.0, epsabs=epsabs_k1(ell), epsrel=epsrel_g1;
     int neval=0;
@@ -588,7 +618,7 @@ double Heater_mixing::k1_integral_lin(int iz, int ell)
     k1_integral_info D={ell, iz, this};
 
     double ka=kl, kb, r1;
-    int nkint=5*log10(kmax/kmin);
+    int nkint=10*log10(kmax/kmin);
     vector<double> kTint;
     init_xarr(kmin, kmax, kTint, nkint, 1, 0);
     
@@ -604,8 +634,8 @@ double Heater_mixing::k1_integral_lin(int iz, int ell)
 }
 
 double Heater_mixing::k1_integral(int iz, int ell)
-//{ return k1_integral_log(iz, ell); }
-{ return k1_integral_lin(iz, ell); }
+{ return k1_integral_log(iz, ell); }
+//{ return k1_integral_lin(iz, ell); }
 
 //==================================================================================================
 void Heater_mixing::output_Theta_ell_k_examples(double z, string fname, bool use_approx)

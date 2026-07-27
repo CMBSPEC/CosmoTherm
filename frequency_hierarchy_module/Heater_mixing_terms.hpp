@@ -51,12 +51,12 @@ private:
     Cosmos cosm;
     
     Gaussian_curvature_PS *PSM;
-    int npol{3}, lmax{4};
+    int npol{5}, lmax{4};
     bool use_TC_approx{0};
     bool with_polarization{1};
     int Chebyshev_pmax{8};
     
-    double kD, polfac, cs, rs, taudot, R_b, R_nu, dtau_C_dlnz, Hc, zeval{-1.0};
+    double kD, kD_Mpc, klim_z, polfac, cs, rs, taudot, R_b, R_nu, dtau_C_dlnz, Hc, zeval{-1.0};
     
     void update_redshift(int z);
     
@@ -118,7 +118,8 @@ public:
     void write_k_slices(string fname, int ell);
     void output_Theta_ell_k_examples(double z, string fname, bool use_approx=0);
     void output_Heating_rates_examples(double kv, string fname, bool use_approx=0);
-    
+    void output_integrand_k1(double z, double k, string fname, bool use_approx=0);
+
     void create_Heating_rate_Database(string tag, vector<double> kvals, int lmax, bool use_approx=0);
     void create_Heating_rate_Database(string tag, int nthreads, vector<double> kvals, int lmax, bool use_approx=0);
     void load_Heating_rate_Database(string tag, int lmax, bool use_approx=0);

@@ -1396,7 +1396,7 @@ int main(int narg, char *args[])
     else if(parameters.runmode=="Freq_hierarchy_power_spectrum")
     {
         // overwrite file settings
-        parameters.FH.kmin=1.0e-5; parameters.FH.kmax=0.5;
+        parameters.FH.kmin=1.0e-5; parameters.FH.kmax=0.5; // make sure to keep upper limit matched with heating rates...
         parameters.FH.zs=1.0e+7; parameters.FH.ze=1.0e-2;
         parameters.FH.show();
 
@@ -1436,7 +1436,13 @@ int main(int narg, char *args[])
         Heater_mixing HH(cosmos, parameters.FH.PSM, (parameters.FH.use_TC_approx ? -1 : 1)*5);
         
         //HH.output_Theta_ell_k_examples(5.0e+4, "./test.dat", parameters.FH.use_TC_approx);
-        //HH.output_Heating_rates_examples(1.0e-2, "./test_heating_0.01.dat", parameters.FH.use_TC_approx);
+        //HH.output_Heating_rates_examples(1.0e-2, DBpath+"./test_heating_0.01.dat", parameters.FH.use_TC_approx);
+        
+        //HH.output_integrand_k1(1.0e+6, 0.5, DBpath+"./test_heating_0.5_1e6.dat", parameters.FH.use_TC_approx);
+        //HH.output_integrand_k1(1.0e+5, 0.5, DBpath+"./test_heating_0.5_1e5.dat", parameters.FH.use_TC_approx);
+        //HH.output_integrand_k1(1.0e+4, 0.5, DBpath+"./test_heating_0.5_1e4.dat", parameters.FH.use_TC_approx);
+        //HH.output_integrand_k1(1.0e+3, 0.5, DBpath+"./test_heating_0.5_1e3.dat", parameters.FH.use_TC_approx);
+        //exit(1);
         
         kvals={0.001, 0.01, 0.1, 1.0};
         HH.create_Heating_rate_Database("-Fig", kvals, parameters.FH.damping_lmax, parameters.FH.use_TC_approx);
@@ -1444,7 +1450,7 @@ int main(int narg, char *args[])
 
         // for fNL2 models the fNL^2 term is only needing average heating
         if(parameters.FH.PSM->Get_model().compare(0, 4, "fNL2")==0) init_xarr(1.0e-4, 1.0e-3, kvals, 20, 0, 0);
-        else init_xarr(1.0e-3, 1.0, kvals, 500, 0, 0);
+        else init_xarr(1.0e-3, 1.01, kvals, 500, 0, 0);
         HH.create_Heating_rate_Database(tag, 120, kvals, parameters.FH.damping_lmax, parameters.FH.use_TC_approx);
 
         vector<double> z_arr;
@@ -1459,7 +1465,7 @@ int main(int narg, char *args[])
                   << HH.eval_Source_function(z_arr[iz], 0.001, 0) << " "
                   << HH.eval_Source_function(z_arr[iz], 0.01, 0) << " "
                   << HH.eval_Source_function(z_arr[iz], 0.1, 0) << " "
-                  << HH.eval_Source_function(z_arr[iz], 0.999, 0) << " "
+                  << HH.eval_Source_function(z_arr[iz], 0.5, 0) << " "
             << endl;
         }
         ofile.close();
