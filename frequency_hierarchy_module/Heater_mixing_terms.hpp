@@ -54,9 +54,10 @@ private:
     int npol{5}, lmax{4};
     bool use_TC_approx{0};
     bool with_polarization{1};
-    int Chebyshev_pmax{8};
+    int Chebyshev_pmax{10};
     
-    double kD, kD_Mpc, klim_z, polfac, cs, rs, taudot, R_b, R_nu, dtau_C_dlnz, Hc, zeval{-1.0};
+    double kD, kD_Mpc, polfac, cs, rs, taudot, R_b, R_nu, dtau_C_dlnz, Hc, zeval{-1.0};
+    double klim_z, z_TC;
     
     void update_redshift(int z);
     
@@ -93,6 +94,7 @@ public:
     double k2_integral(int iz, double k1, int ell);      // do full k2 integral for k ~ k1
     double k1_integral_log(int iz, int ell);             // using dlnk1 for integration
     double k1_integral_lin(int iz, int ell);             // using dk1 for integration
+    double k1_integral_1_k(int iz, int ell);             // using d(1/k) for integration
     double k1_integral(int iz, int ell);                 // to switch between the two option easily
     
     int Get_nk(){ return k_arr.size(); }
