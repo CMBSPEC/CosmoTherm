@@ -575,7 +575,7 @@ double Heater_mixing::k1_integral_log(int iz, int ell)
     return r;
 }
 
-double Heater_mixing::k1_integral(int iz, int ell)
+double Heater_mixing::k1_integral_lin(int iz, int ell)
 {
     update_redshift(z_arr[iz]);
     
@@ -602,6 +602,9 @@ double Heater_mixing::k1_integral(int iz, int ell)
     
     return r;
 }
+
+double Heater_mixing::k1_integral(int iz, int ell)
+{ return k1_integral_log(iz, ell); }
 
 //==================================================================================================
 void Heater_mixing::output_Theta_ell_k_examples(double z, string fname, bool use_approx)
