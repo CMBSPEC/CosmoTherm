@@ -59,7 +59,7 @@ public:
     string Get_model(){ return model; }
     double P_S(double k){ return 2.0*PI2*Delta_S(k)/pow(k, 3); }
     
-    void output_Delta(string path, double kmin, double kmax, int nk);
+    void output_Delta(string path, string tag, double kmin, double kmax, int nk);
     
     virtual double Get_Norm() = 0;
     virtual double Get_kmin(){ return 1.0e-6; }

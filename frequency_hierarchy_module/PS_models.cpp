@@ -42,9 +42,9 @@ using namespace std;
 //==================================================================================================
 // power spectrum handling
 //==================================================================================================
-void Gaussian_curvature_PS::output_Delta(string path, double kmin, double kmax, int nk)
+void Gaussian_curvature_PS::output_Delta(string path, string tag, double kmin, double kmax, int nk)
 {
-    string fname=path+"./Delta_" + Get_model() + ".dat";
+    string fname=path+"./Delta" + tag + "_" + Get_model() + ".dat";
     ofstream ofile(fname.c_str());
     ofile.precision(16);
     

@@ -1427,7 +1427,7 @@ int main(int narg, char *args[])
     {
         string tag=parameters.FH.TDB_tag;
         parameters.FH.init_PS();
-        //parameters.FH.PSM->output_Delta("./Transfer_Database/", 1.0e-4, 1.0e+6, 1000);
+        parameters.FH.PSM->output_Delta("./Transfer_Database/", tag, 1.0e-4, 1.0e+6, 1000);
         //parameters.FH.show(); exit(2);
 
         // if tight coupling is used, do not load database when generating the tables
