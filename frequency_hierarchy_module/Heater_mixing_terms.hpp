@@ -51,7 +51,7 @@ private:
     Cosmos cosm;
     
     Gaussian_curvature_PS *PSM;
-    int istart{0}, npol{5}, lmax{4};
+    int npol{3}, lmax{4};
     bool use_TC_approx{0};
     bool with_polarization{1};
     int Chebyshev_pmax{8};
@@ -91,7 +91,8 @@ public:
     
     double k2_integral_full(int iz, double k1, int ell); // do full k2 integral
     double k2_integral(int iz, double k1, int ell);      // do full k2 integral for k ~ k1
-    double k1_integral(int iz, int ell);
+    double k1_integral_log(int iz, int ell);             // using dlnk1 for integration
+    double k1_integral(int iz, int ell);                 // using dk1 for integration
     
     int Get_nk(){ return k_arr.size(); }
     vector<double> Get_k_arr(){ return k_arr; }

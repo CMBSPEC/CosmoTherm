@@ -300,13 +300,15 @@ double Heater_mixing::Theta(int iz, double k, int ell)
     
     if(use_TC_approx) return Theta_tc(iz, k, ell);
     
-    if(k>k_arr.back() || (k<kD/2.0 && z_arr[iz]>5.0e+3) ) return Theta_tc(iz, k, ell);
-    
+    //if(k>k_arr.back() || (k<kD/2.0 && z_arr[iz]>5.0e+3) ) return Theta_tc(iz, k, ell);
+    if(k>k_arr.back()) return Theta_tc(iz, k, ell);
+
     // get k-index
     if(!check_xrange(log(k), lk_arr, 0, "Heater_mixing::Theta")) return 0.0;
 
     // interpolate in logk
     double y, dy;
+    int istart=0;
     polint_JC(&lk_arr[0], &Theta_arr[ell][iz][0], Get_nk(), log(k), istart, npol, &y, &dy);
     
     return y;
@@ -449,11 +451,13 @@ double Heater_mixing::Mhat_av(int iz, double k, double k1, int ell)
 //==================================================================================================
 // k2 integral
 //==================================================================================================
-double epsrel_g1=1.0e-6;
-double epsrel_g2=1.0e-6;
+double epsrel_g2=1.0e-5;
+double epsrel_g1=1.0e-5;
 
 double epsabs_k2(int ell)
 {
+    return 1.0e-18;
+    
     if(ell==0) return 1.0e-8;
     if(ell==1) return 1.0e-8;
     if(ell==2) return 1.0e-8;
@@ -463,6 +467,8 @@ double epsabs_k2(int ell)
 
 double epsabs_k1(int ell)
 {
+    return 1.0e-18;
+
     if(ell==0) return 1.0e-16;
     if(ell==1) return 1.0e-18;
     if(ell==2) return 1.0e-18;
@@ -495,7 +501,8 @@ double dk2_integral(double k2, void *p)
 double Heater_mixing::k2_integral_full(int iz, double k1, int ell)
 {
     double kl=fabs(k-k1), ku=fabs(k+k1);
-    double epsabs=epsabs_k2(ell)/(ku-kl), epsrel=epsrel_g1;
+    //double epsabs=epsabs_k2(ell)/(ku-kl), epsrel=epsrel_g2;
+    double epsabs=epsabs_k2(ell), epsrel=epsrel_g2;
 
     k2_integral_info D={k1, ell, iz, this};
 
@@ -540,14 +547,14 @@ double dk1_integral_log(double lk1, void *p)
     return k1*dk1_integral(k1, p);
 }
 
-double Heater_mixing::k1_integral(int iz, int ell)
+double Heater_mixing::k1_integral_log(int iz, int ell)
 {
     update_redshift(z_arr[iz]);
     
     //double kmin=1.0e-4, kmax=5.0*max(1.0, kD*const_Mpc);
     double kmin=1.0e-4, kmax=min(1.0e+6, PSM->Get_kmax());
     double kl=log(kmin), ku=log(kmax);
-    double r=0.0, epsabs=epsabs_k1(ell), epsrel=epsrel_g2;
+    double r=0.0, epsabs=epsabs_k1(ell), epsrel=epsrel_g1;
     int neval=0;
 
     k1_integral_info D={ell, iz, this};
@@ -561,6 +568,34 @@ double Heater_mixing::k1_integral(int iz, int ell)
     {
         kb=min(ku, log(kTint[j])); r1=0.0;
         Integrate_using_Chebyshev(ka, kb, Chebyshev_pmax, -epsrel, epsabs, dk1_integral_log, &D, &neval, &r1);
+        r+=r1; epsabs=max(epsabs, abs(r)*epsrel);
+        ka=kb;
+    }
+    
+    return r;
+}
+
+double Heater_mixing::k1_integral(int iz, int ell)
+{
+    update_redshift(z_arr[iz]);
+    
+    //double kmin=1.0e-4, kmax=5.0*max(1.0, kD*const_Mpc);
+    double kmin=1.0e-4, kmax=min(1.0e+6, PSM->Get_kmax());
+    double kl=kmin, ku=kmax;
+    double r=0.0, epsabs=epsabs_k1(ell), epsrel=epsrel_g1;
+    int neval=0;
+
+    k1_integral_info D={ell, iz, this};
+
+    double ka=kl, kb, r1;
+    int nkint=5*log10(kmax/kmin);
+    vector<double> kTint;
+    init_xarr(kmin, kmax, kTint, nkint, 1, 0);
+    
+    for(int j=0; j<nkint; j++)
+    {
+        kb=min(ku, kTint[j]); r1=0.0;
+        Integrate_using_Chebyshev(ka, kb, Chebyshev_pmax, -epsrel, epsabs, dk1_integral, &D, &neval, &r1);
         r+=r1; epsabs=max(epsabs, abs(r)*epsrel);
         ka=kb;
     }
