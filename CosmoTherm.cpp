@@ -1426,8 +1426,9 @@ int main(int narg, char *args[])
     else if(parameters.runmode=="Freq_hierarchy_HR")
     {
         string tag=parameters.FH.TDB_tag;
+        string DBpath="./Transfer_Database/";
         parameters.FH.init_PS();
-        parameters.FH.PSM->output_Delta("./Transfer_Database/", tag, 1.0e-4, 1.0e+6, 1000);
+        parameters.FH.PSM->output_Delta(DBpath, tag, 1.0e-4, 1.0e+6, 1000);
         //parameters.FH.show(); exit(2);
 
         // if tight coupling is used, do not load database when generating the tables
@@ -1436,21 +1437,20 @@ int main(int narg, char *args[])
         //HH.output_Theta_ell_k_examples(5.0e+4, "./test.dat", parameters.FH.use_TC_approx);
         //HH.output_Heating_rates_examples(1.0e-2, "./test_heating_0.01.dat", parameters.FH.use_TC_approx);
         
-        //vector<double> kvals={0.001, 0.01, 0.1, 1.0};
-        //HH.create_Heating_rate_Database("-Fig", kvals, parameters.FH.damping_lmax, parameters.FH.use_TC_approx);
-        
+        vector<double> kvals={0.001, 0.01, 0.1, 1.0};
+        HH.create_Heating_rate_Database("-Fig", kvals, parameters.FH.damping_lmax, parameters.FH.use_TC_approx);
+/*
         vector<double> kvals;
         // for fNL2 models the fNL^2 term is only needing average heating
         if(parameters.FH.PSM->Get_model().compare(0, 4, "fNL2")==0) init_xarr(1.0e-4, 1.0e-3, kvals, 20, 0, 0);
         else init_xarr(1.0e-3, 1.0, kvals, 500, 0, 0);
-        
         HH.create_Heating_rate_Database(tag, 120, kvals, parameters.FH.damping_lmax, parameters.FH.use_TC_approx);
-        HH.load_Heating_rate_Database(tag, parameters.FH.damping_lmax, parameters.FH.use_TC_approx);
-        
+*/
         vector<double> z_arr;
         init_xarr(1.0e+2, 5.0e+6, z_arr, 800, 1, 0);
-
-        ofstream ofile("./test"+tag+"_"+HH.Get_model()+".dat");
+        HH.load_Heating_rate_Database(tag, parameters.FH.damping_lmax, parameters.FH.use_TC_approx);
+        
+        ofstream ofile(DBpath+"./test"+tag+"_"+HH.Get_model()+(parameters.FH.use_TC_approx ? "_TC" : "")+".dat");
         ofile.precision(16);
         for(int iz=0; iz<(int)z_arr.size(); iz++)
         {
