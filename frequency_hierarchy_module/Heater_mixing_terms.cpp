@@ -626,15 +626,15 @@ void Heater_mixing::output_Heating_rates_examples(double kv, string fname, bool 
 }
 
 //==================================================================================================
-string Heater_mixing::generate_name(string addname, bool use_approx)
+string Heater_mixing::generate_name(string tag, bool use_approx)
 {
-    if(addname.size() >= 4 && addname.substr(addname.size() - 4) == ".dat") addname.erase(addname.size() - 4);
+    if(tag.size() >= 4 && tag.substr(tag.size() - 4) == ".dat") tag.erase(tag.size() - 4);
     
-    return addname+"_"+PSM->Get_model()+(use_approx ? "_TC.dat" : ".dat");
+    return tag+"_"+PSM->Get_model()+(use_approx ? "_TC.dat" : ".dat");
 }
 
 //==================================================================================================
-void Heater_mixing::create_Heating_rate_Database(string addname, vector<double> kvals, int lmax, bool use_approx)
+void Heater_mixing::create_Heating_rate_Database(string tag, vector<double> kvals, int lmax, bool use_approx)
 {
     if(use_approx) Switch_to_using_approximation();
 
@@ -642,7 +642,7 @@ void Heater_mixing::create_Heating_rate_Database(string addname, vector<double> 
 
     for(int ell=0; ell<=lmax; ell++)
     {
-        string add=generate_name(addname, use_approx);
+        string add=generate_name(tag, use_approx);
         ofstream ofile((Heater_mixing_path+"./Heating_rate_Database_ell_"+int_to_string(ell)+add).c_str());
         ofile.precision(16);
 
@@ -673,7 +673,7 @@ void Heater_mixing::create_Heating_rate_Database(string addname, vector<double> 
 }
 
 //==================================================================================================
-void Heater_mixing::create_Heating_rate_Database(string addname, int nthreads, vector<double> kvals, int lmax, bool use_approx)
+void Heater_mixing::create_Heating_rate_Database(string tag, int nthreads, vector<double> kvals, int lmax, bool use_approx)
 {
     if(use_approx) Switch_to_using_approximation();
 
@@ -722,7 +722,7 @@ void Heater_mixing::create_Heating_rate_Database(string addname, int nthreads, v
 
     for(int ell=0; ell<=lmax; ell++)
     {
-        string add=generate_name(addname, use_approx);
+        string add=generate_name(tag, use_approx);
         ofstream ofile((Heater_mixing_path+"./Heating_rate_Database_ell_"+int_to_string(ell)+add).c_str());
         ofile.precision(16);
         
@@ -750,7 +750,7 @@ void Heater_mixing::create_Heating_rate_Database(string addname, int nthreads, v
 }
 
 //==================================================================================================
-void Heater_mixing::load_Heating_rate_Database(string addname, int lmax, bool use_approx)
+void Heater_mixing::load_Heating_rate_Database(string tag, int lmax, bool use_approx)
 {
     //----------------------------------------------------------------------------------------------
     // load database
@@ -769,7 +769,7 @@ void Heater_mixing::load_Heating_rate_Database(string addname, int lmax, bool us
     
     for(int ell=0; ell<=lmax; ell++)
     {
-        string add=generate_name(addname, use_approx);
+        string add=generate_name(tag, use_approx);
         ifile.open((Heater_mixing_path+"./Heating_rate_Database_ell_"+int_to_string(ell)+add).c_str());
         if(!ifile) throw_error("Heater_mixing::load_Heating_rate_Database","file not found", 5);
  

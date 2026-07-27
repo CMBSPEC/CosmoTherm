@@ -116,10 +116,11 @@ public:
     void write_k_slices(string fname, int ell);
     void output_Theta_ell_k_examples(double z, string fname, bool use_approx=0);
     void output_Heating_rates_examples(double kv, string fname, bool use_approx=0);
-    void create_Heating_rate_Database(string addname, vector<double> kvals, int lmax, bool use_approx=0);
-    void create_Heating_rate_Database(string addname, int nthreads, vector<double> kvals, int lmax, bool use_approx=0);
-
-    void load_Heating_rate_Database(string addname, int lmax, bool use_approx=0);
+    
+    void create_Heating_rate_Database(string tag, vector<double> kvals, int lmax, bool use_approx=0);
+    void create_Heating_rate_Database(string tag, int nthreads, vector<double> kvals, int lmax, bool use_approx=0);
+    void load_Heating_rate_Database(string tag, int lmax, bool use_approx=0);
+    
     double eval_Source_function(double z, double k, int ell);
 };
 

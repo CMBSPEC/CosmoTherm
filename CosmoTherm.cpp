@@ -1425,7 +1425,7 @@ int main(int narg, char *args[])
     }
     else if(parameters.runmode=="Freq_hierarchy_HR")
     {
-        string tag="_I";
+        string tag=parameters.FH.TDB_tag;
         parameters.FH.init_PS();
         //parameters.FH.PSM->output_Delta("./Transfer_Database/", 1.0e-4, 1.0e+6, 1000);
         //parameters.FH.show(); exit(2);

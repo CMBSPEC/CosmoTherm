@@ -499,12 +499,17 @@ void convert_entries(const struct file_content &pfc,
         parser_read(pfc, "FH: M treatment", sval, found, show_params);
         if(found) inp.FH.M_treatment=sval;
 
+        //==============================================================================================
         // settings for acoustic heating rate computations
+        //==============================================================================================
         parser_read(pfc, "FH: damping_lmax", ival, found, show_params);
         if(found) inp.FH.damping_lmax=ival;
 
         parser_read(pfc, "FH: use_TC_approx", ival, found, show_params);
         if(found) inp.FH.use_TC_approx=ival;
+        
+        parser_read(pfc, "FH: tag of TransferDB", sval, found, show_params);
+        if(found) inp.FH.TDB_tag=sval;
 
         //==============================================================================================
         // heating modes
