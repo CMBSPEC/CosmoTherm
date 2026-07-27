@@ -302,8 +302,8 @@ double Heater_mixing::Theta(int iz, double k, int ell)
     
     if(use_TC_approx) return Theta_tc(iz, k, ell);
     
-    //if(k>k_arr.back() || (k<kD_Mpc/2.0 && z_arr[iz]>5.0e+3) ) return Theta_tc(iz, k, ell);
-    if(k>k_arr.back()) return Theta_tc(iz, k, ell);
+    if(k>k_arr.back() || (k<kD_Mpc/2.0 && z_arr[iz]>5.0e+3) ) return Theta_tc(iz, k, ell);
+    //if(k>k_arr.back()) return Theta_tc(iz, k, ell);
 
     // get k-index
     if(!check_xrange(log(k), lk_arr, 0, "Heater_mixing::Theta")) return 0.0;
@@ -458,9 +458,7 @@ double epsrel_g1=1.0e-5;
 
 double epsabs_k2(int ell)            // IMPORTANT: k2 integral is ~1! Only Delta(k) * I2 is small...
 {
-    return 1.0e-7;                  // for > 1e-8 one see small noise at late times and small scales
-    
-    if(ell==0) return 1.0e-8;
+    if(ell==0) return 1.0e-8;        // for > 1e-8 one see small noise at late times and small scales
     if(ell==1) return 1.0e-8;
     if(ell==2) return 1.0e-8;
     
@@ -469,9 +467,7 @@ double epsabs_k2(int ell)            // IMPORTANT: k2 integral is ~1! Only Delta
 
 double epsabs_k1(int ell)
 {
-    return 1.0e-15;                 // average heating rate for LCDM model ~ 1e-11 at late times...
-
-    if(ell==0) return 1.0e-16;
+    if(ell==0) return 1.0e-16;       // average heating rate for LCDM model ~ 1e-11 at late times...
     if(ell==1) return 1.0e-18;
     if(ell==2) return 1.0e-18;
     if(ell==3) return 1.0e-20;
