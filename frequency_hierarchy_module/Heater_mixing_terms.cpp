@@ -745,7 +745,8 @@ void Heater_mixing::create_Heating_rate_Database(string tag, vector<double> kval
 {
     if(use_approx) Switch_to_using_approximation();
 
-    cout << " Computing heating rates up to lmax = " << lmax << endl;
+    cout << " Computing heating rates up to lmax = " << lmax
+         << " for " << kvals.size() << " k values " << endl;
     cout << " The PS model is " << Get_model() << endl;
     if(use_approx) cout << " Using TC transfer function approximations " << endl;
 
@@ -796,7 +797,8 @@ void Heater_mixing::create_Heating_rate_Database(string tag, int nthreads, vecto
     vector<Heater_mixing> Hk(nthreads, *this);  // kvalues are the ones that are being split up across cores
     setup_nested_Chebyshev_table(Chebyshev_pmax, 0);
 
-    cout << " Computing heating rates up to lmax = " << lmax << " nthreads = " << nthreads << endl;
+    cout << " Computing heating rates up to lmax = " << lmax
+         << " for " << kvals.size() << " k values and nthreads = " << nthreads << endl;
     cout << " The PS model is " << Get_model() << endl;
     if(use_approx) cout << " Using TC transfer function approximations " << endl;
 
