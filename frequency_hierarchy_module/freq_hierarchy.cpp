@@ -197,7 +197,8 @@ Source_function* create_source_function(Parameters_from_initfile* params, Cosmos
 
     if (params->FH.source_mode == "Acoustic_heating")
         return new Anisotropic_dissipation{ *(params->FH.HH), params->FH.fNL, k_in,
-                                              params->FH.damping_lmax, yn_max, params->FH.dissipation_mode };
+                                              params->FH.damping_lmax, yn_max,
+                                              params->FH.dissipation_mode };
 
     throw_error("FH_module: create_source_function", "Source mode not recognised");
     return nullptr;  // Never reached, but silences compiler warning

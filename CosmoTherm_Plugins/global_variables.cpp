@@ -198,6 +198,7 @@ void FH_info::show() const
     
     cout << " damping_lmax : " << damping_lmax << endl;
     cout << " use_TC_approx: " << use_TC_approx << endl;
+    cout << " dissipation mode: " << dissipation_mode << endl;
 
     cout << " screen_print: " << screen_print << "\t"
          << "state_file: " << state_file << "\t"

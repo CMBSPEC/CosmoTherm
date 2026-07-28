@@ -323,7 +323,7 @@ public:
                                  int ell,
                                  bool eval_deriv=0) const override;
 
-    void show();
+    void show() const;
 
     double suggested_Dzabs(const bg_quantities& bg) const override
     { return 1e+300; } // no limit on stepsize

@@ -367,8 +367,9 @@ double Inject_Temperature_shift::suggested_Dzabs(const bg_quantities& bg) const
 Anisotropic_dissipation::Anisotropic_dissipation(Heater_mixing HH, double fNL,
                                                  double kval, int lmax, int ynmax,
                                                  string dissipation_mode):
-fNL{fNL}, kval{kval}, lmax{lmax}, ynmax{ynmax}
+fNL{fNL}, kval{kval}, lmax{lmax}, ynmax{ynmax}, dissipation_mode{dissipation_mode}
 {
+    // kval=1.0e-3; // to use only large scale (k-independent) heating
     bool verbose=0;
     
     // for fNL2 models the fNL^2 term is only use for average heating
@@ -402,12 +403,13 @@ double Anisotropic_dissipation::Compute_interpolated_value(double z, int ell) co
 }
 
 //============================================================================//
-void Anisotropic_dissipation::show()
+void Anisotropic_dissipation::show() const
 {
     cout << " Anisotropic_dissipation parameters: " << endl;
     cout << " Anisotropic_dissipation:" << endl;
     cout << " kval = " << kval << endl;
     cout << " lmax = " << lmax << " ynmax = " << ynmax << endl;
+    cout << " dissipation mode = " << dissipation_mode << endl;
 }
 
 //============================================================================//
@@ -440,7 +442,7 @@ vector<double> Anisotropic_dissipation::eval_pert_ell(const bg_quantities& bg,
                                                       bool eval_deriv) const
 {
     // no average heating unless dissipation_mode == "anisotropic" || "isotropic+anisotropic"
-    if(dissipation_mode=="isotropic" || eval_deriv || kval>0.3) return coeffs;
+    if(dissipation_mode=="isotropic" || eval_deriv || kval>0.3) return coeffs; // TODO: check 0.3 again
     
     vector<double> Source=coeffs;  // set all the coefficients to zero at first
     
