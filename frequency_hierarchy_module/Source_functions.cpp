@@ -364,10 +364,10 @@ double Inject_Temperature_shift::suggested_Dzabs(const bg_quantities& bg) const
 //============================================================================//
 // Acoustic heating
 //============================================================================//
-Anisotropic_dissipation::Anisotropic_dissipation(Heater_mixing HH,
+Anisotropic_dissipation::Anisotropic_dissipation(Heater_mixing HH, double fNL,
                                                  double kval, int lmax, int ynmax,
                                                  string dissipation_mode):
-kval{kval}, lmax{lmax}, ynmax{ynmax}
+fNL{fNL}, kval{kval}, lmax{lmax}, ynmax{ynmax}
 {
     bool verbose=0;
     
@@ -447,7 +447,7 @@ vector<double> Anisotropic_dissipation::eval_pert_ell(const bg_quantities& bg,
     double dSell_dz = 0.0, z=bg.zv;
     if(ell<=lmax)
         //dSell_dz = HH->eval_Source_function(z, kval, ell);
-        dSell_dz = 12.0/5.0*1.0e+3*Compute_interpolated_value(z, ell);
+        dSell_dz = 12.0/5.0*fNL*Compute_interpolated_value(z, ell);
 
     Source[1] = dSell_dz/(1.0+z); // COMMENT: heating rates are stored as dS/dlnz
 

@@ -54,7 +54,7 @@ private:
     int npol{5}, lmax{4};
     bool use_TC_approx{0};
     bool with_polarization{1};
-    int Chebyshev_pmax{10};
+    int Chebyshev_pmax{12};
     
     double kD, kD_Mpc, polfac, cs, rs, taudot, R_b, R_nu, dtau_C_dlnz, Hc, zeval{-1.0};
     double klim_z, z_TC;

@@ -290,7 +290,7 @@ class Anisotropic_dissipation final : public Source_function
 {
 private:
 
-    double kval;
+    double fNL, kval;
     int lmax{0}, ynmax;
     string dissipation_mode{"anisotropic"};
 
@@ -301,7 +301,7 @@ private:
 
 public:
 
-    Anisotropic_dissipation(Heater_mixing HH,
+    Anisotropic_dissipation(Heater_mixing HH, double fNL,
                             double kval, int lmax, int ynmax,
                             string dissipation_mode="anisotropic"); // copy of HH needed
     ~Anisotropic_dissipation() = default;

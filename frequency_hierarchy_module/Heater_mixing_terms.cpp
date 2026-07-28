@@ -455,12 +455,12 @@ double Heater_mixing::Mhat_av(int iz, double k, double k1, int ell)
 //==================================================================================================
 // k2 integral
 //==================================================================================================
-double epsrel_g2=1.0e-6;
+double epsrel_g2=1.0e-5;
 double epsrel_g1=1.0e-5;
 
 double epsabs_k2(int ell)            // IMPORTANT: k2 integral is ~1! Only Delta(k) * I2 is small...
 {
-//    return 1.0e-7;
+    return 1.0e-6;
 
     if(ell==0) return 1.0e-8;        // for > 1e-8 one see small noise at late times and small scales
     if(ell==1) return 1.0e-8;
@@ -607,7 +607,7 @@ double Heater_mixing::k1_integral_log(int iz, int ell)
     {
         kb=min(ku, log(kTint[j])); r1=0.0;
         Integrate_using_Chebyshev(ka, kb, Chebyshev_pmax, -epsrel, epsabs, dk1_integral_log, &D, &neval, &r1);
-        r+=r1; epsabs=max(epsabs, abs(r)*epsrel);
+        r+=r1; //epsabs=max(epsabs, abs(r)*epsrel);
         ka=kb;
     }
     
@@ -627,7 +627,7 @@ double Heater_mixing::k1_integral_lin(int iz, int ell)
     k1_integral_info D={ell, iz, this};
 
     double ka=kl, kb, r1;
-    int nkint=4*log10(kmax/kmin);
+    int nkint=10*log10(kmax/kmin);
     vector<double> kTint;
     init_xarr(kmin, kmax, kTint, nkint, 1, 0);
     
@@ -635,7 +635,7 @@ double Heater_mixing::k1_integral_lin(int iz, int ell)
     {
         kb=min(ku, kTint[j]); r1=0.0;
         Integrate_using_Chebyshev(ka, kb, Chebyshev_pmax, -epsrel, epsabs, dk1_integral, &D, &neval, &r1);
-        r+=r1; epsabs=max(epsabs, abs(r)*epsrel);
+        r+=r1; //epsabs=max(epsabs, abs(r)*epsrel);
         ka=kb;
     }
     
@@ -663,7 +663,7 @@ double Heater_mixing::k1_integral_1_k(int iz, int ell)
     {
         kb=min(ku, kTint[j]); r1=0.0;
         Integrate_using_Chebyshev(ka, kb, Chebyshev_pmax, -epsrel, epsabs, dk1_integral_1_k, &D, &neval, &r1);
-        r+=r1; epsabs=max(epsabs, abs(r)*epsrel);
+        r+=r1; //epsabs=max(epsabs, abs(r)*epsrel);
         ka=kb;
     }
     
@@ -671,9 +671,9 @@ double Heater_mixing::k1_integral_1_k(int iz, int ell)
 }
 
 double Heater_mixing::k1_integral(int iz, int ell)
+{ return k1_integral_lin(iz, ell); }
 //{ return k1_integral_log(iz, ell); }
-//{ return k1_integral_lin(iz, ell); }
-{ return k1_integral_1_k(iz, ell); }
+//{ return k1_integral_1_k(iz, ell); }
 
 //==================================================================================================
 void Heater_mixing::output_Theta_ell_k_examples(double z, string fname, bool use_approx)

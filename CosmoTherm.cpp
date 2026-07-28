@@ -1444,9 +1444,9 @@ int main(int narg, char *args[])
         //HH.output_integrand_k1(1.0e+3, 0.5, DBpath+"./test_heating_0.5_1e3.dat", parameters.FH.use_TC_approx);
         //exit(1);
         
-        kvals={0.001, 0.01, 0.1, 1.0};
-        HH.create_Heating_rate_Database("-Fig", kvals, parameters.FH.damping_lmax, parameters.FH.use_TC_approx);
-        exit(1);
+        //kvals={0.001, 0.01, 0.1, 1.0};
+        //HH.create_Heating_rate_Database("-Fig", kvals, parameters.FH.damping_lmax, parameters.FH.use_TC_approx);
+        //exit(1);
 
         // for fNL2 models the fNL^2 term is only needing average heating
         if(parameters.FH.PSM->Get_model().compare(0, 4, "fNL2")==0) init_xarr(1.0e-4, 1.0e-3, kvals, 20, 0, 0);
@@ -1465,7 +1465,7 @@ int main(int narg, char *args[])
                   << HH.eval_Source_function(z_arr[iz], 0.001, 0) << " "
                   << HH.eval_Source_function(z_arr[iz], 0.01, 0) << " "
                   << HH.eval_Source_function(z_arr[iz], 0.1, 0) << " "
-                  << HH.eval_Source_function(z_arr[iz], 0.5, 0) << " "
+                  << HH.eval_Source_function(z_arr[iz], 1.0, 0) << " "
             << endl;
         }
         ofile.close();
