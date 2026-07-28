@@ -395,7 +395,7 @@ fNL{fNL}, kval{kval}, lmax{lmax}, ynmax{ynmax}, dissipation_mode{dissipation_mod
 
 //============================================================================//
 double Anisotropic_dissipation::Compute_interpolated_value(double z, int ell) const
-{
+{   // TODO: I suspect the interpolation makes the code slow. Should check again...
     double y, dy;
     int istart=0;
     polint_JC(&zarr[0], &HR_Tables[ell][0], nz, log(z), istart, 3, &y, &dy);
