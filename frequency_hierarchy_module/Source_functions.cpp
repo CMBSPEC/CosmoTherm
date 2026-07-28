@@ -376,7 +376,7 @@ fNL{fNL}, kval{kval}, lmax{lmax}, ynmax{ynmax}, dissipation_mode{dissipation_mod
     if(HH.Get_model().compare(0, 4, "fNL2")==0) dissipation_mode="isotropic";
     
     // check if average heating
-    if(dissipation_mode=="isotropic") lmax=0;
+    if(dissipation_mode=="isotropic"){ lmax=0; kval=0.0; }
 
     number_eqs = ynmax + 3;         // Basis size from parameter file
     coeffs.resize(number_eqs, 0.0); // Resize coeffs to hold all data columns
@@ -418,7 +418,13 @@ vector<double> Anisotropic_dissipation::eval(const bg_quantities& bg) const
     // no average heating unless dissipation_mode == "isotropic" || "isotropic+anisotropic"
     if(dissipation_mode=="anisotropic") return coeffs;
     
-    return Anisotropic_dissipation::eval_pert_ell(bg, 0, 0, 0);
+    vector<double> Source=coeffs;  // set all the coefficients to zero at first
+    
+    double dSell_dz = Compute_interpolated_value(bg.zv, 0);
+
+    Source[1] = dSell_dz/(1.0+bg.zv); // COMMENT: heating rates are stored as dS/dlnz
+
+    return Source;
 }
 
 //============================================================================//
