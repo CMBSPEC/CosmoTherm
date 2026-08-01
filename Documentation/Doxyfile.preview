@@ -1,59 +1,70 @@
 # ==============================================================================
-# Doxyfile.preview --- Phase 1 documentation DEMO configuration.
+# Doxyfile.preview --- documentation preview (Doxygen-only).
 #
-# Throwaway scaffold to preview how in-source Doxygen comments render, on a small
-# hand-picked set of files rather than the whole tree. Not the long-term docs
-# pipeline (that will be Sphinx + breathe reading Doxygen XML; see CosmoTherm_Roadmap.md).
+# Decision: the C++ documentation is Doxygen-only; Python + tutorials will be a
+# separate site later (see CosmoTherm_Roadmap.md). This config previews the look on
+# a small hand-picked set of files.
 #
 # Build with:   doxygen Documentation/Doxyfile.preview
 # Then open:    Documentation/preview/html/index.html
 # ==============================================================================
 
 PROJECT_NAME           = "CosmoTherm"
-PROJECT_BRIEF          = "Phase 1 developer-documentation preview"
+PROJECT_BRIEF          = "Developer-documentation preview"
 
 OUTPUT_DIRECTORY       = ./Documentation/preview
 
-# Only the files we have actually documented so far, so the demo stays focused.
 INPUT                  = ./Thermalization_Module/Solve_PDE.h \
                          ./Tools/Cosmology/Cosmos.h
 RECURSIVE              = NO
 
-# Show ONLY the things we have actually documented, so the pages look finished rather
-# than full of blank, un-commented members. (Set back to YES to see the coverage gaps.)
 EXTRACT_ALL            = NO
 EXTRACT_PRIVATE        = NO
 JAVADOC_AUTOBRIEF      = YES
 
-# Keep the FULL public interface visible in the member summary, even for members we
-# have not documented yet (so the reference shows every function, descriptions filling
-# in over time). Undocumented members appear in the summary but get no detail section.
+# Show the FULL public interface in the member summary (documented or not). This stays
+# clean here because the summary is a signatures-only list (see BRIEF_MEMBER_DESC below),
+# so undocumented members are just signature rows, not blank description cells.
 HIDE_UNDOC_MEMBERS     = NO
 
-# Don't repeat the one-line brief in the detailed section. Effect: a member with only a
-# short `///<` brief shows once in the summary and gets NO detail entry; a member with a
-# longer comment (first sentence = brief, rest = detail) still gets a detail entry. So
-# the "Member Function Documentation" section only holds the ones with real detail.
-REPEAT_BRIEF           = NO
+# deal.II-style layout: the summary list shows signatures only; each member's description
+# appears once, in the detailed "Member Function Documentation" section below.
+#   BRIEF_MEMBER_DESC = NO  -> no description column in the summary list
+#   REPEAT_BRIEF      = YES -> the description shows in the detailed section
+BRIEF_MEMBER_DESC      = NO
+REPEAT_BRIEF           = YES
+# Force a "Member Function Documentation" detail entry for every member, even ones whose
+# comment is only a one-line `///<` brief. Without this, brief-only members show their text
+# only as a hover tooltip and no detail section is generated.
+ALWAYS_DETAILED_SEC    = YES
 
 # Drop the alphabetical class index to keep the menu tidy.
 ALPHABETICAL_INDEX     = NO
 
-# Output: clean HTML only (no LaTeX) for a fast, browsable demo.
+# Output: clean HTML only (no LaTeX).
 GENERATE_HTML          = YES
 GENERATE_LATEX         = NO
 GENERATE_XML           = NO
 QUIET                  = YES
 WARN_IF_UNDOCUMENTED   = NO
 
-# Diagrams via Graphviz --- nice visual for the demo.
+# --- Modern look via the doxygen-awesome-css theme (a single drop-in stylesheet) ------
+GENERATE_TREEVIEW      = YES
+DISABLE_INDEX          = NO
+FULL_SIDEBAR           = NO
+HTML_COLORSTYLE        = LIGHT
+HTML_EXTRA_STYLESHEET  = ./Documentation/doxygen-awesome.css
+
+# Dark-mode toggle: a custom page header loads the toggle script, and the script file is
+# copied into the output. Gives a light/dark switch button in the top bar.
+HTML_HEADER            = ./Documentation/header.html
+HTML_EXTRA_FILES       = ./Documentation/doxygen-awesome-darkmode-toggle.js
+
+# Diagrams via Graphviz.
 HAVE_DOT               = YES
 DOT_IMAGE_FORMAT       = svg
 CLASS_GRAPH            = YES
 COLLABORATION_GRAPH    = YES
 
-# Keep source browsing OFF. With it on, every member (documented or not) gets a
-# "Definition at line X of file ..." source link, and that link alone makes Doxygen
-# emit a detailed entry for it --- filling the "Member Function Documentation" section
-# with undocumented stubs. Off, that section holds only members with real descriptions.
+# Source browsing OFF (keeps the detail section to real descriptions only).
 SOURCE_BROWSER         = NO
