@@ -23,7 +23,7 @@
  * @brief The background cosmological model that every physics module evolves against.
  *
  * Declares @ref Cosmos, the central object describing the homogeneous expanding
- * universe --- its expansion rate H(z), energy densities, temperatures, and
+ * universe: its expansion rate H(z), energy densities, temperatures, and
  * (via a vendored Recfast++ tree) its recombination and ionization history. Nearly
  * every calculation in CosmoTherm takes @ref Cosmos by reference to ask "what is
  * the universe doing at redshift z?". Also declares @ref Cosmos_parameters, the
@@ -51,7 +51,7 @@ using namespace std;
  *        where one has been loaded into @ref Cosmos.
  *
  * By default @ref Cosmos works out H(z) from its density parameters. This small
- * helper lets you give it your own H(z) instead --- either as a table of (z, H)
+ * helper lets you give it your own H(z) instead, either as a table of (z, H)
  * values (which it interpolates between) or as a function pointer. @ref Cosmos only
  * uses it where a value has been loaded and z is in range (checked by
  * check_limits()); outside that range it goes back to the standard formula.
@@ -70,19 +70,19 @@ private:
 
 public:
 
-    Hubble();
-    Hubble(const vector<double> &z, const vector<double> &Hz);
-    Hubble(double (* Hptr)(const double *));
-    ~Hubble();
+    Hubble();                                                     ///< Construct empty: no H(z) supplied.
+    Hubble(const vector<double> &z, const vector<double> &Hz);    ///< Construct from a table of (z, H) values (builds the interpolating spline).
+    Hubble(double (* Hptr)(const double *));                      ///< Construct from a function pointer that returns H(z) directly.
+    ~Hubble();                                                    ///< Destructor; frees the spline if one was built.
 
-    void init(const vector<double> &z, const vector<double> &Hz);
-    void init(const double *z, const double *Hz, const int nz);
-    void init(double (*Hptr)(const double *));
-    void clear();
+    void init(const vector<double> &z, const vector<double> &Hz); ///< Load an H(z) table (std::vector inputs) and build its interpolating spline.
+    void init(const double *z, const double *Hz, const int nz);   ///< Load an H(z) table (raw arrays, length nz) and build its interpolating spline.
+    void init(double (*Hptr)(const double *));                    ///< Set H(z) from a function pointer.
+    void clear();                                                 ///< Discard any loaded H(z) and free the spline.
 
-    bool check_limits(double z);
+    bool check_limits(double z);                                  ///< True if a usable H(z) is available at redshift z (function pointer: any z; table: only within its range).
 
-    double H(double z);
+    double H(double z);                                           ///< Return the supplied H(z) at redshift z (spline interpolation, or the function pointer).
 };
 
 
@@ -103,8 +103,10 @@ struct Cosmos_parameters
     double T0;               ///< CMB temperature today [K].
     double Yp;               ///< Primordial helium mass fraction.
     double Nnu;              ///< Effective number of neutrino species.
-    double Omega_m, Omega_b; ///< Total-matter and baryon density parameters (Omega_m = Omega_cdm + Omega_b).
-    double Omega_L, Omega_k; ///< Dark-energy and curvature density parameters (Omega_L <= 0 => set internally for a flat universe).
+    double Omega_m;          ///< Total-matter density parameter (Omega_cdm + Omega_b).
+    double Omega_b;          ///< Baryon density parameter.
+    double Omega_L;          ///< Dark-energy density parameter (if <= 0, set internally for a flat universe).
+    double Omega_k;          ///< Curvature density parameter.
     double Fb;               ///< Baryon density enhancement factor.
     double sigma_b;          ///< Baryon density variance.
 
@@ -127,6 +129,7 @@ struct Cosmos_parameters
     //================================================================================
     // show parameters
     //================================================================================
+    /// Append a human-readable summary of these parameters to @p str.
     void create_sstring(std::ostringstream &str, bool show_dPDE=1) const
     {
         str << setfill('=') << setw(80) << "=" << endl;
@@ -144,12 +147,13 @@ struct Cosmos_parameters
     }
 
     //================================================================================
+    /// Print these parameters to the terminal.
     void show() const
     { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
 };
 
 /**
- * @brief The background (homogeneous, isotropic) cosmological model --- CosmoTherm's
+ * @brief The background (homogeneous, isotropic) cosmological model: CosmoTherm's
  *        description of the expanding universe.
  *
  * @ref Cosmos is built once from a @ref Cosmos_parameters set and then asked
@@ -515,7 +519,13 @@ public:
     //-----------------------------------------------------------------------------------
     // visibility with electron density fluctuations [05.01.2025: JC]
     //-----------------------------------------------------------------------------------
-    struct Lambda_c_data{ double zr, Detac_kpc, sigmae; } Lambda_c_pars{0, 0, 0};
+    /// Parameters of the small-scale electron-density fluctuations. (to be checked by Jens)
+    struct Lambda_c_data
+    {
+        double zr;        ///< Reionization redshift.
+        double Detac_kpc; ///< Coherence length of the fluctuations [kpc].
+        double sigmae;    ///< RMS amplitude of the electron-density fluctuations.
+    } Lambda_c_pars{0, 0, 0};
     void Set_Detac_sigmae2(double zr, double Detac_kpc, double sigmae);
 
     double Gamma_b(double z);

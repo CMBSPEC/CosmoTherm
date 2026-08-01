@@ -78,7 +78,7 @@ struct Solver_Run_parameters
     int output_count;               ///< Running index appended to output file names / Grace frames.
     bool output_headers;            ///< Whether to write column headers into output files.
 
-    // default values
+    /// Constructor: fills every field with its default value.
     Solver_Run_parameters()
     {
         do_temperature_shift=0;
@@ -127,7 +127,7 @@ struct Solver_Run_parameters
 //
 //==================================================================================================
 /**
- * @brief Complete description of a single thermalization run --- the main input
+ * @brief Complete description of a single thermalization run: the main input
  *        object passed to Solve_Thermalization_Problem().
  *
  * Holds the frequency grid, redshift range, output selection, solver choice, and
@@ -140,10 +140,12 @@ struct inputs_Solve_PDE
 {
     // frequency grid
     int npts;               ///< Number of points in the dimensionless frequency grid x = h*nu / k*Tg.
-    double xmin, xmax;      ///< Lower/upper bounds of the frequency grid in x.
+    double xmin;            ///< Lower bound of the frequency grid in x.
+    double xmax;            ///< Upper bound of the frequency grid in x.
 
     // redshifts
-    double zs, ze;          ///< Start and end redshift of the solve (integrated from high z downwards). (runfile: `zstart`, `zend`)
+    double zs;              ///< Start redshift of the solve (high z). (runfile: `zstart`)
+    double ze;              ///< End redshift of the solve (integrated from high z downwards). (runfile: `zend`)
     /// Redshift at which Compton (electron) scattering switches to a cheaper "late-time"
     /// treatment, used at low z where scattering is too weak to reshape the spectrum much:
     /// below zlate the full frequency-redistribution term is dropped and only the source term
@@ -157,17 +159,20 @@ struct inputs_Solve_PDE
 
     // file name setup
     int write_outputs;      ///< Output verbosity: <=0 none; 1 final spectrum; 2 +temperatures; 3 +ionization/energy; >=4 all.
-    string path, addname;   ///< Output directory (`path`) and filename suffix (`addname`).
+    string path;            ///< Output directory.
+    string addname;         ///< Output filename suffix.
 
     // special output setups for spectrum
     string special_outputs;  ///< Special run type: "Greens" (energy Green's function), "Greens-nu" (photon-injection), or "none".
 
     // Settings for Grace output et al.
-    bool Grace_video, Grace_file_save, Grace_JPEG_save; ///< Live xmgrace plotting / file / JPEG dumps (disable for the Python interface).
+    bool Grace_video;       ///< Show live xmgrace plotting (disable for the Python interface).
+    bool Grace_file_save;   ///< Save Grace plot files.
+    bool Grace_JPEG_save;   ///< Save Grace plots as JPEG images.
     string Grace_print_sel; ///< Which quantity Grace plots: "DIx" (distortion) or "Ix" (total intensity).
 
     // input variables for def_PDE part
-    initial_def_PDE_vars def_PDE_vars; ///< Physics settings handed to define_PDE.cpp --- in particular the heating mode (see Solve_Thermalization_Problem()).
+    initial_def_PDE_vars def_PDE_vars; ///< Physics settings handed to define_PDE.cpp, in particular the heating mode (see Solve_Thermalization_Problem()).
 
     // main run parameters for solver
     Solver_Run_parameters RP; ///< Low-level solver control (accuracy, stepping, verbosity).
@@ -180,6 +185,7 @@ struct inputs_Solve_PDE
     //================================================================================
     // default values set through constructor. This will do adiabatic heating case
     //================================================================================
+    /// Constructor: fills every field with defaults for a plain adiabatic-cooling run.
     inputs_Solve_PDE()
     {
         xmin=1.0e-5; xmax=100.0; npts=5000;
@@ -195,6 +201,7 @@ struct inputs_Solve_PDE
     }
 
     //================================================================================
+    /// Append a human-readable summary of this run configuration to @p str.
     void create_sstring(std::ostringstream &str, bool show_dPDE=1) const
     {
         str << setfill('=') << setw(80) << "=" << endl;
@@ -215,6 +222,7 @@ struct inputs_Solve_PDE
     }
     
     //================================================================================
+    /// Print this run configuration to the terminal.
     void show() const
     { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
 };
@@ -252,17 +260,26 @@ public:
     vector<vector<double>> Dnx;
 
     //Temperature arrays -- radiation (both) and electron/mattter
-    vector<double> Tz, Tg, Te; ///< Reference/radiation temperature (Tz), photon temperature (Tg), electron temperature (Te).
+    vector<double> Tz;      ///< Reference/radiation temperature at each redshift.
+    vector<double> Tg;      ///< Photon temperature at each redshift.
+    vector<double> Te;      ///< Electron temperature at each redshift.
     vector<double> Drho;  ///< Fractional electron-to-photon temperature offset, Te/Tg - 1.
 
     //Fractional density arrays - useful for testing reionization
-    vector<double> Xe, XHI, XHII, XHeI, XHeII, XHeIII; ///< Ionization fractions (free electrons, HI, HII, HeI, HeII, HeIII).
+    vector<double> Xe;      ///< Free-electron fraction at each redshift.
+    vector<double> XHI;     ///< Neutral-hydrogen (HI) fraction at each redshift.
+    vector<double> XHII;    ///< Ionized-hydrogen (HII) fraction at each redshift.
+    vector<double> XHeI;    ///< Neutral-helium (HeI) fraction at each redshift.
+    vector<double> XHeII;   ///< Singly-ionized-helium (HeII) fraction at each redshift.
+    vector<double> XHeIII;  ///< Doubly-ionized-helium (HeIII) fraction at each redshift.
 
+    /// Set the (fixed) frequency grid @p x.
     void init_xarr(const vector<double> x)
     {
         this->x = x;
     }
 
+    /// Append the current solver state @p V as one redshift entry across all arrays.
     void update_solution(const vars_PDE_def &V)
     {
         z.push_back(V.z);
@@ -273,6 +290,7 @@ public:
         XHeI.push_back(V.XHeI); XHeII.push_back(V.XHeII); XHeIII.push_back(V.XHeIII);
     }
     
+    /// Empty every array (reset for a new run).
     void clear()
     {
         z.clear(); x.clear(); Dnx.clear();
@@ -325,15 +343,18 @@ struct Results_Data
     double JN;           ///< Visibility based on final photon number (Chluba 2015, arXiv:1506.06582).
     double Jrho;         ///< Visibility based on final photon energy density.
     double JrhoN;        ///< Visibility based on the final energy-minus-number difference.
-    double Tg_Tz, Te_Tg; ///< Final photon-to-reference and electron-to-photon temperature ratios.
+    double Tg_Tz;        ///< Final photon-to-reference temperature ratio.
+    double Te_Tg;        ///< Final electron-to-photon temperature ratio.
 
     // python solution for processing
     py_Results pyRes;    ///< Full redshift-by-redshift solution history.
     Temperature_Data Sol21cm; ///< 21cm temperature history over redshift.
 
     // save spectrum and other info
-    vector<double> nu, DI; ///< Final spectrum: frequency `nu` and distortion intensity `DI`.
+    vector<double> nu;   ///< Final spectrum: frequency.
+    vector<double> DI;   ///< Final spectrum: distortion intensity.
     
+    /// Constructor: clears the solver-mode string and zeroes f_X.
     Results_Data()
     {
         solver_mode="";
@@ -376,7 +397,7 @@ struct Results_Data
  *
  * @par The three overloads
  * There is one solver; the three overloads below differ only in what they hand back:
- * - this one fills a `vector<Results_Data>` --- the general form, since a single run can
+ * - this one fills a `vector<Results_Data>`, the general form, since a single run can
  *   produce several solutions at once (an `inputs_SPDE.setup` comparison sweep runs a few
  *   solver treatments together and returns one result each);
  * - the `Results_Data&` form is for the usual single-solution case and just returns the first;
