@@ -15,6 +15,33 @@
 // 04/12/2017 updated cosmology object, Recfast++ and physical constants file
 // 19/12/2013 added runmode for Greens function of frequency injection
 
+/**
+ * @file CosmoTherm.cpp
+ * @brief The top-level program: turns a parameter file into a thermalization run.
+ *
+ * This file holds the CosmoTherm executable's `main()` — the top of the program, where
+ * execution begins when you run it from the command line. Its job is small and fixed:
+ * read a `.ini` parameter file, build the background @ref Cosmos, then look at the
+ * `runmode` key and hand off to the routine that does the real work. It owns no physics
+ * of its own — every calculation lives in a module it calls (the physics starts at each
+ * module's own entry point, e.g. Solve_Thermalization_Problem()).
+ *
+ * @par How a run flows
+ * 1. `main()` reads the parameter-file name from the command line.
+ * 2. read_startup_data_parser() (in `CosmoTherm_Plugins/initial_setup.cpp`) fills a
+ *    ::Parameters_from_initfile from the file, applying defaults for anything left out.
+ * 3. set_startup_data() builds the @ref Cosmos object from those parameters.
+ * 4. `main()` dispatches on the `runmode` key to one of the run functions in this file,
+ *    which in turn call a module's entry point (e.g. Solve_Thermalization_Problem()).
+ *
+ * @par Run modes (the `runmode` runfile key)
+ * `runmode` picks which kind of run to do. The everyday one is `default`: a single
+ * thermalization solve (run_CosmoTherm_default()). The other modes handled in this file —
+ * parameter sweeps, Green's functions, visibility — each have their own run function
+ * below, documented there. The rest simply hand off to another module (anisotropy,
+ * gravitational-wave, frequency-hierarchy), which is where they are documented.
+ */
+
 //==================================================================================================
 // Standards
 //==================================================================================================
@@ -104,6 +131,18 @@ using namespace std;
 //    heating_mode==10: photon conversion
 //
 //==================================================================================================
+/**
+ * @brief Run one standard thermalization solve for the configured heating scenario.
+ *
+ * The `default` run mode. Copies the solver inputs out of @p pars, then calls
+ * Solve_Thermalization_Problem() to advance the photon-spectrum PDE through cosmic
+ * history. Which physical heating term is active is set by `heating_mode` (0–10, listed
+ * in the comment block above).
+ *
+ * @param pars  Parsed runfile parameters (solver settings, heating mode, ...).
+ * @param cosm  Background cosmology the solve evolves against.
+ * @return The distortion spectrum and derived quantities for this run.
+ */
 Results_Data run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm)
 {
     //output_Ne_visibility(pars.path, pars.addname, cosm); exit(0);
@@ -136,6 +175,32 @@ Results_Data run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos
 //==================================================================================================
 // To create batch scripts for runs over parameters [13.03.2023 JC]
 //==================================================================================================
+/**
+ * @brief Run many `default` solves in parallel, one background process per value of a
+ *        swept parameter.
+ *
+ * The `*-batch` run modes. Reads the batch settings (`batch: ...` runfile keys), writes
+ * one parameter file per value of the swept parameter under `runfiles-batch/`, and
+ * generates a shell script that launches the CosmoTherm executable on each file as its
+ * own background process. By default all of them run at once on the current machine
+ * (the available OpenMP threads are divided between them) and the script is started for
+ * you — nothing to launch by hand.
+ *
+ * The optional `batch: chunk` key splits the values into groups of that size; only the
+ * first group is then started automatically and the rest are written out as separate
+ * scripts for you to launch yourself — the intended way to spread a very large sweep
+ * across several machines. Left unset, `chunk` covers all values in one group, i.e. the
+ * single-machine default above.
+ *
+ * @note How this differs from run_CosmoTherm_default_loop(): batch parallelises the
+ * sweep across independent processes (and, optionally, machines), and each process just
+ * writes its own normal run outputs. The loop instead runs the values one after another in a
+ * single process and adds the PCA / data-likelihood analysis on top. The two can be
+ * combined: a batch run writes `runmode = default-loop` into each generated file, so
+ * each spawned process can itself loop over a second parameter (a 2D scan).
+ *
+ * @param parameters  Parsed runfile parameters, including the `batch` sweep description.
+ */
 void run_CosmoTherm_batch(Parameters_from_initfile &parameters)
 {
     // this is the basic parameter file as it is present
@@ -264,6 +329,24 @@ void run_CosmoTherm_batch(Parameters_from_initfile &parameters)
 //==================================================================================================
 // run loop over single parameter [13.03.2023 JC]
 //==================================================================================================
+/**
+ * @brief Scan one parameter in a single process, running each value in turn and
+ *        analysing the results.
+ *
+ * The `*-loop` run modes. Runs a heating-free reference solve first, then re-runs for
+ * each value of the swept parameter — sequentially, in this one process, reusing the
+ * cosmology between values (reset_startup_data()). For every run it projects the result
+ * against the recombination-history PCA and the FIRAS/PIXIE/ARCADE/Dowell/EDGES data
+ * sets, and collects per-model likelihoods, ionization histories, 21cm signals, and
+ * distortion spectra into sub-folders of the output path.
+ *
+ * @note How this differs from run_CosmoTherm_batch(): the loop is sequential and
+ * self-contained — one process, with the analysis and combined output files built in —
+ * whereas batch spawns a separate process per value for parallel or multi-machine runs
+ * and leaves each to write only its own raw outputs.
+ *
+ * @param parameters  Parsed runfile parameters, including the `loop` sweep description.
+ */
 void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
 {
     batch_info l=parameters.loop;
@@ -357,6 +440,13 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     //===========================================================================
     // open parameter file for use in loop
     //===========================================================================
+    // TODO: this main cosmology is built from scratch even though main() already built
+    // an identical Cosmos (via set_startup_data) before dispatching here. Because
+    // run_CosmoTherm_default_loop() and run_CosmoTherm_batch() take only 'parameters'
+    // and not a Cosmos, that up-front build is wasted for these run modes. Pass the
+    // already-built Cosmos in and reuse it here instead of calling set_startup_data
+    // again. (The reference cosmology 'cosm_ref' above is genuinely different — heating
+    // off, zs=1e6 — so it would still be built locally.)
     Cosmos cosm;
     set_startup_data(parameters, cosm);
 
@@ -515,6 +605,18 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
 // run-mode to compute distortion visibilities (including large release cases) [added SKA&JC]
 //
 //==================================================================================================
+/**
+ * @brief Map out the distortion visibility function across injection redshift.
+ *
+ * The `visibility` run mode. Repeats a single-injection solve at a grid of redshifts for
+ * the chosen scenario (`decay`, `delta-t`, `delta-z`, or `const-mu`, set by
+ * `visibility: ...` keys) and records how much of the injected energy survives as an
+ * observable distortion at each one. Stops early once the surviving distortion becomes
+ * negligible.
+ *
+ * @param pars  Parsed runfile parameters, including the `visibility: ...` settings.
+ * @param cosm  Background cosmology the solves evolve against.
+ */
 void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
 {
     inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
@@ -668,6 +770,17 @@ void compute_visibility(const Parameters_from_initfile &pars, Cosmos &cosm)
 //==================================================================================================
 // for details see https://arxiv.org/pdf/1304.6120
 //--------------------------------------------------------------------------------------------------
+/**
+ * @brief Build the redshift-dependent thermalization Green's function.
+ *
+ * The `Greens` run mode. Injects a delta-function of energy at each redshift in a grid
+ * and solves the thermalization problem for each, so the set of outputs is the Green's
+ * function relating energy release at redshift z to the final distortion. Method
+ * described in https://arxiv.org/pdf/1304.6120.
+ *
+ * @param pars  Parsed runfile parameters, including the `Greens: ...` settings.
+ * @param cosm  Background cosmology the solves evolve against.
+ */
 void compute_Greens_function_z(const Parameters_from_initfile &pars, Cosmos &cosm)
 {
     if(pars.verbosity>=0)
@@ -715,6 +828,17 @@ void compute_Greens_function_z(const Parameters_from_initfile &pars, Cosmos &cos
 //=======================================================================================
 // for details see https://arxiv.org/pdf/1506.06582
 //---------------------------------------------------------------------------------------
+/**
+ * @brief Build the Green's function for photon injection across injection frequency.
+ *
+ * The `Greens-nu` run mode. Like compute_Greens_function_z(), but injects photons at a
+ * grid of dimensionless frequencies x (at a fixed starting redshift) rather than
+ * releasing energy at a grid of redshifts. Method described in
+ * https://arxiv.org/pdf/1506.06582.
+ *
+ * @param pars  Parsed runfile parameters, including the `Greens: ...` settings.
+ * @param cosm  Background cosmology the solves evolve against.
+ */
 void compute_Greens_function_nu(const Parameters_from_initfile &pars, Cosmos &cosm)
 {
     inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
@@ -778,6 +902,16 @@ void compute_Greens_function_nu(const Parameters_from_initfile &pars, Cosmos &co
 //=======================================================================================
 // for details see https://arxiv.org/pdf/1506.06582
 //---------------------------------------------------------------------------------------
+/**
+ * @brief Build the photon-injection Green's function across injection redshift.
+ *
+ * The `Greens-nu-z` run mode. Photon injection (as in compute_Greens_function_nu())
+ * repeated over a grid of starting redshifts at a fixed injection frequency. Method
+ * described in https://arxiv.org/pdf/1506.06582.
+ *
+ * @param pars  Parsed runfile parameters, including the `Greens: ...` settings.
+ * @param cosm  Background cosmology the solves evolve against.
+ */
 void compute_Greens_function_nu_z(const Parameters_from_initfile &pars, Cosmos &cosm)
 {
     inputs_Solve_PDE SPDE_pars=pars.SPDE_pars;
@@ -830,6 +964,18 @@ void compute_Greens_function_nu_z(const Parameters_from_initfile &pars, Cosmos &
 // main call of CosmoTherm. Here parameters and runmodes (several defined above) are handled.
 //
 //==================================================================================================
+/**
+ * @brief Program `main()`: read parameters, build the cosmology, dispatch on `runmode`.
+ *
+ * Expects the parameter-file path as the last command-line argument; an optional
+ * argument before it overrides the file's `runmode` key. The whole flow is described
+ * under the @ref CosmoTherm.cpp file overview — this function is the dispatch layer,
+ * not where any physics happens.
+ *
+ * @param narg  Argument count (2 = `<exe> <file>`, 3 = `<exe> <runmode> <file>`).
+ * @param args  Command-line arguments; `args[narg-1]` is the parameter file.
+ * @return 0 on normal exit.
+ */
 int main(int narg, char *args[])
 {
     //=======================================================================================
