@@ -6,6 +6,7 @@ outputs*
 plots*
 Documentation/html/
 Documentation/latex/
+Documentation/preview/
 runfiles_old/
 runfiles-*/
 runfiles/tmp*
