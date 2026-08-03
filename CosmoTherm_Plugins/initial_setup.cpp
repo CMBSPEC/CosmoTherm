@@ -346,7 +346,7 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cosm, int wait)
         inp.cosm_pars.Rec.collisions=2;
     }
     
-    inp.cosm_pars.Saha_recombination=1;
+    //inp.cosm_pars.Saha_recombination=1;
     set_cosmology(inp.cosm_pars, cosm, inp.verbosity);
     
     //==============================================================================================
