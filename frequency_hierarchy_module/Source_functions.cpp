@@ -377,6 +377,9 @@ fNL{fNL}, kval{kval}, lmax{lmax}, ynmax{ynmax}, dissipation_mode{dissipation_mod
     
     // check if average heating
     if(dissipation_mode=="isotropic"){ lmax=0; kval=0.0; }
+    
+    if(dissipation_mode=="isotropic+anisotropic")
+        throw_error("Anisotropic_dissipation", "'isotropic+anisotropic' mode is currently not setup consistently", 3);
 
     number_eqs = ynmax + 3;         // Basis size from parameter file
     coeffs.resize(number_eqs, 0.0); // Resize coeffs to hold all data columns
