@@ -91,12 +91,38 @@ FH_info::FH_info()
 
     ksing = 0.0;
     kmin=1.0e-4; kmax=1.0e+0;
-    zs = ze = 0.0;
+    zs = ze = zc = 0.0;
     kpts = zpts = 0;
     pert_mode="adiabatic";
+    PS_tight_coupling=0; // COMMENT: it very important to set default values! [JC]
     r=nT=0;
+    PS_model="LCDM";
+    fNL=0;
 
+    damping_lmax=0;
+    use_TC_approx=0;
+    TDB_tag="";
+    dissipation_mode="anisotropic";
+    HH=NULL;
+    
     screen_print = state_file = spectrum_file = 0;
+}
+
+void FH_info::init_PS()
+{
+    if(PS_model=="LCDM") PSM=new LCDM_PS(k0, A0, nS, nrun);
+    else if(PS_model=="M1") PSM=new M1_PS(kp, Ap, np, kc);
+    else if(PS_model=="Box") PSM=new Box_PS();
+    else if(PS_model=="LCDM+M1")
+    { PSM=new Multiple_PS({new LCDM_PS(k0, A0, nS, nrun), new M1_PS(kp, Ap, np, kc)}); }
+    else if(PS_model=="LCDM+Box")
+    { PSM=new Multiple_PS({new LCDM_PS(k0, A0, nS, nrun), new Box_PS}); }
+    else if(PS_model=="fNL2+LCDM") throw_error("FH_info", "fNL2+LCDM is not allowed...", 6);
+    else if(PS_model=="fNL2+M1")
+    { PSM=new NG_PS(new M1_PS(kp, Ap, np, kc), fNL); }
+    else if(PS_model=="fNL2+Box")
+    { PSM=new NG_PS(new Box_PS, fNL); }
+    else throw_error("FH_info", "PS model unknown", 10);
 }
 
 void FH_info::show() const
@@ -156,13 +182,23 @@ void FH_info::show() const
          << "kmax: " << kmax << endl;
 
     cout << " zs: " << zs << "\t"
-         << "ze: " << ze << endl;
+         << "ze: " << ze << "\t"
+         << "zc: " << zc << " (critical redshift if set) "<< endl;
 
     cout << " kpts: " << kpts << "\t"
          << "zpts: " << zpts << endl;
 
     cout << " pert_mode: " << pert_mode << endl;
     cout << " r: " << r << "\t" << "nT: " << nT << endl;
+    
+    cout << " PS_model: " << PS_model << endl;
+    cout << " k0: " << k0 << "\t" << "A0: " << A0 << "\t" << "nS: " << nS << "\t" << "nrun: " << nrun << endl;
+    cout << " kp: " << kp << "\t" << "Ap: " << Ap << "\t" << "np: " << np << "\t" << "kc: " << kc << endl;
+    cout << " fNL: " << fNL << endl;
+    
+    cout << " damping_lmax : " << damping_lmax << endl;
+    cout << " use_TC_approx: " << use_TC_approx << endl;
+    cout << " dissipation mode: " << dissipation_mode << endl;
 
     cout << " screen_print: " << screen_print << "\t"
          << "state_file: " << state_file << "\t"

@@ -85,6 +85,8 @@ public:
     vector<double> get_redshift_info();
     double get_eta(double z){ return splines->eta(z); };
     double get_k_Mpc(){ return k_Mpc; }
+    double get_v_b(){ return _state.y[index_v_b[0]]; }
+    double get_psi(){ return pv.psi; }
 
     void def_ODE(int, double, double*, double*, int);
 };

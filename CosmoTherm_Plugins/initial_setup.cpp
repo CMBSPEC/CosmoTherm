@@ -173,6 +173,15 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
             // otherwise start before the critical redshift
             // else inp.SPDE_pars.zs=max(5.0e+4, inp.FH.zcon_crit*1.2);
         }
+        
+        if(inp.FH.source_mode=="Acoustic_heating")
+        {
+            inp.FH.init_PS();
+
+            // need to set the heater which then is copied to the heating constructurs
+            inp.FH.HH=new Heater_mixing(cosm, inp.FH.PSM, 0.01, -5);
+            inp.FH.HH->load_Heating_rate_Database(inp.FH.TDB_tag, inp.FH.damping_lmax, inp.FH.use_TC_approx);
+        }
     }
     
     return;
@@ -446,9 +455,6 @@ void convert_entries(const struct file_content &pfc,
         parser_read(pfc, "FH: heating_mode", sval, found, show_params);
         if(found) inp.FH.heating_mode=sval;
         
-        parser_read(pfc, "FH: heating_mode", sval, found, show_params);
-        if(found) inp.FH.heating_mode=sval;
-        
         parser_read(pfc, "FH: source_mode", sval, found, show_params);
         if(found) inp.FH.source_mode=sval;
         
@@ -494,7 +500,22 @@ void convert_entries(const struct file_content &pfc,
 
         parser_read(pfc, "FH: M treatment", sval, found, show_params);
         if(found) inp.FH.M_treatment=sval;
+
+        //==============================================================================================
+        // settings for acoustic heating rate computations
+        //==============================================================================================
+        parser_read(pfc, "FH: damping_lmax", ival, found, show_params);
+        if(found) inp.FH.damping_lmax=ival;
+
+        parser_read(pfc, "FH: use_TC_approx", ival, found, show_params);
+        if(found) inp.FH.use_TC_approx=ival;
         
+        parser_read(pfc, "FH: tag of TransferDB", sval, found, show_params);
+        if(found) inp.FH.TDB_tag=sval;
+
+        parser_read(pfc, "FH: dissipation mode", sval, found, show_params);
+        if(found) inp.FH.dissipation_mode=sval;
+
         //==============================================================================================
         // heating modes
         //==============================================================================================
@@ -569,6 +590,8 @@ void convert_entries(const struct file_content &pfc,
             parser_read(pfc, "FH: T injection zstart", dval, found, show_params);
             if(found) inp.FH.zstart=dval;
         }
+        else if(inp.FH.source_mode=="Acoustic_heating")
+        {}
         else throw_error("convert_entries", "source_mode " + inp.FH.heating_mode + " not recognized!", 1);
         
         //==============================================================================================
@@ -648,6 +671,9 @@ void convert_entries(const struct file_content &pfc,
         
         parser_read(pfc, "FH: zpts", ival, found, show_params);
         if(found) inp.FH.zpts=ival;
+
+        parser_read(pfc, "FH: PS_tight_coupling", ival, found, show_params);
+        if(found) inp.FH.PS_tight_coupling=ival;
         
         //==============================================================================================
         // output parameters
@@ -711,22 +737,40 @@ void convert_entries(const struct file_content &pfc,
     // power spectrum parameters
     //==============================================================================================
     parser_read(pfc, "amplitude of scalar perturbation A0", dval, found, show_params);
-    if(found) vars.A0=dval;
+    if(found) vars.A0=inp.FH.A0=dval;
 
     parser_read(pfc, "pivot scale k0", dval, found, show_params);
-    if(found) vars.k0=dval;
+    if(found) vars.k0=inp.FH.k0=dval;
 
     parser_read(pfc, "spectral index nS", dval, found, show_params);
-    if(found) vars.nS=dval;
+    if(found) vars.nS=inp.FH.nS=dval;
 
     parser_read(pfc, "running of spectral index nrun", dval, found, show_params);
-    if(found) vars.nrun=dval;
+    if(found) vars.nrun=inp.FH.nrun=dval;
 
     parser_read(pfc, "tensor to scalar ratio r", dval, found, show_params);
     if(found) inp.FH.r=dval;
 
     parser_read(pfc, "tensor to scalar index nT", dval, found, show_params);
     if(found) inp.FH.nT=dval;
+
+    parser_read(pfc, "curvature PS model M", sval, found, show_params);
+    if(found) inp.FH.PS_model=sval;
+
+    parser_read(pfc, "curvature PS model kp", dval, found, show_params);
+    if(found) inp.FH.kp=dval;
+
+    parser_read(pfc, "curvature PS model Ap", dval, found, show_params);
+    if(found) inp.FH.Ap=dval;
+
+    parser_read(pfc, "curvature PS model np", dval, found, show_params);
+    if(found) inp.FH.np=dval;
+
+    parser_read(pfc, "curvature PS model kc", dval, found, show_params);
+    if(found) inp.FH.kc=dval;
+
+    parser_read(pfc, "curvature PS model fNL", dval, found, show_params);
+    if(found) inp.FH.fNL=dval;
 
     //==============================================================================================
     // frequency grid setup and solver settings
@@ -1222,6 +1266,9 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "batch: chunk", ival, found, show_params);
     if(found) inp.batch.chunk=ival;
     else inp.batch.chunk=(inp.batch.pvals.size()==0 ? inp.batch.np : inp.batch.pvals.size());
+
+    parser_read(pfc, "batch: NUM_threads", ival, found, show_params);
+    if(found) inp.batch.NUM_threads=ival;
 
     inp.batch.check();
 

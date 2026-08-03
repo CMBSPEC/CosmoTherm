@@ -23,10 +23,30 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     num_jac = 0;
 
     k_Mpc=k_in;
-    kv=k_in/const_Mpc;
+    kv=k_in/const_Mpc; // [cm^-1]
     n_neutrino=max(pars.ell_max_nu, 4)+1;
     n_theta   =max(pars.ell_max_T , 4)+1;
-    
+
+    //------------------------------------------------------------------------
+    // selections for numerical tight-coupling approximations
+    //------------------------------------------------------------------------
+    if (pars.ell_max_T == 1)
+        tight_coupling_approx = 1; // only tight coupling with no damping effect
+    else if (pars.ell_max_T == 2)
+        tight_coupling_approx = 2; // tight coupling with damping effect (depends on polarization)
+    else if (pars.ell_max_T == 3)
+        tight_coupling_approx = 3; // set all modes ell>2 --> 0
+
+    if(tight_coupling_approx !=0)
+    {
+        // check if mode is too large scale to use TC with damping
+        if(kv/cosm->dtau_deta(1100.0)<=0.25) tight_coupling_approx=1;
+        
+        num_jac=1; // use numerical derivatives when TC solutions are called for
+        n_theta=5; // limit equations for T and P to ell_max=5
+    }
+    //------------------------------------------------------------------------
+
     splines = &(spline_cache::get_instance());
     if (!splines->check_initialised())
         splines->initialise(*cosm);
@@ -238,12 +258,60 @@ void aniso_system::add_Phidot_terms(double Phidot, double *f)
     
     return;
 }
+//============================================================================//
+// Tight coupling approximation and damping effect for photons
+//============================================================================//
+void aniso_system::set_tight_coupling(double* state)
+{
+    //if(bg.zv<=1100.0) tight_coupling_approx=1;
+    
+    // save the input solution for later use
+    for (int i{0}; i<number_eqs; ++i) saved_state[i]=state[i];
+
+    // set all multipoles above ell_max to zero, and set polarization multipoles to zero
+    for (int k{0}; k<n_theta; ++k)
+    {
+        if (k >= 3) state[index_theta+k] = 0.0;
+        if(pars.include_pol) state[index_theta_P+k] = 0.0;
+    }
+
+    // kv / dtau_deta is adimensional, both in cm^-1
+    if (tight_coupling_approx == 1) return; // only tight coupling with no damping effect    
+    else if (tight_coupling_approx == 2)
+    {
+        state[index_theta+2] = (pars.include_pol ? 8.0/15.0 : 4.0/9.0) * kv/bg.dtau_deta * state[index_theta+1];
+        
+        if(pars.include_pol)
+        {
+            state[index_theta_P+0] = 5.0/4.0 * state[index_theta+2];
+            state[index_theta_P+2] = 1.0/4.0 * state[index_theta+2]; // tight coupling with damping effect and polarization
+        }
+    }
+
+    return;
+}
+
+void aniso_system::reset_tight_coupling(double* state, double* f, int col)
+{
+    // reset the input solution
+    for (int i{0}; i<number_eqs; ++i) state[i]=saved_state[i];
+    
+    // reset f[i] for variables that are dropped in tight coupling limit
+    for (int k{0}; k<n_theta; ++k)
+    {
+        if (k >= 3) f[index_theta+k] = 0.0;
+        if(pars.include_pol) f[index_theta_P+k] = 0.0;
+    }
+
+    return;
+}
 
 //============================================================================//
 // main ODE setup
 //============================================================================//
 void aniso_system::def_ODE_full(int, double z, double* state, double *f)
 {
+    
     double Phi     = state[index_phi    ];
     double vt_dm   = state[index_v_dm   ];
     double delta_b = state[index_delta_b];
@@ -336,9 +404,13 @@ void aniso_system::def_ODE_jac(int, double z, double* state, double *f, int col)
 void aniso_system::def_ODE(int neq, double z, double* state, double *f, int col)
 {
     background_update(z);
+
+    if (tight_coupling_approx != 0)
+        set_tight_coupling(state);
+
     algebraic_update(z, state, col);
 
-    for (int i{0}; i<number_eqs; ++i)
+   for (int i{0}; i<number_eqs; ++i)
         f[i] = 0.0;
 
     if (col < 0 || num_jac == 1)
@@ -348,6 +420,9 @@ void aniso_system::def_ODE(int neq, double z, double* state, double *f, int col)
 
     for (int i{0}; i<number_eqs; ++i)
         f[i] *= bg.deta_dz;
+
+    if (tight_coupling_approx != 0)
+        reset_tight_coupling(state, f, col);
 }
 
 //============================================================================//
@@ -408,6 +483,19 @@ double aniso_system::get_j_20_source(PS_request req)
     double G0    =(pars.include_pol ? _state.y[index_theta_P+0] : 0);
     double G2    =(pars.include_pol ? _state.y[index_theta_P+2] : 0);
     
+    // use tight coupling solution for Theta2, G0 and G2
+    if (tight_coupling_approx == 2)
+    {
+        Theta2 = 4.0/9.0 * kv/bg.dtau_deta * _state.y[index_theta+1];
+        G0 = G2 = 0.0;
+    }
+    else if (tight_coupling_approx == 3)
+    {
+        Theta2 = 8.0/15.0 * kv/bg.dtau_deta * _state.y[index_theta+1];
+        G0 = 5.0/4.0 * Theta2;
+        G2 = 1.0/4.0 * Theta2;
+    }
+
     double S_20=bg.g_visi*(Theta2+G0+G2)/2.0;
     
     if(pars.delta_e_model!="none")
@@ -426,6 +514,19 @@ double aniso_system::get_j_22_source(PS_request req)
     double Theta2=_state.y[index_theta  +2];
     double G0    =(pars.include_pol ? _state.y[index_theta_P+0] : 0);
     double G2    =(pars.include_pol ? _state.y[index_theta_P+2] : 0);
+
+    // use tight coupling solution for Theta2, G0 and G2
+    if (tight_coupling_approx == 2)
+    {
+        Theta2 = 4.0/9.0 * kv/bg.dtau_deta * _state.y[index_theta+1];
+        G0 = G2 = 0.0;
+    }
+    else if (tight_coupling_approx == 3)
+    {
+        Theta2 = 8.0/15.0 * kv/bg.dtau_deta * _state.y[index_theta+1];
+        G0 = 5.0/4.0 * Theta2;
+        G2 = 1.0/4.0 * Theta2;
+    }
 
     double S_22=bg.g_visi*(Theta2+G0+G2)/2.0;
 

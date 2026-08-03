@@ -170,16 +170,13 @@ Heating_function* create_heating_function(Parameters_from_initfile* params, Cosm
     if (params->FH.heating_mode == "Decay_heating")
         return new Decay_heating{params->FH.fdm, params->FH.Gamma_X};
 
-    if (params->FH.heating_mode == "Approx_acoustic_heating")
-        return new Approx_acoustic_heating{params, cosm};
-
     throw_error("FH_module: create_heating_function", "Heating mode not recognised");
 
     // Useless return to make compiler stop crying...
     return nullptr;
 }
 
-Source_function* create_source_function(Parameters_from_initfile* params, Cosmos* cosm, int yn_max)
+Source_function* create_source_function(Parameters_from_initfile* params, Cosmos* cosm, double k_in, int yn_max)
 {
     if (params->FH.source_mode == "no_source")
         return new No_Source{yn_max};
@@ -197,6 +194,11 @@ Source_function* create_source_function(Parameters_from_initfile* params, Cosmos
                                              params->FH.model,
                                              params->FH.beta, params->FH.zstart,
                                              *cosm, yn_max };
+
+    if (params->FH.source_mode == "Acoustic_heating")
+        return new Anisotropic_dissipation{ *(params->FH.HH), params->FH.fNL, k_in,
+                                              params->FH.damping_lmax, yn_max,
+                                              params->FH.dissipation_mode };
 
     throw_error("FH_module: create_source_function", "Source mode not recognised");
     return nullptr;  // Never reached, but silences compiler warning
@@ -219,7 +221,7 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         yn_system* rval = new yn_system{cosm, p};
         
         rval->set_heating(create_heating_function(params, cosm)); 
-        rval->set_source(create_source_function(params, cosm, p.n_max));
+        rval->set_source(create_source_function(params, cosm, k_in, p.n_max));
         rval->set_initial_spectrum(params->FH.zs);
 
         return rval;
@@ -294,7 +296,7 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         yn_aniso_system* rval = new yn_aniso_system{cosm, k_in, p};
 
         rval->set_heating(create_heating_function(params, cosm)); 
-        rval->set_source(create_source_function(params, cosm, p.n_max));
+        rval->set_source(create_source_function(params, cosm, k_in, p.n_max));
         rval->set_adiabatic(params->FH.zs);
         return rval;
     }
@@ -318,11 +320,12 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
         p.Doppler_driving   =params->FH.Doppler_driving;
         p.calc_corrs        =params->FH.calc_corrs;
         p.kinematic_corrs   =params->FH.kinematic_corrs;
+        p.PS_tight_coupling =params->FH.PS_tight_coupling;
 
         yn_T_aniso_system* rval = new yn_T_aniso_system{cosm, k_in, p};
 
         rval->set_heating(create_heating_function(params, cosm));
-        rval->set_source(create_source_function(params, cosm, p.n_max));
+        rval->set_source(create_source_function(params, cosm, k_in, p.n_max));
         rval->set_adiabatic(params->FH.zs);
         return rval;
     }
@@ -535,10 +538,15 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
     vector<FH_Observer*> observers;
 
     string path=create_path(params);
-    FH_transfer_dump transfer_dump(path + params->addname);
+    FH_transfer_dump transfer_dump(path + "Transfer" + params->addname);
+
+    cout << " Creating solvers" << flush << "\033[25G";
 
     for (int i=0; i<params->FH.kpts; ++i)
     {
+        if ((i+1)%10 == 0)
+            cout << " " << i+1 << "/" << kvec.size() << flush << "\033[0E" << "\033[25G";
+
         solvers.push_back(new FH_solver{create_ode_def(params, cosm, kvec[i])});
 
         if (params->FH.state_file)
@@ -552,16 +560,22 @@ void FH_batch_macro(Parameters_from_initfile* params, Cosmos* cosm)
         transfer_dump.add_subject(solvers[i], kvec[i]);
     }
 
+    cout << "\033[0E" << "\033[K" << flush;
+
+    cout << " Running solvers" << flush << "\033[25G";
+
 #ifdef OPENMP_ACTIVATED
 #pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, params, kvec, solvers)
 #endif
     for (int i=0; i<(int)kvec.size(); i++)
     {
-        if ((i+1)%100 == 0)
-            cout << i+1 << "/" << kvec.size() << endl;
+        if ((i+1)%10 == 0)
+            cout << " " << i+1 << "/" << kvec.size() << flush << "\033[0E" << "\033[25G";
 
-        solvers[i]->solve_system(params->FH.zs, params->FH.ze, params->FH.zpts);
+        solvers[i]->solve_system(params->FH.zs, params->FH.zc, params->FH.ze, params->FH.zpts);
     }
+
+    cout << "\033[0E" << "\033[K" << flush;
 
     kvec.clear();
 
@@ -616,6 +630,105 @@ void FH_finalstate_macro(Parameters_from_initfile* params, Cosmos* cosm)
 
     delete final_state_recorder;
     delete final_state_freq_recorder;
+}
+
+//======================================================================================================
+// Macro to produce database for sources
+//======================================================================================================
+void FH_Database_macro(const Parameters_from_initfile& params, Cosmos* cosm)
+{
+    Parameters_from_initfile p=params;
+
+    p.FH.zs=1.0e+11;
+    p.FH.ze=1.0e+2;
+    p.FH.zpts=400*log10(p.FH.zs/p.FH.ze);
+    p.FH.screen_print=0;
+    //p.FH.show();
+
+    //--------------------------------------------------------------------------------
+    // create transfer function database
+    //--------------------------------------------------------------------------------
+    double kmin=1.0e-4, kmax=1.0e+2;
+    int nkint=25*log10(kmax/kmin);
+    vector<double> kTint;
+    init_xarr(kmin, kmax, kTint, nkint+1, 1, 0);
+    
+    cout << "\n Setup in k:" << endl;
+    vector<double> kvec;
+    for(int nk=0; nk<nkint; nk++)
+    {
+        // set critical redshift for solver to stop
+        // get rough zD when k~kD = 4.0e-6*(1.0+z)^1.5
+        double zcrit=max(1.0e+3, pow(kTint[nk]/4.0e-6/5.0, 2.0/3.0));
+        zcrit=(zcrit>1.0e+3 ? zcrit : p.FH.ze);
+
+        // set k-resolution
+        double eta_c=cosm->eta(zcrit)/const_Mpc; // eta in Mpc
+        double Dketal=(kTint[nk+1]-kTint[nk])*eta_c;
+        int kpts=max(2, 8.0*Dketal/PI);
+        
+        // Even spacing in logk space
+        vector<double> dumv;
+        init_xarr(kTint[nk], kTint[nk+1], dumv, kpts, 0, 0);
+
+        cout << " Interval " << nk << "\t" << scientific
+             << kTint[nk] << "\t" << kTint[nk+1]
+             << "\t kpts " << kpts << "\t zcrit= " << zcrit << endl;
+        
+        if(kvec.size()>0) kvec.pop_back();
+        
+        for(int ik=0; ik<(int)dumv.size(); ik++) kvec.push_back(dumv[ik]);
+    }
+    cout << " Total number of k-values = " << kvec.size() << endl << endl;
+    
+    //--------------------------------------------------------------------------------
+    // setup solvers
+    //--------------------------------------------------------------------------------
+    vector<FH_solver*> solvers;
+    string path=(string)THERMALIZEPATH+"./Transfer_Database/";
+    if(check_if_dir_exists(path)) throw_error("FH_Database_macro", "make sure to move existing database", 2);
+    create_directory_if_it_does_not_exist(path, 1);
+    FH_transfer_dump transfer_dump(path);
+
+    cout << "\n Creating solvers" << flush << "\033[25G";
+
+    for (int i=0; i<(int)kvec.size(); ++i)
+    {
+        if ((i+1)%10 == 0)
+            cout << " " << i+1 << "/" << kvec.size() << flush << "\033[0E" << "\033[25G";
+        
+        solvers.push_back(new FH_solver{create_ode_def(&p, cosm, kvec[i])});
+
+        transfer_dump.add_subject(solvers[i], kvec[i]);
+    }
+
+    cout << "\033[K" << " --> Done " << endl;
+
+    cout << " Running solvers" << flush << "\033[25G";
+
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for ordered default(none), schedule(dynamic,1), shared(cout, p, kvec, solvers)
+#endif
+    for (int i=0; i<(int)kvec.size(); i++)
+    {
+        if ((i+1)%10 == 0)
+            cout << " " << i+1 << "/" << kvec.size() << flush << "\033[0E" << "\033[25G";
+
+        // set critical redshift for solver to stop
+        // get rough zD when k~kD = 4.0e-6*(1.0+z)^1.5
+        double zcrit=max(1.0e+3, pow(kvec[i]/4.0e-6/5.0, 2.0/3.0));
+        p.FH.zc=(zcrit>1.0e+3 ? zcrit : p.FH.ze);
+
+        solvers[i]->solve_system(p.FH.zs, p.FH.zc, p.FH.ze, p.FH.zpts);
+    }
+
+    cout << "\033[K" << " --> Done " << endl << endl;
+
+    kvec.clear();
+
+    for (auto s : solvers)
+        delete s;
+    solvers.clear();
 }
 
 //======================================================================================================

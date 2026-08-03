@@ -229,6 +229,10 @@ protected:
     void set_abs_tol() { tolerance.abs.resize(number_eqs, tol_abs); }
     void set_rel_tol() { tolerance.rel.resize(number_eqs, tol_rel); }
     
+    // for use in tight coupling treatments
+    int tight_coupling_approx{0}; // set the tight coupling approximation level
+    vector<double> saved_state;
+    
     //========================================================================//
     // This function sets all important parameters, and must be called by any
     // derived class unless neq is specified upon construction
@@ -239,6 +243,7 @@ protected:
         _state.y.resize(number_eqs, 0.0); _state.dy.resize(number_eqs, 0.0);
         dum_state_vector.resize(number_eqs, 0.0);
         set_abs_tol(); set_rel_tol();
+        saved_state.resize(number_eqs, 0.0);
     }
 
     virtual double get_j_00_source(PS_request) { return 0.0; };
@@ -267,7 +272,9 @@ public:
     virtual vector<double> get_redshift_info() { return {}; }
     virtual double get_eta(double z){ throw_error("get_eta", "forgot setting function!", 10); return 0.0; }
     virtual double get_k_Mpc(){ throw_error("get_k_Mpc", "forgot setting function!", 10); return 0; }
-    
+    virtual double get_v_b() { return 0.0; }
+    virtual double get_psi() { return 0.0; }
+
     virtual bool check_stop() { return 0; }           // check if ODE_def signals stop
     virtual double check_Dz(double z) { return z; }   // check what Dz ODE_def signals
 
@@ -349,6 +356,8 @@ public:
     double get_b_2_source (PS_request req) { return ode_def->get_b_2_source (req); };
     double get_eta(double z){ return ode_def->get_eta(z); };
     double get_k_Mpc(){ return ode_def->get_k_Mpc(); }
+    double get_v_b() { return ode_def->get_v_b(); }
+    double get_psi() { return ode_def->get_psi(); }
     
     bool check_stop() { return ode_def->check_stop(); }         // check if ODE_def_signals stop
     double check_Dz(double z) { return ode_def->check_Dz(z); }  // check what Dz ODE_def signals
@@ -613,7 +622,7 @@ public:
 // FH macros for various runmodes
 //============================================================================//
 Heating_function* create_heating_function(Parameters_from_initfile*, Cosmos*);
-Source_function* create_source_function(Parameters_from_initfile*, Cosmos*, int);
+Source_function* create_source_function(Parameters_from_initfile*, Cosmos*, double, int);
 
 FH_ODE_def* create_ode_def(Parameters_from_initfile*, Cosmos*, double);
 FH_ODE_def* create_ode_def(Parameters_from_initfile*, Cosmos*);
@@ -625,6 +634,7 @@ void FH_sing_macro(Parameters_from_initfile*, Cosmos*);
 void FH_final_k_macro(Parameters_from_initfile*, Cosmos*);
 
 void FH_batch_macro(Parameters_from_initfile*, Cosmos*);
+void FH_Database_macro(const Parameters_from_initfile& params, Cosmos* cosm);
 
 void FH_power_spectrum_macro_JC(Parameters_from_initfile*, Cosmos*);
 void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile*, Cosmos*);

@@ -14,6 +14,7 @@
 
 #include "Cosmos.h"
 #include "Anisotropies.hpp"
+#include "Heater_mixing_terms.hpp"
 
 //============================================================================//
 // Forward declarations
@@ -118,30 +119,6 @@ public:
     double suggested_Dzabs(const bg_quantities& bg) const override;
 };
 
-//----------------------------------------------------------------------------//
-class Approx_acoustic_heating final : public Heating_function
-{
-private:
-
-    mutable Anisotropies_approx aniso_obj; // to allow const eval function, in principle one should set heat_approx as const inseatd
-
-public:
-
-    Approx_acoustic_heating(Parameters_from_initfile* params_in, Cosmos *cosm_ptr):
-    aniso_obj{params_in, cosm_ptr} {}
-    ~Approx_acoustic_heating() = default;
-
-    double eval(const bg_quantities& bg) const override;
-    
-    double eval_pert(const bg_quantities& bg,
-                     double delta_cdm,
-                     double delta_b,
-                     double psi) const override
-    { return 0; } // No perturbations
-
-    double suggested_Dzabs(const bg_quantities& bg) const override;
-};
-
 //============================================================================//
 // Source Functions
 //============================================================================//
@@ -173,10 +150,13 @@ public:
                                      double theta0,
                                      double delta_b,
                                      double psi,
-                                     double ddelta_b) const = 0;
+                                     double ddelta_b,
+                                     bool eval_deriv=0) const = 0;
 
     virtual vector<double> eval_pert_ell(const bg_quantities& bg,
-                                     double theta_ell) const = 0;
+                                         double theta_ell,
+                                         int ell,
+                                         bool eval_deriv=0) const = 0;
 
     // to communicate stepsize suggestions
     virtual double suggested_Dzabs(const bg_quantities& bg) const = 0;
@@ -202,11 +182,14 @@ public:
                              double theta0,
                              double delta_b,
                              double psi,
-                             double ddelta_b) const override
+                             double ddelta_b,
+                             bool eval_deriv=0) const override
     { return coeffs; } // no heating
 
     vector<double> eval_pert_ell(const bg_quantities& bg,
-                                 double theta_ell) const override
+                                 double theta_ell,
+                                 int ell,
+                                 bool eval_deriv=0) const override
     { return coeffs; } // no heating
 
     double suggested_Dzabs(const bg_quantities& bg) const override
@@ -244,10 +227,13 @@ public:
                              double theta0,
                              double delta_b,
                              double psi,
-                             double ddelta_b) const override;
+                             double ddelta_b,
+                             bool eval_deriv=0) const override;
 
     virtual vector<double> eval_pert_ell(const bg_quantities& bg,
-                                         double theta_ell) const override;
+                                         double theta_ell,
+                                         int ell,
+                                         bool eval_deriv=0) const override;
 
     void show();
     void write_spectrum(vector<vector<double>>& data);
@@ -285,15 +271,62 @@ public:
                              double theta0,
                              double delta_b,
                              double psi,
-                             double ddelta_b) const override;
+                             double ddelta_b,
+                             bool eval_deriv=0) const override;
 
     vector<double> eval_pert_ell(const bg_quantities& bg,
-                                     double theta_ell) const override
+                                 double theta_ell,
+                                 int ell,
+                                 bool eval_deriv=0) const override
     { return coeffs; } // no perturbed source
 
     void show();
 
     double suggested_Dzabs(const bg_quantities& bg) const override;
+};
+
+//----------------------------------------------------------------------------//
+class Anisotropic_dissipation final : public Source_function
+{
+private:
+
+    double fNL, kval;
+    int lmax{0}, ynmax;
+    string dissipation_mode{"anisotropic"};
+
+    int nz{1000};
+    vector<double> zarr;
+    vector<vector<double>> HR_Tables;
+    double Compute_interpolated_value(double z, int ell) const;
+
+public:
+
+    Anisotropic_dissipation(Heater_mixing HH, double fNL,
+                            double kval, int lmax, int ynmax,
+                            string dissipation_mode="anisotropic"); // copy of HH needed
+    ~Anisotropic_dissipation() = default;
+
+    vector<double> y_initial(const bg_quantities& bg, int ymax) const override
+    { return coeffs; } // no initial distortion
+
+    vector<double> eval(const bg_quantities& bg) const override;
+
+    vector<double> eval_pert(const bg_quantities& bg,
+                             double theta0,
+                             double delta_b,
+                             double psi,
+                             double ddelta_b,
+                             bool eval_deriv=0) const override;
+
+    vector<double> eval_pert_ell(const bg_quantities& bg,
+                                 double theta_ell,
+                                 int ell,
+                                 bool eval_deriv=0) const override;
+
+    void show() const;
+
+    double suggested_Dzabs(const bg_quantities& bg) const override
+    { return 1e+300; } // no limit on stepsize
 };
 
 //----------------------------------------------------------------------------//

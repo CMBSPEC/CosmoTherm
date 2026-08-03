@@ -28,6 +28,7 @@
 #include <cmath>
 #include <limits.h>
 #include <vector>
+#include <thread>
 
 //==================================================================================================
 // required libs
@@ -43,6 +44,7 @@
 #include "spectral_shapes.hpp"
 #include "freq_hierarchy.hpp"
 #include "parameters_21cm_modelling.h" //JDMOD: Added 21cm modelling
+#include "PS_models.hpp"
 #include "Heater_mixing_terms.hpp"
 
 //==================================================================================================
@@ -162,7 +164,20 @@ void run_CosmoTherm_batch(Parameters_from_initfile &parameters)
     do { s_index.push_back(b.chunk+s_index.back()); }
     while (s_index.back()<(int)pv.size());
     s_index.back()=pv.size();
-    
+
+    // create info file
+    string info_filename=parameters.path+"Info_file_"+b.pname+parameters.addname;
+    cout << " Writing batch info file " << info_filename << endl;
+    ofstream info_file(info_filename.c_str());
+    info_file << "# pcallid  = " << b.pcallid << endl;
+    info_file << "# n values = " << pv.size() << endl;
+    for(int s=0; s<(int)pv.size(); s++) info_file << s+1 << " " << scientific << pv[s] << endl;
+    info_file.close();
+
+    // check for how many max threads
+    //int numthreads=max(1, min(get_max_threads()/((int)pv.size()), b.NUM_threads));
+    int numthreads=max(1, min(std::thread::hardware_concurrency()/((int)pv.size()), b.NUM_threads));
+
     for(int s=0; s<(int)s_index.size()-1; s++)
     {
         string jobfile=path+"job.batch." + int_to_string(s);
@@ -171,7 +186,7 @@ void run_CosmoTherm_batch(Parameters_from_initfile &parameters)
         call_file << "echo '\n'" << endl;
         call_file << "echo ' executing file " + path + jobfile + "'" << endl;
         call_file << "cd .." << endl;
-        call_file << "export OMP_NUM_THREADS=1" << endl;
+        call_file << "export OMP_NUM_THREADS=" + int_to_string(numthreads) << endl;
         
         int npts_actual = (int)pv.size();
         int zeros_name=3;
@@ -822,11 +837,12 @@ int main(int narg, char *args[])
     //=======================================================================================
     system("clear");
 
-    int numthreads=min(get_max_threads(), 32);
-    string str_numthreads=int_to_string(numthreads);
-    system(("export OMP_NUM_THREADS="+str_numthreads).c_str());
-    setenv("OMP_NUM_THREADS", str_numthreads.c_str(), true);
-    set_num_threads(numthreads);
+    //int numthreads=min(get_max_threads(), 32);
+    //int numthreads=std::thread::hardware_concurrency();
+    //string str_numthreads=int_to_string(numthreads);
+    //system(("export OMP_NUM_THREADS="+str_numthreads).c_str());
+    //setenv("OMP_NUM_THREADS", str_numthreads.c_str(), true);
+    //set_num_threads(numthreads);
 
     //=======================================================================================
     // preparing all arguments
@@ -868,6 +884,7 @@ int main(int narg, char *args[])
     //output_approximate_limits(parameters.path, 2.7255, "axion", cosmos);
     //output_approximate_limits(parameters.path, 2.7255, "dark-photon", cosmos);
     //output_Ne_visibility(parameters.path, parameters.addname, cosmos);
+    //output_conversion_function(1.0e-5, cosmos);
     //exit(0);
 
     //=======================================================================================
@@ -1379,7 +1396,7 @@ int main(int narg, char *args[])
     else if(parameters.runmode=="Freq_hierarchy_power_spectrum")
     {
         // overwrite file settings
-        parameters.FH.kmin=1.0e-5; parameters.FH.kmax=0.5;
+        parameters.FH.kmin=1.0e-5; parameters.FH.kmax=0.5; // make sure to keep upper limit matched with heating rates...
         parameters.FH.zs=1.0e+7; parameters.FH.ze=1.0e-2;
         parameters.FH.show();
 
@@ -1393,95 +1410,65 @@ int main(int narg, char *args[])
         }
     }
 
+    else if(parameters.runmode=="Freq_hierarchy_HR-Database")
+    {
+        cout << endl << " Starting Database run " << endl;
+
+        FH_Database_macro(parameters, &cosmos);
+
+        //Heater_mixing HH(cosmos, 3);
+        //HH.write_k_slices("Transfer_Database/./test_0.dat", 0);
+        //HH.write_k_slices("Transfer_Database/./test_1.dat", 1);
+        //HH.write_k_slices("Transfer_Database/./test_2.dat", 2);
+
+        cout << " Database run done " << endl;
+    }
     else if(parameters.runmode=="Freq_hierarchy_HR")
     {
-//        int nkT=100, ell=0;
-//        vector<double> kTvals(nkT);
-//        init_xarr(0.001, 0.5, kTvals, nkT, 1, 0);
-
-        int nkT=5, ell=0;
-        vector<double> kTvals{1.0e-4, 1.0e-2, 5.0e-2, 1.0e-1, 2.0e-1};
-
-        Heater_mixing HH(cosmos);
-
-//        ofstream ofile("./test_k_dep.dat");
-//        ofile.precision(16);
-//
-//        double zsel=1.0e+6;
-//        int iz=0;
-//        // find closest reshift
-//        for(; iz<HH.Get_nz(); iz++) if(HH.Get_z(iz)>=zsel) break;
-//
-//        vector<double> k_vec=HH.Get_k_arr();
-//        vector<double> T_vec0=HH.Get_Theta_ell_k(iz, 0);
-//        vector<double> T_vec1=HH.Get_Theta_ell_k(iz, 1);
-//        vector<double> T_vec2=HH.Get_Theta_ell_k(iz, 2);
-//
-//        for(int ik=0; ik<(int)k_vec.size(); ik++)
-//            ofile << k_vec[ik] << " "
-//                  << T_vec0[ik] << " "
-//                  << T_vec1[ik] << " "
-//                  << T_vec2[ik] << endl;
-
-        ofstream ofile("./frequency_hierarchy_module/Heating_ell_"+int_to_string(ell)+"-nopol.dat");
-        ofile.precision(16);
-
-        ofile << "# " << nkT << " ";
-        for(int ikT=0; ikT<nkT; ikT++) ofile << kTvals[ikT] << " ";
-        ofile << endl;
-
-        for(int iz=0; HH.Get_z(iz)<=1.0e+7 && iz<HH.Get_nz(); iz+=1)
-        {
-            double z=HH.Get_z(iz);
-
-            ofile << z << " " << 1.0/(1.0+z) << " ";
-
-            for(int ikT=0; ikT<nkT; ikT++)
-            //int ikT=0;
-            {
-                HH.Set_k(kTvals[ikT]);
-                cout << "\033[2K" << " z= " << z << " k= " << kTvals[ikT] << endl << "\033[1A";
-                ofile << HH.kp_integral(iz, ell) << " ";
-            }
-
-//            ofile << HH.Theta(iz, 0.1, 2) << " " << HH.Theta_tc(iz, 0.1, 2) << " ";
-//            ofile << HH.Theta(iz, 0.5, 2) << " " << HH.Theta_tc(iz, 0.5, 2) << " ";
-//            ofile << HH.Theta(iz, 1.0, 2) << " " << HH.Theta_tc(iz, 1.0, 2) << " ";
-//            ofile << HH.Theta(iz, 5.0, 2) << " " << HH.Theta_tc(iz, 5.0, 2) << " ";
-//            ofile << HH.Theta(iz, 10.0, 2) << " " << HH.Theta_tc(iz, 10.0, 2) << " ";
-//            ofile << HH.Theta(iz, 100.0, 2) << " " << HH.Theta_tc(iz, 100.0, 2) << " ";
-//            ofile << HH.Theta(iz, 1000.0, 2) << " " << HH.Theta_tc(iz, 1000.0, 2) << " ";
-//            ofile << HH.Theta(iz, 1.0, 0) << " " << HH.Theta(iz, 10.0, 0) << " ";
-//            ofile << HH.Theta(iz, 100.0, 0) << " " << HH.Theta(iz, 1000.0, 0) << " ";
-
-            ofile << endl;
-        }
-
-        ofile.close();
-
-/*
-        Heater_mixing HH(0.01);
-
-        ofstream ofile("./test.dat");
-        ofile.precision(16);
-
         vector<double> kvals;
-        int nk=300, iz=800;
-        init_xarr(0.01, 99.0, kvals, nk, 1, 0);
+        string tag=parameters.FH.TDB_tag;
+        string DBpath="./Transfer_Database/";
+        parameters.FH.init_PS();
+        parameters.FH.PSM->output_Delta(DBpath, tag, 1.0e-4, 1.0e+6, 1000);
+        //parameters.FH.show(); exit(2);
 
-        for(int ik=0; ik<nk; ik++)
+        // if tight coupling is used, do not load database when generating the tables
+        Heater_mixing HH(cosmos, parameters.FH.PSM, (parameters.FH.use_TC_approx ? -1 : 1)*5);
+        
+        //HH.output_Theta_ell_k_examples(5.0e+4, "./test.dat", parameters.FH.use_TC_approx);
+        //HH.output_Heating_rates_examples(1.0e-2, DBpath+"./test_heating_0.01.dat", parameters.FH.use_TC_approx);
+        
+        //HH.output_integrand_k1(1.0e+6, 0.5, DBpath+"./test_heating_0.5_1e6.dat", parameters.FH.use_TC_approx);
+        //HH.output_integrand_k1(1.0e+5, 0.5, DBpath+"./test_heating_0.5_1e5.dat", parameters.FH.use_TC_approx);
+        //HH.output_integrand_k1(1.0e+4, 0.5, DBpath+"./test_heating_0.5_1e4.dat", parameters.FH.use_TC_approx);
+        //HH.output_integrand_k1(1.0e+3, 0.5, DBpath+"./test_heating_0.5_1e3.dat", parameters.FH.use_TC_approx);
+        //exit(1);
+        
+        //kvals={0.001, 0.01, 0.1, 1.0};
+        //HH.create_Heating_rate_Database("-Fig", kvals, parameters.FH.damping_lmax, parameters.FH.use_TC_approx);
+        //exit(1);
+
+        // for fNL2 models the fNL^2 term is only needing average heating
+        if(parameters.FH.PSM->Get_model().compare(0, 4, "fNL2")==0) init_xarr(1.0e-4, 1.0e-3, kvals, 20, 0, 0);
+        else init_xarr(1.0e-3, 1.01, kvals, 500, 0, 0);
+        HH.create_Heating_rate_Database(tag, 120, kvals, parameters.FH.damping_lmax, parameters.FH.use_TC_approx);
+
+        vector<double> z_arr;
+        init_xarr(1.0e+2, 5.0e+6, z_arr, 800, 1, 0);
+        HH.load_Heating_rate_Database(tag, parameters.FH.damping_lmax, parameters.FH.use_TC_approx);
+        
+        ofstream ofile(DBpath+"./test"+tag+"_"+HH.Get_model()+(parameters.FH.use_TC_approx ? "_TC" : "")+".dat");
+        ofile.precision(16);
+        for(int iz=0; iz<(int)z_arr.size(); iz++)
         {
-            ofile << kvals[ik] << " "
-                  << HH.Theta(iz, kvals[ik], 0) << " "
-                  << HH.Theta(iz, kvals[ik], 1) << " "
-                  << HH.Theta(iz, kvals[ik], 2) << endl;
+            ofile << z_arr[iz] << " "
+                  << HH.eval_Source_function(z_arr[iz], 0.001, 0) << " "
+                  << HH.eval_Source_function(z_arr[iz], 0.01, 0) << " "
+                  << HH.eval_Source_function(z_arr[iz], 0.1, 0) << " "
+                  << HH.eval_Source_function(z_arr[iz], 1.0, 0) << " "
+            << endl;
         }
-
         ofile.close();
-
-        cout << HH.kt_integral(iz, 0.001, 2) << endl;
-        exit(1);
-*/
     }
     //=======================================================================================
     else

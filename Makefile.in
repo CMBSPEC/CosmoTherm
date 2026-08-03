@@ -191,6 +191,7 @@ OBJSFREQ = ./frequency_hierarchy_module/freq_hierarchy.o \
            ./frequency_hierarchy_module/ODE_defs_yn_aniso.o \
            ./frequency_hierarchy_module/ODE_defs_yn_T_aniso.o \
            ./frequency_hierarchy_module/observers.o \
+           ./frequency_hierarchy_module/PS_models.o \
            ./frequency_hierarchy_module/Heater_mixing_terms.o
            
 OBJSMEAS = ./Measurements/Measurement_Likelihoods.o \
@@ -256,7 +257,8 @@ Sourcetermlib:
 			    ./CosmoTherm_Plugins/global_variables.cpp \
 			    ./CosmoTherm_Plugins/initial_setup.cpp \
                 ./CosmoTherm_Plugins/Cosmic_String_functions.cpp \
-                ./CosmoTherm_Plugins/Photon_conversion_functions.cpp
+                ./CosmoTherm_Plugins/Photon_conversion_functions.cpp \
+                ./frequency_hierarchy_module/freq_hierarchy.o
 
 ./Thermalization_Module/Solve_PDE.o: ./Thermalization_Module/Solve_PDE.cpp \
 			  ./Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_Grace.cpp \
@@ -282,6 +284,8 @@ Sourcetermlib:
               ./Thermalization_Module/define_PDE_Plugins/define_PDE_photon_conversion.cpp
 
 ./frequency_hierarchy_module/freq_hierarchy.o: ./frequency_hierarchy_module/freq_hierarchy_PS_macros.cpp \
+
+./frequency_hierarchy_module/Source_functions.o: ./frequency_hierarchy_module/observers.cpp
 
 #===============================================================================
 # rules

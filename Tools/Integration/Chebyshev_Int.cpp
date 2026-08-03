@@ -28,6 +28,10 @@ using namespace std;
 //
 //==================================================================================================
 static int Chebyshev_pmax=16;
+static bool Chebyshev_verbosity=1;
+
+void no_Chebyshev_alert(){ Chebyshev_verbosity=0; }
+void Chebyshev_alert(){ Chebyshev_verbosity=1; }
 
 //==================================================================================================
 //
@@ -282,7 +286,7 @@ int Integrate_using_Chebyshev(double a, double b, int pmax, double epsrel, doubl
 {
     int debug=0;
     bool error_check=1;
-    bool show_error_mess=1;
+    bool show_error_mess=Chebyshev_verbosity;
     
     if(pmax<0){ error_check=0; pmax=-pmax; }
     if(epsrel<0){ show_error_mess=0; epsrel=-epsrel; }
@@ -420,7 +424,7 @@ int Integrate_using_Chebyshev(double a, double x0, double b, double epsrel, doub
                               Chebyshev_vars &CV, int *neval, double *r, string mess)
 {
     int debug=0;
-    bool show_error_mess=1;
+    bool show_error_mess=Chebyshev_verbosity;
     
     if(epsrel<0){ show_error_mess=0; epsrel=-epsrel; }
 

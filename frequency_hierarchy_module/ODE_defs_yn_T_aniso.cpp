@@ -60,42 +60,32 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
 
     Boost_matrix = FH_read_MB_matrix(pars.n_max);
     //FH_show_matrix(Boost_matrix);  wait_f_r();
-    
-    // modified Boost matrix with first and last col set to zero
-    vector<vector<double>> Boost_matrix_mod=Boost_matrix;
-    for(int r=0; r<pars.n_max+3; r++)
-        Boost_matrix_mod[r][0]=Boost_matrix_mod[r].back()=0;
-    //FH_show_matrix(Boost_matrix_mod);  wait_f_r();
 
-    // MS=MB MK_mod - MK MB_mod
-    MS_matrix=Boost_matrix_mod;
-    KB_matrix=Kompaneets_matrix;
+    // MOK=MB MK - MK MB
+    BK_matrix=Boost_matrix;
     KD_matrix=Kompaneets_matrix;
 
-    vector<double> av(pars.n_max+3, 0), bv(pars.n_max+3, 0), cv(pars.n_max+3, 0);
+    vector<double> av(pars.n_max+3, 0), bv(pars.n_max+3, 0);
     for(int c=0; c<pars.n_max+3; c++)
     {
         for(int r=0; r<pars.n_max+3; r++)
         {
             av[r]=Kompaneets_matrix[r][c];
-            bv[r]=Boost_matrix_mod [r][c];
-            cv[r]=Boost_matrix     [r][c];
+            bv[r]=Boost_matrix     [r][c];
         }
         
         vector<double> dumv1=M_dot_V(Boost_matrix, av);
         vector<double> dumv2=M_dot_V(Kompaneets_matrix, bv);
-        vector<double> dumv3=M_dot_V(Kompaneets_matrix, cv);
         for(int r=0; r<pars.n_max+3; r++)
         {
-            MS_matrix[r][c]=dumv1[r]-dumv2[r];
-            KB_matrix[r][c]=dumv3[r];
+            BK_matrix[r][c]=dumv1[r]-dumv2[r];
 
             if(!pars.perturbed_therm_sc) KD_matrix[r][c]=0.0;
         }
     }
 
-    Boost_matrix_mod.clear(); av.clear(); bv.clear(); cv.clear();
-    //FH_show_matrix(MS_matrix); wait_f_r();
+    av.clear(); bv.clear();
+    //FH_show_matrix(BK_matrix); wait_f_r();
     //FH_show_matrix(KB_matrix); wait_f_r();
 
     // matrix for kinematic corrections
@@ -111,18 +101,16 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     y10.resize(pars.n_max+3, 0.0);
     y11.resize(pars.n_max+3, 0.0);
     y12.resize(pars.n_max+3, 0.0);
-    y0_qs.resize(pars.n_max+3, 0.0);
 
     // scattering and boosting terms
     MT_y00.resize(pars.n_max+3, 0.0);
     MT_y10.resize(pars.n_max+3, 0.0);
     MB_y00.resize(pars.n_max+3, 0.0);
-    MS_y00.resize(pars.n_max+3, 0.0);
-    MKB_y0_qs.resize(pars.n_max+3, 0.0);
+    MBK_y00.resize(pars.n_max+3, 0.0);
     Memsc_y00.resize(pars.n_max+3, 0.0);
 
     // perturbed heating terms
-    C1.resize(pars.n_max+3, 0.0);
+    C0.resize(pars.n_max+3, 0.0);
     
     // driving terms
     b_vec_p.resize(pars.n_max+3, 0.0); b_vec_v.resize(pars.n_max+3, 0.0);
@@ -150,17 +138,23 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     j00_source_y.resize(pars.n_max+3, 0.0);
     j10_source_y.resize(pars.n_max+3, 0.0);
     j20_source_y.resize(pars.n_max+3, 0.0);
+
+    //============================================================================//
+    // call function that print the D(x) coefficients in a different basis
+    // for the dark photon conversion case only
+    //============================================================================//
+    //change_basis_D(scattering_basis); exit(0);
 }
 
 //============================================================================//
 void yn_T_aniso_system::clear_all_vectors()
 {
-    y00.clear(); y10.clear(); y11.clear(); y12.clear(); y0_qs.clear();
+    y00.clear(); y10.clear(); y11.clear(); y12.clear();
     
     MT_y00.clear(); MT_y10.clear();
-    MB_y00.clear(); MS_y00.clear();
-    MKB_y0_qs.clear(); Memsc_y00.clear();
-    C1.clear();
+    MB_y00.clear(); MBK_y00.clear();
+    Memsc_y00.clear();
+    C0.clear();
     
     b_vec_p.clear(); b_vec_v.clear();
     db_vec_p.clear(); db_vec_v.clear();
@@ -178,7 +172,7 @@ void yn_T_aniso_system::clear_all_vectors()
     j00_source_r.clear(); j10_source_r.clear(); j20_source_r.clear();
 
     Kompaneets_matrix.clear(); Boost_matrix.clear();
-    MS_matrix.clear(); KB_matrix.clear();
+    BK_matrix.clear();
     Thermalization_matrix.clear();
     KD_matrix.clear();
     kinBoost_matrix.clear();
@@ -669,7 +663,7 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
             
             for (int ell=0; ell<n_FH; ell++) { S1_vec[ell][i]=0.0; }
 
-            C1[i]=0.0;
+            C0[i]=0.0;
         }
 
         // SD vectors background and perturbed level
@@ -692,14 +686,8 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         MT_y10 = M_dot_V(Thermalization_matrix , y10);
         
         if(pars.perturbed_therm_sc)
-        {
-            MS_y00 = M_dot_V(MS_matrix, y00);
-            
-            y0_qs[0]    =y00[0];
-            y0_qs.back()=y00.back();
-            MKB_y0_qs=M_dot_V(KB_matrix, y0_qs);
-        }
-        
+            MBK_y00 = M_dot_V(BK_matrix, y00);
+
         if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
             Memsc_y00=M_dot_V(KD_matrix, y00);
         
@@ -748,16 +736,16 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
             // saving the perturbed source term for higher multipoles
             for(int ell=1; ell<n_FH; ell++)
             {
-                dS1_dz = source->eval_pert_ell(bg, state[index_theta+ell]);
+                dS1_dz = source->eval_pert_ell(bg, state[index_theta+ell], ell);
                 for (int i=0; i<(int)dS1_dz.size(); i++)
                     S1_vec[ell][i]+=-dS1_dz[i]/bg.deta_dz;
             }
 
-            // C1 term
+            // C0 term
             if(pars.perturbed_therm_sc)
             {
-                C1[1]=-4.0*Q0_vec[1];
-                if(pars.n_max>0) C1[2]=4.0*Q0_vec[1];
+                C0[1]=-4.0*Q0_vec[1];
+                if(pars.n_max>0) C0[2]=4.0*Q0_vec[1];
             }
         }
 
@@ -812,13 +800,13 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         {
             if(col==index_theta+ell)
             {
-                dS1_dz = source->eval_pert_ell(bg, 1.0);
+                dS1_dz = source->eval_pert_ell(bg, 1.0, ell, 1);
                 multipole_ell = ell;
             }
         }
         if(col == index_theta)
         {
-            dS1_dz = source->eval_pert(bg, 1.0, 0, pv.psi, -3.0*pv.ddphi);
+            dS1_dz = source->eval_pert(bg, 1.0, 0, pv.psi, -3.0*pv.ddphi, 1);
         }
         if(col==index_delta_dm)  //TO DO: is it okay without else here?
         {
@@ -827,16 +815,16 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         else if(col==index_delta_b)
         {
             dQ1_dz = heater->eval_pert(bg, 0, 1.0, pv.dpsi);
-            dS1_dz = source->eval_pert(bg, 0, 1.0, pv.dpsi, -3.0*pv.ddphi);
+            dS1_dz = source->eval_pert(bg, 0, 1.0, pv.dpsi, -3.0*pv.ddphi, 1);
         }
         else if (col==index_v_b)
         {
-            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*pv.ddphi-kv);
+            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*pv.ddphi-kv, 1);
         }
         else if(pv.dpsi!=0.0 || pv.ddphi!=0.0)
         {
             dQ1_dz = heater->eval_pert(bg, 0, 0, pv.dpsi);
-            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*pv.ddphi);
+            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*pv.ddphi, 1);
         }
         
         // copy source into required vector
@@ -1025,10 +1013,9 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
         
         if(pars.perturbed_therm_sc)
         {
-            f[SD_index+0] += bg.dysc_deta * theta0 * MS_y00   [iy];
-            f[SD_index+0] +=-bg.dysc_deta * theta0 * MKB_y0_qs[iy];
+            f[SD_index+0] += bg.dysc_deta * theta0 * MBK_y00[iy];
             
-            if(pars.perturbed_heating) f[SD_index+0] += theta0 * C1[iy];
+            if(pars.perturbed_heating) f[SD_index+0] += theta0 * C0[iy];
         }
     }
 
@@ -1229,12 +1216,7 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
                 f[SD_index+0] += bg.dysc_deta * (delta_b+theta0+pv.psi) * KD_matrix[iy10][iy00];
 
             if(pars.perturbed_therm_sc)
-            {
-                f[SD_index+0] += bg.dysc_deta * theta0 * MS_matrix [iy10][iy00];
-
-                if(col==index_theta_bg || col==index_mu_bg)
-                    f[SD_index+0] +=-bg.dysc_deta * theta0 * KB_matrix [iy10][iy00];
-            }
+                f[SD_index+0] += bg.dysc_deta * theta0 * BK_matrix [iy10][iy00];
         }
     }
     //---------------------------------------------------------------------------
@@ -1273,10 +1255,9 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
         {
             if(col==index_theta)
             {
-                f[SD_index+0] += bg.dysc_deta * MS_y00   [iy10];
-                f[SD_index+0] +=-bg.dysc_deta * MKB_y0_qs[iy10];
+                f[SD_index+0] += bg.dysc_deta * MBK_y00[iy10];
 
-                if(pars.perturbed_heating) f[SD_index+0] += C1[iy10];
+                if(pars.perturbed_heating) f[SD_index+0] += C0[iy10];
             }
         }
     }
@@ -1407,11 +1388,15 @@ void yn_T_aniso_system::j_source_update_T(int shift,
 }
 
 //============================================================================//
-void yn_T_aniso_system::j_source_update()
+void yn_T_aniso_system::j_source_update_full()
 {
     if (j_update_z == _state.z) return;
     
     j_update_z = _state.z;
+
+    bool include_Thz_terms   =1;
+    bool include_source_terms=1;
+    bool include_b_0_terms   =1;
 
     double delta_b  = _state.y[index_delta_b];
     double theta_0  = _state.y[index_theta+0];
@@ -1420,6 +1405,18 @@ void yn_T_aniso_system::j_source_update()
     pv.dphi     = _state.dy[index_phi           ]/bg.deta_dz;
     del_pv.dphi = _state.dy[index_phi+shift_corr]/bg.deta_dz;
     double psi_prime=Get_psi_prime(0, pv);
+
+    //---------------------------------------------------------------------------------------
+    // prepare new terms from partial_eta b_0
+    //---------------------------------------------------------------------------------------
+    vector<double> MBMT_y00, MB_Q0, MB_S0;
+
+    if(include_b_0_terms)
+    {
+        MBMT_y00=M_dot_V(Boost_matrix, MT_y00);
+        MB_Q0   =M_dot_V(Boost_matrix, Q0_vec);
+        MB_S0   =M_dot_V(Boost_matrix, S0_vec);
+    }
 
     //---------------------------------------------------------------------------------------
     // standard temperature terms
@@ -1443,64 +1440,77 @@ void yn_T_aniso_system::j_source_update()
         //---------------------------------------------------------------------------------------
         // standard terms but with generalized potential driving
         //---------------------------------------------------------------------------------------
-        if(n>0) j00_source_y[n] += y10[n];
+        j00_source_y[n] += y10[n];
         j00_source_y[n] += (pv.psi + (psi_prime - pv.dphi)/bg.dtau_deta)*b_vec_p[n];
-        
-        //---------------------------------------------------------------------------------------
-        // new terms from scattering
-        //---------------------------------------------------------------------------------------
-        // scattering of the present distortions [will be small at relevant times...]
-        j00_source_y[n] += bg.theta_cmb * MT_y10[n];
-
-        if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
-            j00_source_y[n] += bg.theta_cmb * (delta_b+pv.psi+theta_0) * Memsc_y00[n];
-
-        if(pars.perturbed_therm_sc)
-        {
-            j00_source_y[n] += bg.theta_cmb * theta_0 * MS_y00   [n];
-            j00_source_y[n] +=-bg.theta_cmb * theta_0 * MKB_y0_qs[n];
-
-            if(pars.perturbed_heating)
-                j00_source_y[n] += theta_0 * C1[n];
-        }
-        
-        // perturbed heating / sourcing
-        if(pars.perturbed_heating)
-        {
-            j00_source_y[n] += (Q1_vec[n] + S1_vec[0][n])/bg.dtau_deta;
-            
-            // only including direct sources up to quadrupole
-            j10_source_y[n] +=             S1_vec[1][n] /bg.dtau_deta;
-            j20_source_y[n] +=             S1_vec[2][n] /bg.dtau_deta;
-        }
 
         //---------------------------------------------------------------------------------------
-        // standard terms but with generalized Doppler driving
+        // dipole term
         //---------------------------------------------------------------------------------------
         j10_source_y[n] += b_vec_v[n] * v_b;
-
-        // additional kinematic corrections
-        if(pars.kinematic_corrs)
-        {
-            // kinematic corrections from scattering
-            j10_source_y[n] +=-bg.theta_cmb * kin_MT_y00[n]*v_b;
-            // kinematic corrections from sources
-            j10_source_y[n] +=-(kin_Q0[n]+kin_S0[n])*v_b/bg.dtau_deta;
-        }
 
         //---------------------------------------------------------------------------------------
         // quadrupole term
         //---------------------------------------------------------------------------------------
         if(n>0) j20_source_y[n] += y12[n]/2.0;
+
+        //---------------------------------------------------------------------------------------
+        // new terms from scattering [COMMENT: usually small around last scattering]
+        //---------------------------------------------------------------------------------------
+        if(include_Thz_terms)
+        {
+            // scattering of present distortion
+            j00_source_y[n] += bg.theta_cmb * MT_y10[n];
+
+            if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
+                j00_source_y[n] += bg.theta_cmb * (delta_b+pv.psi+theta_0) * Memsc_y00[n];
+
+            if(pars.perturbed_therm_sc)
+                j00_source_y[n] += bg.theta_cmb * theta_0 * MBK_y00[n];
+
+            // kinematic corrections from scattering
+            if(pars.kinematic_corrs)
+                j10_source_y[n] +=-bg.theta_cmb * v_b * kin_MT_y00[n];
+            
+            // new terms from partial_eta b_0
+            if(include_b_0_terms)
+                j00_source_y[n] += bg.theta_cmb * pv.psi * MBMT_y00[n];
+        }
+        
+        //---------------------------------------------------------------------------------------
+        // explicit source terms
+        //---------------------------------------------------------------------------------------
+        if(include_source_terms)
+        {
+            // perturbed heating / sourcing
+            if(pars.perturbed_heating)
+            {
+                j00_source_y[n] += (Q1_vec[n] + S1_vec[0][n])/bg.dtau_deta;
+                
+                if(pars.perturbed_therm_sc)  // bug fixed: 1/bg.dtau_deta was missing [JC, 18/05/26]
+                    j00_source_y[n] += theta_0 * C0[n]/bg.dtau_deta;
+                
+                // only including direct sources up to quadrupole
+                j10_source_y[n] += 3.0*S1_vec[1][n]/bg.dtau_deta;
+                j20_source_y[n] += 5.0*S1_vec[2][n]/bg.dtau_deta;
+            }
+            
+            // kinematic corrections from sources
+            if(pars.kinematic_corrs)
+                j10_source_y[n] +=-(kin_Q0[n]+kin_S0[n])*v_b/bg.dtau_deta;
+
+            // new terms from partial_eta b_0
+            if(include_b_0_terms)
+                j00_source_y[n] += (MB_Q0[n]+MB_S0[n])*pv.psi/bg.dtau_deta;
+        }
     }
 
     // add visibility factors for temperature terms
     j00_source_T*=bg.g_visi; j10_source_T*=bg.g_visi; j20_source_T*=bg.g_visi;
 
     // E sources are computed directly below. [comment: had to make sure not to drop the theta terms]
-    j00_source_r = r_converter.convert_w_theta(j00_source_y);
-    j10_source_r = r_converter.convert_w_theta(j10_source_y);
-    j20_source_r = r_converter.convert_w_theta(j20_source_y);
+    j00_source_r = r_converter_obs.convert_w_theta(j00_source_y);
+    j10_source_r = r_converter_obs.convert_w_theta(j10_source_y);
+    j20_source_r = r_converter_obs.convert_w_theta(j20_source_y);
     
     // multiply by visiblity [comment: r-basis vector usually has a different size that the computation basis vector...]
     for (int n{0}; n<(int)j00_source_r.size(); ++n)
@@ -1508,6 +1518,76 @@ void yn_T_aniso_system::j_source_update()
     
     // reset whatever is in the theta terms if the corrections are not requested
     if(!pars.calc_corrs){ j00_source_r[0]=j10_source_r[0]=j20_source_r[0]=0.0; return; }
+}
+
+//============================================================================//
+void yn_T_aniso_system::j_source_update_approx()
+{
+    if (j_update_z == _state.z) return;
+
+    j_update_z = _state.z;
+
+    pv.dphi = _state.dy[index_phi]/bg.deta_dz;
+    double psi_prime=Get_psi_prime(0, pv);
+
+    //---------------------------------------------------------------------------------------
+    // standard temperature terms
+    //---------------------------------------------------------------------------------------
+    j_source_update_T(0, pv, j00_source_T, j10_source_T, j20_source_T);
+
+    //---------------------------------------------------------------------------------------
+    // all source distortion vectors for are being set here. No need to reset them
+    //---------------------------------------------------------------------------------------
+    for (int n{0}; n<pars.n_max+3; ++n)
+    {
+        // reset everything
+        j00_source_y[n]=j10_source_y[n]=j20_source_y[n]=0.0;
+
+        //---------------------------------------------------------------------------------------
+        // corrections to standard temperature terms
+        //---------------------------------------------------------------------------------------
+        if(n==0)
+            j_source_update_T(shift_corr, del_pv, j00_source_y[0], j10_source_y[0], j20_source_y[0]);
+
+        //---------------------------------------------------------------------------------------
+        // standard terms but with generalized potential driving
+        //---------------------------------------------------------------------------------------
+        if(n>0) j00_source_y[n] += _state.y[index_theta+0]*MB_y00[n];
+        j00_source_y[n] += (pv.psi + (psi_prime - pv.dphi)/bg.dtau_deta)*b_vec_p[n];
+
+        //---------------------------------------------------------------------------------------
+        // standard terms but with generalized Doppler driving
+        //---------------------------------------------------------------------------------------
+        j10_source_y[n] += b_vec_v[n] * _state.y[index_v_b];
+
+        //---------------------------------------------------------------------------------------
+        // quadrupole term
+        //---------------------------------------------------------------------------------------
+        //if(n>0) j20_source_y[n] += _state.y[index_theta+2]*MB_y00[n]/2.0;
+        if(n>0) j20_source_y[n] += (_state.y[index_theta+2]+_state.y[index_theta_P]+_state.y[index_theta_P+2])*MB_y00[n]/2.0;
+    }
+
+    // add visibility factors for temperature terms
+    j00_source_T*=bg.g_visi; j10_source_T*=bg.g_visi; j20_source_T*=bg.g_visi;
+
+    // E sources are computed directly below. [comment: had to make sure not to drop the theta terms]
+    j00_source_r = r_converter_obs.convert_w_theta(j00_source_y);
+    j10_source_r = r_converter_obs.convert_w_theta(j10_source_y);
+    j20_source_r = r_converter_obs.convert_w_theta(j20_source_y);
+
+    // multiply by visiblity [comment: r-basis vector usually has a different size that the computation basis vector...]
+    for (int n{0}; n<(int)j00_source_r.size(); ++n)
+    { j00_source_r[n]*=bg.g_visi; j10_source_r[n]*=bg.g_visi; j20_source_r[n]*=bg.g_visi; }
+
+    // reset whatever is in the theta terms if the corrections are not requested
+    if(!pars.calc_corrs){ j00_source_r[0]=j10_source_r[0]=j20_source_r[0]=0.0; return; }
+}
+
+//============================================================================//
+void yn_T_aniso_system::j_source_update()
+{
+    if (pars.PS_tight_coupling) j_source_update_approx();
+    else j_source_update_full();
 }
 
 //============================================================================//
@@ -1520,7 +1600,7 @@ double yn_T_aniso_system::get_j_00_source(PS_request req)
     algebraic_update_pert(_state.z, &_state.y[0], -1);
     j_source_update();
 
-    if(r_converter.Get_rmax()!=6)
+    if(r_converter_obs.Get_rmax()!=6)
         throw_error("yn_T_aniso_system::get_j_00_source", "check converter", 40);
     
     if (req == T ) return j00_source_T+j00_source_r[0];
@@ -1547,7 +1627,7 @@ double yn_T_aniso_system::get_j_10_source(PS_request req)
     algebraic_update_pert(_state.z, &_state.y[0], -1);
     j_source_update();
 
-    if(r_converter.Get_rmax()!=6)
+    if(r_converter_obs.Get_rmax()!=6)
         throw_error("yn_T_aniso_system::get_j_10_source", "check converter", 40);
     
     if (req == T ) return j10_source_T+j10_source_r[0];
@@ -1574,7 +1654,7 @@ double yn_T_aniso_system::get_j_20_source(PS_request req)
     algebraic_update_pert(_state.z, &_state.y[0], -1);
     j_source_update();
 
-    if(r_converter.Get_rmax()!=6)
+    if(r_converter_obs.Get_rmax()!=6)
         throw_error("yn_T_aniso_system::get_j_20_source", "check converter", 40);
     
     if (req == T ) return j20_source_T+j20_source_r[0];
@@ -1624,16 +1704,28 @@ vector<string> yn_T_aniso_system::get_redshift_info_header()
     
     dum.push_back("z");
     dum.push_back("Tcmb");
-    dum.push_back("H");
+    // dum.push_back("H");
     // dum.push_back("xi_e");
     // dum.push_back("lambda_0");
     // dum.push_back("gamma_con_0");
     // dum.push_back("dlngamma_con_0_dlnz-no_Xe");
     // dum.push_back("dlngamma_con_0_dlnz");
-    dum.push_back("dlngamma_con_0_dlnz-T");
-    dum.push_back("dlngamma_con_0_dlnz-H");
-    //dum.push_back("psi");
-    //dum.push_back("del_psi");
+    // dum.push_back("dlngamma_con_0_dlnz-T");
+    // dum.push_back("dlngamma_con_0_dlnz-H");
+    dum.push_back("psi");
+    dum.push_back("del_psi");
+/*
+    // output special solutions
+    dum.push_back("delta_Theta_0_approx");
+    dum.push_back("delta_Theta_1_approx");
+    dum.push_back("delta_Theta_2_approx");
+    dum.push_back("y_0_approx");
+    dum.push_back("y_1_approx");
+    dum.push_back("y_2_approx");
+    dum.push_back("mu_0_approx");
+    dum.push_back("mu_1_approx");
+    dum.push_back("mu_2_approx");
+*/
     dum.push_back("a=1/(1+z)");
 
     return dum;
@@ -1645,17 +1737,55 @@ vector<double> yn_T_aniso_system::get_redshift_info()
     
     dum.push_back(bg.zv);
     dum.push_back(cosm->TCMB(bg.zv));
-    dum.push_back(cosm->H(bg.zv));
+    // dum.push_back(cosm->H(bg.zv));
     // dum.push_back(cosm->xi_e(bg.zv));
     // dum.push_back(cosm->lambda_0(bg.zv));
     // dum.push_back(cosm->gamma_con_0(bg.zv, 1e-8, 1e-8)); // just some example values...
-    dum.push_back(cosm->dlngamma_con_0_dlnz(bg.zv, 0, 0, 1));
-    dum.push_back(cosm->dlngamma_con_0_dlnz(bg.zv, 0, 1, 0));
-    //dum.push_back(pv.psi);
-    //dum.push_back(del_pv.psi);
+    // bando ba
+    dum.push_back(pv.psi);
+    dum.push_back(del_pv.psi);
+/*
+    // output approximate solutions
+    vector<double> b_00=r_converter_sc.convert_w_theta(MB_y00);
+
+    dum.push_back(b_00[0]     * _state.y[index_theta+0]); // delta_Theta_0_approx
+    dum.push_back(b_00[0]     * _state.y[index_theta+1]); // delta_Theta_1_approx
+    dum.push_back(b_00[0]     * _state.y[index_theta+2]); // delta_Theta_2_approx
+    dum.push_back(b_00[1]     * _state.y[index_theta+0]); // y^(1)_0_approx 
+    dum.push_back(b_00[1]     * _state.y[index_theta+1]); // y^(1)_1_approx 
+    dum.push_back(b_00[1]     * _state.y[index_theta+2]); // y^(1)_2_approx 
+    dum.push_back(b_00.back() * _state.y[index_theta+0]); // mu_0_approx
+    dum.push_back(b_00.back() * _state.y[index_theta+1]); // mu_1_approx
+    dum.push_back(b_00.back() * _state.y[index_theta+2]); // mu_2_approx
+*/
     dum.push_back(1.0/(1.0+bg.zv));
 
     return dum;
+}
+
+// Function to change the basis of the D(x) coefficients and output them to a file for testing purposes
+void yn_T_aniso_system::change_basis_D( const basis_request &basis)
+{
+    string Jbb_filename=(string)THERMALIZEPATH+"./frequency_hierarchy_module/Photon-conversion-data/Dp_conv_coefs.dat";
+    vector<vector<double>> data = load_data_from_file(Jbb_filename, 18, 0); // File has 18 columns
+
+    rdistortion_converter converter(basis);
+
+    vector<double> nmax = {0,1,3,5,7,9,11,13,15}; // default to y0 only, we want to cycle to all the coefficients
+    vector<string> r_header = {"nmax", "theta", "y", "r1", "r2", "r3", "r4", "r5", "r6", "mu"};
+    vector<vector<double>> coefs(nmax.size());
+
+    for (int row = 0; row < (int)data.size(); ++row)
+    {
+        vector<double> yi(nmax[row]+3, 0.0);
+        
+        for (int i = 0; i < (int)nmax[row]+3; ++i)
+            yi[i] = data[row][i];
+        
+        coefs[row] = converter.convert_w_theta(yi);
+    }
+    
+    output_state_file("D(x)_newbasis.dat", r_header, coefs, nmax);
 }
 
 //============================================================================//

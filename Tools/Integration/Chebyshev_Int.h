@@ -16,6 +16,9 @@
 
 using namespace std;
 
+void no_Chebyshev_alert();
+void Chebyshev_alert();
+
 //==================================================================================================
 //
 // some simple test integrands

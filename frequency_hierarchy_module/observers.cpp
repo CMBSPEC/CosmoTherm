@@ -271,9 +271,9 @@ vector<double> FH_transfer_dump::extract_data(const vector<double>& state)
 {
     // add theta_1 - vb/3
     constexpr int z_offset = 1;
-    vector<double> rval{ state[0], };
+    vector<double> rval{ state[0] };
     for (int n=0; is_in("theta_"s + to_string(n), index_map) && n<=ell_max; ++n)
-        rval.push_back( state[n + z_offset] );
+        rval.push_back( state[index_map["theta_"s + to_string(n)] + z_offset] );
     return rval;
 }
 
@@ -284,14 +284,21 @@ void FH_transfer_dump::update(size_t subject_id, const FH_events& event)
         return;
 
     else if (event == solver_step || event == solver_start)
+    {
         data[subject_id].push_back(extract_data(subjects[subject_id]->get_state()));
-
+        
+        // gauge independent theta variables [Comment: data[subject_id].back()[0] == z]
+        data[subject_id].back()[1]+=subjects[subject_id]->get_psi();
+        data[subject_id].back()[2]-=subjects[subject_id]->get_v_b()/3.0;
+    }
     else if (event == solver_destroyed)
         subjects.erase(subject_id);
 }
 
 void FH_transfer_dump::write_files()
 {
+    double zmax=5.0e+6;
+    
     // Get solver order
     vector<size_t> solver_order;
     for (const auto& ID_k : k_vals)
@@ -303,7 +310,7 @@ void FH_transfer_dump::write_files()
     vector<double> zvector, kvector;
     // Get z and k vectors
     for (const vector<double>& row : example_data)
-        zvector.push_back(row[0]);
+        if(row[0]<=zmax) zvector.push_back(row[0]);
     for (const size_t& i : solver_order)
         kvector.push_back(k_vals[i]);
 
@@ -311,28 +318,32 @@ void FH_transfer_dump::write_files()
     for (size_t var=1; var<example_data[0].size()-1; ++var)
     {
         ofstream ofile;
-        ofile.open(fname + "_theta_"s + to_string(var-1) + ".dat"s);
-        if(!ofile) throw_error("FH_transfer_dump::FH_transfer_dump"s, "Unable to open output file "s + fname + "_theta_"s + to_string(var-1) + ".dat"s, 1);
-        ofile.precision(16);
-
+        string fn=fname + "Theta_"s + to_string(var-1) + ".dat";
+        ofile.open(fn.c_str(), ios::out | std::ios::binary);
+        if(!ofile) throw_error("FH_transfer_dump::FH_transfer_dump"s, "Unable to open output file "s + fn, 1);
+ 
         // Output k values
-        ofile << "#";
+        ofile << "# " << kvector.size() << " ";
         for (const double& k : kvector)
-            ofile << left << setw(14) << setprecision(5) << k << " ";
+            ofile << setprecision(12) << scientific << k << " ";
         ofile << endl;
 
         // Output z values
-        ofile << "#";
+        ofile << "# " << zvector.size() << " ";
         for (const double& z : zvector)
-            ofile << left << setw(14) << setprecision(5) << z << " ";
+            ofile << setprecision(12) << scientific << z << " ";
         ofile << endl;
 
         // Output data
         for (size_t i=0; i<example_data.size(); ++i)
         {
-            for (const size_t& j : solver_order)
-                ofile << left << setw(14) << setprecision(5) << data[j][i][var] << " ";
-            ofile << endl;
+            if(example_data[i][0]<=zmax)
+            {
+                //ofile << 1.0/(1.0+zvector[i]) << " ";
+                for (const size_t& j : solver_order)
+                    ofile << setprecision(8) << scientific << data[j][i][var] << " ";
+                ofile << endl;
+            }
         }
 
         ofile.close();

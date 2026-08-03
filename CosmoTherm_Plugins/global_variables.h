@@ -4,6 +4,7 @@
 #include "Solve_PDE.h"
 #include "Cosmos.h"
 #include "parameters_21cm_modelling.h" //JDMOD: Added 21cm modelling
+#include "Heater_mixing_terms.hpp"
 
 //==================================================================================================
 // Info for batch and loop modes
@@ -17,11 +18,12 @@ struct batch_info
     int np;                    // number points
     vector<double> pvals;      // given parameter values
     int chunk;
+    int NUM_threads;
 
     string fixed_pname;        // these are used internally only...
     double fixed_pval;
     
-    batch_info(){ pcallid=pname=fixed_pname=""; logscaling=1; np=0; pmin=pmax=0; chunk=1; }
+    batch_info(){ pcallid=pname=fixed_pname=""; logscaling=1; np=0; pmin=pmax=0; chunk=1; NUM_threads=1; }
     
     void check();
 
@@ -107,11 +109,31 @@ struct FH_info
     // mode info
     //==============================================================================================
     double ksing, kmin, kmax;
-    double zs, ze;
+    double zs, ze, zc;
     int kpts, zpts;
+    bool PS_tight_coupling;
     string pert_mode;       // "adiabatic", "baryon-iso", "CDM-iso", "nu-iso", "nuv-iso"
     double r, nT;
 
+    //==============================================================================================
+    // power spectrum modeling
+    //==============================================================================================
+    Gaussian_curvature_PS *PSM;
+    string PS_model;
+    double k0, A0, nS, nrun; // LCDM model with running
+    double kp, Ap, np, kc;   // power-law with exponential cutoff at k>kc
+    double fNL;
+    void init_PS();
+
+    //==============================================================================================
+    // acoustic heating
+    //==============================================================================================
+    int damping_lmax;
+    bool use_TC_approx;
+    string TDB_tag;
+    string dissipation_mode;
+    Heater_mixing *HH;
+    
     //==============================================================================================
     // output parameters
     //==============================================================================================

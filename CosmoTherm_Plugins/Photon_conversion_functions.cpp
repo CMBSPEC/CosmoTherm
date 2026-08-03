@@ -124,6 +124,34 @@ void output_approximate_limits(string path, double T0, string con_case, Cosmos &
     return;
 }
 
+//==================================================================================================
+// conversion function gamma --> epsilon
+//==================================================================================================
+void output_conversion_function(double Drho_rho_d, Cosmos &cosm)
+{
+    string fname="./gamma_con_eps.dat";
+    ofstream ofile(fname.c_str());
+    ofile.precision(16);
+    cout << fname << endl;
+
+    int np=1500;
+    vector<double> zarr(np);
+    init_xarr(5e+1, 5e+6, zarr, np, 1, 0);
+    
+    for(int k=0; k<np; k++)
+    {
+        double zcon=zarr[k];
+        double m_dp = cosm.m_gamma_eV(zcon);
+        double gamma_dp=-Drho_rho_d/(G21_Int_pl/G31_Int_pl-4.0/3.0*G11_Int_pl/G21_Int_pl);
+        double gamma_0=cosm.gamma_con_0(zcon, 1.0, m_dp);
+        
+        ofile << zcon << " " << m_dp << " " << gamma_dp << " " << gamma_0 << " " << gamma_0/gamma_dp << endl;
+    }
+    
+    ofile.close();
+    
+    return;
+}
 
 //==================================================================================================
 //==================================================================================================

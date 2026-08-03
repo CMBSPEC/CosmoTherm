@@ -555,7 +555,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         
         if(col==index_theta)
         {
-            dS1_dz = source->eval_pert(bg, 1.0, 0, 0, 0);
+            dS1_dz = source->eval_pert(bg, 1.0, 0, 0, 0, 1);
         }
 
         if(col==index_delta_dm)
@@ -565,19 +565,19 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         else if(col==index_delta_b)
         {
             dQ1_dz = heater->eval_pert(bg, 0, 1.0, 0);
-            dS1_dz = source->eval_pert(bg, 0, 1.0, 0, 0);
+            dS1_dz = source->eval_pert(bg, 0, 1.0, 0, 0, 1);
         }
         else if (col==index_v_b)
         {
-            dS1_dz = source->eval_pert(bg, 0, 0, 0, -kv);
+            dS1_dz = source->eval_pert(bg, 0, 0, 0, -kv, 1);
         }else if (col==index_phi)
         {
-            dS1_dz = source->eval_pert(bg, 0, 0, 0, 3.0*(kv*kv)/(3.0*bg.Hc));
+            dS1_dz = source->eval_pert(bg, 0, 0, 0, 3.0*(kv*kv)/(3.0*bg.Hc), 1);
         }
         else if(pv.dpsi!=0.0)
         {
             dQ1_dz = heater->eval_pert(bg, 0, 0, pv.dpsi);
-            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*bg.Hc*pv.dpsi);
+            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*bg.Hc*pv.dpsi, 1);
         }
         
         // copy source into required vector

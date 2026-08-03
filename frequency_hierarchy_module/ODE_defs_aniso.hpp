@@ -89,6 +89,8 @@ private:
 
     void background_update(double);
     void algebraic_update(double, double*, int);
+    void set_tight_coupling(double* state);
+    void reset_tight_coupling(double* state, double* f, int col);
 
     void add_Psi_terms(double Psi, double *f);
     void add_Phidot_terms(double Phidot, double *f);
@@ -106,6 +108,8 @@ public:
     vector<double> get_redshift_info();
     double get_eta(double z){ return splines->eta(z); };
     double get_k_Mpc(){ return k_Mpc; }
+    double get_v_b(){ return _state.y[index_v_b]; }
+    double get_psi(){ return pv.psi; }
 
     bool check_stop();                        // check if ODE_def_signals stop
     double check_Dz(double z);                // check what Dz ODE_def signals

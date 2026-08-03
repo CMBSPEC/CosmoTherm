@@ -7,11 +7,11 @@
 
 #include "Source_functions.hpp"
 #include "freq_hierarchy.hpp"  // For bg_quantities definition
-#include "Anisotropies.hpp"    // For Anisotropies_approx
 #include "routines.h"          // For Gaussian function
 #include "Cosmos.h"            // For Cosmos class
 #include "spectral_shapes.hpp" // For yspectrum_builder class, writing the dark_photon spectrum
 #include "observers.cpp"       // For output_spec_file_TK
+#include "Heater_mixing_terms.hpp"
 
 //============================================================================//
 // Gaussian_heating implementation
@@ -63,17 +63,6 @@ double Decay_heating::eval_pert(const bg_quantities& bg,
 
 double Decay_heating::suggested_Dzabs(const bg_quantities& bg) const
 {  return bg.zv; } // no limit on stepsize
-
-//============================================================================//
-// Approx_acoustic_heating implementation
-//============================================================================//
-double Approx_acoustic_heating::eval(const bg_quantities& bg) const
-{
-    return aniso_obj.heat_approx(bg.zv);  // Store scalar result in y
-}
-
-double Approx_acoustic_heating::suggested_Dzabs(const bg_quantities& bg) const
-{ return bg.zv; } // no limit on stepsize
 
 //============================================================================//
 //
@@ -169,6 +158,7 @@ vector<double> Photon_Darkphoton_conversion::y_initial(const bg_quantities& bg, 
 //============================================================================//
 vector<double> Photon_Darkphoton_conversion::eval(const bg_quantities& bg) const
 {
+//    vector<double> null_vec(number_eqs, 0.0); return null_vec;
     vector<double> Source = coeffs;                            // Copy template coefficients for D
     double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
     
@@ -183,8 +173,10 @@ vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg,
                                                        double theta0,
                                                        double delta_b,
                                                        double psi,
-                                                       double ddelta_b) const
+                                                       double ddelta_b,
+                                                       bool eval_deriv) const
 {
+//    vector<double> null_vec(number_eqs, 0.0); return null_vec;
     vector<double> Source = coeffs;                            // Copy template coefficients for D
     double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
     double chi   = ( ddelta_b/(3.0*Hc) - dlngamma_dlnz_0/3.0 * delta_b )/xi_e;
@@ -200,10 +192,14 @@ vector<double> Photon_Darkphoton_conversion::eval_pert(const bg_quantities& bg,
 
     return Source;
 }
+
 //============================================================================//
 vector<double> Photon_Darkphoton_conversion::eval_pert_ell(const bg_quantities& bg,
-                                                           double theta_ell) const
+                                                           double theta_ell,
+                                                           int ell,
+                                                           bool eval_deriv) const
 {
+//    vector<double> null_vec(number_eqs, 0.0); return null_vec;
     vector<double> Source(number_eqs, 0.0); // set all the coefficients to zero at first
     double dS_dz = gamma_dp * Gaussian(bg.zv, zcon, sig*zcon); // <--> gamma_dp x delta(z-zcon)
 
@@ -215,6 +211,7 @@ vector<double> Photon_Darkphoton_conversion::eval_pert_ell(const bg_quantities& 
 
     return Source;
 }
+
 //============================================================================//
 double Photon_Darkphoton_conversion::suggested_Dzabs(const bg_quantities& bg) const
 {
@@ -228,9 +225,11 @@ double Photon_Darkphoton_conversion::suggested_Dzabs(const bg_quantities& bg) co
 
     return bg.zv;
 }
+
 //============================================================================//
 void Photon_Darkphoton_conversion::write_spectrum(vector<vector<double>>& data)
 {
+
     yspectrum_builder builder;
     vector<double> xs = builder.get_xvals();
     vector<double> nmax = {0,1,3,5,7,9,11,13,15}; // default to y0 only, we want to cycle to all the coefficients
@@ -338,7 +337,8 @@ vector<double> Inject_Temperature_shift::eval_pert(const bg_quantities& bg,
                                                    double theta0,
                                                    double delta_b,
                                                    double psi,
-                                                   double ddelta_b) const
+                                                   double ddelta_b,
+                                                   bool eval_deriv) const
 {
     vector<double> Source = eval(bg);
 
@@ -359,6 +359,110 @@ double Inject_Temperature_shift::suggested_Dzabs(const bg_quantities& bg) const
     if(fabs(bg.zv-zcon)/std<=100.0) return 2.0*std;
 
     return bg.zv;
+}
+
+//============================================================================//
+// Acoustic heating
+//============================================================================//
+Anisotropic_dissipation::Anisotropic_dissipation(Heater_mixing HH, double fNL,
+                                                 double kval, int lmax, int ynmax,
+                                                 string dissipation_mode):
+fNL{fNL}, kval{kval}, lmax{lmax}, ynmax{ynmax}, dissipation_mode{dissipation_mode}
+{
+    // kval=1.0e-3; // to use only large scale (k-independent) heating
+    bool verbose=0;
+    
+    // for fNL2 models the fNL^2 term is only use for average heating
+    if(HH.Get_model().compare(0, 4, "fNL2")==0) dissipation_mode="isotropic";
+    
+    // check if average heating
+    if(dissipation_mode=="isotropic"){ lmax=0; kval=0.0; }
+    
+    if(dissipation_mode=="isotropic+anisotropic")
+        throw_error("Anisotropic_dissipation", "'isotropic+anisotropic' mode is currently not setup consistently", 3);
+
+    number_eqs = ynmax + 3;         // Basis size from parameter file
+    coeffs.resize(number_eqs, 0.0); // Resize coeffs to hold all data columns
+
+    HR_Tables.resize(lmax+1, vector<double>(nz));
+    init_xarr(1.0e+2, 5.0e+6, zarr, nz, 1, 0);
+
+    for(int ell=0; ell<=lmax; ell++)
+        for(int iz=0; iz<nz; iz++)
+            HR_Tables[ell][iz]=HH.eval_Source_function(zarr[iz], kval, ell);
+    
+    for(int iz=0; iz<nz; iz++) zarr[iz]=log(zarr[iz]);
+    
+    if(verbose) show();
+}
+
+//============================================================================//
+double Anisotropic_dissipation::Compute_interpolated_value(double z, int ell) const
+{   // TODO: I suspect the interpolation makes the code slow. Should check again...
+    double y, dy;
+    int istart=0;
+    polint_JC(&zarr[0], &HR_Tables[ell][0], nz, log(z), istart, 3, &y, &dy);
+    return y;
+}
+
+//============================================================================//
+void Anisotropic_dissipation::show() const
+{
+    cout << " Anisotropic_dissipation parameters: " << endl;
+    cout << " Anisotropic_dissipation:" << endl;
+    cout << " kval = " << kval << endl;
+    cout << " lmax = " << lmax << " ynmax = " << ynmax << endl;
+    cout << " dissipation mode = " << dissipation_mode << endl;
+}
+
+//============================================================================//
+vector<double> Anisotropic_dissipation::eval(const bg_quantities& bg) const
+{
+    // no average heating unless dissipation_mode == "isotropic" || "isotropic+anisotropic"
+    if(dissipation_mode=="anisotropic") return coeffs;
+    
+    vector<double> Source=coeffs;  // set all the coefficients to zero at first
+    
+    double dSell_dz = Compute_interpolated_value(bg.zv, 0);
+
+    Source[1] = dSell_dz/(1.0+bg.zv); // COMMENT: heating rates are stored as dS/dlnz
+
+    return Source;
+}
+
+//============================================================================//
+vector<double> Anisotropic_dissipation::eval_pert(const bg_quantities& bg,
+                                                  double theta0,
+                                                  double delta_b,
+                                                  double psi,
+                                                  double ddelta_b,
+                                                  bool eval_deriv) const
+{
+    // no average heating unless dissipation_mode == "anisotropic" || "isotropic+anisotropic"
+    if(dissipation_mode=="isotropic") return coeffs;
+    
+    return Anisotropic_dissipation::eval_pert_ell(bg, theta0, 0, eval_deriv);
+}
+
+//============================================================================//
+vector<double> Anisotropic_dissipation::eval_pert_ell(const bg_quantities& bg,
+                                                      double theta_ell,
+                                                      int ell,
+                                                      bool eval_deriv) const
+{
+    // no average heating unless dissipation_mode == "anisotropic" || "isotropic+anisotropic"
+    if(dissipation_mode=="isotropic" || eval_deriv || kval>0.3) return coeffs; // TODO: check 0.3 again
+    
+    vector<double> Source=coeffs;  // set all the coefficients to zero at first
+    
+    double dSell_dz = 0.0, z=bg.zv;
+    if(ell<=lmax)
+        //dSell_dz = HH->eval_Source_function(z, kval, ell);
+        dSell_dz = 12.0/5.0*fNL*Compute_interpolated_value(z, ell);
+
+    Source[1] = dSell_dz/(1.0+z); // COMMENT: heating rates are stored as dS/dlnz
+
+    return Source;
 }
 
 //========================================================================================
