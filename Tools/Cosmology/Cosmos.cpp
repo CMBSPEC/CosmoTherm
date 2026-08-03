@@ -1818,7 +1818,7 @@ double kappa_HI_func(double E_m)
 }
 
 double Cosmos :: omega_Plasma_eV(double z)
-{ return 3.712e-11*sqrt(Ne(z)); }
+{ return 3.712e-11*sqrt(Ne(z)); } // sqrt( 4 * PI * alpha_em * Ne / me ) in eV
 //{ return 7.3e-17*const_me*1.0e+3*sqrt(Ne(z)); }
 //BC: alternative form:
 //{ return sqrt(Ne(z)*7.676e-15*4.0*const_alpha*PI/(const_me*1.0e+3)); }
