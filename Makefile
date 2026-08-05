@@ -1,85 +1,120 @@
 #============================================================================================
+#
+# CosmoTherm - convenience wrapper around the CMake build.
+#
+# Building commands:
+#
+#     make            build everything
+#     make clean      throw away the compiled files
+#     make tidy       throw away everything, including the settings
+#
+#
+# The actual build lives in CMakeLists.txt. This file just passes your command
+# on to it. It is a wrapper, NOT a second build system.
+#
+#   >>> WHEN YOU ADD A NEW .cpp FILE, ADD IT TO CMakeLists.txt <<<
+#
+# CMake does not replace make: it writes a makefile for your machine inside
+# build/, and make then runs that.
+#
+# The old build is still here, as Makefile.old and Makefile.in. To use it:
+#
+#     make -f Makefile.in TOOLS_DIR=./Tools all
+#
+#============================================================================================
+
+#============================================================================================
 # definitions
 #============================================================================================
-TOOLS_DIR = ./Tools
+BUILD_DIR = build
 
-MAKE_COMMAND = make -f Makefile.in TOOLS_DIR=$(TOOLS_DIR)
+# How many files to compile at the same time - one per core, which makes a full
+# build several times faster. nproc answers on Linux, sysctl on macOS, 4 if
+# neither exists.
+NPROC := $(shell nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)
 
 #============================================================================================
 # rules
 #============================================================================================
-all: 
-	$(MAKE_COMMAND) all
+# Building happens in two steps, and plain "make" does both.
+#
+#   STEP 1 - CONFIGURE, the FIRST time only
+#            Looks at your machine: picks the compiler, finds GSL / Boost /
+#            OpenMP / grace, writes the build instructions into build/.
+#            It repeats by itself if CMakeLists.txt changes. It does NOT repeat
+#            on ordinary builds, and "make clean" does not redo it.
+#            Two things cannot be changed once build/ exists: the compiler, and
+#            the location of the source folder. For those, run "make tidy"
+#            first - that deletes build/ so step 1 starts over.
+#
+#   STEP 2 - COMPILE, EVERY time
+#            Turns the .cpp files into the CosmoTherm program, recompiling only
+#            the files you actually changed.
+#============================================================================================
 
-lib: 
-	$(MAKE_COMMAND) lib
+all: configure
+	cmake --build $(BUILD_DIR) -j$(NPROC)
 
-bin: 
-	$(MAKE_COMMAND) bin
-	
-convertAniso: 
-	$(MAKE_COMMAND) convertAniso
+configure: $(BUILD_DIR)/CMakeCache.txt
 
-Analyticmu: 
-	$(MAKE_COMMAND) Analyticmu
+$(BUILD_DIR)/CMakeCache.txt:
+	cmake -B $(BUILD_DIR)
 
-pub:
-	make -f Makefile.pub all
+# --target builds one piece instead of everything.
+lib: configure
+	cmake --build $(BUILD_DIR) -j$(NPROC) --target cosmotherm_lib
 
-pubtar:
-	make -f Makefile.pub tarball
+bin: configure
+	cmake --build $(BUILD_DIR) -j$(NPROC) --target CosmoTherm
 
-Python:
-	$(MAKE_COMMAND) Python
-	
 #============================================================================================
 # rules to clean up
 #============================================================================================
+#
+#   make clean   compiled files go, settings stay -> quick rebuild
+#   make tidy    everything goes, settings included
+#
+# Use tidy after you MOVE OR RENAME the source folder. The data file locations
+# are fixed when the program is compiled, so a moved folder leaves an
+# already-built CosmoTherm pointing somewhere that no longer exists.
+#
+# The old names (cleanall, cleanPDE, ...) still work.
+#============================================================================================
+
 clean:
-	rm -f *.o	
-	rm -f *.so
-	rm -f ./CosmoTherm_Plugins/*.o 
-	rm -f ./Measurements/*.o
+	@if [ -d $(BUILD_DIR) ]; then cmake --build $(BUILD_DIR) --target clean; \
+	else echo "nothing to clean - no build folder"; fi
 
-cleanPDE:
-	cd ./Thermalization_Module/; rm -f *.o *~;
-	cd ./Thermalization_Module/Thermalization_Tools/; rm -f *.o *~;
-
-cleanFH:
-	rm -f ./frequency_hierarchy_module/*.o ./frequency_hierarchy_module/*.~
-	rm -f ./frequency_hierarchy_module/FH_Tools/*.o ./frequency_hierarchy_module/FH_Tools/*.~
-
-cleanall:
-	rm -f *.o *.so *~ CosmoTherm libCosmoTherm.a
-	rm -f ./CosmoTherm_Plugins/*.o ./CosmoTherm_Plugins/*~
-	rm -f ./Measurements/*.o ./Measurements/*~
-	make cleanPDE
-	rm -f ./Anisotropy_Module/*.o ./Anisotropy_Module/*.~
-	rm -f ./Anisotropy_Module/GW_Module/*.o ./Anisotropy_Module/GW_Module/*.~
-	rm -f ./Anisotropy_Module/T2_Module/*.o ./Anisotropy_Module/T2_Module/*.~
-	rm -f ./Anisotropy_Module/k-windows/*.o ./Anisotropy_Module/k-windows/*.~
-	cd ./Atomic_Source_Module/; make clean;
-	make cleanFH;
-
-cleanallDEV:
-	make cleanall
-	rm -f $(TOOLS_DIR)/*.o $(TOOLS_DIR)/*.~
-	rm -f $(TOOLS_DIR)/Definitions/*.o $(TOOLS_DIR)/Definitions/*.~
-	rm -f $(TOOLS_DIR)/Simple_routines/*.o $(TOOLS_DIR)/Simple_routines/*.~
-	rm -f $(TOOLS_DIR)/Cosmology/*.o $(TOOLS_DIR)/Cosmology/*.~
-	rm -f $(TOOLS_DIR)/Hydrogenic/*.o $(TOOLS_DIR)/Hydrogenic/*~
-	rm -f $(TOOLS_DIR)/Line_profiles/*.o $(TOOLS_DIR)/Line_profiles/*~
-	rm -f $(TOOLS_DIR)/Integration/*.o $(TOOLS_DIR)/Integration/*~
-	rm -f $(TOOLS_DIR)/ODE_PDE_Solver/*.o $(TOOLS_DIR)/ODE_PDE_Solver/*~
-	rm -f $(TOOLS_DIR)/Compton_Kernel/*.o $(TOOLS_DIR)/Compton_Kernel/*~
-	rm -f $(TOOLS_DIR)/Bremsstrahlung/*.o $(TOOLS_DIR)/Bremsstrahlung/*~
-	rm -f $(TOOLS_DIR)/CSpack/*.o $(TOOLS_DIR)/CSpack/*~ $(TOOLS_DIR)/CSpack/*.a
-	rm -f $(TOOLS_DIR)/Global_21cm_modelling/*.o $(TOOLS_DIR)/Global_21cm_modelling/*~
-	rm -f $(TOOLS_DIR)/Xe_PCA/*.o $(TOOLS_DIR)/Xe_PCA/*~
-	cd $(TOOLS_DIR)/Cosmology/Recfast++/; make tidy;
-
+# Also removes the CosmoTherm program
 tidy:
-	make cleanallDEV
+	rm -rf $(BUILD_DIR)
+	rm -f ./CosmoTherm
+	@echo "clean. run 'make' to build again."
+
+cleanall cleanallDEV: tidy
+
+cleanPDE cleanFH:
+	@echo "Not needed any more - cmake works out by itself which files have to"
+	@echo "be recompiled. Use 'make clean' to remove everything compiled, or"
+	@echo "just 'make', which only rebuilds what actually changed."
 
 wipeDS:
 	find . -type f -name \.DS_Store -print | xargs rm
+
+#============================================================================================
+# help
+#============================================================================================
+help:
+	@echo "CosmoTherm build"
+	@echo ""
+	@echo "  make            build everything"
+	@echo "  make lib        build only the CosmoTherm library"
+	@echo "  make bin        build only the CosmoTherm program"
+	@echo "  make clean      remove compiled files, keep the settings"
+	@echo "  make tidy       remove everything, settings included"
+	@echo "  make wipeDS     delete .DS_Store files"
+	@echo ""
+	@echo "  Add new .cpp files to CMakeLists.txt."
+	@echo "  Never put paths for your own machine in a file that git tracks."
+
+.PHONY: all configure lib bin clean tidy cleanall cleanallDEV cleanPDE cleanFH wipeDS help
