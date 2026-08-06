@@ -1,6 +1,18 @@
 //-------------------------------------------------------------------------------------------------------
 // Author Jens Chluba Oct 2010
 //-------------------------------------------------------------------------------------------------------
+/**
+ * @file Definitions.h
+ * @brief Mathematical constants and the compile-time CosmoRec path.
+ *
+ * Powers of pi and similar numbers as `#define`s, plus a few blackbody moment integrals
+ * `∫x^n/(e^x-1)dx` (the `*_Int_pl` values) and combinations of them used in the
+ * distortion algebra. 
+ *
+ * `COSMORECDIR` is the path to the CosmoRec data folder, baked in at compile time from the
+ * `COSMORECPATH` macro the Makefile sets. It is a string, empty if the macro was not given.
+ */
+
 #ifndef DEFINITIONS_H
 #define DEFINITIONS_H
 
