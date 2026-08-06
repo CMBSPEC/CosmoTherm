@@ -15,7 +15,10 @@ PROJECT_BRIEF          = "Developer-documentation preview"
 OUTPUT_DIRECTORY       = ./Documentation/preview
 
 INPUT                  = ./Thermalization_Module/Solve_PDE.h \
-                         ./Tools/Cosmology/Cosmos.h
+                         ./Tools/Cosmology/Cosmos.h \
+                         ./CosmoTherm.cpp \
+                         ./CosmoTherm_Plugins/initial_setup.h \
+                         ./CosmoTherm_Plugins/global_variables.h
 RECURSIVE              = NO
 
 EXTRACT_ALL            = NO
@@ -65,6 +68,13 @@ HAVE_DOT               = YES
 DOT_IMAGE_FORMAT       = svg
 CLASS_GRAPH            = YES
 COLLABORATION_GRAPH    = YES
+
+# "What this file includes" OFF. Doxygen turns it on by default, and on a file like
+# CosmoTherm.cpp, which pulls in most of the codebase, the graph is an unreadable hairball.
+# The layered, hand-picked version of that information lives in Documentation/ARCHITECTURE.md.
+INCLUDE_GRAPH          = NO
+# "Which files include this one" stays ON -- that direction is short and worth having.
+INCLUDED_BY_GRAPH      = YES
 
 # Source browsing OFF (keeps the detail section to real descriptions only).
 SOURCE_BROWSER         = NO
