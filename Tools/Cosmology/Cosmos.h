@@ -109,6 +109,7 @@ struct Cosmos_parameters
     double Omega_k;          ///< Curvature density parameter.
     double Fb;               ///< Baryon density enhancement factor.
     double sigma_b;          ///< Baryon density variance.
+    bool Saha_recombination; ///< Use the Saha solution for the ionization history throughout, instead of solving the recombination problem (off by default; not set from a runfile key).
 
     //================================================================================
     // recombination specific for Recfast++
