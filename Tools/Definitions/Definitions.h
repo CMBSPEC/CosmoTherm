@@ -11,6 +11,8 @@
  *
  * `COSMORECDIR` is the path to the CosmoRec data folder, baked in at compile time from the
  * `COSMORECPATH` macro the Makefile sets. It is a string, empty if the macro was not given.
+ *
+ * [CHANGED] this whole @file block is new; nothing else in this file was touched.
  */
 
 #ifndef DEFINITIONS_H

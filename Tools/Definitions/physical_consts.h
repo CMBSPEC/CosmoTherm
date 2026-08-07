@@ -4,6 +4,27 @@
 //-------------------------------------------------------------------------------------------------------
 // 23.07.2014: added possiblity to explicitly set HI A2s1s rate
 
+/**
+ * @file physical_consts.h
+ * @brief Physical and atomic constants used throughout the code.
+ *
+ * **Units are CGS** — centimetre, gram, second, erg — unless the comment on the line says
+ * otherwise (a few masses and energies are in keV, eV or Hz). Everything is named
+ * `const_*`; mathematical constants are in `Definitions.h`, which this file includes.
+ *
+ * Values are NIST 2008 unless the comment names another source. Superseded values are kept
+ * commented out next to the one in use, so a number can be traced back.
+ *
+ * @warning Three of these are `extern double`, not constants: `const_HI_A2s_1s`,
+ * `const_HeI_A2s_1s` and `const_sigT`. Each program defines them in its own main file
+ * (see `CosmoTherm.cpp`) and starts them off at the matching `_0` literature value, so they
+ * can be overridden at runtime. Nothing in CosmoTherm currently does, which matters,
+ * because `const_DI_A2s_1s` and `const_PIe2_mec` are built from those variables at startup
+ * and would keep the old value if anything ever did override them.
+ *
+ * [CHANGED] this whole @file block is new.
+ */
+
 #ifndef PHYSICAL_CONSTS_H
 #define PHYSICAL_CONSTS_H
 
@@ -14,13 +35,13 @@
 // atomic data for HI
 //-------------------------------------------------------------------------------------------------------
 //const double const_HI_A2s_1s_0 = 8.22458;       // Hydrogen 2s decay rate (old Recfast value)
-const double const_HI_A2s_1s_0 =8.2206;           // Hydrogen 2s decay rate (Labzowsky et al. 2005)
+const double const_HI_A2s_1s_0 =8.2206;           // Hydrogen 2s decay rate in [s^-1] (Labzowsky et al. 2005)   
 extern double const_HI_A2s_1s;                    // used as globally accessable variable
 
 //-------------------------------------------------------------------------------------------------------
 // atomic data for DI
 //-------------------------------------------------------------------------------------------------------
-const double const_DI_A2s_1s = const_HI_A2s_1s;   // Deuterium 2s decay rate
+const double const_DI_A2s_1s = const_HI_A2s_1s;   // Deuterium 2s decay rate in [s^-1]   
 
 //-------------------------------------------------------------------------------------------------------
 // atomic data for Helium I
@@ -35,12 +56,12 @@ const double const_HeI_A23s_1s_M1 = 1.272426e-4;  // HeI 2^3 s-1^1 s (M1-transit
 // atomic data for Helium II
 //-------------------------------------------------------------------------------------------------------
 //const double const_HeII_A2s_1s = 526.5;         // Helium II 2s-1s two-photon decay rate (Recfast value)
-const double const_HeII_A2s_1s = 526.57;          // Helium II 2s-1s two-photon decay rate
+const double const_HeII_A2s_1s = 526.57;          // Helium II 2s-1s two-photon decay rate in [s^-1]   
 
 //-------------------------------------------------------------------------------------------------------
 // most fundamental constants
 //-------------------------------------------------------------------------------------------------------
-const double const_alpha   = 1.0/137.035999679;   //       | NIST 2008, error 6.8e-10, old: 1.0/137.03599976; 
+const double const_alpha   = 1.0/137.035999679;   // --    | NIST 2008, error 6.8e-10, old: 1.0/137.03599976;    
 const double const_cl      = 2.99792458e+10;      // cm/sec| NIST 2008, exact, old: same (speed of light)
 const double const_kB_J    = 1.3806504e-23;       // J/K   | NIST 2008, error 1.7e-6, old: 1.3806503e-23; 
 const double const_kB      = const_kB_J*1.0e+7;   // erg/K 
@@ -48,17 +69,18 @@ const double const_e       = 1.602176487e-12;     // erg/V | NIST 2008, error 2.
 
 const double const_h       = 6.62606896e-27;      // erg sec | NIST 2008, error 5.0e-8, old: 6.62606876e-27;
 const double const_hbar    = 1.054571628e-27;     // erg sec | NIST 2008, error 5.0e-8, old: h/(2.0*PI);
-const double const_h_GeV   = const_h/const_e/1.0e+9;
-const double const_hbar_GeV= const_hbar/const_e/1.0e+9;
+const double const_h_GeV   = const_h/const_e/1.0e+9;      // GeV sec   
+const double const_hbar_GeV= const_hbar/const_e/1.0e+9;   // GeV sec   
 
 //-------------------------------------------------------------------------------------------------------
 // graviational constant
 //-------------------------------------------------------------------------------------------------------
-const double const_G       = 6.67428e-8;          // cm^3 g^-1 s^-2 new value from Scott/Wiki/NIST 2008
+const double const_G       = 6.67428e-8;            // cm^3 g^-1 s^-2 new value from Scott/Wiki/NIST 2008
 //const double const_G       = 6.67259e-8;          // cm^3 g^-1 s^-2 old value from Recfast v1.2
 const double const_G_GeV   = const_G*pow(const_cl, -5)*pow(const_hbar, -1)*pow(const_e, 2)*1.0e+18;
+                                                    // GeV^-2 | G/(hbar c), i.e. 1/M_Planck^2   
 
-const double const_sigB    = 5.670400e-5;         // erg s^-1 cm^-2 K^-4 | NIST 2008, error 7.0e-6, old: same
+const double const_sigB    = 5.670400e-5;           // erg s^-1 cm^-2 K^-4 | NIST 2008, error 7.0e-6, old: same
 
 //-------------------------------------------------------------------------------------------------------
 // Bohr Radius
@@ -113,7 +135,9 @@ const double const_lambdac = 2.4263102175e-10;        // cm | NIST 2008, error 1
 
 const double const_aRad    = 4.0*const_sigB/const_cl;                             // erg cm^-3 K^-4
 const double const_sigT_0  = 8.0*PI/3.0*const_R_me*const_R_me;                    // cm^2
-extern double const_sigT;                             // Variable const_sigT set in the CosmoRec.cpp
+extern double const_sigT;                             // Variable const_sigT set in the main file of   
+                                                      // each program (CosmoTherm.cpp); there is no   
+                                                      // CosmoRec.cpp in this code  (check)
 const double const_PIe2_mec= 3.0/8.0*const_sigT*const_cl/const_R_me;              // cm^2/sec
 
 //-------------------------------------------------------------------------------------------------------
@@ -126,9 +150,9 @@ const double const_malpha_mp  = 3.97259968951;           // -- | NIST 2008, erro
 //-------------------------------------------------------------------------------------------------------
 //const double const_mHe4_mH  = 3.971;                   // -- | according to Wong, Moss, Scott, 2008
 //const double const_mHe4_mH  = 3.9715;                  // -- | according to Grin & Hirata 2009
-const double const_mHe4_mH  = 3.97152594;                // ratio computed from NIST values
+const double const_mHe4_mH  = 3.97152594;                // -- | ratio computed from NIST values   
 
-const double const_mHe3_mH  = 2.99261203;                // ratio computed from NIST values
+const double const_mHe3_mH  = 2.99261203;                // -- | ratio computed from NIST values   
 
 //-------------------------------------------------------------------------------------------------------
 // Deuteron to proton mass ratio
@@ -138,7 +162,7 @@ const double const_mDeuteron_mp  = 1.99900750108;        // -- | NIST 2008, erro
 //-------------------------------------------------------------------------------------------------------
 // Deuterium to Hydrogen mass ratio
 //-------------------------------------------------------------------------------------------------------
-const double const_mD_mH  = 1.99846374;                  // ratio computed from NIST values
+const double const_mD_mH  = 1.99846374;                  // -- | ratio computed from NIST values   
 
 //-------------------------------------------------------------------------------------------------------
 // 28.05.2008
@@ -149,7 +173,7 @@ const double const_mD_mH  = 1.99846374;                  // ratio computed from 
 // that are important for the recombination computations.
 //
 //-------------------------------------------------------------------------------------------------------
-const double fac_mHemH=const_mHe4_mH/4.0;        // Wong, Moss, Scott, 2008 --> helium mass is not 4*mH
+const double fac_mHemH=const_mHe4_mH/4.0;        // -- | Wong, Moss, Scott, 2008 --> helium mass is not 4*mH   
 //const double fac_mHemH=1.0;                    // In this case helium mass is assumed to be 4*mH
 
 //-------------------------------------------------------------------------------------------------------
@@ -162,7 +186,7 @@ const double const_Mpc     =3.08568025e+24;      // Mpc in cm, June 2010; from w
 // for conversions
 //-------------------------------------------------------------------------------------------------------
 const double const_h_kb    = const_h/const_kB;                           // K sec
-const double const_kb_mec2 = const_kB/const_mec2;                        // K^-1 sec
+const double const_kb_mec2 = const_kB/const_mec2;                        // K^-1   
 const double const_h_mec2 = const_h/const_mec2;                          // sec
 const double const_hcl_kb  = const_h_kb*const_cl;                        // K cm
 
@@ -174,14 +198,15 @@ const double const_kappa_br= const_alpha/(2.0*PI)/sqrt(6.0*PI)*pow(const_lambdac
 //-------------------------------------------------------------------------------------------------------
 // DC emission coefficient
 //-------------------------------------------------------------------------------------------------------
-const double const_kappa_dc= 4.0*const_alpha/(3.0*PI);
+const double const_kappa_dc= 4.0*const_alpha/(3.0*PI);                                  // --   
 
 //-------------------------------------------------------------------------------------------------------
 // Stephan-Boltzmann constant
 //-------------------------------------------------------------------------------------------------------
 const double const_sigma_SB     =PI2/60.0*pow(const_kB, 4)/pow(const_hbar, 3)/pow(const_cl, 2);
-const double const_a_bb_rad     =4.0*const_sigma_SB/const_cl;
-const double const_rhog_1_cm3   =const_a_bb_rad/const_mec2;
-const double const_rhog_ergs_cm3=const_a_bb_rad/const_mec2;
+                                                     // erg s^-1 cm^-2 K^-4   
+const double const_a_bb_rad     =4.0*const_sigma_SB/const_cl;   // erg cm^-3 K^-4   
+const double const_rhog_1_cm3   =const_a_bb_rad/const_mec2;     // cm^-3 K^-4  
+const double const_rhog_ergs_cm3=const_a_bb_rad/const_mec2;     // cm^-3 K^-4   (TO DO: they are the same, fix )
 
 #endif
