@@ -16,6 +16,28 @@ not a gap to close. Coverage should track importance, not aim for uniformity.
 House style: plain language, Doxygen `/** */` syntax, cross-references to the `.ini`
 runfile keys, and no author/date data baked into the docstrings (git holds that).
 
+**What goes where.** Three homes, one fact in one of them:
+
+| Belongs | Home |
+|---|---|
+| What to set: allowed values, defaults, sensible ranges | the commented runfile (`runfiles/parameters-ref.ini`) |
+| How a setting behaves, what the code does with it | the function that acts on it |
+| What a field *is* (one clause), units, and C++ facts you can't see elsewhere | the header |
+
+The header is the key-to-code map, not a second parameter reference. Say what a field is,
+then `@see` the function for behaviour and let the runfile carry the values.
+
+**Naming the runfile key:** only when it is worded differently from the member it sets.
+`int np;` needs no `(runfile: np)` after it — repeating the name adds noise. Where a whole
+block shares a prefix (`batch: `, `Anisotropy: `), say that once in the struct's comment
+instead of on every line.
+
+**Where the comment goes:** on the *declaration*, so the header is the thing you read to
+learn the interface. A function declared in a `.h` is documented there, not next to its
+definition in the `.cpp`; the `@file` block also goes in the header. A `.cpp` gets its own
+`@file` block only when it has no header (e.g. `CosmoTherm.cpp`). One comment per thing —
+never the same text in both files.
+
 Style-setters — the example the rest should follow:
 
 - `Thermalization_Module/Solve_PDE.h` — the physics-core public entry point.
@@ -26,9 +48,25 @@ Tier 1 point 1 (the top-level program, "how a parameter file becomes a run"):
 - `CosmoTherm.cpp` — `@file` overview plus `main()` and every run-mode function
   (`run_CosmoTherm_default`, `_batch`, `_default_loop`, `compute_visibility`, the three
   `compute_Greens_function_*`).
-- `CosmoTherm_Plugins/initial_setup.cpp` — `@file` overview plus the setup functions
+- `CosmoTherm_Plugins/initial_setup.h` — `@file` overview plus the setup functions
   (`read_startup_data_parser`, `convert_entries`, `set_cosmology`, `update_settings`,
-  `set_startup_data`, `reset_startup_data`, `show_settings`).
+  `set_startup_data`, `reset_startup_data`, `show_settings`). `convert_entries` was added
+  to the header while doing this: it is called from `CosmoTherm.cpp`, so it is part of the
+  interface, not an internal helper.
+- `CosmoTherm_Plugins/global_variables.h` — `@file` overview plus `Parameters_from_initfile`
+  (the container for everything a runfile sets) and the per-mode structs `batch_info`,
+  `Greens_info` and `Visibility_info`, each member cross-referenced to its runfile key.
+  `FH_info` has a struct-level overview only; its members belong with the
+  frequency-hierarchy module (Tier 3).
+- `Tools/Definitions/Definitions.h` and `physical_consts.h` — `@file` overviews only, as
+  planned: units, naming, where the values come from, and the three `extern double`s that
+  are not actually constants. No line-per-constant.
+
+  These two are deliberately **not** in the Doxyfile `INPUT`, and the per-constant `//`
+  comments are deliberately left as `//` rather than `///<`. A generated page would list the
+  names without the `// gr | NIST 2008, ...` annotations that are the whole point of the
+  file, and Doxygen does not reliably print a variable's value. The `@file` blocks are there
+  to orient whoever opens the file, which is how a constants table actually gets read.
 
 ---
 
@@ -36,16 +74,7 @@ Tier 1 point 1 (the top-level program, "how a parameter file becomes a run"):
 
 The path a newcomer, or the Python interface, hits first.
 
-1. **`CosmoTherm_Plugins/global_variables.h`** — defines `Parameters_from_initfile`, the
-   master container holding every setting read from a runfile, plus the smaller per-mode
-   structs that hang off it (`batch_info`, `Greens_info`, `Visibility_info`, `FH_info`).
-   Documenting each member means documenting what each group of runfile keys does, and it
-   is the reference for the parameter types that turn up all over the code. Natural
-   continuation of the entry-point work already done (`initial_setup.cpp` fills this
-   object). Scope note: keep it to the container and the simple structs — `FH_info` is
-   large and belongs with the frequency-hierarchy module (Tier 3), and `cosm_pars`,
-   `SPDE_pars`, `P21cm` are defined in their own headers, not here.
-2. **`Thermalization_Module/define_PDE.h` (+ a `.cpp` overview)** — the PDE right-hand
+1. **`Thermalization_Module/define_PDE.h` (+ a `.cpp` overview)** — the PDE right-hand
    side, where every physical heating/source term is assembled. Also the natural home to
    document the **plugin pattern** (how to add a new heating/source term), which the
    contributor's guide needs.
@@ -55,12 +84,10 @@ The path a newcomer, or the Python interface, hits first.
 Nearly everything builds on these, so a short overview plus the key classes pays off
 across the whole codebase.
 
-3. **`Tools/Simple_routines/`** — the `.ini` parameter-file parser and the
+2. **`Tools/Simple_routines/`** — the `.ini` parameter-file parser and the
    interpolation / file-reading helpers used throughout.
-4. **`Tools/ODE_PDE_Solver/`** — the reusable solver data structures (matrices,
+3. **`Tools/ODE_PDE_Solver/`** — the reusable solver data structures (matrices,
    solution containers, stepper-control info).
-5. **`Tools/Definitions/`** — physical & mathematical constants. Light touch: a file
-   overview, not a line per constant.
 
 ## Tier 3 — Frequency-hierarchy module (+ its integration dependency)
 
