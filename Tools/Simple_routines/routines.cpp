@@ -567,6 +567,28 @@ void show_spline_memory()
 
 
 //======================================================================================
+// Extra explanation to add to a "file not found" message when the whole data folder
+// has gone missing, which normally means the CosmoTherm folder was moved or renamed
+// after the program was built. Returns an empty string when the folder is fine, so
+// ordinary missing-file errors stay short.
+//
+// This is needed here, and not only at the start of main(), because some data files
+// are read while the program is still loading, before main() runs at all - see the
+// global CS_dndt in define_PDE_cosmic_strings.cpp.
+//======================================================================================
+static string data_path_hint()
+{
+    struct stat info;
+
+    if(stat(THERMALIZEPATH, &info)==0 && S_ISDIR(info.st_mode)) return "";
+
+    return (string)"\n\n The CosmoTherm folder is not at\n   " + THERMALIZEPATH
+         + "\n where this program was told to look. This location is fixed when the code is"
+           "\n compiled, so most likely the folder was moved, renamed or deleted afterwards."
+           "\n\n Fix:  make tidy && make";
+}
+
+//======================================================================================
 // load tables of data (added Jan 2012)
 //======================================================================================
 
@@ -599,7 +621,7 @@ vector<vector<double>> load_data_from_file(string fname, int cols, bool showmess
     }
     
     ifstream ifile(fname.c_str());
-    if(!ifile) throw_error("load_data_from_file", "file not found", 1);
+    if(!ifile) throw_error("load_data_from_file", "file not found:\n   "+fname+data_path_hint(), 1);
     
     vector<double> vdum(cols);
     vector<vector<double> > Xi_Data;
@@ -657,7 +679,7 @@ void load_data_from_file(string fname, int cols, vector<int> &spline_mem_indices
     }
 
     ifstream ifile(fname.c_str());
-    if(!ifile) throw_error("load_data_from_file", "file not found", 1);
+    if(!ifile) throw_error("load_data_from_file", "file not found:\n   "+fname+data_path_hint(), 1);
     spline_mem_indices.resize(cols, -1);
 
     vector<double> vdum(cols);
