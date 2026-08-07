@@ -10,20 +10,6 @@
 //
 //==================================================================================================
 
-/**
- * @file initial_setup.cpp
- * @brief Turns a parsed parameter file into a ready-to-run configuration and cosmology.
- *
- * This is the setup layer between the raw `.ini` file and a running simulation, `#include`d
- * straight into `CosmoTherm.cpp`. `main()` uses it in two steps at startup:
- *
- * 1. read_startup_data_parser(filename, parameters) — read the file and fill `parameters`
- *    (a ::Parameters_from_initfile); anything the file leaves out keeps its default.
- * 2. set_startup_data(parameters, cosmos) — build the @ref Cosmos from those parameters
- *    and finalise the settings that depend on it.
- *
- * Everything else here is a helper that those two call, documented on its own function.
- */
 
 #include<parser.h>
 #include<global_variables.h>
@@ -35,17 +21,6 @@
 // set cosmology object
 //
 //==================================================================================================
-/**
- * @brief Build and initialise the @ref Cosmos object from cosmology parameters.
- *
- * Passes the parameters into the @ref Cosmos and builds its interpolation splines, so it
- * is ready to answer "what is the universe doing at redshift z?". Optionally prints the
- * key cosmological parameters first.
- *
- * @param cosm_pars  Cosmology parameters (densities, T0, Y_p, ...) read from the file.
- * @param cosm       The @ref Cosmos object to initialise (output).
- * @param mess       Verbosity: 0 silent, 1 print parameters, 2 also show derived cosmology.
- */
 void set_cosmology(const Cosmos_parameters &cosm_pars, Cosmos &cosm, int mess)
 {
     if(mess>=2) print_message(" Initializing cosmology object ");
@@ -81,18 +56,6 @@ void set_cosmology(const Cosmos_parameters &cosm_pars, Cosmos &cosm, int mess)
 // setting the startup parameters according to Parameters_from_initfile inp
 //
 //==================================================================================================
-/**
- * @brief Apply parameter adjustments that can only be made once the cosmology exists.
- *
- * Some settings depend on the initialised @ref Cosmos and so cannot be fixed while the
- * file is being read. This finalises them — for example widening the frequency grid for
- * a photon-injection/decay run, normalising the frequency-hierarchy heating to a target
- * Drho/rho, and converting dark-photon-conversion inputs (mass, coupling) into the
- * internal parameters. Called from both set_startup_data() and reset_startup_data().
- *
- * @param inp   Parameters to adjust in place.
- * @param cosm  The already-initialised background cosmology.
- */
 void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
 {
     const initial_def_PDE_vars &dPDE=inp.SPDE_pars.def_PDE_vars;
@@ -228,18 +191,6 @@ void update_settings(Parameters_from_initfile &inp, Cosmos &cosm)
  
 
 //==================================================================================================
-/**
- * @brief Print a human-readable summary of the chosen run and heating scenario.
- *
- * Writes to stdout (only when verbosity allows) which heating mode is active and its
- * key numbers, any reionization/21cm model in use, and warnings when inputs stray
- * outside recommended ranges. Purely informational — it changes no parameters.
- *
- * @param inp     The run parameters.
- * @param dPDE    The heating/source settings (a shortcut into @p inp).
- * @param vars_C  The cosmology parameters.
- * @param cosm    The background cosmology (used for derived quantities in messages).
- */
 void show_settings(const Parameters_from_initfile &inp,
                    const initial_def_PDE_vars &dPDE,
                    const Cosmos_parameters &vars_C,
@@ -364,18 +315,6 @@ void show_settings(const Parameters_from_initfile &inp,
 }
 
 //==================================================================================================
-/**
- * @brief Full startup path: build the cosmology, finalise settings, print a summary.
- *
- * Called by `main()` right after the parameter file has been read. Sets a few
- * recombination-related flags from the heating mode, builds the @ref Cosmos via
- * set_cosmology(), finalises cosmology-dependent settings via update_settings(), and
- * prints the run summary via show_settings().
- *
- * @param inp   The parsed parameters (adjusted in place).
- * @param cosm  The @ref Cosmos object to build (output).
- * @param wait  If 1, pause for a key press after printing the summary.
- */
 void set_startup_data(Parameters_from_initfile &inp, Cosmos &cosm, int wait)
 {
     const initial_def_PDE_vars &dPDE=inp.SPDE_pars.def_PDE_vars;
@@ -427,17 +366,6 @@ void set_startup_data(Parameters_from_initfile &inp, Cosmos &cosm, int wait)
 }
 
 //==================================================================================================
-/**
- * @brief Re-apply settings against an existing cosmology, without rebuilding it.
- *
- * Same as set_startup_data() but skips set_cosmology() — used inside parameter loops
- * (e.g. run_CosmoTherm_default_loop()) where the @ref Cosmos is unchanged from run to
- * run and only the run parameters vary, so rebuilding it each time would be wasted work.
- *
- * @param inp   The parsed parameters (adjusted in place).
- * @param cosm  An already-built background cosmology, reused as-is.
- * @param wait  If 1, pause for a key press after printing the summary.
- */
 void reset_startup_data(Parameters_from_initfile &inp, Cosmos &cosm, int wait)
 {
     const initial_def_PDE_vars &dPDE=inp.SPDE_pars.def_PDE_vars;
@@ -468,21 +396,9 @@ void reset_startup_data(Parameters_from_initfile &inp, Cosmos &cosm, int wait)
 }
 
 //==================================================================================================
-/**
- * @brief Copy every value present in the parsed file into the parameter struct.
- *
- * The central runfile-to-parameters mapping: for each supported runfile key it reads the
- * value (if the key appears) and stores it in the matching field of @p inp; keys left
- * out of the file keep their existing defaults. This is the one place that knows the
- * full set of `.ini` keys, so it doubles as the reference for what every key does.
- *
- * @param pfc          Parsed contents of the parameter file.
- * @param inp          Parameter struct to fill in (defaults preserved where a key is absent).
- * @param show_params  If true, echo each key as it is read (used at higher verbosity).
- */
 void convert_entries(const struct file_content &pfc,
                      Parameters_from_initfile &inp,
-                     bool show_params=0)
+                     bool show_params)
 {
     //==============================================================================================
     // read values (if given) from file
@@ -1438,16 +1354,6 @@ void convert_entries(const struct file_content &pfc,
 }
 
 //==================================================================================================
-/**
- * @brief Read a parameter file into a ::Parameters_from_initfile.
- *
- * The first setup call `main()` makes: opens @p filename, hands its contents to
- * convert_entries() to fill @p inp, then frees the parsed file. Anything not specified
- * in the file keeps its default value.
- *
- * @param filename  Path to the `.ini` parameter file.
- * @param inp       Parameter struct to populate (output).
- */
 void read_startup_data_parser(string filename, Parameters_from_initfile &inp)
 {
     //==============================================================================================
