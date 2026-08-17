@@ -1,3 +1,19 @@
+/**
+ * @file File.h
+ * @brief Reads numbers out of plain-text data files laid out in columns.
+ *
+ * @warning **Dead code — nothing uses this.** Nowhere in CosmoTherm is an
+ *          @ref inputFile created, and no file includes this header except its
+ *          own `File.cpp`. Left lightly commented on purpose until someone
+ *          decides to revive or delete it. To read a runfile, use parser.h
+ *          instead.
+ *
+ * Declares @ref inputFile, a small reader for such files. The `read_*` functions
+ * read a whole column, always starting from the top of the file. The `get_next*`
+ * functions read one value at a time, carrying on from where the last read
+ * stopped.
+ */
+
 #ifndef _File_
 #define _File_
 
