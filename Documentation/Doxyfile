@@ -1070,7 +1070,12 @@ EXCLUDE_SYMLINKS       = NO
 # Note that the wildcards are matched against the file with absolute path, so to
 # exclude all test directories for example use the pattern */test/*
 
-EXCLUDE_PATTERNS       =
+# Local-only planning documents. These are kept out of git (via .git/info/exclude)
+# and must stay out of the generated docs too, otherwise a private backlog ships
+# with any HTML that gets published or handed over.
+EXCLUDE_PATTERNS       = */TIDY.md \
+                         */CosmoTherm_Roadmap.md \
+                         */Git_Migration_Plan.md
 
 # The EXCLUDE_SYMBOLS tag can be used to specify one or more symbol names
 # (namespaces, classes, functions, etc.) that should be excluded from the
