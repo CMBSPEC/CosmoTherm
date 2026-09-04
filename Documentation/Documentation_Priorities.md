@@ -58,6 +58,20 @@ Tier 1 point 1 (the top-level program, "how a parameter file becomes a run"):
   `Greens_info` and `Visibility_info`, each member cross-referenced to its runfile key.
   `FH_info` has a struct-level overview only; its members belong with the
   frequency-hierarchy module (Tier 3).
+- `Tools/Simple_routines/` — the shared helper library (Tier 2 below). `parser.h` (the
+  `.ini` reader that every run goes through), `File.h` (an `@file` block only — it is
+  dead code, and the block says so), and `routines.h`: an `@file` overview plus the
+  three parts of it that are not obvious from a name — the **spline memory** (splines
+  live in a global table and are referred to by an `int` index), the data-file readers,
+  and the grid setup. The `interp_1d` classes that wrap the spline memory are documented
+  too. The rest of `routines.h` keeps its original one-line `//` comments, which are
+  enough for a `Gaussian` or a `factorial`.
+
+  Four Doxygen blocks that had been sitting on the definitions in `routines.cpp` (added
+  during unrelated development work, commit `cdd20ea6`) were moved onto the declarations
+  in the header and corrected — they described a return size, a throw and a file format
+  that the code does not have.
+
 - `Tools/Definitions/Definitions.h` and `physical_consts.h` — `@file` overviews only, as
   planned: units, naming, where the values come from, and the three `extern double`s that
   are not actually constants. No line-per-constant.
@@ -84,10 +98,10 @@ The path a newcomer, or the Python interface, hits first.
 Nearly everything builds on these, so a short overview plus the key classes pays off
 across the whole codebase.
 
-2. **`Tools/Simple_routines/`** — the `.ini` parameter-file parser and the
-   interpolation / file-reading helpers used throughout.
+2. ~~**`Tools/Simple_routines/`**~~ — done, see above.
 3. **`Tools/ODE_PDE_Solver/`** — the reusable solver data structures (matrices,
-   solution containers, stepper-control info).
+   solution containers, stepper-control info). **Undecided** — agree whether this is
+   worth doing at all before starting it.
 
 ## Tier 3 — Frequency-hierarchy module (+ its integration dependency)
 
@@ -99,7 +113,9 @@ worth a real overview here. Distillable from `ARCHITECTURE.md`.
   Boltzmann/spectral system (`FH: ode_def`) actually runs. Document this as the entry
   point; the individual `ODE_defs*` systems can stay undocumented for now.
 - **`Tools/Integration/` (`Integration_routines.h`)** — the numerical-integration tool
-  (GSL wrapper plus the Patterson and Chebyshev schemes). 
+  (GSL wrapper plus the Patterson and Chebyshev schemes). **Undecided**, like
+  `Tools/ODE_PDE_Solver/` above.
+
 ## Tier 4 — Defer / low value
 
 Document opportunistically, by whoever already knows the code — not as a push.

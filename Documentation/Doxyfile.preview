@@ -18,8 +18,16 @@ INPUT                  = ./Thermalization_Module/Solve_PDE.h \
                          ./Tools/Cosmology/Cosmos.h \
                          ./CosmoTherm.cpp \
                          ./CosmoTherm_Plugins/initial_setup.h \
-                         ./CosmoTherm_Plugins/global_variables.h
+                         ./CosmoTherm_Plugins/global_variables.h \
+                         ./Tools/Simple_routines/routines.h \
+                         ./Tools/Simple_routines/parser.h \
+                         ./Tools/Simple_routines/File.h
 RECURSIVE              = NO
+
+# Keep the detailed function documentation in the order the header declares
+# things, rather than alphabetically. Comments say "the overload above", which
+# is only true if the page follows the source.
+SORT_MEMBER_DOCS       = NO
 
 EXTRACT_ALL            = NO
 EXTRACT_PRIVATE        = NO
