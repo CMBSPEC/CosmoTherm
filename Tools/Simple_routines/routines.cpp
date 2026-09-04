@@ -395,13 +395,24 @@ void throw_error(string funcname, string message, double val, int k)
 // Spline interpolation using the GSL libray
 //
 //===================================================================================
-vector<bool> allocvec;
-vector<int> empty_spots;
-vector<string> strvec;
-vector<gsl_interp_accel *> accvec;
-vector<gsl_spline *> splinevec;
+// allocvec, strvec, accvec and splinevec are parallel: slot i in each holds
+// one piece of information about the same spline. empty_spots is different -
+// it is not per-slot data, just a list of slot numbers that are free to reuse.
+//
+// note on accvec: evaluating a spline means finding which pair of data points
+// x sits between. Doing that search from the whole array every time is
+// wasteful when nearby x values are asked for one after another, which is the
+// usual case, so each spline gets one of these "accelerators" to remember
+// where the previous search ended and carry on from there. It only affects
+// speed, never the value that comes back.
+vector<bool> allocvec;              // is slot i currently in use?
+vector<int> empty_spots;            // slot numbers that have been freed
+vector<string> strvec;              // name slot i was built under (for show_spline_memory)
+vector<gsl_interp_accel *> accvec;  // slot i's search bookmark, see note above
+vector<gsl_spline *> splinevec;     // the actual spline in slot i
 
 //===================================================================================
+// a GSL spline keeps its own x-range inside "interp"; these just read it back out
 double Get_xmin_spline(int memindex, string mess)
 { return splinevec[memindex]->interp->xmin; }
 double Get_xmax_spline(int memindex, string mess)
@@ -417,11 +428,16 @@ int calc_spline_coeffies_JC(int nxi, const double *za, const double *ya, string 
 
     if(empty_spots.size()>0)
     {
+        // reuse a slot a previous spline gave back, instead of growing the vectors
         element=empty_spots.back();
         empty_spots.pop_back();
     }
     else
     {
+        // no free slot: grow the four parallel vectors together by one, so the
+        // same index still means the same spline in each of them. acc and
+        // spline are pushed uninitialised here only to make room in the
+        // vectors - both get their real value below, before anything reads them.
         strvec.push_back("");
 
         gsl_interp_accel *acc;
@@ -570,27 +586,6 @@ void show_spline_memory()
 // load tables of data (added Jan 2012)
 //======================================================================================
 
-/**
- * @brief Loads numerical data from a text file into a 2D vector
- * 
- * This function reads tabulated data from a text file where each row contains 
- * the same number of columns. The data is expected to be whitespace-separated
- * numerical values.
- * 
- * @param fname     Path to the input file containing the data
- * @param cols      Number of columns expected in each row
- * @param showmess  If true, prints progress messages to stdout
- * 
- * @return vector<vector<double>> 2D vector where each inner vector represents 
- *         one row from the file. All rows will have 'cols' elements.
- * 
- * @throws Calls throw_error() if the file cannot be opened
- * 
- * @note The function automatically handles different row lengths by only reading
- *       'cols' values per row, ignoring any extra columns in the file.
- * @note Empty lines or lines with fewer than 'cols' values may cause issues.
- * 
- */
 vector<vector<double>> load_data_from_file(string fname, int cols, bool showmess)
 {
     if(showmess)
@@ -616,37 +611,6 @@ vector<vector<double>> load_data_from_file(string fname, int cols, bool showmess
     return Xi_Data;
 }
 
-/**
- * @brief Loads data from file and creates interpolation splines with optional logarithmic scaling
- * 
- * This is an advanced version of load_data_from_file that not only loads the data but also
- * automatically creates GSL cubic splines for interpolation. The function can apply logarithmic
- * scaling to both x and y data before creating splines, which is useful for data spanning
- * multiple orders of magnitude.
- * 
- * @param fname                Path to the input file containing tabulated data
- * @param cols                 Number of columns in the data file  
- * @param spline_mem_indices   Output vector that will contain memory indices for the created splines.
- *                            Size will be (cols-1) since column 0 is treated as x-values.
- * @param logx                 If true, applies log scaling to x-values (first column)
- * @param logy                 If true, applies log scaling to y-values (all other columns)
- * @param showmess            If true, prints progress messages during loading and spline creation
- * 
- * @details
- * - Column 0 is always treated as the independent variable (x-values)
- * - Columns 1 to (cols-1) are treated as dependent variables (y-values)
- * - One spline is created for each y-column against the x-column
- * - The function automatically detects if data is in ascending or descending order and handles both
- * - If data is in descending order, it's automatically reversed before spline creation
- * - Logarithmic scaling is applied BEFORE spline creation for better interpolation of exponential data
- * 
- * @throws Calls throw_error() if the file cannot be opened
- * 
- * @note The created splines remain in memory and can be accessed using calc_spline_JC() 
- *       with the returned memory indices
- * @note Remember to call free_spline_JC() when splines are no longer needed
- * 
- */
 void load_data_from_file(string fname, int cols, vector<int> &spline_mem_indices,
                          bool logx, bool logy, bool showmess)
 {
@@ -724,40 +688,11 @@ void load_data_from_file(string fname, int cols, vector<int> &spline_mem_indices
     return;
 }
 
-/**
- * @brief Convenience function to load data with logarithmic x-axis and linear y-axis scaling
- * 
- * This is a wrapper around load_data_from_file() with predefined scaling options.
- * Equivalent to calling load_data_from_file(fname, cols, spline_mem_indices, true, false, true).
- * 
- * @param fname                Path to the input data file
- * @param cols                 Number of columns in the data file
- * @param spline_mem_indices   Output vector for spline memory indices
- * 
- * @note Useful for data where the x-values span many orders of magnitude but y-values are linear
- * @see load_data_from_file() for detailed documentation
- */
-
 void load_data_from_file_loglin(string fname, int cols, vector<int> &spline_mem_indices)
 {
     load_data_from_file(fname, cols, spline_mem_indices, 1, 0);
     return;
 }
-
-/**
- * @brief Convenience function to load data with logarithmic scaling for both axes
- * 
- * This is a wrapper around load_data_from_file() with predefined scaling options.
- * Equivalent to calling load_data_from_file(fname, cols, spline_mem_indices, true, true, true).
- * 
- * @param fname                Path to the input data file  
- * @param cols                 Number of columns in the data file
- * @param spline_mem_indices   Output vector for spline memory indices
- * 
- * @note Ideal for data where both x and y values span many orders of magnitude
- * @note Common use case for power-law relationships or exponential data
- * @see load_data_from_file() for detailed documentation
- */
 
 void load_data_from_file_loglog(string fname, int cols, vector<int> &spline_mem_indices)
 {
