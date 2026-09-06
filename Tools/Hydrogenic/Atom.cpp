@@ -1082,6 +1082,15 @@ void Gas_of_Atoms::create_vectors_X(int imax)
     return;
 }
 
+bool Gas_of_Atoms::invalid_nl_index(const vector< vector<double> > &vec,
+                                    const unsigned int &n,
+                                    const unsigned int &l) const
+{
+    // Bug fixed 06/09/2026 [JC+Codex]
+    //return (n==0 || n>vec.size() || l>=vec[n].size());
+    return (n==0 || n>=vec.size() || l>=vec[n].size());
+}
+
 //====================================================================================================================
 double Gas_of_Atoms::Get_A(unsigned int n, unsigned int l, unsigned int np, unsigned int lp) const
 { return Level(n, l).Get_A21(np, lp); }
@@ -1116,9 +1125,7 @@ void Gas_of_Atoms::Set_population_of_level(const unsigned int &i, const double &
 
 double Gas_of_Atoms::Get_population_of_level(const unsigned int &n, const unsigned int &l) const
 { 
-    // Bug fixed 06/09/2026 [JC+Codex]
-    //if(n==0 || n>Xvec.size() || l>=Xvec[n].size())
-    if(n==0 || n>=Xvec.size() || l>=Xvec[n].size())
+    if(invalid_nl_index(Xvec, n, l))
     {
         cout << " Gas_of_Atoms::Get_population_of_level:"
              << " you are trying to access a non-existing level: " 
@@ -1131,9 +1138,7 @@ double Gas_of_Atoms::Get_population_of_level(const unsigned int &n, const unsign
 
 void Gas_of_Atoms::Set_population_of_level(const unsigned int &n, const unsigned int &l, const double &XX)
 { 
-    // Bug fixed 06/09/2026 [JC+Codex]
-    //if(n==0 || n>Xvec.size() || l>=Xvec[n].size())
-    if(n==0 || n>=Xvec.size() || l>=Xvec[n].size())
+    if(invalid_nl_index(Xvec, n, l))
     {
         cout << " Gas_of_Atoms::Set_population_of_level:"
              << " you are trying to access a non-existing level: " 
@@ -1261,9 +1266,7 @@ void Gas_of_Atoms::update_dRci_dTe_BB(int nm, double TT, double rho)
 //====================================================================================================================
 void Gas_of_Atoms::Set_Ric_rate(const unsigned int &n, const unsigned int &l, const double &Ric)
 { 
-    // Bug fixed 06/09/2026 [JC+Codex]
-    //if(n==0 || n>Ric_BB_vec.size() || l>=Ric_BB_vec[n].size())
-    if(n==0 || n>=Ric_BB_vec.size() || l>=Ric_BB_vec[n].size())
+    if(invalid_nl_index(Ric_BB_vec, n, l))
     {
         cout << " Gas_of_Atoms::Set_Ric_rate: you are trying to access a non-existing level: " 
              << "( " << n << ", " << l << " )" << endl;
@@ -1276,9 +1279,7 @@ void Gas_of_Atoms::Set_Ric_rate(const unsigned int &n, const unsigned int &l, co
 
 void Gas_of_Atoms::Set_Rci_rate(const unsigned int &n, const unsigned int &l, const double &Rci) 
 { 
-    // Bug fixed 06/09/2026 [JC+Codex]
-    //if(n==0 || n>Rci_BB_vec.size() || l>=Rci_BB_vec[n].size())
-    if(n==0 || n>=Rci_BB_vec.size() || l>=Rci_BB_vec[n].size())
+    if(invalid_nl_index(Rci_BB_vec, n, l))
     {
         cout << " Gas_of_Atoms::Set_Rci_rate: you are trying to access a non-existing level: " 
              << "( " << n << ", " << l << " )" << endl;
@@ -1292,9 +1293,7 @@ void Gas_of_Atoms::Set_Rci_rate(const unsigned int &n, const unsigned int &l, co
 void Gas_of_Atoms::Set_dRci_dTe_rate(const unsigned int &n, const unsigned int &l, 
                                      const double &dRci_dTe) 
 { 
-    // Bug fixed 06/09/2026 [JC+Codex]
-    //if(n==0 || n>dRci_dTe_BB_vec.size() || l>=dRci_dTe_BB_vec[n].size())
-    if(n==0 || n>=dRci_dTe_BB_vec.size() || l>=dRci_dTe_BB_vec[n].size())
+    if(invalid_nl_index(dRci_dTe_BB_vec, n, l))
     {
         cout << " Gas_of_Atoms::Set_dRci_dTe_rate: you are trying to access a non-existing level: " 
              << "( " << n << ", " << l << " )" << endl;
@@ -1344,9 +1343,7 @@ double Gas_of_Atoms::dRci_dTe_BB(unsigned int i)
 
 double Gas_of_Atoms::Ric_BB(unsigned int n, unsigned int l)
 {
-    // Bug fixed 06/09/2026 [JC+Codex]
-    //if(n==0 || n>Ric_BB_vec.size() || l>=Ric_BB_vec[n].size())
-    if(n==0 || n>=Ric_BB_vec.size() || l>=Ric_BB_vec[n].size())
+    if(invalid_nl_index(Ric_BB_vec, n, l))
     {
         cout << " Gas_of_Atoms::Ric_BB: you are trying to access a non-existing level: " 
              << "( " << n << ", " << l << " )" << endl;
@@ -1358,9 +1355,7 @@ double Gas_of_Atoms::Ric_BB(unsigned int n, unsigned int l)
 
 double Gas_of_Atoms::Rci_BB(unsigned int n, unsigned int l) 
 {
-    // Bug fixed 06/09/2026 [JC+Codex]
-    //if(n==0 || n>Rci_BB_vec.size() || l>=Rci_BB_vec[n].size())
-    if(n==0 || n>=Rci_BB_vec.size() || l>=Rci_BB_vec[n].size())
+    if(invalid_nl_index(Rci_BB_vec, n, l))
     {
         cout << " Gas_of_Atoms::Rci_BB: you are trying to access a non-existing level: " 
              << "( " << n << ", " << l << " )" << endl;
@@ -1372,9 +1367,7 @@ double Gas_of_Atoms::Rci_BB(unsigned int n, unsigned int l)
 
 double Gas_of_Atoms::dRci_dTe_BB(unsigned int n, unsigned int l) 
 {
-    // Bug fixed 06/09/2026 [JC+Codex]
-    //if(n==0 || n>dRci_dTe_BB_vec.size() || l>=dRci_dTe_BB_vec[n].size())
-    if(n==0 || n>=dRci_dTe_BB_vec.size() || l>=dRci_dTe_BB_vec[n].size())
+    if(invalid_nl_index(dRci_dTe_BB_vec, n, l))
     {
         cout << " Gas_of_Atoms::dRci_dTe_BB: you are trying to access a non-existing level: " 
              << "( " << n << ", " << l << " )" << endl;

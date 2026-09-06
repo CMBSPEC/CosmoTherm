@@ -391,6 +391,9 @@ class Gas_of_Atoms : public Atom
         vector< vector<double> > dRci_dTe_BB_vec;             // derivative with respect to Te    (T is necessary)
         
         void create_vectors_X(int imax);
+        bool invalid_nl_index(const vector< vector<double> > &vec,
+                              const unsigned int &n,
+                              const unsigned int &l) const;
         
         Voigtprofile_Dawson phi_HI_Lyn [101];
         Voigtprofile_Dawson phi_HI_nD1s[101];
