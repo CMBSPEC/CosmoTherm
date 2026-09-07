@@ -1580,6 +1580,7 @@ namespace
 
     vector<vector<double>> FH_PS_Codex_nested_Chebyshev_weights(int pmax)
     {
+        // Avoid rebuilding the nested Chebyshev weights inside every eta integral.
         int pmax_abs=abs(pmax);
         vector<vector<double>> weights(pmax_abs+1);
 
@@ -1610,6 +1611,7 @@ namespace
     {
         if(S.j00==0.0 && S.j10==0.0 && S.j20==0.0 && S.j22==0.0) return;
 
+        // A single eta node is shared by all ell projections at this k.
         double eta=exp(leta);
         double x=d.k*(d.eta0-eta);
         bool need_jell_p1=(S.j10!=0.0 || S.j20!=0.0);
@@ -1621,6 +1623,7 @@ namespace
 
             int ell=all_ells[iell];
             double dell=1.0*ell;
+            // The 00/10/20/22 kernels only need j_ell and, sometimes, j_{ell+1}.
             double jell=bcache[ell](x);
             double jell_p1=(need_jell_p1 ? bcache[ell+1](x) : 0.0);
 
@@ -1652,6 +1655,7 @@ namespace
         vector<char> active_ells(nells, 1);
         int nactive=(int)nells;
 
+        // Keep the adaptive history per ell, but refine all active ells together.
         vector<vector<double>> fvals(nells, vector<double>(1, 0.0));
         vector<double> midpoint_values(nells, 0.0);
         FH_PS_Codex_add_eta_node_all_ells(d, all_ells, active_ells,
@@ -1668,6 +1672,7 @@ namespace
         {
             int nmax=(int)pow(2.0, p)-1;
             int nxi=nmax/4+1;
+            // Each refinement adds the same symmetric eta-node pairs for all active ells.
             vector<vector<double>> new_pair_values(nxi, vector<double>(nells, 0.0));
 
             for(int ixi=0; ixi<nxi; ixi++)
@@ -1896,6 +1901,7 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
             Id.j20 = j20_spline[ir]->get_spline_at_x(lk_dense[kk]);
             Id.j22 = j22_spline[ir]->get_spline_at_x(lk_dense[kk]);
 
+            // At fixed k, all ell eta-integrals reuse these four source splines.
             vector<double> ell_results;
             FH_PS_Codex_integrate_eta_all_ells(Id, all_ells, eta_min, eta_max,
                                                FH_LOS_settings::keta_chebyshev_power,
@@ -2020,3 +2026,6 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
 
     cout << " --> Done!" << endl << endl;
 }
+
+//======================================================================================================
+//======================================================================================================
