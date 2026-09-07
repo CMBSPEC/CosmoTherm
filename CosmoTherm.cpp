@@ -1404,7 +1404,8 @@ int main(int narg, char *args[])
             FH_power_spectrum_macro_tensor(&parameters, &cosmos);
         else
         {
-            FH_power_spectrum_macro_JC(&parameters, &cosmos);
+            FH_power_spectrum_macro_JC_Codex(&parameters, &cosmos);
+            //FH_power_spectrum_macro_JC(&parameters, &cosmos);
             //FH_power_spectrum_macro_TK_mod(&parameters, &cosmos);
             //FH_power_spectrum_macro_adaptive(&parameters, &cosmos);
         }
