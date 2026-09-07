@@ -237,8 +237,10 @@ vector<double> Heater_mixing::generate_Legendre_dP(double x, vector<double> &Pel
     
     // generate all values for P_ell(mu12)
     for(int l=2; l<=lmax; l++)
-        dPell[l]= l*Pell[l-1]+x*dPell[l-2];
-    
+        // BUG fixed 06/09/2026 [JC+Codex]
+        //dPell[l]= l*Pell[l-1]+x*dPell[l-2];
+        dPell[l]= l*Pell[l-1]+x*dPell[l-1];
+
     return dPell;
 
 }
@@ -406,7 +408,9 @@ double Heater_mixing::Mhat(int iz, double k, double k1, double k2, int ell)
     {
         // only up to quadrupole terms
         Mell = 9.0/35.0* Theta(iz, k1, 1)*Theta(iz, k2, 2)*(5.0*mu1*mu2*mu2-2.0*mu2*mu12-mu1);
-        Mell+=-9.0/28.0* Theta(iz, k2, 1)*Theta(iz, k1, 1)*(5.0*mu2*mu1*mu1-2.0*mu1*mu12-mu2);
+        // BUG fixed 06/09/2026 [JC+Codex]
+        //Mell+=-9.0/28.0* Theta(iz, k2, 1)*Theta(iz, k1, 2)*(5.0*mu2*mu1*mu1-2.0*mu1*mu12-mu2);
+        Mell+=-9.0/28.0* Theta(iz, k2, 1)*Theta(iz, k1, 2)*(5.0*mu2*mu1*mu1-2.0*mu1*mu12-mu2);
     }
 
     return Mell*dtau_C_dlnz;
@@ -755,6 +759,11 @@ void Heater_mixing::create_Heating_rate_Database(string tag, vector<double> kval
         string add=generate_name(tag, use_approx);
         ofstream ofile((Heater_mixing_path+"./Heating_rate_Database_ell_"+int_to_string(ell)+add).c_str());
         ofile.precision(16);
+
+        // added header info for compatibility with reader [06/09/2026 JC+Codex]
+        ofile << "# " << kvals.size() << " " << Get_nz() << endl << "# ";
+        for(int ik=0; ik<(int)kvals.size(); ik++) ofile << kvals[ik] << " ";
+        ofile << endl;
 
         cout << "\n Starting output for ell= " << ell << flush << "\033[40G";
 
