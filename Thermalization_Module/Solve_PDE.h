@@ -146,13 +146,7 @@ struct inputs_Solve_PDE
     // redshifts
     double zs;              ///< Start redshift of the solve (high z). (runfile: `zstart`)
     double ze;              ///< End redshift of the solve (integrated from high z downwards). (runfile: `zend`)
-    /// Redshift at which Compton (electron) scattering switches to a cheaper "late-time"
-    /// treatment, used at low z where scattering is too weak to reshape the spectrum much:
-    /// below zlate the full frequency-redistribution term is dropped and only the source term
-    /// from the electron-photon temperature difference (Te != Tz) is kept, with the electron
-    /// temperature set by Compton equilibrium. Above zlate the full treatment is used; -1
-    /// disables the switch (full treatment at all redshifts).
-    double zlate;
+    double zlate;           ///< Redshift below which Compton scattering uses a cheaper late-time treatment. Never read: the copy that acts is `initial_def_PDE_vars::zlate`.
 
     // file for external heating rate
     string heating_file_name; ///< Path to a tabulated dQ/dz energy-injection history (used by tabulated heating modes).
@@ -172,7 +166,7 @@ struct inputs_Solve_PDE
     string Grace_print_sel; ///< Which quantity Grace plots: "DIx" (distortion) or "Ix" (total intensity).
 
     // input variables for def_PDE part
-    initial_def_PDE_vars def_PDE_vars; ///< Physics settings handed to define_PDE.cpp, in particular the heating mode (see Solve_Thermalization_Problem()).
+    initial_def_PDE_vars def_PDE_vars; ///< Physics settings for the run, in particular the heating mode. Defined in `define_PDE.h`.
 
     // main run parameters for solver
     Solver_Run_parameters RP; ///< Low-level solver control (accuracy, stepping, verbosity).
