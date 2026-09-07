@@ -2,7 +2,7 @@
 //
 // Purpose: Setup routine for PDE of form
 //
-// du/dt = A(x,t) d^2u/dx^2 + B(x,t) du/dx + C(x,t) u + D(x,t)
+// du/dt = A(x,t) d^2u/dx^2 + B(x,t) du/dx + C(x,t) u + D(x,t) + E(x,t) u du/dx + F(x,t) u^2
 //
 // This PDE should describe the evolution of photons under electron scattering, Bremsstrahlung
 // and Double Compton scattering in the expanding Universe
@@ -31,6 +31,32 @@
 // 16.10.2013: added DG31_G31 and density access functions
 //==================================================================================================
 
+/**
+ * @file define_PDE.h
+ * @brief The right-hand side (collision term) of the thermalization PDE: every physical
+ *        process that changes the photon spectrum, and the object that holds a run's
+ *        current state.
+ *
+ * `Solve_PDE.h` drives a run; this file says what is being solved. The physics is the usual
+ * collision term for the photon occupation number n(x), on the grid x = h*nu / (k*Tg):
+ * Compton scattering off electrons, emission and absorption (Bremsstrahlung and double
+ * Compton), and whichever energy-release or photon-injection process the run selected.
+ *
+ * The code steps the distortion Dn(x) = n(x) - n_pl(x, Tg) rather than n itself, because at
+ * small x the reference blackbody swamps the distortion. Substituting n = n_pl + Dn gives the
+ * form the coefficient arrays below hold, rebuilt at every redshift step:
+ *
+ *     dDn/dz = A d^2Dn/dx^2 + B dDn/dx + C Dn + D  ( + E Dn dDn/dx + F Dn^2 )
+ *
+ * `D` is the source term. `E` and `F` are the parts of the stimulated term n(1+n) that come
+ * out quadratic in Dn, so `PDE` is this equation linearized in Dn and `PDE-non-linear` is the
+ * full collision term. Alongside the spectrum the same system carries the electron
+ * temperature, and optionally XHI, XHeI and XHeII.
+ *
+ * `define_PDE.cpp` is split into sub-files under `define_PDE_Plugins/`, `#include`d into it
+ * rather than compiled separately. Three of them also have a header, included just below.
+ */
+
 #ifndef DEFINE_PDE_H
 #define DEFINE_PDE_H
 
@@ -53,95 +79,135 @@ using namespace CSpack_scattering_matrix;
 // then converted to parameters in the 'inputs_def_PDE' structure that contains copies of the
 // startup parameters but also additional derived parameters.
 //==================================================================================================
+/**
+ * @brief The physics settings for one run: which energy-release process is active, which
+ *        emission and absorption terms are included, and the parameters that go with them.
+ *
+ * The runfile parser fills these. The same type appears twice under different names: as
+ * `def_PDE_vars` in ::inputs_Solve_PDE (`Solve_PDE.h`), and as `initial` in ::inputs_def_PDE
+ * below, the copy `define_PDE.cpp` reads. Only the selected `heating_mode`'s parameters are
+ * read; the rest keep the defaults below, and `runfiles/parameters-ref.ini` lists what each
+ * key accepts.
+ */
 struct initial_def_PDE_vars
 {
     //==================================================================================
     // common settings for physics
     //==================================================================================
-    int heating_mode;            // selected heating mode (see parameter.ini for cases)
-    bool include_Hubble;         // switch Hubble cooling term on / off [default on]
-    int emission_mode;           // <0: emission off [default]
-                                 //  0: DC+BR
-                                 //  1: DC
-                                 //  2: BR
-    bool exclude_CMB;            //  0: include CMB blackbody for evolution [default]
-                                 //  1: switch off CMB blackbody for evolution
-    bool include_Lyc_absorption; // include HI, HeI and HeII Lyc absorption
-                                 //
-    bool evolve_Xe;              //  0: no; 1: evolve XHI & XHeII;
-                                 //
-    int include_collisions;      // include collisional processes from ground-state
-                                 // 0: no collisions
-                                 // 1: with collisions
-                                 // [comment: not active if evolve_Xe=0]
-    bool solve_Idc_integral;     // to explicitly solve int x^4 n(1+n) dx for DC
-                                 //
-    string branching_ratios;     // 'CK4' for Chen & Kamionkowski treatment;
-                                 // 'full' for 100% heating
-                                 //
-    double zlate;                // switch to late treatment of electron scattering
+    int heating_mode;            ///< Which physical energy-release process is active; Solve_Thermalization_Problem() lists the modes.
+    bool include_Hubble;         ///< Include adiabatic cooling of the electrons by the expansion. (runfile: `include Hubble cooling`)
+    int emission_mode;           ///< Which photon emission and absorption processes are on. (runfile: `emission/absorption mode`)
+    /// Evolve the distortion with no CMB blackbody underneath it: zeroes the
+    /// blackbody-dependent scattering functions in ::Frequency_functions_on_grid. For tests.
+    /// (runfile: `switch off CMB background`)
+    bool exclude_CMB;
+    bool include_Lyc_absorption; ///< Include Lyman-continuum absorption, which removes photons above the ionization thresholds.
+    /// Solve for the ground-state fractions XHI, XHeI and XHeII along with the spectrum, rather
+    /// than reading them from the ::Cosmos (`Cosmos.h`) recombination history. Adds three ODEs
+    /// to the system (`vars_PDE_def::nODE` becomes 4).
+    bool evolve_Xe;
+    int include_collisions;      ///< Include collisional processes out of the ground state.
+    /// Whether the double-Compton emissivity uses the blackbody value of the integral
+    /// int x^4 n(1+n) dx, or an extra algebraic equation following the true one.
+    /// @note 0, not 1, switches the explicit solve on. (runfile: `solve DC emission integral`)
+    bool solve_Idc_integral;
+    string branching_ratios;     ///< How injected energy is split between heating, ionization and excitation.
+    double zlate;                ///< A copy of ::inputs_Solve_PDE::zlate.
     //==================================================================================
 
     // DN_N and Drho_rho which can be used to fix normalizations in various cases
-    double DN_N, Drho_rho;
+    double DN_N;                 ///< Photon number injected in heating mode 7, as a fraction of the CMB photon number. (runfile: `fractional DN/N around xinj`)
+    /// Total fractional energy release Drho/rho for the run. A shared slot: mechanisms with
+    /// their own parameter block write it here at setup, so it is not always a runfile value.
+    double Drho_rho;
 
     // annihilation cases
-    double f_ann;
+    double f_ann;                ///< Annihilation efficiency, in the CS2012 parametrization (heating mode 1).
 
-    // decaying particle cases
-    double f_X, z_X;
-    bool include_hubble_change;  // explicitly treat effect on Hubble from injection process
+    /// @name Decaying particles (heating mode 2)
+    ///@{
+    double f_X;                  ///< Decay efficiency, in the CS2012 parametrization.
+    double z_X;                  ///< Sets the particle lifetime through Gamma_X = 1/t(z_X).
+    bool include_hubble_change;  ///< explicitly treat effect on Hubble from injection process
+    ///@}
 
-    // delta-function energy release around heating redshift z_h (in time or redshift)
-    double f_h, z_h;
-    string variable_h;           // 'time': delta in t; 'redshift': delta in z
+    /// @name Delta-function energy release (heating mode 3)
+    ///@{
+    double f_h;                  ///< Total energy-release efficiency of the single injection.
+    double z_h;                  ///< Redshift the energy is released at.
+    string variable_h;           ///< Whether the release is a delta in time or in redshift. (runfile: `delta: variable`)
+    ///@}
 
-    // acoustic heating cases using approximations
-    double A0, k0, nS, nrun;
-    string treatment;            // 'CKS': CKS2012 approximation
-                                 // 'Hu' : for Hu et al. 1996 approximation
+    /// @name Acoustic heating (heating mode 4)
+    ///@{
+    double A0;                   ///< Amplitude of the scalar power spectrum. (runfile: `amplitude of scalar perturbation A0`)
+    double k0;                   ///< Pivot scale of the power spectrum. (runfile: `pivot scale k0`)
+    double nS;                   ///< Scalar spectral index. (runfile: `spectral index nS`)
+    double nrun;                 ///< Running of the spectral index. (runfile: `running of spectral index nrun`)
+    string treatment;            ///< Which acoustic-heating approximation to use.
+    ///@}
 
     // file for external heating rate
-    string heating_file_name;
+    string heating_file_name;    ///< Path to the tabulated dQ/dz history, heating mode 5. (runfile: `file with heating rate`)
 
     // photon injection problems
+    /// Injection frequency, x = h*nu_inj / (k*Tz). Heating mode 7 takes it from the runfile;
+    /// mode 8 and the decay injection overwrite it at setup from their own parameter blocks
+    /// below. (runfile: `injection frequency xinj`)
     double xinj;
 
     // constant initialization for mu
-    double mu_in;
+    double mu_in;                ///< Chemical potential the run starts from, heating mode 6. (runfile: `initial mu-parameter`)
 
     // to pass on interpolation function for heating rate from file
+    /// Spline-memory index of the loaded dQ/dz table of heating mode 5 (see calc_spline_JC()
+    /// in `routines.h`). The default of -109 means "nothing loaded"; the solver sets it when
+    /// it reads the file.
     int mem_index_heating;
 
     // atomic transitions
-    bool include_Atomic_Source_term;
-    int nptsx, nShells;
-    bool bb_trans, fb_trans;
-    bool include_HeII;
+    bool include_Atomic_Source_term; ///< Include emission and absorption in atomic transitions. Much slower. (runfile: `atomic trans: include Atomic emission terms`)
+    int nptsx;                   ///< Number of frequency points used for the atomic spectrum. (runfile: `atomic trans: Atomic frequency points`)
+    int nShells;                 ///< Number of hydrogen shells resolved. (runfile: `atomic trans: number of Shells`)
+    bool bb_trans;               ///< Include bound-bound transitions. (runfile: `atomic trans: include bound-bound transitions`)
+    bool fb_trans;               ///< Include free-bound transitions. (runfile: `atomic trans: include free-bound transitions`)
+    bool include_HeII;           ///< Include HeII as well as HI. (runfile: `atomic trans: include helium II`)
 
     // photon injection by decaying particle
+    /// Add photons injected by a decaying particle. A switch of its own, not a heating mode:
+    /// parsed and dispatched separately, so it can be on alongside any mode.
+    /// (runfile: `include photon injection from decaying particle`)
     bool include_photon_injection_decay;
-    Photon_Injection_pars PIpars;
+    Photon_Injection_pars PIpars; ///< Lifetime, abundance and injection profile of the decaying particle. (runfile: the `photon injection: ` block)
+    /// How densely the high-frequency tail of the grid is sampled: the number of extra
+    /// points added per unit ln(x) above the injection region, so that a narrow injection
+    /// feature at large x is resolved. (runfile: `photon injection: HFdens`)
     int HFdens;
-    int pi_energy_norm; // 0: Drho_rho_tot estimate simple;
-                        // 1: Drho_rho_tot estimate jens
-                        // 2: uses 'solve energetics' to get Drho_rho_tot estimate
-                        //    (stimulated terms can be included there)
+    int pi_energy_norm; ///< 0: Drho_rho_tot estimate simple;
+                        ///< 1: Drho_rho_tot estimate jens
+                        ///< 2: uses 'solve energetics' to get Drho_rho_tot estimate
+                        ///<    (stimulated terms can be included there)
+                        ///< (runfile: `photon injection: energy norm`)
 
     // soft emission parameters (heating mode = 8)
-    Soft_Photon_Injection_pars SEpars;
+    Soft_Photon_Injection_pars SEpars; ///< Soft-photon emission parameters. (runfile: the `soft emission: ` block)
     
     // Cosmic string parameters (heating mode = 9)
-    Cosmic_String_pars CSpars;
+    Cosmic_String_pars CSpars;   ///< Cosmic-string parameters. (runfile: the `cosmic-string: ` block)
 
     // photon conversion
-    double zcon_max, zcon_min;
-    Photon_Conversion_pars PCpars;
-    Photon_Conversion_pars_multiple PCpars_m;
+    // Highest and lowest redshift at which photon-to-dark-photon conversion happens. Set by
+    // the conversion setup rather than the runfile: for a single conversion redshift both
+    // hold that redshift, and for the resonance-crossing case they bracket the range.
+    double zcon_max;             ///< Highest redshift at which photon-to-dark-photon conversion happens.
+    double zcon_min;             ///< Lowest redshift at which it happens; equal to `zcon_max` for a single conversion redshift.
+    Photon_Conversion_pars PCpars;  ///< Photon-conversion parameters for a single conversion redshift. (runfile: the `photon-conversion: ` block)
+    Photon_Conversion_pars_multiple PCpars_m; ///< Photon-conversion parameters for the case with several resonance crossings.
 
     //==================================================================================
     // default values set through constructor. This will do adiabatic heating case
     //==================================================================================
+    /// Constructor: fills every field with defaults for a plain adiabatic-cooling run.
     initial_def_PDE_vars()
     {
         heating_mode=0;
@@ -182,6 +248,7 @@ struct initial_def_PDE_vars
     }
 
     //==================================================================================
+    /// Append a human-readable summary of these settings to @p str.
     void create_sstring(std::ostringstream &str) const
     {
         //==============================================================================
@@ -234,6 +301,7 @@ struct initial_def_PDE_vars
     }
 
     //==================================================================================
+    /// Print these settings to the terminal.
     void show() const
     { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
 };
@@ -241,33 +309,66 @@ struct initial_def_PDE_vars
 //==================================================================================================
 // structure with information relevant only to the def_PDE-part
 //==================================================================================================
+/**
+ * @brief Quantities worked out once at startup from ::initial_def_PDE_vars, so that the
+ *        step function does not have to recompute them.
+ *
+ * `compute_derived_vars_and_update_settings()` in
+ * `define_PDE_Plugins/define_PDE_initialization.cpp` fills these in, converting the
+ * runfile's parameters into what the physics terms actually need — a lifetime into a decay
+ * rate, a heating redshift into a cosmic time and a width, a requested energy release into
+ * an injection normalization. Which fields are used depends on the heating mode; the rest
+ * keep the constructor defaults.
+ */
 struct derived_def_PDE_vars
 {
-    // extra parameters for delta function energy release
-    double sig_h, t_h, dz_h;
-    double sig_scale;     // enhance precision of sampling around z_h
+    /** @name Delta-function energy release (heating mode 3)
+     *  Worked out from `f_h`, `z_h` and `variable_h`.
+     */
+    ///@{
+    double sig_h;         ///< Width of the release, in whichever variable `variable_h` names.
+    double t_h;           ///< Cosmic time at the heating redshift z_h.
+    double dz_h;          ///< Width of the release in redshift. The solver samples z_h finely over this width, and splits the energy-release integral around it.
+    double sig_scale;     ///< enhance precision of sampling around z_h
+    ///@}
 
-    // derived parameter decaying particle cases
-    double t_X, Gamma_X;
+    /// @name Decaying particles (heating mode 2)
+    ///@{
+    double t_X;           ///< Particle lifetime: the cosmic time at redshift z_X.
+    double Gamma_X;       ///< Decay rate, == 1/t_X.
+    ///@}
 
-    // derived parameter photon injection problems
-    double Drho_rho_inj, sig_inj;
+    /// @name Photon injection (heating mode 7)
+    ///@{
+    double Drho_rho_inj;  ///< Total fractional energy release the run was set up for. Kept for the distortion-visibility output.
+    double sig_inj;       ///< Width of the Gaussian used to lay the injected photons onto the grid at `xinj`.
+    ///@}
 
-    // derived parameters for decaying particle photon injection
-    double t_cosmic_in;   // cosmic time at starting redshift
-    double t_cosmic_end;  // cosmic time at ending redshift
-    double finj, f_dm;    // finj from photon number injection; f_dm == dark matter fraction
-    double Dlnrho_finj1;  // Drho/rho|tot computed with solve energetics and finj=1
+    /// @name Photon injection from a decaying particle
+    ///@{
+    double t_cosmic_in;   ///< cosmic time at starting redshift
+    double t_cosmic_end;  ///< cosmic time at ending redshift
+    double finj;          ///< finj from photon number injection
+    double f_dm;          ///< f_dm == dark matter fraction
+    double Dlnrho_finj1;  ///< Drho/rho|tot computed with solve energetics and finj=1
+    ///@}
 
     // for large distortion cases
-    int mem_DH_H, mem_tz; // spline interpolation memory index (if set)
-    double zu, zl;
+    /// Spline-memory index for the tabulated H(z), used when the energy release is large
+    /// enough to change the expansion rate. -19 means "not set", and then ::Cosmos (`Cosmos.h`) supplies
+    /// the background value instead. @see vars_PDE_def::calc_Hz()
+    int mem_DH_H;
+    /// Spline-memory index for the matching tabulated t(z). @see vars_PDE_def::calc_tz()
+    int mem_tz;
+    double zu;            ///< Upper end of the redshift range those two splines cover; outside it ::Cosmos is used.
+    double zl;            ///< Lower end of that range.
 
-    RecPars RF_Settings;
+    RecPars RF_Settings;  ///< Settings handed to Recfast++ (`Recfast++.h`) when the run evolves the ionization fractions itself.
 
     //================================================================================
     // default values set through constructors. This will do adiabatic heating case
     //================================================================================
+    /// Constructor: zeroes everything, i.e. nothing derived has been computed yet.
     derived_def_PDE_vars()
     {
         sig_h=t_h=dz_h=0.0;
@@ -282,6 +383,7 @@ struct derived_def_PDE_vars
     }
 
     //================================================================================
+    /// Append a human-readable summary of the derived parameters to @p str.
     void create_sstring(std::ostringstream &str) const
     {
         str << setfill('=') << setw(80) << "=" << endl;
@@ -300,6 +402,7 @@ struct derived_def_PDE_vars
     }
 
     //================================================================================
+    /// Print the derived parameters to the terminal.
     void show() const
     { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
 };
@@ -309,12 +412,21 @@ struct derived_def_PDE_vars
 // structure with information relevant only to the def_PDE-part
 //
 //==================================================================================================
+/**
+ * @brief Everything the PDE right-hand side needs to know about a run: the settings that
+ *        came from the runfile, plus what was derived from them.
+ *
+ * This is the object ::vars_PDE_def keeps as its `inputs` member, and it is what the
+ * physics terms throughout `define_PDE.cpp` read. It is filled once, by
+ * vars_PDE_def::init(), and then treated as read-only for the rest of the run.
+ */
 struct inputs_def_PDE
 {
-    initial_def_PDE_vars initial;
-    derived_def_PDE_vars derived;
+    initial_def_PDE_vars initial; ///< The settings as the runfile gave them.
+    derived_def_PDE_vars derived; ///< What was worked out from those settings at startup.
 
     //================================================================================
+    /// Append a human-readable summary of both halves to @p str.
     void create_sstring(std::ostringstream &str) const
     {
         str << setfill('=') << setw(80) << "=" << endl;
@@ -326,11 +438,25 @@ struct inputs_def_PDE
     }
 
     //================================================================================
+    /// Print both halves to the terminal.
     void show() const
     { std::ostringstream str; create_sstring(str); cout << str.str() << endl; }
 };
 
 //==================================================================================================
+/**
+ * @brief The blackbody functions of x, tabulated once on the frequency grid.
+ *
+ * Every one of these depends only on x, so they stay the same for the whole run and are
+ * worked out once when the grid is set up rather than at each of the many thousands of
+ * redshift steps. The Compton-scattering coefficients are written in terms of the last four
+ * (`G`, `Y`, `A`, `nY`), which are the standard combinations that appear in the Kompaneets
+ * equation.
+ *
+ * If ::initial_def_PDE_vars::exclude_CMB is set, the constructor blanks the terms that come
+ * from the blackbody the distortion sits on: `chi_x` and `dlnxi_dx` become 0 and `xi_x`
+ * becomes 1, which removes the stimulated-scattering contributions.
+ */
 struct Frequency_functions_on_grid
 {
     vector<double> exp_mx;         // == exp(-x)
@@ -345,8 +471,13 @@ struct Frequency_functions_on_grid
     vector<double> Y;              // == G * nY
     vector<double> A;              // == xi_x
 
+    /// Default constructor: leaves every array empty, to be filled by copying a
+    /// tabulated one in.
     Frequency_functions_on_grid(){}
 
+    /// Tabulate all of the functions above on the grid @p xa.
+    /// @param xa           the frequency grid x = h*nu / (k*Tg).
+    /// @param exclude_CMB  drop the terms that come from the underlying blackbody.
     Frequency_functions_on_grid(const vector<double> &xa, bool exclude_CMB=0)
     {
         int np=xa.size();
@@ -392,44 +523,59 @@ struct Frequency_functions_on_grid
 // run-flags
 //
 //==================================================================================================
+/**
+ * @brief Which terms of the PDE and of the electron-temperature equation are switched on.
+ *
+ * No runfile key sets these directly. Some follow from `solver selection` and
+ * `emission/absorption mode`; the rest never change from the defaults below. They are here
+ * so a term can be switched off while testing.
+ */
 struct define_PDE_runflags
 {
+    /// Include photon emission and absorption at all. Turned off automatically when
+    /// ::initial_def_PDE_vars::emission_mode is negative.
     bool emission;
-    bool escattering;
-    bool add_nonlinear_terms;  // for non-linear terms in Dnx [SKA]
+    bool escattering;          ///< Include Compton scattering off electrons.
+    bool add_nonlinear_terms;  ///< for non-linear terms in Dnx [SKA]. Set by the `PDE-non-linear` solver.
 
     //----------------------------------------------------------------------------------------------
     // use derivative extrapolation for upper boundary condition at low z [JC, Nov 2017]
     //----------------------------------------------------------------------------------------------
-    bool derivative_extrapolation;
+    bool derivative_extrapolation;  ///< use derivative extrapolation for upper boundary condition at low z [JC, Nov 2017]
 
     //----------------------------------------------------------------------------------------------
     // these are settings for temperature evolution equation
     //----------------------------------------------------------------------------------------------
-    bool rescale_Tg;              // Tz/Tg rescaling at initial time [default = 1]
-    bool include_H_DCBR;          // heating/cooling from emission processes [default = 1]
-    bool coll_cooling;            // collisional cooling [not used right now]
-    bool Lyc_cooling;             // cooling from Ly-c interaction [default = 1]
-    bool include_source_heating;  // heating from photon source outside domain [default = 1]
+    bool rescale_Tg;              ///< Tz/Tg rescaling at initial time [default = 1]
+    bool include_H_DCBR;          ///< heating/cooling from emission processes [default = 1]
+    bool coll_cooling;            ///< collisional cooling [not used right now]
+    bool Lyc_cooling;             ///< cooling from Ly-c interaction [default = 1]
+    bool include_source_heating;  ///< heating from photon source outside domain [default = 1]
 
+    /// Carry the coupling between the distortion and the ground-state populations in the
+    /// Jacobian, so the solver sees how a change in the spectrum feeds back on XHI, XHeI and
+    /// XHeII. Only matters when ::initial_def_PDE_vars::evolve_Xe is on.
     bool include_Xi_Dn_coupling;
 
-    // do not include boundary terms when doing PDE setup
+    /// do not include boundary terms when doing PDE setup: how many grid points are skipped at
+    /// each end, in every sum and integral over the frequency grid. 0 for the exact-kernel
+    /// solvers.
     int buf;
 
     //----------------------------------------------------------------------------------------------
     // Atomic transition module parameters
     //----------------------------------------------------------------------------------------------
-    int Atomic_approx;
-    double z_crit_atomic;
-    bool use_Xi_solutions;
+    int Atomic_approx;            ///< Which atomic-transition treatment is used; only approximation 1 is wired up.
+    double z_crit_atomic;         ///< Atomic transitions are only added below this redshift.
+    bool use_Xi_solutions;        ///< Take the ground-state populations from a precomputed solution instead of solving for them. Not currently used.
 
     //----------------------------------------------------------------------------------------------
     // relativistic correction to electron temperature equation
     //----------------------------------------------------------------------------------------------
-    bool include_rel_corrs;
+    bool include_rel_corrs;       ///< relativistic correction to electron temperature equation. Switched on by the exact-kernel solvers.
 
-    // default setting
+
+    /// Constructor: the defaults used for an ordinary run.
     define_PDE_runflags()
     {
         emission=1;
@@ -459,100 +605,240 @@ struct define_PDE_runflags
         include_rel_corrs=0;
     }
     
+    /// Drop both routes by which soft photons heat the electrons: emission/absorption inside
+    /// the grid, and injection from a source outside it.
     void switch_off_soft_photon_heating(){ include_H_DCBR=include_source_heating=0; }
+    /// Drop only the free-free (and double-Compton) emission heating of the electrons.
     void switch_off_ff_heating(){ include_H_DCBR=0; }
 };
 
 //==================================================================================================
+/**
+ * @brief The working object of a thermalization run: everything the PDE right-hand side
+ *        needs at the current redshift, and the functions that read physics back out of it.
+ *
+ * One of these is created per solve and lives for the whole run. The solution itself — `x`,
+ * `Dnx`, `z`, `Drho` and the ground-state fractions — comes from ::Solution_Data
+ * (`Solution_handling.h`); everything else is either a run setting or a value worked out from
+ * the solution. PDE_CODE_def() refreshes those worked-out values at the start of each step,
+ * and only when the redshift or a solved variable has changed, so every field below is as of
+ * the last update rather than as of now.
+ *
+ * @par Reading the names
+ * - `x` is the dimensionless frequency h*nu / (k*Tg), and an array indexed over it runs over
+ *   the frequency grid.
+ * - A leading `D` means a departure from the reference blackbody: `Dnx` is the distortion,
+ *   `DG31` the distortion's share of the energy integral, `Drho` the electron-temperature
+ *   offset.
+ * - `N...` are number densities in cm^-3, `X...` the matching fractions relative to hydrogen.
+ * - `Th_...` are temperatures in units of the electron rest mass, k*T / (m_e c^2).
+ *
+ * @par The three temperatures
+ * `Tz` is the CMB temperature the background cosmology gives, T0*(1+z). `Te` is the electron
+ * temperature. `Tg` is the reference blackbody the distortion is measured against: `Dnx` is n
+ * minus a blackbody at `Tg`. It is fixed at the start of the run and then scales as (1+z),
+ * whatever the photons do; `Tg_Tz` is its ratio to the CMB.
+ */
 struct vars_PDE_def : Solution_Data
 {
-    bool inputs_set;
-    inputs_def_PDE inputs;
-    define_PDE_runflags runflags;
+    bool inputs_set;              ///< Whether init() has run. Guards against using a half-built object.
+    inputs_def_PDE inputs;        ///< The run's physics settings and everything derived from them.
+    define_PDE_runflags runflags; ///< Which terms of the equations are switched on.
 
     //==============================================================================================
     // background cosmology object
     //==============================================================================================
+    /// The background cosmology the run evolves against (`Cosmos.h`). Not owned: it is set up
+    /// outside and only pointed at here.
     Cosmos *cosm;
 
     //==============================================================================================
     // information about state of the solution
     //==============================================================================================
-    int nODE, nOAE, neq;                    // number of ODEs. Usually this is 1 or 4
-    double Hz, Ne, NH, NHe, t_cos, dt_dz;
-    double Np, NHI, Nb;
-    double NHeI, NHeII, NHeIII;
-    double Xe, Xp, XHeIII;            // XHI, XHeI & XHeII already available in Solution_Data
-    double dtau_C_dt, dtau_C_dz, dyg_dlnz;
-    double alpha_h, CV, lambda_h, dlambda_h_dThe;
-    double convert_drhog_dz;
-    double t_dec;                     // total elapsed time for decay (can include stimulated terms)
+    int nODE;                         ///< number of ODEs. Usually this is 1 or 4: the electron temperature, plus XHI, XHeI and XHeII when those are solved for.
+    int nOAE;                         ///< Number of extra algebraic equations: 1 if the double-Compton integral is solved for, else 0. @see initial_def_PDE_vars::solve_Idc_integral
+    int neq;                          ///< Total size of the system, nx + nODE + nOAE.
+    double Hz;                        ///< Hubble rate at the current redshift, in 1/s.
+    double Ne;
+    double NH;
+    double NHe;
+    double t_cos;                     ///< Cosmic time at the current redshift.
+    double dt_dz;                     ///< dt/dz, the factor that converts a rate per unit time into one per unit redshift.
+    double Np;
+    double NHI;
+    double Nb;                        ///< Total number density of baryons (electrons, hydrogen and helium).
+    double NHeI;
+    double NHeII;
+    double NHeIII;
+    // XHI, XHeI & XHeII already available in Solution_Data
+    double Xe;
+    double Xp;                        ///< Proton fraction, 1 - XHI.
+    double XHeIII;
+    double dtau_C_dt;                 ///< Compton scattering rate, c * sigma_T * Ne: optical depth per unit time.
+    double dtau_C_dz;                 ///< The same per unit redshift.
+    double dyg_dlnz;                  ///< == Thg * Ne sigT c / H
+    double alpha_h;                   ///< Heat capacity of the matter without relativistic corrections, 1.5*(Ne + NH + NHe).
+    double CV;                        ///< Heat capacity actually used, alpha_h with the relativistic correction folded in.
+    double lambda_h;                  ///< Relativistic correction to the heat capacity. Zero unless define_PDE_runflags::include_rel_corrs is set.
+    double dlambda_h_dThe;            ///< Derivative of `lambda_h` with respect to the electron temperature.
+    double convert_drhog_dz;          ///< Converts a change in photon energy density into the matching change in matter temperature.
+    double t_dec;                     ///< total elapsed time for decay (can include stimulated terms). Equals `t_cos` unless stimulated decay is on.
 
     // temperature variables
-    double Tz, Tg, Te;                // Tz == TCMB(z) = T0*(1+z)
-                                      // Tg == reference blackbody with Tref0 * (1+z)
-                                      // Te == electron temperature
-    double Tg_in, Tg_N_in, Tg_rho_in;
-    double DTg_Tz_N_in, DTg_Tz_rho_in;
-    double Th_z, Th_g, Th_e;
-    double Tg_Tz, DT_Tg_shift_tot;
+    double Tz;                        ///< Tz == TCMB(z) = T0*(1+z)
+    double Tg;                        ///< Tg == reference blackbody with Tref0 * (1+z)
+    double Te;                        ///< Te == electron temperature
+    double Tg_in;                     ///< Initial reference temperature, divided by (1+zs) so it does not scale with redshift.
+    double Tg_N_in;                   ///< The same for the temperature that matches the initial photon number.
+    double Tg_rho_in;                 ///< The same for the temperature that matches the initial photon energy.
+    double DTg_Tz_N_in;               ///< Initial offset of the number-matched temperature from the CMB, DT/T.
+    double DTg_Tz_rho_in;             ///< Initial offset of the energy-matched temperature from the CMB, DT/T.
+    double Th_z;
+    double Th_g;
+    double Th_e;
+    double Tg_Tz;                     ///< Current ratio Tg/Tz of the reference blackbody to the CMB.
+    /// Cumulative shift of the reference temperature since the start of the run, Tg/Tg_in - 1.
+    /// Every re-referencing adds to it, so the distortion can be expressed relative to the
+    /// initial blackbody again.
+    double DT_Tg_shift_tot;
 
     // rho = Te/Tg and phi = 1/rho; Dphi = phi-1
-    double rho, phi, Dphi, fe;        // Drho = rho - 1 available in Solution_Data
-    double ye, Dye, ye_temp, Dye_temp, yg, yg_temp;
+    // Drho = rho - 1 available in Solution_Data
+    double rho;                       ///< Te/Tg, the electron temperature in units of the reference blackbody.
+    double phi;                       ///< == 1/rho
+    double Dphi;                      ///< == phi-1
+    /// The Compton part of the electron-temperature equation, kept from the last evaluation so
+    /// its derivative with respect to the ionization fractions can be formed without redoing it.
+    double fe;
+    double ye;                        ///< == int The * Ne sigT c dt
+    double Dye;                       ///< == int (The-Thg) * Ne sigT c dt
+    double ye_temp;                   ///< Value of the `ye` integrand at the previous step, for the trapezoidal update.
+    double Dye_temp;                  ///< The same for `Dye`.
+    double yg;                        ///< == int Thg * Ne sigT c dt
+    double yg_temp;                   ///< The same for `yg`.
 
-    double G31, DG31, G21, DG21, I4, DI4, Idc, DIdc;
-    double H_DCBR, dH_DCBR_drho, rho_eq;
+    double G31;                       ///< Energy integral int x^3 n dx over the full spectrum.
+    double DG31;                      ///< The distortion's share of it, int x^3 Dn dx.
+    double G21;                       ///< Number integral int x^2 n dx over the full spectrum.
+    double DG21;                      ///< The distortion's share of it, int x^2 Dn dx.
+    double I4;                        // no readers found
+    double DI4;                       // no readers found
+    double Idc;                       ///< The double-Compton integral int x^4 n(1+n) dx, when it is solved for rather than taken at its blackbody value.
+    double DIdc;                      ///< The distortion's contribution to `Idc`.
+    double H_DCBR;                    // no readers found
+    double dH_DCBR_drho;              // no readers found
+    double rho_eq;                    // no readers found
     
     //==============================================================================================
     // heating rates for outputs and fe setup
     //==============================================================================================
-    double drhodz_external, drhodz_Hubble;
-    double drhodz_CS, drhodz_em, drhodz_Lyc;
-    double drhodz_reion;
-    double drhodz_low, drhodz_high_heat; // from photon sources
+    // The fields below are the contributions to drho/dz, the change in the electron temperature
+    // per unit redshift. They are summed into the temperature equation, and also written out
+    // separately so a run's energy budget can be inspected term by term.
+    double drhodz_external;           ///< From the selected energy-release mechanism.
+    double drhodz_Hubble;             ///< From adiabatic cooling by the expansion.
+    double drhodz_CS;                 ///< From Compton scattering off the photon field.
+    double drhodz_em;                 ///< From photon emission and absorption (Bremsstrahlung and double Compton).
+    double drhodz_Lyc;                ///< From Lyman-continuum interactions.
+    double drhodz_reion;              ///< From reionization heating, when the recombination history includes it.
+    double drhodz_low;                ///< from photon sources: the part injected below the grid.
+    double drhodz_high_heat;          ///< from photon sources: the part injected above 10.2 eV, treated through branching ratios.
 
     //==============================================================================================
     // n_pl(x), exp(-x) etc
     //==============================================================================================
-    Frequency_functions_on_grid Fx;
+    Frequency_functions_on_grid Fx;   ///< The blackbody functions of x, tabulated once on the grid.
 
     //==============================================================================================
     // PDE discretization
     //==============================================================================================
+    /// Discretization of the PDE (`PDE_solver.h`), filled by initialize_x_vars(): the
+    /// finite-difference coefficients, the stepper's workspace, and the integration weights
+    /// the arrays below are built from.
     PDE_Stepper_Data PDE_D;
 
     //==============================================================================================
     // add Ci, Di for matter-photon emission processes to handle derivatives and integrals better
     //==============================================================================================
-    vector<double> Asc, Bsc, Csc, Dsc, Esc, Fsc, fsc, Csrc, Dsrc;
-    vector<double> Gdc, Gbr, Gtot;
-    vector<double> Cem, Dem, dCem_drho, dDem_drho, dCem_dXi, dDem_dXi, dCemtemp, dDemtemp;
-    vector<double> Int_w, Int_wx2, Int_wx3;  // weights for energy and number density integrals
+    // Asc ... Fsc are the Compton-scattering coefficients A...F of the PDE, on the frequency
+    // grid and per unit redshift. Esc and Fsc are the non-linear ones: always filled in, but
+    // only used when define_PDE_runflags::add_nonlinear_terms is set.
+    vector<double> Asc;               ///< Compton-scattering coefficient A, multiplying d^2Dn/dx^2.
+    vector<double> Bsc;               ///< Compton-scattering coefficient B, multiplying dDn/dx.
+    vector<double> Csc;               ///< Compton-scattering coefficient C, multiplying Dn.
+    vector<double> Dsc;               ///< Compton-scattering source term D.
+    vector<double> Esc;               ///< Non-linear coefficient E, multiplying Dn dDn/dx.
+    vector<double> Fsc;               ///< Non-linear coefficient F, multiplying Dn^2.
+    vector<double> fsc;               ///< The assembled scattering term, kept from the last evaluation for reuse in the Jacobian.
+    vector<double> Csrc;              ///< C term from external photon sources (injection, conversion, cosmic strings).
+    vector<double> Dsrc;              ///< D term from the same sources.
+    vector<double> Gdc;               ///< Double-Compton Gaunt factor on the grid.
+    vector<double> Gbr;               ///< Bremsstrahlung Gaunt factor on the grid.
+    vector<double> Gtot;              ///< The two added together, which is what the emission term uses.
+    vector<double> Cem;               ///< C term from photon emission and absorption.
+    vector<double> Dem;               ///< D term from photon emission and absorption.
+    vector<double> dCem_drho;         ///< Derivative of `Cem` with respect to the electron-temperature offset Drho.
+    vector<double> dDem_drho;         ///< Derivative of `Dem` with respect to Drho.
+    vector<double> dCem_dXi;          ///< Derivative of `Cem` with respect to a ground-state fraction.
+    vector<double> dDem_dXi;          ///< Derivative of `Dem` with respect to a ground-state fraction.
+    vector<double> dCemtemp;          ///< Scratch space used while forming those derivatives numerically.
+    vector<double> dDemtemp;          ///< Scratch space, as `dCemtemp`.
+    vector<double> Int_w;             ///< weights for energy and number density integrals
+    vector<double> Int_wx2;           ///< The same, pre-multiplied by x^2.
+    vector<double> Int_wx3;           ///< The same, pre-multiplied by x^3.
 
     //==============================================================================================
-    // Gaunt factor data for passing on and avoiding updates
+    // Lyman-continuum absorption terms, kept between calls to avoid recomputing them
     //==============================================================================================
-    vector<double> Cx_HI1s, Cx_HeI1s, Cx_HeII1s;
-    vector<double> Dx_HI1s, Dx_HeI1s, Dx_HeII1s;
+    vector<double> Cx_HI1s;    ///< C term for Lyman-continuum absorption out of the HI ground state.
+    vector<double> Cx_HeI1s;
+    vector<double> Cx_HeII1s;
+    vector<double> Dx_HI1s;    ///< D term for Lyman-continuum absorption out of the HI ground state.
+    vector<double> Dx_HeI1s;
+    vector<double> Dx_HeII1s;
 
     // derivative terms with respect to Drho
-    vector<double> dCx_HI1s_Drho, dCx_HeI1s_Drho, dCx_HeII1s_Drho;
-    vector<double> dDx_HI1s_Drho, dDx_HeI1s_Drho, dDx_HeII1s_Drho;
+    vector<double> dCx_HI1s_Drho; ///< Derivative of `Cx_HI1s` with respect to Drho.
+    vector<double> dCx_HeI1s_Drho;
+    vector<double> dCx_HeII1s_Drho;
+    vector<double> dDx_HI1s_Drho;
+    vector<double> dDx_HeI1s_Drho;
+    vector<double> dDx_HeII1s_Drho;
 
-    double dXHI1s_dz_phot, dXHeI1s_dz_phot, dXHeII1s_dz_phot;
-    double dXHI1s_dz_phot_Drho, dXHeI1s_dz_phot_Drho, dXHeII1s_dz_phot_Drho;
+    // Net rate at which the Lyman-continuum photon field changes each ground-state fraction:
+    // the correction added to the Recfast++ rates when the run evolves the fractions itself.
+    double dXHI1s_dz_phot;          ///< Lyman-continuum correction to dXHI/dz.
+    double dXHeI1s_dz_phot;
+    double dXHeII1s_dz_phot;        
+    double dXHI1s_dz_phot_Drho;     ///< Lyman-continuum correction to dXHI/dz, with respect to Drho.
+    double dXHeI1s_dz_phot_Drho;
+    double dXHeII1s_dz_phot_Drho;
 
     //==============================================================================================
     // temporary data used in computation
     //==============================================================================================
-    double rho_pre, z_pre, zdum, XHI_pre, XHeI_pre, XHeII_pre;
-    double drho_dy_l, drho_dy_u;
-    double b1s_HI, b1s_HeII;
+    /** @name Values at the last update
+     *  PDE_CODE_def() compares these against the current ones, and only redoes the update
+     *  when something has changed.
+     */
+    ///@{
+    double rho_pre;
+    double z_pre;
+    double XHI_pre;
+    double XHeI_pre;
+    double XHeII_pre;
+    ///@}
+    double zdum;                      // no readers found
+    double drho_dy_l;                 // no readers found
+    double drho_dy_u;                 // no readers found
+    double b1s_HI;                    ///< HI ground-state departure coefficient, used only by the atomic-transition treatment.
+    double b1s_HeII;                  ///< The same for HeII.
 
     //==============================================================================================
     // default values
     //==============================================================================================
+    /// Default constructor: marks the object as not yet initialized and sets the
+    /// "nothing computed yet" sentinels the update functions test against.
     vars_PDE_def() : Solution_Data()
     {
         nODE=nOAE=0;
@@ -567,10 +853,28 @@ struct vars_PDE_def : Solution_Data
     //==============================================================================================
     // initialization
     //==============================================================================================
+    /**
+     * @brief Set the object up for a run: work out the derived parameters, estimate the total
+     *        energy release, and fix the initial reference temperature.
+     *
+     * Called once, before the frequency-dependent setup (initialize_x_vars()) and the initial
+     * spectrum (initialize_distortion()).
+     *
+     * @param[in]     zs        Start redshift of the solve.
+     * @param[in]     ze        End redshift of the solve.
+     * @param[in]     cosm      Background cosmology; the object keeps a pointer to it.
+     * @param[in]     startup   Physics settings for the run. Taken by value: setup fills in and
+     *                          converts several of them, and that finished version is what
+     *                          lands in `inputs`.
+     * @param[in,out] Drho_rho  Total fractional energy release. Pass 0 to have it estimated
+     *                          here from the chosen mechanism; otherwise the value given is used.
+     * @param[in]     show_mess Print what was worked out.
+     */
     void init(double zs, double ze,
               Cosmos &cosm, inputs_def_PDE startup,
               double &Drho_rho, bool show_mess=0);
 
+    // unused; the vars_PDE_def() line below does not delegate. Check before using -- see TIDY.md
     vars_PDE_def(double zs, double ze,
                  Cosmos &cosm, inputs_def_PDE startup,
                  double &Drho_rho, bool show_mess=0)
@@ -579,30 +883,62 @@ struct vars_PDE_def : Solution_Data
         init(zs, ze, cosm, startup, Drho_rho, show_mess);
     }
 
+    /// Set the frequency grid and size every solution array to match.
     void init(const vector<double> &xa){ Solution_Data::init(xa); return; }
+    /// Copy the solver's state vector @p y back into the solution: the spectrum, the electron
+    /// temperature, and the ground-state fractions (from ::Cosmos instead when they are not solved for).
     void update_Solution(double z, const double *y);
 
+    /// Set up everything that depends only on the frequency grid: the blackbody functions, the
+    /// coefficient arrays, the PDE discretization and the integration weights. Call once, after init().
     void initialize_x_vars(string mode, bool show_mess);
+    /// Lay down the initial spectrum for the chosen heating mode: zero for most, and a
+    /// ready-made distortion for the modes that start from one (constant mu, photon injection,
+    /// photon conversion).
     void initialize_distortion();
+    /**
+     * @brief Re-reference the spectrum to a new blackbody temperature partway through a run.
+     *
+     * As energy is added the distortion grows, and the numerics get less accurate the further
+     * the spectrum sits from the reference blackbody. This shifts the reference temperature to
+     * the one that matches the current photon number, interpolates the solution @p ya onto the
+     * rescaled frequency grid, and adds the shift to `DT_Tg_shift_tot` so the total is still
+     * measured against the original blackbody.
+     *
+     * @param[in]     mode      Solver mode, for the message only.
+     * @param[in]     zrein     Redshift the shift happens at.
+     * @param[in,out] ya        Solution vector, rewritten in place onto the new reference.
+     * @param[in]     show_mess Print the old and new temperatures.
+     */
     void reinitialize_vars_PDE_def(string mode, double zrein, vector<double> &ya, bool show_mess);
 
     //==============================================================================================
     // interpolation functions (used in large energy release case)
     //==============================================================================================
+    /// Cosmic time at redshift @p z. Uses the run's own tabulated t(z) if the energy release was
+    /// large enough for one to be built, and otherwise the background ::Cosmos value.
     double calc_tz(double z);
+    /// Hubble rate at redshift @p z, from the run's own tabulated H(z) where there is one.
     double calc_Hz(double z);
 
     //==============================================================================================
     // important functions for update
     //==============================================================================================
+    /// Move every density, rate and background quantity to redshift @p z, for the given
+    /// ground-state fractions. Call this before update_temperatures(), which uses its results.
     void update_densities(double z, double XHI, double XHeI, double XHeII);
-    void update_densities(double z);      // use internal XHI, XHeI & XHeII or cosmos if nODE==1
-    void update_densities_cosm(double z); // use cosmology object to update
+    void update_densities(double z);      ///< use internal XHI, XHeI & XHeII or cosmos if nODE==1
+    void update_densities_cosm(double z); ///< use cosmology object to update
+    /// Move the three temperatures, the heat capacity and the energy-conversion factor to
+    /// redshift @p z, for an electron-temperature offset @p Drho.
     void update_temperatures(double z, double Drho);
-    void update_temperatures(double z);   // use stored Drho
+    void update_temperatures(double z);   ///< use stored Drho
+    /// Add one trapezoidal step of width @p Dz to the accumulated y-parameters `ye`, `Dye` and `yg`.
     void update_ye(double z, double Dz);
-    void update_DGi_Integrals();          // energy and number integrals
-    void update_Grace_info();             // to pass on info to Grace
+    void update_DGi_Integrals();          ///< energy and number integrals
+    void update_Grace_info();             ///< to pass on info to Grace
+    /// Recompute the Bremsstrahlung and double-Compton Gaunt factors on the grid, for the
+    /// emission processes ::initial_def_PDE_vars::emission_mode selected.
     void update_Gaunt_factors();
 
     //==============================================================================================
@@ -611,66 +947,76 @@ struct vars_PDE_def : Solution_Data
     double Get_Te() const { return Te; }
     double Get_Tz() const { return Tz; }
     double Get_Tg() const { return Tg; }
-    double Get_Te_Tg() const { return Get_Te()/Get_Tg(); } // == Te/Tg
+    double Get_Te_Tg() const { return Get_Te()/Get_Tg(); } ///< == Te/Tg
     double Get_Tg_Tz() const { return Tg_Tz; }
 
     //==============================================================================================
     // integrals over numerical solution
     //==============================================================================================
-    // fractional number density in current Dnx
+    /// fractional number density in current Dnx
     double Get_DG21_G21() const { return DG21/G21_Int_pl; }
 
-    // fractional energy density in current Dnx
+    /// fractional energy density in current Dnx
     double Get_DG31_G31() const { return DG31/G31_Int_pl; }
 
     //==============================================================================================
     // energy density contributions
     //==============================================================================================
-    // total fractional energy density in current Dnx relative to final CMB
+    /// total fractional energy density in current Dnx relative to final CMB
     double Get_Drho_rho() const
     { return pow(Get_Tg_Tz(), 4)*Get_DG31_G31(); }
 
-    // fractional energy density in current distortion part relative to final CMB
+    /// fractional energy density in current distortion part relative to final CMB. This is the
+    /// piece that cannot be absorbed into a temperature shift, i.e. the observable distortion.
     double Get_Drho_rho_d() const
     { return pow(Get_Tg_Tz(), 4)*( Get_DG31_G31()-special_func_photon_integrals(Get_DG21_G21(), 4.0/3.0) ); }
 
-    // fractional energy density in current temperature part relative to final CMB
+    /// fractional energy density in current temperature part relative to final CMB, i.e. the
+    /// piece that only shows up as a shift of the blackbody temperature.
     double Get_Drho_rho_T() const
     { return pow(Get_Tg_Tz(), 4)*special_func_photon_integrals(Get_DG21_G21(), 4.0/3.0); }
 
-    // effective chemical potential mu=(3 DE_E-4DN_N)/kappa^c
+    /// effective chemical potential mu=(3 DE_E-4DN_N)/kappa^c
     double Get_mueff() const { return (3.0*Get_DG31_G31()-4.0*Get_DG21_G21())/kappa_Int_pl; }
 
     //==============================================================================================
     // effective temperature with respect to rho
     //==============================================================================================
+    /// Temperature of the blackbody carrying the same energy density as the current spectrum.
     double Get_Tg_eff_rho() const { return Get_Tg()*pow(1.0+Get_DG31_G31(), 0.25); }
 
+    /// The same as a fractional offset from the reference blackbody, DT/Tg.
     double Get_DTg_Tg_eff_rho() const
     { return special_func_photon_integrals(Get_DG31_G31(), 1.0/4.0); }
 
+    /// The same as an absolute temperature difference.
     double Get_DTg_eff_rho() const // JC mod May, 2015
     { return Get_Tg()*Get_DTg_Tg_eff_rho(); }
 
     //==============================================================================================
     // effective temperature with respect to N
     //==============================================================================================
+    /// Temperature of the blackbody carrying the same photon number as the current spectrum.
+    /// This is the one a temperature re-referencing shifts to, since Compton scattering
+    /// conserves photon number.
     double Get_Tg_eff_N() const { return Get_Tg()*pow(1.0+Get_DG21_G21(), 1.0/3.0); }
 
+    /// The same as a fractional offset from the reference blackbody, DT/Tg.
     double Get_DTg_Tg_eff_N() const // JC mod May, 2015
     { return special_func_photon_integrals(Get_DG21_G21(), 1.0/3.0); }
 
+    /// The same as an absolute temperature difference.
     double Get_DTg_eff_N() const // JC mod May, 2015
     { return Get_Tg()*Get_DTg_Tg_eff_N(); }
 
     //==============================================================================================
     // y-parameters
     //==============================================================================================
-    double Get_ye() const { return ye; }             // == int The * Ne sigT c dt
-    double Get_Dye() const { return Dye; }           // == int (The-Thg) * Ne sigT c dt
-    double Get_yg() const { return yg; }             // == int Thg * Ne sigT c dt
-    double Get_dyg_dlnz() const { return dyg_dlnz; } // == Thg * Ne sigT c / H
-    double Get_Drhoe() const { return Drho; }        // JC mod Oct 14th, 2013: this is more accurate
+    double Get_ye() const { return ye; }
+    double Get_Dye() const { return Dye; }
+    double Get_yg() const { return yg; }
+    double Get_dyg_dlnz() const { return dyg_dlnz; }
+    double Get_Drhoe() const { return Drho; }        ///< Electron-temperature offset Te/Tg - 1. JC mod Oct 14th, 2013: this is more accurate
 
     //==============================================================================================
     // densities
@@ -689,6 +1035,7 @@ struct vars_PDE_def : Solution_Data
     double Get_NHeII() const { return NHeII; }
     double Get_NHeIII() const { return NHeIII; }
 
+    // the same quantities under ground-state names, for the Lyman-continuum code
     double Get_XHI1s() const { return XHI; }
     double Get_XHeI1s() const { return XHeI; }
     double Get_XHeII1s() const { return XHeII; }
@@ -706,9 +1053,13 @@ struct vars_PDE_def : Solution_Data
     double Get_DTg_Tz_N_in() const { return DTg_Tz_N_in; }
     double Get_DT_Tg_shift_tot() const { return DT_Tg_shift_tot; }
 
+    /// Fractional photon number carried by the reference-temperature shifts.
     double Get_DN_N_shift() const { return 3.0*Get_DT_Tg_shift_tot(); }
+    /// Fractional photon energy carried by the reference-temperature shifts.
     double Get_Drho_rho_shift() const { return 4.0*Get_DT_Tg_shift_tot(); }
+    /// Total fractional photon number change: the shifts plus what is still in the distortion.
     double Get_DN_N_tot() const { return 3.0*Get_DT_Tg_shift_tot()+Get_DG21_G21(); }
+    /// Total fractional photon energy change: the shifts plus what is still in the distortion.
     double Get_Drho_rho_tot() const { return 4.0*Get_DT_Tg_shift_tot()+Get_DG31_G31(); }
 
     // Ly-c net rate correction
@@ -716,6 +1067,8 @@ struct vars_PDE_def : Solution_Data
     double Get_dXHeI1s_dz_phot() const { return dXHeI1s_dz_phot; }
     double Get_dXHeII1s_dz_phot() const { return dXHeII1s_dz_phot; }
 
+    /// Print the current ionization fractions to the terminal.
+    
     void show()
     {
         cout << " Densities at z= " << z << endl;
@@ -730,15 +1083,46 @@ struct vars_PDE_def : Solution_Data
 // compute approximate y-parameter
 //
 //==================================================================================================
+/// Photon number density of a blackbody at temperature @p Tg. @p G21 is the number integral,
+/// which defaults to its blackbody value; pass 1 to get just the prefactor.
 double compute_N_g(double Tg, double G21=2.404113806319189);
+/// Photon energy density of a blackbody at temperature @p Tg, in units of the electron rest
+/// mass. @p G31 is the energy integral, defaulting to its blackbody value.
 double compute_rho_g(double Tg, double G31=6.493939402266829);
+/**
+ * @brief Estimate the total fractional energy release between @p ze and @p z, by integrating
+ *        the heating rate rather than solving the spectrum.
+ *
+ * Used at startup to size the problem — it fixes the initial reference temperature, and gives
+ * the normalization a mechanism is scaled to when the runfile asks for a particular Drho/rho.
+ * Where the release is concentrated at one redshift the integration range is split around it
+ * so the narrow feature is not missed.
+ */
 double compute_Drho_rho(vars_PDE_def &DEF, double ze, double z);
-// estimated change in Hubble. A more precise treatment is obtained using the energetics solver
+/// estimated change in Hubble. A more precise treatment is obtained using the energetics solver
 double compute_DHz_Hz(vars_PDE_def &DEF, double ze, double z);
 
 //==================================================================================================
 // set initial data and functions and initial condition for Te
 //==================================================================================================
+/**
+ * @brief Evaluate the right-hand side of the whole system at one redshift, or one column of
+ *        its Jacobian. This is the function the ODE solver calls at every step.
+ *
+ * It first refreshes @p DEF — densities, temperatures, Gaunt factors, scattering and emission
+ * terms — if anything has changed since the last call, then fills @p f. The spectrum, electron
+ * temperature and ground-state fractions it works from are the ones update_Solution() last
+ * copied over from the solver.
+ *
+ * @param[in]     neq  Size of the system, `DEF.neq`.
+ * @param[in]     z    Current redshift.
+ * @param[in,out] DEF  The run's working object; refreshed in place before evaluation.
+ * @param[out]    f    The result. Length @p neq.
+ * @param[in]     col  Which piece to evaluate: -1 for the right-hand side itself, a frequency
+ *                     index for the Jacobian column with respect to that grid point, `nx` for
+ *                     the column with respect to the electron temperature, and `nx+1 ... nx+3`
+ *                     for the columns with respect to XHI, XHeI and XHeII.
+ */
 void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col);
 
 //==================================================================================================
@@ -746,8 +1130,26 @@ void PDE_CODE_def(int neq, double z, vars_PDE_def &DEF, double *f, int col);
 // Define ODE for problem of global energetics
 //
 //==================================================================================================
+/**
+ * @brief Right-hand side of the simplified energetics problem, which tracks the total energy
+ *        budget without resolving the spectrum.
+ *
+ * Coupled ODEs in redshift for the energy still held by the injecting species (which drains as
+ * it decays), the photon energy density, the electron temperature, and the running total
+ * Drho/rho. Solving this first is much cheaper than a full run, and gives the total energy
+ * release a run has to be set up for. The signature is the one the ODE solver expects: @p p is
+ * the ::vars_PDE_def to evaluate against, and @p col selects the right-hand side (-1) or one
+ * Jacobian column.
+ */
 void fcn_jac_energy(int *neq, double *z, double *y, double *f, int col, void *p);
+/// The same for a large energy release, where the injected energy is enough to change the
+/// expansion rate: this version follows the decaying species itself and carries the correction
+/// to the Hubble rate as a fourth variable.
 void fcn_jac_large_energy(int *neq, double *z, double *y, double *f, int col, void *p);
+/// Fractional change in the Hubble rate caused by the injected energy, given the state @p y of
+/// the large-energy-release problem. Returns 0 unless
+/// ::initial_def_PDE_vars::include_hubble_change is set. With @p i of 0 or 1 it returns the
+/// derivative with respect to that variable instead of the value.
 double compute_DH_H(double zn, const double *y, const vars_PDE_def &DEF, int i=-1);
 
 //==================================================================================================
@@ -755,18 +1157,26 @@ double compute_DH_H(double zn, const double *y, const vars_PDE_def &DEF, int i=-
 // For atomic emission routines
 //
 //==================================================================================================
+/// Let the Lyman-continuum terms use the actual ground-state populations rather than their
+/// equilibrium values. Off by default, and currently only switched on in commented-out code.
 void include_level_departure_on();
-void include_level_departure_off();
+void include_level_departure_off();  ///< Undo include_level_departure_on().
+/// Let the Lyman-continuum terms see the departure of the radiation field from a blackbody.
+/// Off by default, with the same caveat as above.
 void include_departure_BB_on();
-void include_departure_BB_off();
+void include_departure_BB_off();     ///< Undo include_departure_BB_on().
 
+/// Photoionization data for the three Lyman continua. Only the threshold frequencies are
+/// exported; the cross-sections themselves stay inside the plugin.
 namespace add_Lyc_absorption_functions
 {
-    double nu_ion_Lyc_HI();
-    double nu_ion_Lyc_HeI();
-    double nu_ion_Lyc_HeII();
+    double nu_ion_Lyc_HI();    ///< Ionization threshold frequency of hydrogen, in Hz.
+    double nu_ion_Lyc_HeI();   ///< Ionization threshold frequency of neutral helium, in Hz.
+    double nu_ion_Lyc_HeII();  ///< Ionization threshold frequency of singly-ionized helium, in Hz.
 }
 
+/// Write one row of Lyman-continuum diagnostics to @p file: the chemical potential of each
+/// ground state relative to its equilibrium value, and the ionization fractions.
 void output_Lyc_info(ofstream &file, double z, const vars_PDE_def &V);
 
 //==================================================================================================
@@ -774,6 +1184,8 @@ void output_Lyc_info(ofstream &file, double z, const vars_PDE_def &V);
 // solver for late evolution
 //
 //==================================================================================================
+/// @brief A spectrum at one redshift.
+/// @note Dead code: nothing constructs or reads one of these.
 struct Distortion_solution
 {
     double z;
@@ -788,6 +1200,18 @@ struct Distortion_solution
 };
 
 //==================================================================================================
+/**
+ * @brief Workspace for the exact-kernel solvers, which replace the Kompaneets operator with
+ *        the full Compton scattering kernel.
+ *
+ * The `PDE` solvers approximate scattering by the diffusion operator A...F above. The `exact`
+ * and `exact-Msc` solvers instead move photons between every pair of frequency bins according
+ * to the scattering kernel from CSpack, which means a dense npx-by-npx matrix rather than a
+ * banded one. This holds that matrix and the frequency-pair quantities it is built from, all
+ * of which depend only on the grid and so are worked out once by init().
+ *
+ * An ordinary PDE run still creates one of these, but leaves it empty.
+ */
 struct Solver_data_setup
 {
     int npx;
@@ -811,6 +1235,7 @@ struct Solver_data_setup
     vector<vector<double> > Msc;
     vector<Kernel_representation> KR;
 
+    /// Size every array for a grid of @p npx points and set the accuracy defaults.
     void allocate(int npx)
     {
         this->npx=npx;
@@ -835,6 +1260,8 @@ struct Solver_data_setup
     //================================================================================================
     // initialize structures
     //================================================================================================
+    /// Allocate and fill everything that depends only on the frequency grid @p x: the blackbody
+    /// functions, and the frequency-pair factors the scattering matrix is assembled from.
     void init(const vector<double> &x,
               string kernel="SS_C",
               string tag="solution")
@@ -862,6 +1289,7 @@ struct Solver_data_setup
         }
     }
 
+    /// Convenience constructor that builds the object and calls init() on it.
     Solver_data_setup(const vector<double> &x,
                       string kernel="SS_C",
                       string tag="solution")
@@ -869,11 +1297,15 @@ struct Solver_data_setup
         init(x, kernel, tag);
     }
 
+    /// Default constructor: leaves everything empty, which is what a plain PDE run uses.
     Solver_data_setup(){};
 
     //================================================================================================
     // setup scattering matrix representation for exact kernel if requested
     //================================================================================================
+    /// setup scattering matrix representation for exact kernel if requested
+    /// @note Currently a no-op: the body is commented out, so `exact-Msc` builds its
+    ///       representation elsewhere.
     void prepare_Msc(double Themin, double Themax, const vector<double> &Int_wi)
     {
         return;
@@ -888,12 +1320,20 @@ struct Solver_data_setup
     }
 };
 
+/// @brief General form of PDE_CODE_def(), which also takes the exact-kernel workspace.
+///
+/// @p mode picks how scattering is treated: anything starting with `"PDE"` uses the diffusion
+/// operator and ignores @p SD, while `"exact"` and `"exact-Msc"` use the full scattering kernel
+/// held in @p SD. The overload above is this one with @p mode fixed to `"PDE"`.
 void PDE_CODE_def(int neq, double z,
                   vars_PDE_def &DEF, Solver_data_setup &SD,
                   double *f, int col, string mode="PDE");
 
+/// Frequency below which cosmic-string photons are absorbed again, at redshift @p z.
 double Cosmic_Strings_xabs(double z);
+/// Fractional energy injected by cosmic strings between @p xmin and @p xmax, per unit redshift.
 double compute_Drho_rho_cosmic_string(const vars_PDE_def &V, double z, double xmin, double xmax);
+/// Fractional photon number injected by cosmic strings below @p xmax, per unit redshift.
 double compute_DN_N_cosmic_string(const vars_PDE_def &V, double z, double xmax);
 
 #endif
