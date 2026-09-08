@@ -72,6 +72,41 @@ Tier 1 point 1 (the top-level program, "how a parameter file becomes a run"):
   in the header and corrected — they described a return size, a throw and a file format
   that the code does not have.
 
+- `Thermalization_Module/define_PDE.h` — the PDE right-hand side, where every physical
+  heating/source term is assembled (Tier 1 point 1 below). An `@file` overview that gives the
+  equation being solved, what each struct in the file is for, and how the solver calls
+  `PDE_CODE_def()` once per step for either the right-hand side or one Jacobian column. Then
+  the four structs a run is built from: `initial_def_PDE_vars` (the runfile's physics
+  settings), `derived_def_PDE_vars` (what is worked out from them at startup),
+  `define_PDE_runflags` (which terms are on), and `vars_PDE_def` — the working object, with
+  its naming conventions and its three temperatures explained at struct level so the ~90
+  members underneath can stay one line each.
+
+  The **plugin pattern** lives in that `@file` block, as planned: how `define_PDE.cpp` is
+  assembled by `#include`-ing the `define_PDE_Plugins/*.cpp` files, and why three of them also
+  have headers. Adding a new heating or injection process is only *pointed at* there — five
+  lines naming the places it touches — because four of the five are in other files, and a
+  how-to does not belong in an interface reference. The step-by-step version is left for the
+  contributor's guide.
+
+  **No `@file` block in `define_PDE.cpp`**, despite the "+ a `.cpp` overview" in the old Tier 1
+  wording: the house rule above is that a `.cpp` with a header is documented in the header, and
+  `Solve_PDE.cpp` already follows it.
+
+  Three existing comments were wrong and were corrected: `branching_ratios` said `'full'` where
+  the code accepts `'heating'`; the `Cx_*`/`Dx_*` arrays were headed "Gaunt factor data" but are
+  the Ly-c absorption terms; and the `emission_mode` list was missing modes 3 and 4 (the values
+  now live only in the runfile, per the table above). Two things were flagged rather than
+  changed — `solve_Idc_integral` reads backwards from its name (it is `0`, not `1`, that
+  switches the explicit solve on), and a handful of members (`I4`, `DI4`, `H_DCBR`,
+  `dH_DCBR_drho`, `rho_eq`, `zdum`, `drho_dy_l/u`) plus the `Distortion_solution` struct are
+  dead and now say so.
+
+  Multi-declarator lines were split throughout: Doxygen attaches a trailing `///<` to the last
+  name in a comma list and a preceding `///` to the first, so `double Tz, Tg, Te;` would have
+  documented one of the three. Verified by generating the page and checking that no member is
+  left with an empty description.
+
 - `Tools/Definitions/Definitions.h` and `physical_consts.h` — `@file` overviews only, as
   planned: units, naming, where the values come from, and the three `extern double`s that
   are not actually constants. No line-per-constant.
@@ -84,14 +119,11 @@ Tier 1 point 1 (the top-level program, "how a parameter file becomes a run"):
 
 ---
 
-## Tier 1 — Entry points & core objects (do next)
+## Tier 1 — Entry points & core objects (done)
 
 The path a newcomer, or the Python interface, hits first.
 
-1. **`Thermalization_Module/define_PDE.h` (+ a `.cpp` overview)** — the PDE right-hand
-   side, where every physical heating/source term is assembled. Also the natural home to
-   document the **plugin pattern** (how to add a new heating/source term), which the
-   contributor's guide needs.
+1. ~~**`Thermalization_Module/define_PDE.h`**~~ — done, see above.
 
 ## Tier 2 — Shared foundations (high reuse, broad reach)
 
@@ -126,6 +158,59 @@ Document opportunistically, by whoever already knows the code — not as a push.
 
 ---
 
+## For the guide, not a header
+
+Things no single file can hold, because they span several:
+
+- **"How a parameter file becomes a run"** — the path a setting takes from the `.ini` to the
+  code that reads it. It crosses four files and three nested structs:
+  `read_startup_data_parser()` writes runfile keys straight into
+  `inp.SPDE_pars.def_PDE_vars`; `CosmoTherm.cpp` hands `SPDE_pars` to
+  `Solve_Thermalization_Problem()`; `Solve_PDE.cpp` copies it into `startup.initial`;
+  `vars_PDE_def::init()` adds the derived values and copies the lot into `DEF.inputs`, which
+  is what every physics term reads. Each of those structs is documented in its own header
+  already — what is missing is the chain joining them, and a header is the wrong place for it.
+
+  Three containers carry runfile settings down through the layers, each nested in the one
+  above:
+
+  ```
+  Parameters_from_initfile              global_variables.h   <- one whole runfile
+    |- cosm_pars                                             -> becomes the Cosmos
+    |- Greens / Vis / FH / P21cm / batch / loop              -> per-run-mode settings
+    `- SPDE_pars : inputs_Solve_PDE     Solve_PDE.h          <- one thermalization run
+         |- RP           : Solver_Run_parameters
+         `- def_PDE_vars : initial_def_PDE_vars   define_PDE.h   <- the physics
+  ```
+
+  `inputs_def_PDE` is *not* in that tree, which is the thing that trips people up: it is built
+  at runtime inside the solver, and only exists to staple `derived` onto a copy of `initial`.
+  The rule to state up front is "if it comes from the runfile it is in the tree; `inputs_def_PDE`
+  does not and is not". Four of these names are built from the same four words
+  (`inputs_Solve_PDE`, `inputs_def_PDE`, `initial_def_PDE_vars`, `derived_def_PDE_vars`), so
+  the guide should distinguish them explicitly rather than assume the names do it.
+
+- **"Adding a new energy-release or photon-injection process"** — moved out of the
+  `define_PDE.h` `@file` block, where it was too long and pointed almost entirely at other
+  files. It touches five places, only the first in `define_PDE.h`: parameters on
+  `initial_def_PDE_vars`; a `heating_mode` number and runfile keys in
+  `read_startup_data_parser()` (`CosmoTherm_Plugins/initial_setup.cpp`) and
+  `runfiles/parameters-ref.ini`; anything derived from those in
+  `compute_derived_vars_and_update_settings()`; the physics in a new `define_PDE_Plugins/`
+  file (listed as a dependency of `define_PDE.o` in `Makefile.in`, and `#include`d from
+  `define_PDE.cpp`); and a branch calling it in `compute_heating_term()` or
+  `add_photon_sources()`.
+
+  Which of those two dispatch points you need decides how big the job is, and the guide should
+  say so up front. A mode that only *heats the electrons* is one branch in the shared
+  `define_PDE_heating.cpp` — that is where modes 1-7 all live, no new file needed. A mode that
+  *injects photons into the frequency grid* needs its own plugin file and a branch in
+  `add_photon_sources()`, which is why modes 8, 9 and 10 have one each. The remaining plugin
+  files are not heating modes at all (Ly-c absorption, collisions, Xi evolution, the CSpack
+  kernel, initialization, variable updates, energetics).
+
+---
+
 ## Two things that are *not* solo-doable
 
 Flagged so they're planned, not assumed:
@@ -134,3 +219,10 @@ Flagged so they're planned, not assumed:
   needs direct input from Jens / CMBSPEC alumni — it isn't derivable from the code alone.
 - **Physics-purpose prose across modules** wants Jens's review before it's trusted;
   that's the layer where an unverified framing can hide.
+- **What the `delta_e_model` parameters mean** (`FH: zeta_r`, `Deta_r`, `Deta_r_rs`,
+  `tau_r`, `sigma_r`, `gamma`). The mechanics are settled and now in
+  `runfiles/parameters-ref.ini`: all eight models set the same two quantities, `tau_c` and
+  `sigma_e`, differing only in which keys you supply; `_r` means the value at recombination
+  (z = 1100). What the quantities *are* physically, and when to prefer one model over
+  another, is not derivable from the code and is a question for Jens. Add the per-parameter
+  descriptions to the runfile once answered — not before.

@@ -15,13 +15,15 @@ PROJECT_BRIEF          = "Developer-documentation preview"
 OUTPUT_DIRECTORY       = ./Documentation/preview
 
 INPUT                  = ./Thermalization_Module/Solve_PDE.h \
+                         ./Thermalization_Module/define_PDE.h \
                          ./Tools/Cosmology/Cosmos.h \
                          ./CosmoTherm.cpp \
                          ./CosmoTherm_Plugins/initial_setup.h \
                          ./CosmoTherm_Plugins/global_variables.h \
                          ./Tools/Simple_routines/routines.h \
                          ./Tools/Simple_routines/parser.h \
-                         ./Tools/Simple_routines/File.h
+                         ./Tools/Simple_routines/File.h \
+                         ./frequency_hierarchy_module/freq_hierarchy.hpp
 RECURSIVE              = NO
 
 # Keep the detailed function documentation in the order the header declares
