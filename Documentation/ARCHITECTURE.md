@@ -75,6 +75,9 @@ graph LR
 | `Global_21cm_modelling/` | "21cm" is the radio wavelength emitted/absorbed by neutral hydrogen; its sky-averaged ("global") strength over cosmic time is a way to probe the universe before the first stars formed. Models that signal, built on `Cosmology/`'s expansion/recombination history | `Cosmology/` (mutual); also `Thermalization_Module/define_PDE.h` — the one upward exception in `Tools/` | Jens Chluba, Sandeep Acharya |
 | `Xe_PCA/` | "Xe" is the free-electron fraction — how ionized the universe's gas is at a given time, set by recombination. PCA (Principal Component Analysis) compactly represents possible *variations* in that quantity using a handful of standard "basis" shapes rather than tracking every possible detailed variation, backed by a ~1.75MB precomputed data table | `Cosmology/`, `ODE_PDE_Solver/` | Jens Chluba (sole contributor) |
 
+For further documentation of the hydrogenic atom used in `Tools/Hydrogenic/`,
+see Jens Chluba's [Hydrogenic-demo repository](https://github.com/CMBSPEC/Hydrogenic-demo).
+
 ## Thermalization_Module — physics core
 
 The physics core: this is what `CosmoTherm.cpp` (the actual program entry point — the

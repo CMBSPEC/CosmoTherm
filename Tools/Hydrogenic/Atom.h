@@ -14,11 +14,14 @@
 #ifndef ATOM_H
 #define ATOM_H
 
-//====================================================================================================================
-// Here the class Atom is defined. It consists of a collection of all the levels and their
-// transistion probabilities at a given temperature T. Photoionization cross-sections are 
-// included for hydrogenic Atoms
-//====================================================================================================================
+/**
+ * @file Atom.h
+ * @brief Hydrogenic atomic levels, transition probabilities and photoionization cross-sections.
+ *
+ * The Atom class collects the atomic levels and their transitions.
+ * For separate documentation of the hydrogenic atom, see Jens Chluba's
+ * [Hydrogenic-demo repository](https://github.com/CMBSPEC/Hydrogenic-demo).
+ */
 #include <vector>
 
 #include "routines.h"
@@ -292,6 +295,10 @@ class Atomic_Shell
     };
 
 //====================================================================================================================
+/**
+ * @brief Hydrogenic atom assembled from atomic shells and their levels.
+ * @see [Jens Chluba's hydrogenic-atom documentation](https://github.com/CMBSPEC/Hydrogenic-demo)
+ */
 class Atom
     {
     private:
@@ -504,4 +511,3 @@ class Gas_of_Atoms : public Atom
 
 //====================================================================================================================
 //====================================================================================================================
-
