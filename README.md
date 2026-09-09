@@ -116,7 +116,7 @@ object files are not reused with the previous settings.
 
 - [Architecture](Documentation/ARCHITECTURE.md): module responsibilities,
   dependencies and entry points.
-- [Writing and maintaining documentation](Documentation/Documentation_Priorities.md):
+- [Writing and maintaining documentation](Documentation/Documentation_Guide.md):
   comment style, where to put explanations, and how to build and check the website locally.
 
 The website's **Files** and **Classes** sections contain the generated C++ API
