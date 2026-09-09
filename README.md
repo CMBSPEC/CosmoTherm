@@ -116,19 +116,11 @@ object files are not reused with the previous settings.
 
 - [Architecture](Documentation/ARCHITECTURE.md): module responsibilities,
   dependencies and entry points.
-- [Writing documentation](Documentation/Documentation_Priorities.md): comment
-  conventions and guidance for maintaining the reference.
+- [Writing and maintaining documentation](Documentation/Documentation_Priorities.md):
+  comment style, where to put explanations, and how to build and check the website locally.
 
 The website's **Files** and **Classes** sections contain the generated C++ API
-reference. To build the website locally, install Doxygen and Graphviz, then run
-from the repository root:
-
-```sh
-doxygen Documentation/Doxyfile
-```
-
-Open `Documentation/html/index.html` to read it. This README is also the website's
-home page.
+reference. This README is also the website's home page.
 
 ## Authors
 
