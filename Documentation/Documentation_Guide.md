@@ -10,14 +10,15 @@ the code, and add explanations where working with it reveals a gap.
 |---|---|
 | Installation and first steps | [README](../README.md), which is also the website home page. |
 | Module responsibilities, dependencies and execution flow | [Architecture](ARCHITECTURE.md), or a module guide for a longer explanation. |
-| Runfile settings: meaning, allowed values, defaults and sensible ranges | The commented reference runfile, `runfiles/parameters-ref.ini`. |
+| Runfile settings: meaning, allowed values, defaults and sensible ranges | The [runfile guide](../runfiles/Runfile_Guide.md) for explanations; `runfiles/parameters-ref.ini` for assignments, option lists and short practical notes. |
+| Maintaining examples and organising research runfiles | [Runfile guide](../runfiles/Runfile_Guide.md). |
 
 For comments in the code:
 
 - **Put Doxygen documentation in the header (`.h` or `.hpp`) whenever possible**,
   beside the declarations. If there is no corresponding header, document it in
   the source file, as for `CosmoTherm.cpp`.
-- **Do not repeat the parameter file's explanations of runfile keys.** Refer to
+- **Do not repeat the runfile reference's explanations of runfile keys.** Refer to
   the key when needed to connect it to the code.
 - **Use ordinary comments in the `.cpp` to explain how the implementation works**
   where this needs explanation. These are for someone reading the code, not for
@@ -46,7 +47,7 @@ double z_end;    ///< Final redshift.
 ```
 
 These examples illustrate the syntax; fields that simply store runfile keys do
-not need to repeat the parameter file's descriptions.
+not need to repeat the runfile reference's descriptions.
 
 **The opening sentence is the preview.** With our Doxygen settings, the first
 sentence of a `/** ... */` comment becomes the brief description shown beside

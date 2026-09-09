@@ -116,6 +116,8 @@ object files are not reused with the previous settings.
 
 - [Architecture](Documentation/ARCHITECTURE.md): module responsibilities,
   dependencies and entry points.
+- [Runfile guide](runfiles/Runfile_Guide.md): maintaining reference and example
+  runfiles and organising research calculations.
 - [Writing and maintaining documentation](Documentation/Documentation_Guide.md):
   comment style, where to put explanations, and how to build and check the website locally.
 
