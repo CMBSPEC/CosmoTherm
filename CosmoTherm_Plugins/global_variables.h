@@ -72,7 +72,7 @@ struct Greens_info
     double zlow;                 ///< lower heating redshift (runfile: `Greens: lower heating redshift`)
     double zup;                  ///< upper heating redshift (runfile: `Greens: upper heating redshift`)
     double zend;                 ///< ending redshift for run of Cosmotherm (runfile: `Greens: run ending redshift`)
-    double Drho_rho;             ///< total energy injection, as a fraction Drho/rho (runfile: `Greens: Drho/rho`)
+    double Drho_rho;
 
     /// Constructor: fills every field with its default value.
     Greens_info();
@@ -111,74 +111,148 @@ struct Visibility_info : Greens_info
  * That module solves the photon Boltzmann problem mode by mode, for perturbations of a
  * given wavenumber, rather than for the background alone.
  *
- * @note Members are left undocumented on purpose — they belong with the module's own
- * documentation. The group headings below say what each block controls.
+ * Keys are `FH: ` prefixed unless a member says otherwise. What each setting *does* is
+ * documented in `frequency_hierarchy_module/freq_hierarchy.hpp`; the allowed values and
+ * defaults are in `runfiles/parameters-ref.ini`.
  */
 struct FH_info
 {
-    string ode_def, heating_mode, source_mode;
+    /// Which ODE system to run — the choice every other setting is read against.
+    string ode_def;
+    string heating_mode;             ///< Which energy-injection process to attach, if any.
+    string source_mode;              ///< Which direct photon source to attach, if any.
     int yn_max;
     bool initial_distortion;
-    
-    string model;
-    double beta, zstart;
 
+    /// @name Temperature-shift injection
+    /// Only read when `source_mode` is `Inject_T_shift` (runfile: `FH: T injection ...`).
+    ///@{
+    string model;                    ///< Time dependence of the injection.
+    double beta;                     ///< Its power-law index.
+    double zstart;                   ///< Redshift at which it starts.
+    ///@}
+
+    /// @name Terms to include
+    /// Each switches one group of terms in the right-hand side on or off.
+    ///@{
     bool normalize_Dlnrho;
     bool perturbed_heating;
-    bool perturbed_therm_em, perturbed_therm_sc;
-    bool Potential_driving, Doppler_driving;
-    bool calc_corrs, kinematic_corrs;
+    bool perturbed_therm_em;
+    bool perturbed_therm_sc;
+    bool Potential_driving;
+    bool Doppler_driving;
+    bool calc_corrs;                 ///< Evolve the correction variables (runfile: `FH: compute delta var`).
+    bool kinematic_corrs;
     bool include_pol;
-    string xc_treatment, M_treatment;
+    ///@}
+    string xc_treatment;
+    string M_treatment;
 
-    double m_dp, eps_dp, gamma_dp, Drho_rho_d, zcon, zcon_crit; //variables for p-dp conversion
+    /// @name Photon to dark-photon conversion
+    /// Read from the `photon-conversion: ` block, not `FH: `, and used when
+    /// `source_mode` is `Dp_p_conversion`. Whichever of the three couplings is given, the
+    /// others are worked out from it at startup.
+    ///@{
+    double m_dp;
+    double eps_dp;
+    double gamma_dp;
+    double Drho_rho_d;
+    double zcon;                     ///< Redshift of resonant conversion (also set by `FH: z_heat`).
+    double zcon_crit;                ///< Dead: the key that set it is commented out in the parser.
     bool Xe_evol;
+    ///@}
 
-    double Drho_rho, z_heat, relative_width_heat;
-    double fdm, Gamma_X;
+    /// @name How much energy, and when
+    ///@{
+    double Drho_rho;
+    double z_heat;
+    double relative_width_heat;
+    double fdm;
+    double Gamma_X;
+    ///@}
 
-    int ell_max_neutrino, ell_max_theta, ell_max_FH;
+    /// @name Multipole cuts
+    /// Highest multipole kept in each hierarchy. Anything below 4 is raised to 4.
+    ///@{
+    int ell_max_neutrino;
+    int ell_max_theta;
+    int ell_max_FH;
+    ///@}
 
     //==============================================================================================
     // modeling of electron fluctuations in anisotropy treatments
     //==============================================================================================
-    string delta_e_model;   // "none"           : normal modeling
-                            // "tau_c-sigma_e"  : given tau_c & sigma_e
-                            // "zeta_e-Deta_c"  : given zeta_e & Deta_c
-                            // "zeta_e-tau_c"   : given zeta_e & tau_c
-                            // "zeta_e-sigma_e" : given zeta_e & sigma_e
-    string stat_model;      // "Gaussian"
-                            // "log-normal"
-    
-    double zeta_r, Deta_r;  // parameter values are recombination
-    double tau_r, sigma_r;
-    double Deta_r_rs;
-    double gamma;
+    /// How the electron-density fluctuations are specified. Every model sets the same two
+    /// quantities, `tau_c` and `sigma_e`, and differs only in which of the values below it
+    /// reads; the runfile lists them. Read by the `aniso` systems only.
+    string delta_e_model;
+    /// The statistics assumed for those fluctuations.
+    string stat_model;
+
+    /// @name Fluctuation values
+    /// parameter values are recombination (z = 1100). Which of these is read depends on
+    /// @c delta_e_model; the rest are ignored.
+    ///@{
+    double zeta_r;
+    double Deta_r;
+    double tau_r;
+    double sigma_r;
+    double Deta_r_rs;                ///< As @c Deta_r, but in units of the sound horizon.
+    double gamma;                    ///< Power-law index, read by the `tau_c-power` model only.
+    ///@}
 
     int p_max_moments;
-    string moment_model;    // "X" using kappa variables
-                            // "deltaX" using mu variables
-    
+    string moment_model;
+
     bool include_DXe;
 
     //==============================================================================================
     // mode info
     //==============================================================================================
-    double ksing, kmin, kmax;
-    double zs, ze, zc;
-    int kpts, zpts;
+    double ksing;
+    double kmin;
+    double kmax;
+    int kpts;
+    double zs;                       ///< Redshift the solve starts at (runfile: `FH: zstart`).
+    double ze;                       ///< Redshift it ends at (runfile: `FH: zend`).
+    /// Redshift below which the solver stops working and just carries the state down. No
+    /// runfile key: only `FH_Database_macro` sets it, per wavenumber.
+    double zc;
+    int zpts;
     bool PS_tight_coupling;
-    string pert_mode;       // "adiabatic", "baryon-iso", "CDM-iso", "nu-iso", "nuv-iso"
-    double r, nT;
+    string pert_mode;                ///< "adiabatic", "baryon-iso", "CDM-iso", "nu-iso", "nuv-iso"
+    double r;                        ///< Tensor-to-scalar ratio (runfile: `tensor to scalar ratio r`).
+    double nT;                       ///< Tensor spectral index (runfile: `tensor to scalar index nT`).
 
     //==============================================================================================
     // power spectrum modeling
     //==============================================================================================
+    /// The curvature power spectrum object, built by init_PS(). Null until then.
     Gaussian_curvature_PS *PSM;
+    /// Which spectrum to build, including the combined and non-Gaussian forms.
+    /// Read from `curvature PS model M`, outside the `FH: ` block.
     string PS_model;
-    double k0, A0, nS, nrun; // LCDM model with running
-    double kp, Ap, np, kc;   // power-law with exponential cutoff at k>kc
-    double fNL;
+
+    /// @name LCDM model with running
+    /// Read from the top-level cosmology keys, not `FH: `.
+    ///@{
+    double k0;                       ///< Pivot scale.
+    double A0;                       ///< Scalar amplitude.
+    double nS;                       ///< Spectral index.
+    double nrun;                     ///< Its running.
+    ///@}
+
+    /// @name power-law with exponential cutoff at k>kc
+    /// Read from the `curvature PS model ...` keys.
+    ///@{
+    double kp;                       ///< Pivot scale.
+    double Ap;                       ///< Amplitude.
+    double np;                       ///< Index.
+    double kc;                       ///< Cutoff wavenumber.
+    ///@}
+    double fNL;                      ///< Non-Gaussianity, used by the `fNL2+` models.
+
+    /// Build @c PSM from @c PS_model and the values above. Throws on an unknown model.
     void init_PS();
 
     //==============================================================================================
@@ -186,14 +260,18 @@ struct FH_info
     //==============================================================================================
     int damping_lmax;
     bool use_TC_approx;
-    string TDB_tag;
-    string dissipation_mode;
-    Heater_mixing *HH;
+    string TDB_tag;                  ///< Tag naming the database (runfile: `FH: tag of TransferDB`).
+    string dissipation_mode;         ///< Which part of the dissipation to keep.
+    Heater_mixing *HH;               ///< The heating-rate object, when one is built.
     
     //==============================================================================================
     // output parameters
     //==============================================================================================
-    int screen_print, state_file, spectrum_file;
+    int screen_print;
+    int state_file;
+    int spectrum_file;
+    /// Variables for the custom state file, named as in the state header
+    /// (runfile: `FH: requested outputs`).
     vector<string> custom_outputs;
 
     /// Constructor: fills every field with its default value.
@@ -237,11 +315,11 @@ struct Parameters_from_initfile {
     ///@{
     int pertmode;                    ///< for anisotropy computations: type of initial perturbation (runfile: `Anisotropy: mode`)
     int lmax;                        ///< highest multipole kept in the Boltzmann hierarchies, neutrinos and photon intensity and polarisation each (runfile: `Anisotropy: lmax`)
-    int kpts;                        ///< number of wavenumber points 
-    int zpts;                        ///< number of redshift points 
+    int kpts;
+    int zpts;
     double k;                        ///< single wavenumber to solve for [Mpc^-1] 
-    double kmin;                     ///< lower end of the scanned wavenumber range [Mpc^-1] 
-    double kmax;                     ///< upper end of the scanned wavenumber range [Mpc^-1]
+    double kmin;
+    double kmax;
     ///@}
 
     // driver info for energy injection Greens function setup [see https://arxiv.org/pdf/1304.6120]
