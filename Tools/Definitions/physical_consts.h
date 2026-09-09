@@ -21,8 +21,6 @@
  * can be overridden at runtime. Nothing in CosmoTherm currently does, which matters,
  * because `const_DI_A2s_1s` and `const_PIe2_mec` are built from those variables at startup
  * and would keep the old value if anything ever did override them.
- *
- * [CHANGED] this whole @file block is new.
  */
 
 #ifndef PHYSICAL_CONSTS_H

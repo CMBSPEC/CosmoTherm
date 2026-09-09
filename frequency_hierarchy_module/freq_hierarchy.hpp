@@ -42,8 +42,8 @@
  * @par References
  * Chluba, Kite & Ravenni, JCAP 11 (2023) 026 (arXiv:2210.09327) for the spectral basis;
  * Chluba, Ravenni & Kite, JCAP 11 (2023) 027 (arXiv:2210.15308) for the anisotropies;
- * Kite, Ravenni & Chluba, arXiv:2212.02817 for transfer functions and power spectra;
- * Chluba, Evangelista, Daman & Vasil, arXiv:2602.14963 for the `yn_T_aniso` system.
+ * Kite, Ravenni & Chluba, (arXiv:2212.02817) for transfer functions and power spectra;
+ * Chluba, Evangelista, Daman & Vasil, (arXiv:2602.14963) for the `yn_T_aniso` system.
  */
 
 #ifndef FREQUENCY_HIERARCHY_H
