@@ -11,7 +11,7 @@
 # short enough to read. Run `doxygen -g` if you ever need to see the full list.
 
 PROJECT_NAME           = "CosmoTherm"
-PROJECT_BRIEF          = "Developer documentation"
+PROJECT_BRIEF          = "Cosmological thermalization and CMB spectral distortions"
 OUTPUT_DIRECTORY       = ./Documentation
 
 #---------------------------------------------------------------------------
@@ -44,8 +44,8 @@ EXCLUDE_PATTERNS       = */TIDY.md \
                          */CosmoTherm_Roadmap.md \
                          */Git_Migration_Plan.md
 
-# The architecture map becomes the site's front page.
-USE_MDFILE_AS_MAINPAGE = ./Documentation/ARCHITECTURE.md
+# Use the repository README as the site's front page.
+USE_MDFILE_AS_MAINPAGE = ./README.md
 
 #---------------------------------------------------------------------------
 # What to show
