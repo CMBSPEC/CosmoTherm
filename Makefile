@@ -17,9 +17,9 @@
 # CMake does not replace make: it writes a makefile for your machine inside
 # build/, and make then runs that.
 #
-# The old build is still here, as Makefile.old and Makefile.in. To use it:
-#
-#     make -f Makefile.in TOOLS_DIR=./Tools all
+# Makefile.old and Makefile.in are archived copies kept for reference only.
+# They are not maintained or supported as an alternative build system.
+# Use this wrapper or CMake directly for all builds.
 #
 #============================================================================================
 
