@@ -1,4 +1,4 @@
-# Writing and maintaining documentation
+# Documentation guide
 
 CosmoTherm's website combines Markdown guides with a C++ reference generated from
 source comments by Doxygen. Update the relevant documentation whenever you change

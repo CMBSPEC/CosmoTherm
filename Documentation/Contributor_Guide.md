@@ -1,4 +1,4 @@
-# Adding parameters, source terms and compiled files
+# Contributor guide
 
 This guide follows the current Makefile build. It shows where to connect a new
 feature to the input parser, the solver and the build. See the

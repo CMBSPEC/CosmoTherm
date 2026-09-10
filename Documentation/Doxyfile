@@ -110,6 +110,8 @@ WARN_IF_UNDOCUMENTED   = NO
 
 # Navigation tree down the left-hand side.
 GENERATE_TREEVIEW      = YES
+# Keep Markdown section headings within their pages, out of the navigation tree.
+TOC_INCLUDE_HEADINGS   = 0
 DISABLE_INDEX          = NO
 FULL_SIDEBAR           = NO
 

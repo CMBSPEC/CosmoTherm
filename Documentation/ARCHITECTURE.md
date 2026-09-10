@@ -1,4 +1,4 @@
-# CosmoTherm Architecture Map
+# Architecture
 
 This page explains what each C++ module computes, where its main components live,
 and how it connects to the rest of CosmoTherm. Use it to find the code relevant to
