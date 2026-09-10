@@ -15,6 +15,34 @@ validation. No solver or build configuration was changed during this audit.
 
 ## 1. Establish which build we are extending
 
+### Build follow-up, 10 September 2026
+
+The build branch has now been merged into `pyhton-interface`. Local packaging was
+then repaired and verified on macOS with GCC 15.2 and Python 3.14:
+
+- Fixed the missing bindings include directory and automatic GCC selection when
+  scikit-build-core supplies Python's default compiler. Explicit `CXX` and CMake
+  compiler choices remain respected; toolchain files bypass automatic selection.
+- Added the importable `cosmotherm` package and installed plotting helpers.
+  NumPy, SciPy and Matplotlib are direct dependencies; plotting is part of the
+  intended workflow.
+  CMake is discovered/provisioned by the build backend, not a runtime requirement.
+- Limited Python builds to `_core` and its library dependencies, preserving the
+  standalone executable. Corrected ignore rules hiding the package and tests.
+- A clean temporary environment installed the package with plotting dependencies
+  and `CXX` unset (using the then-existing `plot` extra). The installed
+  API performed a short default evolution from a temporary working directory,
+  loaded native data and returned finite arrays without creating output files.
+- Automatic compiler selection, explicit override rejection for incompatible
+  AppleClang, and standalone C++ configuration checks passed. Linux build and
+  numerical accuracy validation remain outstanding.
+
+See `README.md` for current installation commands and
+`python/tests/check_installed_package.py` for the smoke check. The audit below records the
+pre-merge state; the completed build work supersedes its corresponding gaps.
+
+### State at the original audit
+
 The roadmap and the checked-out source describe different build states:
 
 | Location | Actual state |
@@ -66,7 +94,7 @@ rewrite of the binding classes.
   this dependency, but has not yet been integrated here.
 - NumPy is imported by result helpers and plotting, but is not a direct runtime
   dependency. SciPy is imported by interpolation and is not declared at all.
-  Matplotlib is mandatory even for users who only want calculations; CMake is
+  Matplotlib remains mandatory by project choice; CMake was
   declared as a runtime dependency although its role is building the package.
 - The apparent UV build-dependency configuration is actually a
   `[dependency-groups]` entry named `cosmotherm`, not a UV configuration table.
@@ -169,7 +197,7 @@ is outside the current scope until the interface is finished.
 | 3 — Extend default thermalization | Bring modes 0–7 and shared atomic/recombination settings up to date; expose modes 8–10 with their complete nested parameters and startup logic. Fix known accessor, parsing and default mismatches as part of establishing a trusted baseline. | A small default baseline and each newly supported mode agree between CLI and Python within defined tolerances. File-based and programmatic configurations agree; outputs have documented shapes and units. |
 | 4 — Extend other workflows | Expose Greens/visibility, frequency hierarchy and anisotropy drivers through callable native functions. Set their order by research need and track remaining batch/loop, 21cm and PCA coverage explicitly. | Each supported workflow has its complete parameter setup, defined results, an executable example and a CLI comparison test. |
 | 5 — Reliability throughout | As each path is exposed, replace reachable fatal exits with recoverable errors and CLI boundary handling; validate input/export and interpolation; test state reset, output suppression and array ownership. | Invalid input or missing data raises an exception without terminating Python; A–B–A runs agree with fresh-process results; input mutation is eliminated or explicitly documented and tested. |
-| 6 — Examples, documentation and regression coverage | Maintain the thin Python API, usable NumPy results, optional plotting and working notebooks alongside the physics changes. Expand regression checks and macOS/Linux CI as coverage grows. | Local install → configure → solve → inspect → save → plot works for documented workflows. Reference outputs record configuration and provenance; optimization has a trustworthy regression suite. |
+| 6 — Examples, documentation and regression coverage | Maintain the thin Python API, usable NumPy results, plotting and working notebooks alongside the physics changes. Expand regression checks and macOS/Linux CI as coverage grows. | Local install → configure → solve → inspect → save → plot works for documented workflows. Reference outputs record configuration and provenance; optimization has a trustworthy regression suite. |
 
 Milestones 5–6 apply throughout implementation, not only after all physics is
 exposed. Start with a small default comparison in milestone 3, then add tests for
