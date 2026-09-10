@@ -16,7 +16,6 @@ runmode = default
 
 Use the exact names below, including capitalisation, hyphens and underscores.
 A run mode supplied on the command line takes precedence over the runfile value.
-The mode dispatch is in `CosmoTherm.cpp`.
 
 ### Thermalization
 
@@ -167,31 +166,15 @@ hierarchy has its own heating and photon-source selectors, described below.
 |---|---|
 | `0` | No extra heating; standard adiabatic cooling. |
 | `1` | Constant-efficiency particle annihilation, with rate proportional to `f_ann * N_H * (1+z)^3` in the CS2012 parametrization. |
-| `2` | Particle decay, with rate proportional to `f_X * Gamma_X * N_H * exp(-Gamma_X * t)`. `z_X` sets the lifetime through `Gamma_X = 1/t(z_X)`. |
+| `2` | Particle decay, with rate proportional to `f_X * Gamma_X * N_H * exp(-Gamma_X * t)`. `z_X` sets the lifetime through `Gamma_X = 1/t(z_X)`. The fractional-energy settings `decay: Drho/rho_CMB` and `decay: Drho/rho_initial` set the normalization in place of `f_X`. |
 | `3` | Quasi-instantaneous energy release: a narrow Gaussian centred at `z_h`, in cosmic time or redshift according to `delta: variable`. `f_h` is the total fractional energy release. |
-| `4` | Acoustic (Silk) damping using the `CKS` (CKS2012) or `Hu` (Hu et al. 1996) approximation. |
+| `4` | Acoustic (Silk) damping using the `CKS` (CKS2012) or `Hu` (Hu et al. 1996) approximation. The power-spectrum parameters `amplitude of scalar perturbation A0`, `pivot scale k0`, `spectral index nS` and `running of spectral index nrun` are also read by the frequency hierarchy. |
 | `5` | Tabulated heating from `file with heating rate`; the redshift table must cover the evolution range. |
 | `6` | A constant chemical-potential distortion at `zstart`, set by `initial mu-parameter`. |
 | `7` | Photon injection at `zstart`, specified by `injection frequency xinj` and `fractional DN/N around xinj` (Chluba 2015). |
-| `8` | Soft-photon emission and heating (Acharya, Cyr & Chluba 2023). |
+| `8` | Soft-photon emission and heating (Acharya, Cyr & Chluba 2023). `soft emission: model` selects an exponential decay, power law, or single injection in redshift. The spectral model `M1` is proportional to `exp(-x/xav)/x^gamma`; `M2` uses `1/x^gamma` below its cutoff. Keep `gamma < 4`. |
 | `9` | Cosmic strings (Cyr, Chluba & Acharya 2023). |
-| `10` | Resonant conversion of CMB photons into dark photons or axions. The particle mass determines the conversion redshift. |
-
-For decay, the fractional-energy settings `decay: Drho/rho_CMB` and
-`decay: Drho/rho_initial` set the normalization in place of `f_X`.
-
-The acoustic-heating power-spectrum parameters `amplitude of scalar perturbation A0`,
-`pivot scale k0`, `spectral index nS` and `running of spectral index nrun` are
-also read by the frequency hierarchy.
-
-For soft emission, `soft emission: model` selects an exponential decay, power
-law, or single injection in redshift. The spectral model `M1` is proportional
-to `exp(-x/xav)/x^gamma`; `M2` uses `1/x^gamma` below its cutoff. Keep `gamma < 4`.
-
-For the FH dark-photon source (`FH: source_mode = Dp_p_conversion`),
-`photon-conversion: Drho_rho_d` specifies the total fractional energy change as
-an alternative to `gamma_X`/`eps_X`. `photon-conversion: Xe_evol` controls
-ionization evolution during conversion.
+| `10` | Resonant conversion of CMB photons into dark photons or axions. The particle mass determines the conversion redshift. For the FH dark-photon source (`FH: source_mode = Dp_p_conversion`), `photon-conversion: Drho_rho_d` specifies the total fractional energy change as an alternative to `gamma_X`/`eps_X`. `photon-conversion: Xe_evol` controls ionization evolution during conversion. |
 
 ## Atomic transitions and continuous photon injection
 
@@ -242,13 +225,9 @@ The code also accepts the special mode `6`; values outside 0–6 are rejected.
 | `FH: heating_mode` | Mechanism |
 |---|---|
 | `no_heating` | No additional heating at background or perturbation level; standard adiabatic cooling. |
-| `Gaussian_heating` | Gaussian in redshift, normalized to `FH: Drho_rho`. No explicit perturbed-heating coupling is implemented here. |
-| `Decay_heating` | Exponential decay in cosmic time of a dark-matter-like component. With perturbed heating enabled, its perturbation follows the CDM overdensity. |
+| `Gaussian_heating` | Gaussian in redshift, normalized to `FH: Drho_rho`, with width `FH: relative_width_heat * FH: z_heat`. No explicit perturbed-heating coupling is implemented here. |
+| `Decay_heating` | Exponential decay in cosmic time of a dark-matter-like component. `FH: fdm` is the decaying dark-matter fraction and `FH: Gamma_X` is the inverse lifetime. With perturbed heating enabled, its perturbation follows the CDM overdensity. |
 | `Approx_acoustic_heating` | Approximate acoustic-damping heating computed from an anisotropy approximation. |
-
-The Gaussian width is `FH: relative_width_heat * FH: z_heat`. For decay,
-`FH: fdm` is the decaying dark-matter fraction and `FH: Gamma_X` is the inverse
-lifetime.
 
 | `FH: source_mode` | Photon source |
 |---|---|
@@ -305,8 +284,14 @@ is read only by `aniso_system_deltae`.
 | `LCDM+M1`, `LCDM+Box` | The corresponding combined models. |
 | `fNL2+M1`, `fNL2+Box` | Also use `curvature PS model fNL`. |
 
-`fNL2+LCDM` is rejected. The tensor-to-scalar ratio and tensor index are read
-only by the tensor power-spectrum run.
+Setting `curvature PS model M = fNL2+LCDM` stops the code with an error:
+this model combination is not supported.
+
+For a tensor power-spectrum calculation, use
+`runmode = Freq_hierarchy_power_spectrum` with `FH: ode_def = aniso_system_tensor`.
+Here, `tensor to scalar ratio r` sets the tensor amplitude relative to the scalar
+amplitude at the pivot scale, and `tensor to scalar index nT` sets its spectral
+index. These two settings do not affect the scalar power-spectrum calculation.
 
 ## Green's functions and visibility settings
 
