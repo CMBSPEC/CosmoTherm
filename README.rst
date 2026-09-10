@@ -38,6 +38,9 @@ Compiling CosmoTherm and getting started
 
 - Prerequisites:
 
+   A C++17 compiler with OpenMP support is required (for example, GCC).
+   On macOS, use Homebrew GCC; Apple's default compiler does not include OpenMP.
+
    GSL Library, https://www.gnu.org/software/gsl/
 
    Boost Library, http://www.boost.org

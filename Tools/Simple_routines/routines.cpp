@@ -29,9 +29,7 @@
 #include "Integration_routines.h"
 #include "Definitions.h"
 
-#ifdef OPENMP_ACTIVATED
 #include <omp.h>
-#endif
 
 #include <gsl/gsl_errno.h>
 #include <gsl/gsl_spline.h>
@@ -2130,32 +2128,21 @@ boost::math::interpolators::cardinal_cubic_b_spline<double> bspline_2D::get_spli
 //======================================================================================
 // omp functionality
 //======================================================================================
+// OpenMP is required. Keep these thin wrappers so existing callers use the same
+// CosmoTherm interface and do not need to include omp.h themselves.
 int get_thread_num()
 {
-#ifdef OPENMP_ACTIVATED
     return omp_get_thread_num();
-#else
-    return 0;
-#endif
 }
 
 int get_max_threads()
 {
-#ifdef OPENMP_ACTIVATED
     return omp_get_max_threads();
-#else
-    return 1;
-#endif
 }
 
 void set_num_threads(int numthreads)
 {
-#ifdef OPENMP_ACTIVATED
     omp_set_num_threads(numthreads);
-    return;
-#else
-    return;
-#endif
 }
 
 //======================================================================================

@@ -22,7 +22,6 @@
 #include <cmath>
 #include <limits.h>
 #include <vector>
-#include <omp.h>
 
 //==================================================================================================
 // required libs

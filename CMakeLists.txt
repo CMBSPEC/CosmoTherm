@@ -62,8 +62,8 @@ if(NOT DEFINED CMAKE_CXX_COMPILER AND NOT DEFINED ENV{CXX})
     else()
         message(WARNING
             "No GNU C++ compiler (g++) found. Falling back to the default "
-            "compiler. If that turns out to be Apple clang, OpenMP will be "
-            "unavailable and CosmoTherm will run on a single core.\n" )
+            "compiler. CosmoTherm requires C++ OpenMP support; configuration "
+            "will stop if the selected compiler does not provide it.\n" )
     endif()
 endif()
 
@@ -110,9 +110,19 @@ if(NOT Boost_INCLUDE_DIRS)
     "  Elsewhere:     cmake -B build -DCMAKE_PREFIX_PATH=/path/to/boost")
 endif()
 
-# OpenMP: lets CosmoTherm use several CPU cores. Optional - without it the code
-# still gives the same answers, just more slowly.
-find_package(OpenMP)
+# OpenMP is required for all builds, including the Python module.
+# Check explicitly so a missing installation gets actionable guidance.
+find_package(OpenMP QUIET COMPONENTS CXX)
+if(NOT OpenMP_CXX_FOUND)
+    message(FATAL_ERROR
+        "CosmoTherm requires OpenMP support for C++.\n"
+        "  Selected compiler: ${CMAKE_CXX_COMPILER}\n"
+        "  macOS: install Homebrew GCC with 'brew install gcc'.\n"
+        "  Debian/Ubuntu: install GCC with 'sudo apt install g++'.\n"
+        "  On a computing cluster, load a compiler module with OpenMP support.\n"
+        "  After changing compilers, configure a fresh build directory:\n"
+        "    cmake -B build-openmp -DCMAKE_CXX_COMPILER=/path/to/g++")
+endif()
 
 # grace: draws live plots while a run is in progress. Optional, and off unless
 # actually installed. If it is absent, everything builds and runs exactly the same,
@@ -339,10 +349,8 @@ target_compile_options(cosmotherm_lib PRIVATE -Wall -pedantic $<$<CONFIG:Release
 
 target_link_libraries(cosmotherm_lib PUBLIC GSL::gsl GSL::gslcblas)
 
-if(OpenMP_CXX_FOUND)
-    target_link_libraries(cosmotherm_lib PUBLIC OpenMP::OpenMP_CXX)
-    target_compile_definitions(cosmotherm_lib PUBLIC OPENMP_ACTIVATED)
-endif()
+target_link_libraries(cosmotherm_lib PUBLIC OpenMP::OpenMP_CXX)
+target_compile_definitions(cosmotherm_lib PUBLIC OPENMP_ACTIVATED)
 
 if(GRACE_NP_LIBRARY AND GRACE_NP_INCLUDE_DIR)
     target_link_libraries(cosmotherm_lib PUBLIC ${GRACE_NP_LIBRARY})
@@ -393,11 +401,7 @@ message(STATUS "  compiler     : ${CMAKE_CXX_COMPILER}")
 message(STATUS "  build type   : ${CMAKE_BUILD_TYPE}")
 message(STATUS "  GSL          : ${GSL_LIBRARY}")
 message(STATUS "  Boost headers: ${Boost_INCLUDE_DIRS}")
-if(OpenMP_CXX_FOUND)
-    message(STATUS "  OpenMP       : yes (multi-core enabled)")
-else()
-    message(STATUS "  OpenMP       : NO - CosmoTherm will run on one core only")
-endif()
+message(STATUS "  OpenMP       : yes (required, multi-core enabled)")
 if(GRACE_NP_LIBRARY AND GRACE_NP_INCLUDE_DIR)
     message(STATUS "  grace        : ${GRACE_NP_LIBRARY}")
 else()
