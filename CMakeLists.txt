@@ -330,7 +330,12 @@ add_library(cosmotherm_lib STATIC
     ${MEASUREMENTS_SOURCES}
 )
 
-set_target_properties(cosmotherm_lib PROPERTIES OUTPUT_NAME CosmoTherm)
+# Python loads this library through the _core module. Compile it so its code
+# can run at any memory address, as shared modules require on platforms like Linux.
+set_target_properties(cosmotherm_lib PROPERTIES
+    OUTPUT_NAME CosmoTherm
+    POSITION_INDEPENDENT_CODE ON
+)
 
 target_include_directories(cosmotherm_lib PUBLIC
     ${COSMOTHERM_INCLUDE_DIRS}

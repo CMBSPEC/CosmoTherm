@@ -17,7 +17,7 @@ version = "0.0.1"
 #license = "MIT"
 #license-files = ["LICENSE"]
 description="Python wrapper written in Pybind11 for the cosmological thermalization code CosmoTherm."
-readme = "README.rst"
+readme = "README.md"
 authors = [
   { name = "Jens Chluba", email = "jens.chluba@manchester.ac.uk" },
   { name = "Other authors", email = "other emails" }
