@@ -9,6 +9,7 @@ the code, and add explanations where working with it reveals a gap.
 | Information | Where to write it |
 |---|---|
 | Installation and first steps | [README](../README.md), which is also the website home page. |
+| Adding parameters, source terms and compiled files | [Contributor guide](Contributor_Guide.md). |
 | Module responsibilities, dependencies and execution flow | [Architecture](ARCHITECTURE.md), or a module guide for a longer explanation. |
 | Runfile settings: meaning, allowed values, defaults and sensible ranges | The [runfile guide](../runfiles/Runfile_Guide.md) for explanations; `runfiles/parameters-ref.ini` for assignments, option lists and short practical notes. |
 | Maintaining examples and organising research runfiles | [Runfile guide](../runfiles/Runfile_Guide.md). |

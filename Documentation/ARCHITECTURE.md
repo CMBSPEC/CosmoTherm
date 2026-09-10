@@ -325,6 +325,8 @@ Historical contributors (most active first): Tom Kite, Jens Chluba, Andrea Raven
 
 ## frequency_hierarchy_module — spectral-distortion anisotropies
 
+[Detailed module guide](../frequency_hierarchy_module/Frequency_Hierarchy_Guide.md) (to do later).
+
 Solves for spectral distortions as a function of *both* wavenumber `k` and photon
 frequency — a frequency-dependent Boltzmann hierarchy. To make that numerically
 tractable, the frequency dependence at each `k`/multipole/redshift is decomposed into a
