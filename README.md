@@ -104,6 +104,48 @@ If you change compilers, run `make tidy` before configuring again. Do the same
 after moving or renaming the repository: data-file paths are fixed when the code
 is compiled and must be updated by rebuilding in the new location.
 
+### Install the Python interface locally
+
+Use Python 3.12 or newer in a virtual environment, with the same compiler, GSL,
+Boost and OpenMP prerequisites as the C++ build. From the repository root:
+
+```sh
+git submodule update --init --recursive
+uv pip install .
+```
+
+With pip instead of UV, use `python -m pip install .` in the activated environment.
+Installation compiles the C++ library and Python extension automatically; there is
+no separate `make` step. It does not replace the standalone `CosmoTherm` executable.
+The pybind11 submodule is pinned in Git and must be initialized before installing.
+
+Matplotlib is installed with the package. Plotting helpers are available as
+`cosmotherm.plotting_functions`.
+The existing plotting helper uses LaTeX, and saving animations uses ffmpeg.
+
+Check the installed API:
+
+```sh
+python -c "import cosmotherm as ct; print(ct.SolverParameters().solver)"
+```
+
+For a short installation check that initializes the solver and reads its data,
+run `python python/tests/check_installed_package.py`. It performs a short evolution in
+a temporary working directory; it is not a scientific accuracy test.
+
+Compiler discovery follows the C++ build's GCC search unless you explicitly set
+`CXX` or `CMAKE_CXX_COMPILER`. For a custom compiler, use
+`CXX=/path/to/compiler uv pip install .` or
+`uv pip install . -Ccmake.define.CMAKE_CXX_COMPILER=/path/to/compiler`.
+The compiler must support OpenMP. An explicit incompatible choice is reported as
+an error, rather than silently replaced.
+
+This is a local source installation: keep the checkout and its data directories
+at their build-time location. After moving the checkout or changing native code,
+reinstall with `uv pip install --reinstall-package cosmotherm .` or
+`python -m pip install --force-reinstall --no-deps .`. Input-file paths still resolve
+relative to your working directory. Standalone public distribution is deferred.
+
 ### Cleaning
 
 - `make clean` removes compiled files but keeps the saved CMake settings.
