@@ -54,7 +54,19 @@ cmake_minimum_required(VERSION 3.15...4.0)
 # This must happen BEFORE project(), because that is when CMake locks in the
 # compiler it will use.
 #============================================================================//
-if(NOT DEFINED CMAKE_CXX_COMPILER AND NOT DEFINED ENV{CXX})
+# scikit-build-core supplies Python's compiler through CXX even when the user
+# chose none. pyproject.toml captures the original value before that happens.
+# Restore it so C++ and Python builds follow the same compiler-selection rule.
+if(SKBUILD AND DEFINED COSMOTHERM_USER_CXX)
+    if(COSMOTHERM_USER_CXX STREQUAL "")
+        unset(ENV{CXX})
+    else()
+        set(ENV{CXX} "${COSMOTHERM_USER_CXX}")
+    endif()
+endif()
+
+if(NOT DEFINED CMAKE_CXX_COMPILER AND NOT DEFINED ENV{CXX}
+   AND NOT DEFINED CMAKE_TOOLCHAIN_FILE AND NOT DEFINED ENV{CMAKE_TOOLCHAIN_FILE})
     find_program(COSMOTHERM_GNU_CXX
         NAMES g++-16 g++-15 g++-14 g++-13 g++-12 g++-11 g++)
     if(COSMOTHERM_GNU_CXX)
@@ -392,9 +404,11 @@ if(SKBUILD)
     add_subdirectory(python/pybind11)
 
     python_add_library(_core MODULE python/CT_python_bindings.cpp WITH_SOABI)
+    target_include_directories(_core PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/python")
     target_link_libraries(_core PRIVATE pybind11::headers cosmotherm_lib)
     target_compile_definitions(_core PRIVATE VERSION_INFO=${PROJECT_VERSION})
     install(TARGETS _core DESTINATION cosmotherm)
+    install(FILES python/plotting_functions.py DESTINATION cosmotherm)
 endif()
 
 #============================================================================//
