@@ -172,7 +172,7 @@ py_Results py_solve_thermalization_problem(inputs_Solve_PDE& SolverPars,
 
     //Setting some Cosmology stuff
     CosmoPars.Rec.include_CF=1;
-    CosmoPars.Rec.f_ann=HeatingPars.f_ann;
+    CosmoPars.Rec.f_ann= (HeatingPars.heating_mode == 1 ? HeatingPars.f_ann : 0.0);
     CosmoPars.Rec.eval_ion_Tr=1;
     if(CosmoPars.Rec.reion_model>0)
     {
