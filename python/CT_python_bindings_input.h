@@ -188,16 +188,9 @@ void bind_input_classes(py::module_ &m)
 
         .def(py::init([](const py::kwargs& kwargs) {
             Cosmos_parameters* self = new Cosmos_parameters();
-            //DEFAULT VALUES
-            self->T0 = 2.726; //double
-            self->Omega_m = 0.31; //double
-            self->Omega_b = 0.044; //double
-            self->Omega_k = 0.0; //double
-            self->Omega_L = 0.0; //double
-            self->h100 = 0.71; //double
-            self->Yp = 0.24; //double
-            self->Nnu = 3.046; //double
-            self->Rec.reion_model = 0; //int
+            // Defaults come from Cosmos_parameters() in Cosmos.h and the nested
+            // RecPars constructor. Keep them shared with the C++ runfile path;
+            // only explicitly supplied Python keywords override them below.
             //PARAMETERIZED CONSTRUCTION
             for (auto item : kwargs)
             {
