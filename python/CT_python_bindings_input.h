@@ -90,18 +90,9 @@ void bind_input_classes(py::module_ &m)
         
          .def(py::init([](const py::kwargs& kwargs) {
             inputs_Solve_PDE* self = new inputs_Solve_PDE();
-            //DEFAULT VALUES
-            self->solver = "PDE"; //string
-            self->xmin = 1.0e-5; //double
-            self->xmax = 100.0; //double
-            self->npts = 5000; //int
-            self->zs = 1.0e+7; //double
-            self->ze = 200.0; //double
-            self->zlate = -1.0; //double
-            self->RP.do_temperature_shift = 0; //bool
-            self->RP.eps_thresh = 0.5; //double
-            self->RP.do_fine_start = 0; //bool
-            self->RP.overshoot = 1; //bool
+            // Defaults come from inputs_Solve_PDE() and its nested
+            // Solver_Run_parameters constructor in Solve_PDE.h.
+            // Only explicitly supplied Python keywords override them below.
             //PARAMETERIZED CONSTRUCTION
             for (auto item : kwargs)
             {
