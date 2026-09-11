@@ -239,6 +239,14 @@ void bind_input_classes(py::module_ &m)
             });
 
     //###############################################################
+    // Photon injection parameters (PIpars)
+    //###############################################################
+    py::class_<Photon_Injection_pars>(m, "PhotonInjectionParameters")
+        .def(py::init<>())
+        .def_readwrite("f_dec", &Photon_Injection_pars::f_dec)
+        .def_readwrite("x_dec", &Photon_Injection_pars::x_dec);
+
+    //###############################################################
     // Heating parameters
     //###############################################################
 
@@ -253,7 +261,15 @@ void bind_input_classes(py::module_ &m)
         .def_readwrite("include_Lyc_absorption", &initial_def_PDE_vars::include_Lyc_absorption, "Switch to include HI, HeI and HeII Lyc absorption")
         .def_readwrite("evolve_Xe", &initial_def_PDE_vars::evolve_Xe, "0: no; 1: evolve XHI & XHeII")
         .def_readwrite("include_collisions", &initial_def_PDE_vars::include_collisions, "Switch to include collisional processes from ground-state")
+        .def_readwrite("branching_ratios", &initial_def_PDE_vars::branching_ratios, "Branching ratios for heating (CK4 or full)")
         .def_readwrite("solve_Idc_integral", &initial_def_PDE_vars::solve_Idc_integral, "Switch to explicitly solve int x^4 n(1+n) dx for DC")
+
+        .def_readwrite("zlate", &initial_def_PDE_vars::zlate, "Redshift for late electron-scattering treatment; set SolverParameters.zlate separately for late source integration")
+
+        // Photon injection from decay
+        .def_readwrite("include_photon_injection_decay", &initial_def_PDE_vars::include_photon_injection_decay, "Enable photon injection from decay (Python solver setup is not yet supported)")
+        .def_readwrite("HFdens", &initial_def_PDE_vars::HFdens, "Photon-injection HFdens control; requires photon injection from decay")
+        .def_readwrite("pi_energy_norm", &initial_def_PDE_vars::pi_energy_norm, "Photon-injection energy normalization: 0 simple, 1 Jens estimate, 2 global energetics")
 
         //ATOMIC SOURCES PARAMETERS
         .def_readwrite("include_Atomic_Source_term", &initial_def_PDE_vars::include_Atomic_Source_term, "Switch to include atomic emission terms")
@@ -294,6 +310,152 @@ void bind_input_classes(py::module_ &m)
         .def_readwrite("xinj", &initial_def_PDE_vars::xinj, "Injection frequency x = h nu_inj/k Tz")
         .def_readwrite("DN_N", &initial_def_PDE_vars::DN_N, "Total DN/N")
 
+        // Flat Python properties for the nested C++ physics settings.
+        // Prefixes distinguish independent parameters with the same C++ name.
+        // Conversion settings shared by PCpars and PCpars_m must stay synchronized.
+        // Internal caches and derived values are not inputs. In particular, PCpars
+        // recomputes DN_N and Drho_rho in set_params(), despite their header label.
+        .def_property("f_dec",
+            [](const initial_def_PDE_vars &self) { return self.PIpars.f_dec; },
+            [](initial_def_PDE_vars &self, double value) { self.PIpars.f_dec = value; },
+            "photon injection: f_dec")
+        .def_property("DN_N_dec",
+            [](const initial_def_PDE_vars &self) { return self.PIpars.DN_N; },
+            [](initial_def_PDE_vars &self, double value) { self.PIpars.DN_N = value; },
+            "photon injection: DN_N_dec")
+        .def_property("Drho_rho_dec",
+            [](const initial_def_PDE_vars &self) { return self.PIpars.Drho_rho; },
+            [](initial_def_PDE_vars &self, double value) { self.PIpars.Drho_rho = value; },
+            "photon injection: Drho_rho_dec")
+        .def_property("x_dec",
+            [](const initial_def_PDE_vars &self) { return self.PIpars.x_dec; },
+            [](initial_def_PDE_vars &self, double value) { self.PIpars.x_dec = value; },
+            "photon injection: x_dec")
+        .def_property("Gamma_dec",
+            [](const initial_def_PDE_vars &self) { return self.PIpars.Gamma_dec; },
+            [](initial_def_PDE_vars &self, double value) { self.PIpars.Gamma_dec = value; },
+            "photon injection: Gamma_dec")
+        .def_property("sig_dec",
+            [](const initial_def_PDE_vars &self) { return self.PIpars.sig_dec; },
+            [](initial_def_PDE_vars &self, double value) { self.PIpars.sig_dec = value; },
+            "photon injection: sig_dec")
+        .def_property("stimulated",
+            [](const initial_def_PDE_vars &self) { return self.PIpars.stim; },
+            [](initial_def_PDE_vars &self, bool value) { self.PIpars.stim = value; },
+            "photon injection: stimulated")
+        .def_property("soft_model",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.model; },
+            [](initial_def_PDE_vars &self, string value) { self.SEpars.model = value; },
+            "soft emission: model")
+        .def_property("soft_emission_model",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.emission_model; },
+            [](initial_def_PDE_vars &self, string value) { self.SEpars.emission_model = value; },
+            "soft emission: emission model")
+        .def_property("soft_fdm",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.fdm; },
+            [](initial_def_PDE_vars &self, double value) { self.SEpars.fdm = value; },
+            "soft emission: fdm")
+        .def_property("soft_Drho_rho",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.Drho_rho; },
+            [](initial_def_PDE_vars &self, double value) { self.SEpars.Drho_rho = value; },
+            "soft emission: Drho_rho")
+        .def_property("soft_xinj",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.xinj; },
+            [](initial_def_PDE_vars &self, double value) { self.SEpars.xinj = value; },
+            "soft emission: cutoff frequency xinj0")
+        .def_property("soft_Gamma_inj",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.Gamma_inj; },
+            [](initial_def_PDE_vars &self, double value) { self.SEpars.Gamma_inj = value; },
+            "soft emission: Gamma_inj")
+        .def_property("soft_eps_soft",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.eps_soft; },
+            [](initial_def_PDE_vars &self, double value) { self.SEpars.eps_soft = value; },
+            "soft emission: eps_soft")
+        .def_property("soft_gamma",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.gamma; },
+            [](initial_def_PDE_vars &self, double value) { self.SEpars.gamma = value; },
+            "soft emission: gamma")
+        .def_property("soft_ion_exc_heat",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.ion_exc_heat; },
+            [](initial_def_PDE_vars &self, bool value) { self.SEpars.ion_exc_heat = value; },
+            "soft emission: ion-exc-heat")
+        .def_property("soft_power",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.power; },
+            [](initial_def_PDE_vars &self, double value) { self.SEpars.power = value; },
+            "soft emission: f(z) power-law index")
+        .def_property("soft_zinj",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.zinj; },
+            [](initial_def_PDE_vars &self, double value) { self.SEpars.zinj = value; },
+            "soft emission: f(z) zinj")
+        .def_property("cs_Gmu",
+            [](const initial_def_PDE_vars &self) { return self.CSpars.Gmu; },
+            [](initial_def_PDE_vars &self, double value) { self.CSpars.Gmu = value; },
+            "cosmic-string: Gmu")
+        .def_property("cs_cur",
+            [](const initial_def_PDE_vars &self) { return self.CSpars.cur; },
+            [](initial_def_PDE_vars &self, double value) { self.CSpars.cur = value; },
+            "cosmic-string: cur")
+        .def_property("cs_alpha",
+            [](const initial_def_PDE_vars &self) { return self.CSpars.alpha; },
+            [](initial_def_PDE_vars &self, double value) { self.CSpars.alpha = value; },
+            "cosmic-string: alpha")
+        .def_property("cs_beta",
+            [](const initial_def_PDE_vars &self) { return self.CSpars.beta; },
+            [](initial_def_PDE_vars &self, double value) { self.CSpars.beta = value; },
+            "cosmic-string: beta")
+        .def_property("cs_gamma_grav",
+            [](const initial_def_PDE_vars &self) { return self.CSpars.gamma_grav; },
+            [](initial_def_PDE_vars &self, double value) { self.CSpars.gamma_grav = value; },
+            "cosmic-string: gamma_grav")
+        .def_property("cs_gamma_gamma",
+            [](const initial_def_PDE_vars &self) { return self.CSpars.gamma_gamma; },
+            [](initial_def_PDE_vars &self, double value) { self.CSpars.gamma_gamma = value; },
+            "cosmic-string: gamma_gamma")
+        .def_property("cs_add_matter_CS",
+            [](const initial_def_PDE_vars &self) { return self.CSpars.add_matter_CS; },
+            [](initial_def_PDE_vars &self, bool value) { self.CSpars.add_matter_CS = value; },
+            "cosmic-string: add_matter_CS")
+        .def_property("cs_ion_exc_heat",
+            [](const initial_def_PDE_vars &self) { return self.CSpars.ion_exc_heat; },
+            [](initial_def_PDE_vars &self, bool value) { self.CSpars.ion_exc_heat = value; },
+            "cosmic-string: ion-exc-heat")
+        .def_property("conversion_case",
+            [](const initial_def_PDE_vars &self) { return self.PCpars.con_case; },
+            [](initial_def_PDE_vars &self, string value) { self.PCpars.con_case = self.PCpars_m.con_case = value; },
+            "photon-conversion: case")
+        .def_property("conversion_m_X",
+            [](const initial_def_PDE_vars &self) { return self.PCpars.m_X; },
+            [](initial_def_PDE_vars &self, double value) { self.PCpars.m_X = self.PCpars_m.m_X = value; },
+            "photon-conversion: m_X")
+        .def_property("conversion_eps_X",
+            [](const initial_def_PDE_vars &self) { return self.PCpars.eps_X; },
+            [](initial_def_PDE_vars &self, double value) { self.PCpars.eps_X = self.PCpars_m.eps_X = value; },
+            "photon-conversion: eps_X")
+        .def_property("conversion_gamma_X",
+            [](const initial_def_PDE_vars &self) { return self.PCpars.gamma_X; },
+            [](initial_def_PDE_vars &self, double value) { self.PCpars.gamma_X = self.PCpars_m.gamma_X = value; },
+            "photon-conversion: gamma_X")
+        .def_property("conversion_verbosity",
+            [](const initial_def_PDE_vars &self) { return self.PCpars.verbosity; },
+            [](initial_def_PDE_vars &self, int value) { self.PCpars.verbosity = self.PCpars_m.verbosity = value; },
+            "photon-conversion: verbosity")
+        .def_property("conversion_zcon_crit",
+            [](const initial_def_PDE_vars &self) { return self.PCpars_m.zcon_crit; },
+            [](initial_def_PDE_vars &self, double value) { self.PCpars_m.zcon_crit = value; },
+            "photon-conversion: zcon_crit")
+        .def_property("conversion_shift_G2",
+            [](const initial_def_PDE_vars &self) { return self.PCpars_m.shift_G2; },
+            [](initial_def_PDE_vars &self, bool value) { self.PCpars_m.shift_G2 = value; },
+            "photon-conversion: shift G2")
+        .def_property("conversion_sig",
+            [](const initial_def_PDE_vars &self) { return self.PCpars_m.sig; },
+            [](initial_def_PDE_vars &self, double value) { self.PCpars_m.sig = value; },
+            "photon-conversion: sig")
+        .def_property("conversion_zcon",
+            [](const initial_def_PDE_vars &self) { return self.PCpars.zcon; },
+            [](initial_def_PDE_vars &self, double value) { self.PCpars.zcon = value; },
+            "photon-conversion: zcon")
+
         .def(py::init([](const py::kwargs& kwargs) {
             initial_def_PDE_vars* self = new initial_def_PDE_vars();
             // Defaults come from initial_def_PDE_vars() in define_PDE.h.
@@ -319,8 +481,19 @@ void bind_input_classes(py::module_ &m)
                     self->evolve_Xe = item.second.cast<int>();
                 else if(par=="include_collisions")
                     self->include_collisions = item.second.cast<int>();
+                else if(par=="branching_ratios")
+                    self->branching_ratios = item.second.cast<string>();
                 else if(par=="solve_Idc_integral")
                     self->solve_Idc_integral = item.second.cast<int>();
+
+                else if(par=="include_photon_injection_decay")
+                    self->include_photon_injection_decay = item.second.cast<bool>();
+                else if(par=="HFdens")
+                    self->HFdens = item.second.cast<int>();
+                else if(par=="pi_energy_norm")
+                    self->pi_energy_norm = item.second.cast<int>();
+                else if(par=="zlate")
+                    self->zlate = item.second.cast<double>();
 
                 else if(par=="include_Atomic_Source_term")
                     self->include_Atomic_Source_term = item.second.cast<int>();
@@ -376,6 +549,77 @@ void bind_input_classes(py::module_ &m)
                 else if(par=="DN_N")
                     self->DN_N = item.second.cast<double>();
 
+                else if(par=="f_dec")
+                    self->PIpars.f_dec = item.second.cast<double>();
+                else if(par=="DN_N_dec")
+                    self->PIpars.DN_N = item.second.cast<double>();
+                else if(par=="Drho_rho_dec")
+                    self->PIpars.Drho_rho = item.second.cast<double>();
+                else if(par=="x_dec")
+                    self->PIpars.x_dec = item.second.cast<double>();
+                else if(par=="Gamma_dec")
+                    self->PIpars.Gamma_dec = item.second.cast<double>();
+                else if(par=="sig_dec")
+                    self->PIpars.sig_dec = item.second.cast<double>();
+                else if(par=="stimulated")
+                    self->PIpars.stim = item.second.cast<bool>();
+                else if(par=="soft_model")
+                    self->SEpars.model = item.second.cast<string>();
+                else if(par=="soft_emission_model")
+                    self->SEpars.emission_model = item.second.cast<string>();
+                else if(par=="soft_fdm")
+                    self->SEpars.fdm = item.second.cast<double>();
+                else if(par=="soft_Drho_rho")
+                    self->SEpars.Drho_rho = item.second.cast<double>();
+                else if(par=="soft_xinj")
+                    self->SEpars.xinj = item.second.cast<double>();
+                else if(par=="soft_Gamma_inj")
+                    self->SEpars.Gamma_inj = item.second.cast<double>();
+                else if(par=="soft_eps_soft")
+                    self->SEpars.eps_soft = item.second.cast<double>();
+                else if(par=="soft_gamma")
+                    self->SEpars.gamma = item.second.cast<double>();
+                else if(par=="soft_ion_exc_heat")
+                    self->SEpars.ion_exc_heat = item.second.cast<bool>();
+                else if(par=="soft_power")
+                    self->SEpars.power = item.second.cast<double>();
+                else if(par=="soft_zinj")
+                    self->SEpars.zinj = item.second.cast<double>();
+                else if(par=="cs_Gmu")
+                    self->CSpars.Gmu = item.second.cast<double>();
+                else if(par=="cs_cur")
+                    self->CSpars.cur = item.second.cast<double>();
+                else if(par=="cs_alpha")
+                    self->CSpars.alpha = item.second.cast<double>();
+                else if(par=="cs_beta")
+                    self->CSpars.beta = item.second.cast<double>();
+                else if(par=="cs_gamma_grav")
+                    self->CSpars.gamma_grav = item.second.cast<double>();
+                else if(par=="cs_gamma_gamma")
+                    self->CSpars.gamma_gamma = item.second.cast<double>();
+                else if(par=="cs_add_matter_CS")
+                    self->CSpars.add_matter_CS = item.second.cast<bool>();
+                else if(par=="cs_ion_exc_heat")
+                    self->CSpars.ion_exc_heat = item.second.cast<bool>();
+                else if(par=="conversion_case")
+                    self->PCpars.con_case = self->PCpars_m.con_case = item.second.cast<string>();
+                else if(par=="conversion_m_X")
+                    self->PCpars.m_X = self->PCpars_m.m_X = item.second.cast<double>();
+                else if(par=="conversion_eps_X")
+                    self->PCpars.eps_X = self->PCpars_m.eps_X = item.second.cast<double>();
+                else if(par=="conversion_gamma_X")
+                    self->PCpars.gamma_X = self->PCpars_m.gamma_X = item.second.cast<double>();
+                else if(par=="conversion_verbosity")
+                    self->PCpars.verbosity = self->PCpars_m.verbosity = item.second.cast<int>();
+                else if(par=="conversion_zcon_crit")
+                    self->PCpars_m.zcon_crit = item.second.cast<double>();
+                else if(par=="conversion_shift_G2")
+                    self->PCpars_m.shift_G2 = item.second.cast<bool>();
+                else if(par=="conversion_sig")
+                    self->PCpars_m.sig = item.second.cast<double>();
+                else if(par=="conversion_zcon")
+                    self->PCpars.zcon = item.second.cast<double>();
+
                 else
                      throw invalid_argument("HeatingParameters() got an unexpected keyword argument '"+par+"'");
             }
@@ -406,6 +650,11 @@ void bind_input_classes(py::module_ &m)
                 str << "'include_Lyc_absorption' = " << self.include_Lyc_absorption << ", ";
                 str << "'evolve_Xe' = " << self.evolve_Xe << ", ";
                 str << "'include_collisions' = " << self.include_collisions << ", ";
+                str << "'branching_ratios' = '" << self.branching_ratios << "', ";
+                str << "'zlate' = " << self.zlate << ", ";
+                str << "'include_photon_injection_decay' = " << self.include_photon_injection_decay << ", ";
+                str << "'HFdens' = " << self.HFdens << ", ";
+                str << "'pi_energy_norm' = " << self.pi_energy_norm << ", ";
                 str << "'solve_Idc_integral' = " << self.solve_Idc_integral << "; ";
                 str << "Atomic source parameters: ";
                 str << "'include_Atomic_Source_term' = " << self.include_Atomic_Source_term << ", ";
@@ -437,7 +686,43 @@ void bind_input_classes(py::module_ &m)
                 str << "'mu_in' = " << self.mu_in << "; ";
                 str << "Mode #7 parameters: ";
                 str << "'xinj' = " << self.xinj << ", ";
-                str << "'DN_N' = " << self.DN_N << "}";
+                str << "'DN_N' = " << self.DN_N << "; ";
+                str << "'f_dec' = " << self.PIpars.f_dec << "; ";
+                str << "'DN_N_dec' = " << self.PIpars.DN_N << "; ";
+                str << "'Drho_rho_dec' = " << self.PIpars.Drho_rho << "; ";
+                str << "'x_dec' = " << self.PIpars.x_dec << "; ";
+                str << "'Gamma_dec' = " << self.PIpars.Gamma_dec << "; ";
+                str << "'sig_dec' = " << self.PIpars.sig_dec << "; ";
+                str << "'stimulated' = " << self.PIpars.stim << "; ";
+                str << "'soft_model' = " << self.SEpars.model << "; ";
+                str << "'soft_emission_model' = " << self.SEpars.emission_model << "; ";
+                str << "'soft_fdm' = " << self.SEpars.fdm << "; ";
+                str << "'soft_Drho_rho' = " << self.SEpars.Drho_rho << "; ";
+                str << "'soft_xinj' = " << self.SEpars.xinj << "; ";
+                str << "'soft_Gamma_inj' = " << self.SEpars.Gamma_inj << "; ";
+                str << "'soft_eps_soft' = " << self.SEpars.eps_soft << "; ";
+                str << "'soft_gamma' = " << self.SEpars.gamma << "; ";
+                str << "'soft_ion_exc_heat' = " << self.SEpars.ion_exc_heat << "; ";
+                str << "'soft_power' = " << self.SEpars.power << "; ";
+                str << "'soft_zinj' = " << self.SEpars.zinj << "; ";
+                str << "'cs_Gmu' = " << self.CSpars.Gmu << "; ";
+                str << "'cs_cur' = " << self.CSpars.cur << "; ";
+                str << "'cs_alpha' = " << self.CSpars.alpha << "; ";
+                str << "'cs_beta' = " << self.CSpars.beta << "; ";
+                str << "'cs_gamma_grav' = " << self.CSpars.gamma_grav << "; ";
+                str << "'cs_gamma_gamma' = " << self.CSpars.gamma_gamma << "; ";
+                str << "'cs_add_matter_CS' = " << self.CSpars.add_matter_CS << "; ";
+                str << "'cs_ion_exc_heat' = " << self.CSpars.ion_exc_heat << "; ";
+                str << "'conversion_case' = " << self.PCpars.con_case << "; ";
+                str << "'conversion_m_X' = " << self.PCpars.m_X << "; ";
+                str << "'conversion_eps_X' = " << self.PCpars.eps_X << "; ";
+                str << "'conversion_gamma_X' = " << self.PCpars.gamma_X << "; ";
+                str << "'conversion_verbosity' = " << self.PCpars.verbosity << "; ";
+                str << "'conversion_zcon_crit' = " << self.PCpars_m.zcon_crit << "; ";
+                str << "'conversion_shift_G2' = " << self.PCpars_m.shift_G2 << "; ";
+                str << "'conversion_sig' = " << self.PCpars_m.sig << "; ";
+                str << "'conversion_zcon' = " << self.PCpars.zcon << "; ";
+                str << "}";
                 return str.str();
             });
 
@@ -537,7 +822,7 @@ py::dict py_read_parameter_file(string filename)
     if(found) SolverPars.ze=dval;
 
     parser_read(pfc, "zlate", dval, found, 0);
-    if(found) SolverPars.zlate=dval;
+    if(found) SolverPars.zlate=HeatingPars.zlate=dval;
 
     parser_read(pfc, "solver do T shift", ival, found, 0);
     if(found) SolverPars.RP.do_temperature_shift=ival;
@@ -578,29 +863,80 @@ py::dict py_read_parameter_file(string filename)
     parser_read(pfc, "include collisions", ival, found, 0);
     if(found) HeatingPars.include_collisions=ival;
 
+    parser_read(pfc, "branching ratios", sval, found, 0);
+    if(found) HeatingPars.branching_ratios=sval;
+
     parser_read(pfc, "solve DC emission integral", ival, found, 0);
     if(found) HeatingPars.solve_Idc_integral=ival;
 
+    parser_read(pfc, "include photon injection from decaying particle", ival, found, 0);
+    if(found) HeatingPars.include_photon_injection_decay=ival;
+
+    if(HeatingPars.include_photon_injection_decay)
+    {
+        parser_read(pfc, "photon injection: f_dec", dval, found, 0);
+        if(found) HeatingPars.PIpars.f_dec=dval;
+
+        if(HeatingPars.PIpars.f_dec==0.0)
+        {
+            parser_read(pfc, "photon injection: DN_N_dec", dval, found, 0);
+            if(found) HeatingPars.PIpars.DN_N=dval;
+
+            if(HeatingPars.PIpars.DN_N==0.0)
+            {
+                parser_read(pfc, "photon injection: Drho_rho_dec", dval, found, 0);
+                if(found) HeatingPars.PIpars.Drho_rho=dval;
+            }
+        }
+
+        parser_read(pfc, "photon injection: x_dec", dval, found, 0);
+        if(found) HeatingPars.PIpars.x_dec=dval;
+
+        parser_read(pfc, "photon injection: mX_dec_in_eV", dval, found, 0);
+        if(found) HeatingPars.PIpars.x_dec=dval/(2.0*CosmoPars.T0*const_kB/const_e);
+
+        parser_read(pfc, "photon injection: Gamma_dec", dval, found, 0);
+        if(found) HeatingPars.PIpars.Gamma_dec=dval;
+
+        parser_read(pfc, "photon injection: sig_dec", dval, found, 0);
+        if(found) HeatingPars.PIpars.sig_dec=dval;
+
+        parser_read(pfc, "photon injection: HFdens", ival, found, 0);
+        if(found) HeatingPars.HFdens=ival;
+
+        parser_read(pfc, "photon injection: energy norm", ival, found, 0);
+        if(found) HeatingPars.pi_energy_norm=ival;
+
+        parser_read(pfc, "photon injection: stimulated", ival, found, 0);
+        if(found) HeatingPars.PIpars.stim=(bool)ival;
+    }
+
     // ATOMIC TRANSITION PARAMETERS #################################
 
-    parser_read(pfc, "include Atomic emission terms", ival, found, 0);
+    parser_read(pfc, "atomic trans: include Atomic emission terms", ival, found, 0);
+    if(!found) parser_read(pfc, "include Atomic emission terms", ival, found, 0);
     if(found) HeatingPars.include_Atomic_Source_term=ival;
 
     if(HeatingPars.include_Atomic_Source_term)
     {
-        parser_read(pfc, "Atomic frequency points", ival, found, 0);
+        parser_read(pfc, "atomic trans: Atomic frequency points", ival, found, 0);
+        if(!found) parser_read(pfc, "Atomic frequency points", ival, found, 0);
         if(found) HeatingPars.nptsx=ival;
 
-        parser_read(pfc, "number of Shells", ival, found, 0);
+        parser_read(pfc, "atomic trans: number of Shells", ival, found, 0);
+        if(!found) parser_read(pfc, "number of Shells", ival, found, 0);
         if(found) HeatingPars.nShells=ival;
 
-        parser_read(pfc, "include bound-bound transitions", ival, found, 0);
+        parser_read(pfc, "atomic trans: include bound-bound transitions", ival, found, 0);
+        if(!found) parser_read(pfc, "include bound-bound transitions", ival, found, 0);
         if(found) HeatingPars.bb_trans=ival;
 
-        parser_read(pfc, "include free-bound transitions", ival, found, 0);
+        parser_read(pfc, "atomic trans: include free-bound transitions", ival, found, 0);
+        if(!found) parser_read(pfc, "include free-bound transitions", ival, found, 0);
         if(found) HeatingPars.fb_trans=ival;
 
-        parser_read(pfc, "include helium II", ival, found, 0);
+        parser_read(pfc, "Atomic Trans: include helium II", ival, found, 0);
+        if(!found) parser_read(pfc, "include helium II", ival, found, 0);
         if(found) HeatingPars.include_HeII=ival;
     }
 
@@ -709,6 +1045,131 @@ py::dict py_read_parameter_file(string filename)
         parser_read(pfc, "fractional DN/N around xinj", dval, found, 0);
         if(found) HeatingPars.DN_N=dval;
     }
+
+    // Modes 8-10 use the same keys and precedence as the native reader.
+    if(HeatingPars.heating_mode==8)
+    {
+        parser_read(pfc, "soft emission: model", sval, found, 0);
+        if(found) HeatingPars.SEpars.model=sval;
+
+        parser_read(pfc, "soft emission: emission model", sval, found, 0);
+        if(found) HeatingPars.SEpars.emission_model=sval;
+
+        parser_read(pfc, "soft emission: cutoff frequency xinj0", dval, found, 0);
+        if(found) HeatingPars.SEpars.xinj=dval;
+
+        parser_read(pfc, "soft emission: fdm", dval, found, 0);
+        if(found) HeatingPars.SEpars.fdm=dval;
+
+        if(HeatingPars.SEpars.fdm<=0.0)
+        {
+            parser_read(pfc, "soft emission: Drho_rho", dval, found, 0);
+            if(found) HeatingPars.SEpars.Drho_rho=dval;
+        }
+
+        parser_read(pfc, "soft emission: eps_soft", dval, found, 0);
+        if(found) HeatingPars.SEpars.eps_soft=dval;
+
+        parser_read(pfc, "soft emission: gamma", dval, found, 0);
+        if(found) HeatingPars.SEpars.gamma=dval;
+
+        parser_read(pfc, "soft emission: ion-exc-heat", ival, found, 0);
+        if(found) HeatingPars.SEpars.ion_exc_heat=ival;
+
+        if(HeatingPars.SEpars.gamma>=4.0)
+            throw invalid_argument("Soft emission gamma must be less than 4.");
+
+        if(HeatingPars.SEpars.model=="decay")
+        {
+            parser_read(pfc, "soft emission: Gamma_inj", dval, found, 0);
+            if(found) HeatingPars.SEpars.Gamma_inj=dval;
+        }
+
+        if(HeatingPars.SEpars.model=="power")
+        {
+            parser_read(pfc, "soft emission: f(z) power-law index", dval, found, 0);
+            if(found) HeatingPars.SEpars.power=dval;
+        }
+
+        if(HeatingPars.SEpars.model=="single")
+        {
+            parser_read(pfc, "soft emission: f(z) zinj", dval, found, 0);
+            if(found)
+            {
+                HeatingPars.SEpars.zinj=dval;
+                HeatingPars.z_h=dval; // to make the energy integrals more accurate
+                HeatingPars.f_h=HeatingPars.SEpars.Drho_rho;
+            }
+        }
+
+        if(HeatingPars.SEpars.emission_model=="M2") HeatingPars.SEpars.xinj=1.0;
+    }
+
+    //-----------------------------------------------------------------------------------------
+    // Cosmic string
+    //-----------------------------------------------------------------------------------------
+    if(HeatingPars.heating_mode==9)
+    {
+        parser_read(pfc, "cosmic-string: Gmu", dval, found, 0);
+        if(found) HeatingPars.CSpars.Gmu=dval;
+
+        parser_read(pfc, "cosmic-string: cur", dval, found, 0);
+        if(found) HeatingPars.CSpars.cur=dval;
+
+        parser_read(pfc, "cosmic-string: alpha", dval, found, 0);
+        if(found) HeatingPars.CSpars.alpha=dval;
+
+        parser_read(pfc, "cosmic-string: gamma_grav", dval, found, 0);
+        if(found) HeatingPars.CSpars.gamma_grav=dval;
+
+        parser_read(pfc, "cosmic-string: gamma_gamma", dval, found, 0);
+        if(found) HeatingPars.CSpars.gamma_gamma=dval;
+
+        parser_read(pfc, "cosmic-string: add_matter_CS", ival, found, 0);
+        if(found) HeatingPars.CSpars.add_matter_CS=ival;
+
+        parser_read(pfc, "cosmic-string: ion-exc-heat", ival, found, 0);
+        if(found) HeatingPars.CSpars.ion_exc_heat=ival;
+    }
+
+    //-----------------------------------------------------------------------------------------
+    // photon conversion
+    //-----------------------------------------------------------------------------------------
+    if(HeatingPars.heating_mode==10)
+    {
+        // Verbosity defaults are supplied by the C++ constructors.
+
+        parser_read(pfc, "photon-conversion: case", sval, found, 0);
+        if(found) HeatingPars.PCpars.con_case=HeatingPars.PCpars_m.con_case=sval;
+
+        parser_read(pfc, "photon-conversion: m_X", dval, found, 0);
+        if(found) HeatingPars.PCpars.m_X=HeatingPars.PCpars_m.m_X=dval;
+
+        parser_read(pfc, "photon-conversion: eps_X", dval, found, 0);
+        if(found) HeatingPars.PCpars.eps_X=HeatingPars.PCpars_m.eps_X=dval;
+
+        parser_read(pfc, "photon-conversion: gamma_X", dval, found, 0);
+        if(found) HeatingPars.PCpars.gamma_X=HeatingPars.PCpars_m.gamma_X=dval;
+
+        parser_read(pfc, "photon-conversion: zcon_crit", dval, found, 0);
+        if(found) HeatingPars.PCpars_m.zcon_crit=dval;
+
+        parser_read(pfc, "photon-conversion: shift G2", ival, found, 0);
+        if(found) HeatingPars.PCpars_m.shift_G2=(bool)ival;
+    }
+
+    // Additional configurable C++ settings (Python reader extensions).
+    parser_read(pfc, "cosmic-string: beta", dval, found, 0);
+    if(found) HeatingPars.CSpars.beta=dval;
+
+    parser_read(pfc, "photon-conversion: verbosity", ival, found, 0);
+    if(found) HeatingPars.PCpars.verbosity=HeatingPars.PCpars_m.verbosity=ival;
+
+    parser_read(pfc, "photon-conversion: sig", dval, found, 0);
+    if(found) HeatingPars.PCpars_m.sig=dval;
+
+    parser_read(pfc, "photon-conversion: zcon", dval, found, 0);
+    if(found) HeatingPars.PCpars.zcon=dval;
 
     //###############################################################
     // Cleanup
