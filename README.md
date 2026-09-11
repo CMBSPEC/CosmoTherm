@@ -142,6 +142,7 @@ Contributors to CosmoTherm and its bundled numerical and physics routines
 - Sara Evangelista
 - Luke Hart
 - Tom Kite
+- Andrina Nicola
 - Andrea Ravenni
 - Abir Sarkar
 - Rajat M. Thomas
