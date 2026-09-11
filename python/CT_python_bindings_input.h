@@ -296,47 +296,8 @@ void bind_input_classes(py::module_ &m)
 
         .def(py::init([](const py::kwargs& kwargs) {
             initial_def_PDE_vars* self = new initial_def_PDE_vars();
-            //DEFAULT VALUES
-            self->heating_mode = 0; //int
-
-            self->include_Hubble = 1; //bool
-            self->emission_mode = 0; //int
-            self->exclude_CMB = 0; //bool
-            self->include_Lyc_absorption = 0; //bool
-            self->evolve_Xe = 0; //bool
-            self->include_collisions = 0; //int
-            self->solve_Idc_integral = 0; //bool
-
-            self->include_Atomic_Source_term = 0; //bool
-            self->nptsx = 0; //int
-            self->nShells = 0; //int
-            self->bb_trans = 0; //bool
-            self->fb_trans = 0; //bool
-            self->include_HeII = 0; //bool
-
-            self->f_ann = 0.0; //double
-
-            self->f_X = 0.0; //double
-            self->z_X = 0.0; //double
-            self->include_hubble_change = 0; //bool
-            self->Drho_rho = 0.0; //double
-
-            self->f_h = 0.0; //double
-            self->z_h = 0.0; //double
-            self->variable_h = "redshift"; //string
-
-            self->A0 = 2.207e-9; //double
-            self->k0 = 0.05; //double
-            self->nS = 0.96; //double
-            self->nrun = 0.0; //double
-            self->treatment = "CKS"; //string
-
-            self->heating_file_name = "./dQdz.dat"; //string
-
-            self->mu_in = 0.0; //double
-
-            self->xinj = 0.0; //double
-            self->DN_N = 0.0; //double
+            // Defaults come from initial_def_PDE_vars() in define_PDE.h.
+            // Only explicitly supplied Python keywords override them below.
 
             //PARAMETERIZED CONSTRUCTION
             for (auto item : kwargs)
