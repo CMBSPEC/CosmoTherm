@@ -5,6 +5,7 @@
 # deleting it is the replacement for "make tidy".
 build/
 CMakeUserPresets.json
+__pycache__/
 
 test*
 !/python/tests/

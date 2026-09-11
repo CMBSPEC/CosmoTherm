@@ -206,7 +206,7 @@ public:
 
     //Spectral distortion
     vector<vector<double>> Dnx;      // Dnx  == nx-npl(x, Tg) is the distortion
-                                     // the first dimension is frequency x, second is redshift z.
+                                     // the first dimension is redshift z, second is frequency x.
 
     //Temperature arrays -- radiation (both) and electron/mattter
     vector<double> Tz, Tg, Te;

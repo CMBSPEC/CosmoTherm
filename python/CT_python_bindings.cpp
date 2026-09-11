@@ -26,7 +26,7 @@ double const_HeI_A2s_1s = const_HeI_A2s_1s_0;
 //====================================================================================================================
 // Plugin files (included directly like in CosmoTherm.cpp)
 //====================================================================================================================
-#include<global_variables.h>
+#include <global_variables.h>
 #include "global_variables.cpp"
 #include "global_functions.cpp"
 #include "initial_setup.cpp"

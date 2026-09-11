@@ -13,6 +13,8 @@
 #include<string>
 #include<sstream>
 #include<stdexcept>
+#include<algorithm>
+#include<cmath>
 using namespace std;
 
 //Pybind11
@@ -35,12 +37,26 @@ namespace py = pybind11;
 
 //py_Results class holds all the results and has been defined in Solve_PDE.h
 
-void py_save_solution(const py_Results& pyRes, const string oname, const py::array_t<int> ids) {
+// These arrays are writable from Python, so validate them before C++ indexing.
+void py_check_spectrum_shape(const vector<double>& z, const vector<double>& x,
+                             const vector<vector<double>>& Dnx)
+{
+    if(Dnx.size()!=z.size())
+        throw invalid_argument("Dnx must have one row per redshift.");
+    for(const auto& row : Dnx)
+        if(row.size()!=x.size())
+            throw invalid_argument("Each Dnx row must have one entry per frequency.");
+}
+
+void py_save_solution(const py_Results& pyRes, const string oname,
+                      const py::array_t<int, py::array::c_style | py::array::forcecast> ids) {
 
 
     cout << "Writing solution into : " << oname << endl;
 
-    vector<int> vec_ids = vector<int>(ids.data(), ids.data() + ids.size());
+    if(ids.ndim()>1) throw invalid_argument("ids must be an integer or a one-dimensional sequence.");
+    vector<int> vec_ids;
+    if(ids.size()>0) vec_ids.assign(ids.data(), ids.data() + ids.size());
     //Converting negative indices to positive
     for(int i=0; i<(int)vec_ids.size(); i++)
     {
@@ -50,8 +66,20 @@ void py_save_solution(const py_Results& pyRes, const string oname, const py::arr
             vec_ids[i] = vec_ids[i] + pyRes.z.size();
     }
 
+    py_check_spectrum_shape(pyRes.z, pyRes.x, pyRes.Dnx);
+    if(!vec_ids.empty())
+    {
+        if(pyRes.x.empty()) throw invalid_argument("Cannot save a spectrum with no frequencies.");
+        for(const auto* values : {&pyRes.Tz, &pyRes.Tg, &pyRes.Te, &pyRes.Drho,
+                                 &pyRes.Xe, &pyRes.XHI, &pyRes.XHII, &pyRes.XHeI,
+                                 &pyRes.XHeII, &pyRes.XHeIII})
+            if(values->size()!=pyRes.z.size())
+                throw invalid_argument("Cannot save: all histories must have one entry per redshift.");
+    }
+
     ofstream ofile;
     ofile.open (oname.c_str(), ios::out | ios::trunc);
+    if(!ofile) throw runtime_error("Cannot open solution file: " + oname);
     ofile.precision(8);
 
     ofile << setfill('#')<< setw(16*13) << "#" << endl;
@@ -101,14 +129,19 @@ void py_save_solution(const py_Results& pyRes, const string oname, const py::arr
     }
     
     ofile.close();
+    if(!ofile) throw runtime_error("Failed to write solution file: " + oname);
 
 }
 
 vector<double> calc_Drho(const vector<double>& Te,const vector<double>& Tg)
 {
+    if(Te.size()!=Tg.size())
+        throw invalid_argument("Te and Tg must have the same length.");
     vector<double> Drho;
     for(int i=0;i<(int)Te.size();i++)
     {
+        if(!std::isfinite(Te[i]) || !std::isfinite(Tg[i]) || Tg[i]==0.0)
+            throw invalid_argument("Te and Tg must be finite, and Tg must be nonzero.");
         double Drho_i = Te[i]/Tg[i] - 1.0;
         Drho.push_back(Drho_i);
     }
@@ -126,7 +159,23 @@ py::array_t<double> calc_DIx(const py::array_t<double>& x, const py::array_t<dou
 
 py::array_t<double> py_interp_1d(const vector<double> zgrid, const vector<double> fvals, const py::array_t<double> zinterp) {
 
+    if(zgrid.size()!=fvals.size() || zgrid.size()<2)
+        throw invalid_argument("Interpolation requires at least two matching redshifts and values.");
+    // Preserve the existing log-log interpolation. A signed/zero-valued history
+    // needs a different interpolation policy; do not silently return NaNs.
+    for(size_t i=0; i<zgrid.size(); ++i)
+        if(!std::isfinite(zgrid[i]) || zgrid[i]<=0.0 ||
+           !std::isfinite(fvals[i]) || fvals[i]<=0.0)
+            throw invalid_argument("Log-log interpolation requires finite, positive redshifts and values; use the raw getter for signed or zero values.");
+    vector<double> sorted_z=zgrid;
+    std::sort(sorted_z.begin(), sorted_z.end());
+    if(std::adjacent_find(sorted_z.begin(), sorted_z.end())!=sorted_z.end())
+        throw invalid_argument("Interpolation redshifts must be distinct.");
+
     py::module_ numpy = py::module_::import("numpy");
+    if(!numpy.attr("all")(numpy.attr("isfinite")(zinterp)).cast<bool>() ||
+       !numpy.attr("all")(numpy.attr("greater")(zinterp, 0.0)).cast<bool>())
+        throw invalid_argument("Interpolation queries must be finite, positive redshifts.");
     py::function log10 = numpy.attr("log10");
     py::function power = numpy.attr("power");
 
@@ -141,6 +190,9 @@ py::array_t<double> py_interp_2d_Dnx(const vector<double> zgrid, const vector<do
                                      const vector<vector<double>> Dnx,
                                      const py::array_t<double> zinterp, py::array_t<double> xinterp) {
 
+    py_check_spectrum_shape(zgrid, xgrid, Dnx);
+    if(zgrid.size()<2 || xgrid.size()<2)
+        throw invalid_argument("Spectral interpolation requires at least two redshifts and two frequencies.");
     py::module_ numpy = py::module_::import("numpy");
     py::function flip = numpy.attr("flip");
     py::function argsort = numpy.attr("argsort");
@@ -148,7 +200,10 @@ py::array_t<double> py_interp_2d_Dnx(const vector<double> zgrid, const vector<do
 
     py::module_ interp = py::module_::import("scipy.interpolate");
     py::function RBS = interp.attr("RectBivariateSpline");
-    py::function interp_2d_Dnx = RBS(flip(zgrid), xgrid, flip(Dnx,0));
+    // Cubic splines require four samples. Use lower degree for shorter grids.
+    py::function interp_2d_Dnx = RBS(flip(zgrid), xgrid, flip(Dnx,0),
+                                    py::arg("kx")=std::min(3, int(zgrid.size())-1),
+                                    py::arg("ky")=std::min(3, int(xgrid.size())-1));
     //performs flips here since z is in descending order and RectBivariateSpline requires ascending order
 
     return interp_2d_Dnx(zinterp,xinterp);
@@ -239,6 +294,7 @@ void bind_output_classes(py::module_ &m)
 
         .def("get_Dnx",
             [](const py_Results& self) {
+            py_check_spectrum_shape(self.z, self.x, self.Dnx);
             py::array_t<double, py::array::c_style> arr({self.z.size(), self.x.size()});
             auto ra = arr.mutable_unchecked();
             for (size_t i = 0; i < self.z.size(); i++)
@@ -408,7 +464,7 @@ void bind_output_classes(py::module_ &m)
 
         .def("get_Drho",
             [](const py_Results& self, py::array_t<double> z) {
-                vector<double> Drho = calc_Drho(self.Tg,self.Te);
+                vector<double> Drho = calc_Drho(self.Te,self.Tg);
                 return py_interp_1d(self.z, Drho, z);
             },
             py::arg("z"),
@@ -417,7 +473,7 @@ void bind_output_classes(py::module_ &m)
 
         .def("get_Drho",
             [](const py_Results& self) {
-                vector<double> Drho = calc_Drho(self.Tg,self.Te);
+                vector<double> Drho = calc_Drho(self.Te,self.Tg);
                 return py::array(Drho.size(),Drho.data());
             },
             "Drho = (Te/Tg - 1) at all redshifts z"
@@ -448,7 +504,7 @@ void bind_output_classes(py::module_ &m)
         .def("get_DIx",
             [](const py_Results& self) {
                 py::array_t<double> x = py::cast(self).attr("get_x")().cast<py::array_t<double>>();
-                py::array_t<double> Dnx = py::cast(self).attr("get_Dnx").cast<py::array_t<double>>();
+                py::array_t<double> Dnx = py::cast(self).attr("get_Dnx")().cast<py::array_t<double>>();
                 return calc_DIx(x,Dnx);
             },
             "Spectral distortion signal DIx = (x^3 * Dnx * 270.0e+6) in Jy/sr at all redshifts z"
