@@ -42,15 +42,21 @@ void bind_input_classes(py::module_ &m)
 
     py::class_<inputs_Solve_PDE>(m, "SolverParameters", "Class to store solver parameters")
         .def_readwrite("solver", &inputs_Solve_PDE::solver, "Solver type: 'exact', 'exact-Msc', 'PDE', 'PDE-non-linear'")
+
+        // --- Output files ---
         .def_readwrite("path", &inputs_Solve_PDE::path, "Output directory, used when the solver output level is positive")
         .def_readwrite("addname", &inputs_Solve_PDE::addname, "Suffix for native output filenames")
         .def_readwrite("write_outputs", &inputs_Solve_PDE::write_outputs, "Native output level: <=0 no files, 1 final spectrum, 2 also temperature history, 3 also energy/ionization history, >3 additional files")
+
+        // --- Frequency and redshift grids ---
         .def_readwrite("xmin", &inputs_Solve_PDE::xmin, "Lower frequency limit")    
         .def_readwrite("xmax", &inputs_Solve_PDE::xmax, "Upper frequency limit")
         .def_readwrite("npts", &inputs_Solve_PDE::npts, "Number of frequency points (recommended >2000)")
         .def_readwrite("zs", &inputs_Solve_PDE::zs, "Upper redshift limit") 
         .def_readwrite("ze", &inputs_Solve_PDE::ze, "Lower redshift limit") 
         .def_readwrite("zlate", &inputs_Solve_PDE::zlate, "Redshift below which only sources are integrated")
+
+        // --- Temperature-shift and integration controls ---
         .def_property("do_temperature_shift",
             [](inputs_Solve_PDE& self) -> const bool& 
             {
@@ -71,6 +77,10 @@ void bind_input_classes(py::module_ &m)
                 self.RP.eps_thresh = value;
             },
              "Threshold for shifting (if activated; usually eps=0.2-0.75 is good)")
+        .def_property("eps_dis",
+            [](const inputs_Solve_PDE &self) { return self.RP.eps_dis; },
+            [](inputs_Solve_PDE &self, double value) { self.RP.eps_dis = value; },
+            "Drho_rho_d threshold for stopping temperature shifting")
         .def_property("do_fine_start",
             [](inputs_Solve_PDE& self) -> const bool& 
             {
@@ -128,6 +138,8 @@ void bind_input_classes(py::module_ &m)
                     self->RP.do_temperature_shift = item.second.cast<int>();
                 else if(par=="eps_thresh")
                     self->RP.eps_thresh = item.second.cast<double>();
+                else if(par=="eps_dis")
+                    self->RP.eps_dis = item.second.cast<double>();
                 else if(par=="do_fine_start")
                     self->RP.do_fine_start = item.second.cast<int>();
                 else if(par=="overshoot")
@@ -164,6 +176,7 @@ void bind_input_classes(py::module_ &m)
                 str << "'zlate' = " << self.zlate << ", ";
                 str << "'do_temperature_shift' = " << self.RP.do_temperature_shift << ", ";
                 str << "'eps_thresh' = " << self.RP.eps_thresh << ", ";
+                str << "'eps_dis' = " << self.RP.eps_dis << ", ";
                 str << "'do_fine_start' = " << self.RP.do_fine_start << ", ";
                 str << "'overshoot' = " << self.RP.overshoot << "}";
                 return str.str();
@@ -182,6 +195,12 @@ void bind_input_classes(py::module_ &m)
         .def_readwrite("h100", &Cosmos_parameters::h100, "Hubble constant in units of 100 km/s/Mpc")
         .def_readwrite("Yp", &Cosmos_parameters::Yp, "Primordial helium mass fraction")
         .def_readwrite("Nnu", &Cosmos_parameters::Nnu, "Effective number of relativistic species")
+
+        // --- Baryon density enhancement and variance ---
+        .def_readwrite("Fb", &Cosmos_parameters::Fb, "Baryon density enhancement")
+        .def_readwrite("sigma_b", &Cosmos_parameters::sigma_b, "Baryon density variance")
+
+        // --- Reionization ---
         .def_property("reion_model",
             [](Cosmos_parameters& self) -> const int& 
             {
@@ -218,6 +237,10 @@ void bind_input_classes(py::module_ &m)
                     self->Yp = item.second.cast<double>();
                 else if(par=="Nnu")
                     self->Nnu = item.second.cast<double>();
+                else if(par=="Fb")
+                    self->Fb = item.second.cast<double>();
+                else if(par=="sigma_b")
+                    self->sigma_b = item.second.cast<double>();
                 else if(par=="reion_model")
                     self->Rec.reion_model = item.second.cast<int>();
                 else
@@ -250,17 +273,11 @@ void bind_input_classes(py::module_ &m)
                 str << "'h100' = " << self.h100 << ", ";
                 str << "'Yp' = " << self.Yp << ", ";
                 str << "'Nnu' = " << self.Nnu << ", ";
+                str << "'Fb' = " << self.Fb << ", ";
+                str << "'sigma_b' = " << self.sigma_b << ", ";
                 str << "'reion_model' = " << self.Rec.reion_model << "}";
                 return str.str();
             });
-
-    //###############################################################
-    // Photon injection parameters (PIpars)
-    //###############################################################
-    py::class_<Photon_Injection_pars>(m, "PhotonInjectionParameters")
-        .def(py::init<>())
-        .def_readwrite("f_dec", &Photon_Injection_pars::f_dec)
-        .def_readwrite("x_dec", &Photon_Injection_pars::x_dec);
 
     //###############################################################
     // Heating parameters
@@ -295,34 +312,34 @@ void bind_input_classes(py::module_ &m)
         .def_readwrite("fb_trans", &initial_def_PDE_vars::fb_trans, "Switch to include free-bound transitions")
         .def_readwrite("include_HeII", &initial_def_PDE_vars::include_HeII, "Switch to include helium II")
 
-        //Heating mode 1
+        // --- Particle annihilation (heating mode 1) ---
         .def_readwrite("f_ann", &initial_def_PDE_vars::f_ann, "Annihilation efficiency as in CS2012")
 
-        //Heating mode 2
+        // --- Particle decay heating (heating mode 2) ---
         .def_readwrite("f_X", &initial_def_PDE_vars::f_X, "Decay efficiency as in CS2012")
         .def_readwrite("z_X", &initial_def_PDE_vars::z_X, "Lifetime of particle by Gamma_X=1/t(z_X)")
         .def_readwrite("include_hubble_change", &initial_def_PDE_vars::include_hubble_change, "Switch to include effect on Hubble")
         .def_readwrite("Drho_rho", &initial_def_PDE_vars::Drho_rho, "Total Drho/rho [f_X ignored]")
 
-        //Heating mode 3
+        // --- Single energy release (heating mode 3) ---
         .def_readwrite("f_h", &initial_def_PDE_vars::f_h, "Total energy release efficiency")
         .def_readwrite("z_h", &initial_def_PDE_vars::z_h, "Heating redshift")     
         .def_readwrite("variable", &initial_def_PDE_vars::variable_h, "'time': delta in t; 'redshift': delta in z")
 
-        //Heating mode 4
+        // --- Dissipation of acoustic modes (heating mode 4) ---
         .def_readwrite("A0", &initial_def_PDE_vars::A0, "Amplitude of scalar perturbation")
         .def_readwrite("k0", &initial_def_PDE_vars::k0, "Pivot scale")     
         .def_readwrite("nS", &initial_def_PDE_vars::nS, "Spectral index")
         .def_readwrite("nrun", &initial_def_PDE_vars::nrun, "Running of spectral index")
         .def_readwrite("treatment", &initial_def_PDE_vars::treatment, "'CKS': CKS2012 approximation; 'Hu' : Hu et al. 1996")
 
-        //Heating mode 5
+        // --- Heating from a file (heating mode 5) ---
         .def_readwrite("heating_file_name", &initial_def_PDE_vars::heating_file_name, "File for external heating rate")
 
-        //Heating mode 6        
+        // --- Initial chemical potential (heating mode 6) ---
         .def_readwrite("mu_in", &initial_def_PDE_vars::mu_in, "Mu-parameter for constant initialization with mu")
 
-        //Heating mode 7
+        // --- Single photon injection (heating mode 7) ---
         .def_readwrite("xinj", &initial_def_PDE_vars::xinj, "Injection frequency x = h nu_inj/k Tz")
         .def_readwrite("DN_N", &initial_def_PDE_vars::DN_N, "Total DN/N")
 
@@ -331,6 +348,8 @@ void bind_input_classes(py::module_ &m)
         // Conversion settings shared by PCpars and PCpars_m must stay synchronized.
         // Internal caches and derived values are not inputs. In particular, PCpars
         // recomputes DN_N and Drho_rho in set_params(), despite their header label.
+
+        // --- Photon injection from decay (PIpars) ---
         .def_property("f_dec",
             [](const initial_def_PDE_vars &self) { return self.PIpars.f_dec; },
             [](initial_def_PDE_vars &self, double value) { self.PIpars.f_dec = value; },
@@ -359,6 +378,8 @@ void bind_input_classes(py::module_ &m)
             [](const initial_def_PDE_vars &self) { return self.PIpars.stim; },
             [](initial_def_PDE_vars &self, bool value) { self.PIpars.stim = value; },
             "photon injection: stimulated")
+
+        // --- Soft photon emission (SEpars, heating mode 8) ---
         .def_property("soft_model",
             [](const initial_def_PDE_vars &self) { return self.SEpars.model; },
             [](initial_def_PDE_vars &self, string value) { self.SEpars.model = value; },
@@ -403,6 +424,8 @@ void bind_input_classes(py::module_ &m)
             [](const initial_def_PDE_vars &self) { return self.SEpars.zinj; },
             [](initial_def_PDE_vars &self, double value) { self.SEpars.zinj = value; },
             "soft emission: f(z) zinj")
+
+        // --- Cosmic strings (CSpars, heating mode 9) ---
         .def_property("cs_Gmu",
             [](const initial_def_PDE_vars &self) { return self.CSpars.Gmu; },
             [](initial_def_PDE_vars &self, double value) { self.CSpars.Gmu = value; },
@@ -435,6 +458,8 @@ void bind_input_classes(py::module_ &m)
             [](const initial_def_PDE_vars &self) { return self.CSpars.ion_exc_heat; },
             [](initial_def_PDE_vars &self, bool value) { self.CSpars.ion_exc_heat = value; },
             "cosmic-string: ion-exc-heat")
+
+        // --- Photon conversion (PCpars and PCpars_m, heating mode 10) ---
         .def_property("conversion_case",
             [](const initial_def_PDE_vars &self) { return self.PCpars.con_case; },
             [](initial_def_PDE_vars &self, string value) { self.PCpars.con_case = self.PCpars_m.con_case = value; },
@@ -565,6 +590,7 @@ void bind_input_classes(py::module_ &m)
                 else if(par=="DN_N")
                     self->DN_N = item.second.cast<double>();
 
+                // --- Photon injection from decay (PIpars) ---
                 else if(par=="f_dec")
                     self->PIpars.f_dec = item.second.cast<double>();
                 else if(par=="DN_N_dec")
@@ -579,6 +605,7 @@ void bind_input_classes(py::module_ &m)
                     self->PIpars.sig_dec = item.second.cast<double>();
                 else if(par=="stimulated")
                     self->PIpars.stim = item.second.cast<bool>();
+                // --- Soft photon emission (SEpars) ---
                 else if(par=="soft_model")
                     self->SEpars.model = item.second.cast<string>();
                 else if(par=="soft_emission_model")
@@ -601,6 +628,7 @@ void bind_input_classes(py::module_ &m)
                     self->SEpars.power = item.second.cast<double>();
                 else if(par=="soft_zinj")
                     self->SEpars.zinj = item.second.cast<double>();
+                // --- Cosmic strings (CSpars) ---
                 else if(par=="cs_Gmu")
                     self->CSpars.Gmu = item.second.cast<double>();
                 else if(par=="cs_cur")
@@ -617,6 +645,7 @@ void bind_input_classes(py::module_ &m)
                     self->CSpars.add_matter_CS = item.second.cast<bool>();
                 else if(par=="cs_ion_exc_heat")
                     self->CSpars.ion_exc_heat = item.second.cast<bool>();
+                // --- Photon conversion (PCpars and PCpars_m) ---
                 else if(par=="conversion_case")
                     self->PCpars.con_case = self->PCpars_m.con_case = item.second.cast<string>();
                 else if(par=="conversion_m_X")
@@ -750,6 +779,9 @@ bool py_does_file_exist(const string& filename)
     return infile.good();
 }
 
+//###############################################################
+// Runfile reader: reuse native C++ parameter conversion
+//###############################################################
 py::dict py_read_parameter_file(string filename)
 {
     if(!py_does_file_exist(filename)) throw runtime_error("No such file or directory: "+filename);
