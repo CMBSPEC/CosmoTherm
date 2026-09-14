@@ -13,6 +13,7 @@
 #include<string>
 #include<sstream>
 #include<stdexcept>
+#include<memory>
 using namespace std;
 
 //Pybind11
@@ -92,12 +93,13 @@ void bind_input_classes(py::module_ &m)
              "Switch to allow overshooting at each time-step (solves faster but can become less accurate)")
         
          .def(py::init([](const py::kwargs& kwargs) {
-            inputs_Solve_PDE* self = new inputs_Solve_PDE();
+            auto self = std::make_unique<inputs_Solve_PDE>();
             // Defaults come from inputs_Solve_PDE() and its nested
             // Solver_Run_parameters constructor in Solve_PDE.h.
             // Python defaults to no files; explicit keywords can enable output.
             self->write_outputs = 0;
             // Only explicitly supplied Python keywords override them below.
+            // The temporary owner cleans up if a keyword conversion throws.
             //PARAMETERIZED CONSTRUCTION
             for (auto item : kwargs)
             {
@@ -133,7 +135,7 @@ void bind_input_classes(py::module_ &m)
                 else
                      throw invalid_argument("SolverParameters() got an unexpected keyword argument '"+par+"'");
             }
-            return self;
+            return self.release();
             }))
 
         .def(py::init(
@@ -192,7 +194,7 @@ void bind_input_classes(py::module_ &m)
              "Reionization model (0 to 2)")
 
         .def(py::init([](const py::kwargs& kwargs) {
-            Cosmos_parameters* self = new Cosmos_parameters();
+            auto self = std::make_unique<Cosmos_parameters>();
             // Defaults come from Cosmos_parameters() in Cosmos.h and the nested
             // RecPars constructor. Keep them shared with the C++ runfile path;
             // only explicitly supplied Python keywords override them below.
@@ -221,7 +223,7 @@ void bind_input_classes(py::module_ &m)
                 else
                      throw invalid_argument("CosmologyParameters() got an unexpected keyword argument '"+par+"'");
             }
-            return self;
+            return self.release();
             }))
             
         .def(py::init(
@@ -471,7 +473,7 @@ void bind_input_classes(py::module_ &m)
             "photon-conversion: zcon")
 
         .def(py::init([](const py::kwargs& kwargs) {
-            initial_def_PDE_vars* self = new initial_def_PDE_vars();
+            auto self = std::make_unique<initial_def_PDE_vars>();
             // Defaults come from initial_def_PDE_vars() in define_PDE.h.
             // Only explicitly supplied Python keywords override them below.
 
@@ -637,7 +639,7 @@ void bind_input_classes(py::module_ &m)
                 else
                      throw invalid_argument("HeatingParameters() got an unexpected keyword argument '"+par+"'");
             }
-            return self;
+            return self.release();
             }))
 
         .def(py::init(

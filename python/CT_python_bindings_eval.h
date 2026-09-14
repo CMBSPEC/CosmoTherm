@@ -14,6 +14,8 @@
 #include<string>
 #include<sstream>
 #include<stdexcept>
+#include<cmath>
+#include<filesystem>
 using namespace std;
 
 //Pybind11
@@ -38,6 +40,15 @@ void py_check_parameters(const inputs_Solve_PDE& SolverPars,
                          const Cosmos_parameters& CosmoPars,
                          const initial_def_PDE_vars& HeatingPars)
 {
+    if(!std::isfinite(SolverPars.xmin) || !std::isfinite(SolverPars.xmax) ||
+       !(0.0 < SolverPars.xmin && SolverPars.xmin < SolverPars.xmax))
+        throw invalid_argument("Frequency bounds must be finite and satisfy 0 < xmin < xmax.");
+    if(!std::isfinite(SolverPars.zs) || !std::isfinite(SolverPars.ze) ||
+       !(0.0 <= SolverPars.ze && SolverPars.ze < SolverPars.zs))
+        throw invalid_argument("Redshift bounds must be finite and satisfy 0 <= ze < zs.");
+    if(SolverPars.npts < 2)
+        throw invalid_argument("npts must be at least 2 (2000 or more is recommended).");
+
     if(HeatingPars.heating_mode < 0 || HeatingPars.heating_mode > 10)
         throw invalid_argument("Heating mode must be between 0 and 10.");
 
@@ -86,7 +97,7 @@ void py_check_parameters(const inputs_Solve_PDE& SolverPars,
             throw invalid_argument("Heating mode #3: Delta variable not allowed.");
 
      if(! (CosmoPars.Rec.reion_model==0 or  CosmoPars.Rec.reion_model==1 or CosmoPars.Rec.reion_model==2) )
-        throw invalid_argument("Invalid reionization model. Currently only supports reionization 1 and 2!");
+        throw invalid_argument("Invalid reionization model. Python currently supports models 0, 1 and 2.");
 }
 
 /*
@@ -117,19 +128,27 @@ py_Results py_solve_thermalization_problem(const inputs_Solve_PDE& SolverPars,
     parameters.path = SolverPars.path;
     parameters.addname = SolverPars.addname;
     parameters.SPDE_pars.def_PDE_vars = HeatingPars;
-    const bool write_outputs = parameters.SPDE_pars.write_outputs > 0;
-    if(!write_outputs) parameters.SPDE_pars.special_outputs = "none";
-    if(write_outputs)
+    const bool output_enabled = parameters.SPDE_pars.write_outputs > 0;
+    if(!output_enabled)
+    {
+        // Native level 0 still writes run information and opens directories.
+        // Use -1 internally so Python's documented 0 means no files at all.
+        parameters.SPDE_pars.write_outputs = -1;
+        parameters.SPDE_pars.special_outputs = "none";
+    }
+    if(output_enabled)
     {
         // Native output filenames are formed by appending to this directory.
         if(parameters.path.empty()) throw invalid_argument("Output path must not be empty.");
         if(parameters.path.back() != '/') parameters.path += '/';
         parameters.SPDE_pars.path = parameters.path;
-        create_directory_if_it_does_not_exist(parameters.path, false);
+        // Unlike the native mkdir helper, report failure instead of continuing
+        // without output. Also allow a new directory with missing parent folders.
+        std::filesystem::create_directories(parameters.path);
     }
     if(verbosity >= 0)
     {
-        if(write_outputs) cout << " File output enabled (level " << parameters.SPDE_pars.write_outputs << ")." << endl;
+        if(output_enabled) cout << " File output enabled (level " << parameters.SPDE_pars.write_outputs << ")." << endl;
         else cout << " File output disabled: results are kept in memory only."
                   << " The configured output path shown below is inactive." << endl;
     }
