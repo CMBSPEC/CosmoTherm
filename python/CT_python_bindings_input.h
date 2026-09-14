@@ -252,7 +252,7 @@ void bind_input_classes(py::module_ &m)
 
     py::class_<initial_def_PDE_vars>(m, "HeatingParameters", "Class to store heating parameters")
         //HEATING MODE
-        .def_readwrite("heating_mode", &initial_def_PDE_vars::heating_mode, "Heating modes or mechanisms (0 to 7)")
+        .def_readwrite("heating_mode", &initial_def_PDE_vars::heating_mode, "Heating modes or mechanisms (0 to 10)")
 
         //COMMON PARAMETERS
         .def_readwrite("include_Hubble", &initial_def_PDE_vars::include_Hubble, "Switch to turn Hubble cooling term on / off")
@@ -267,7 +267,7 @@ void bind_input_classes(py::module_ &m)
         .def_readwrite("zlate", &initial_def_PDE_vars::zlate, "Redshift for late electron-scattering treatment; set SolverParameters.zlate separately for late source integration")
 
         // Photon injection from decay
-        .def_readwrite("include_photon_injection_decay", &initial_def_PDE_vars::include_photon_injection_decay, "Enable photon injection from decay (Python solver setup is not yet supported)")
+        .def_readwrite("include_photon_injection_decay", &initial_def_PDE_vars::include_photon_injection_decay, "Enable photon injection from decay")
         .def_readwrite("HFdens", &initial_def_PDE_vars::HFdens, "Photon-injection HFdens control; requires photon injection from decay")
         .def_readwrite("pi_energy_norm", &initial_def_PDE_vars::pi_energy_norm, "Photon-injection energy normalization: 0 simple, 1 Jens estimate, 2 global energetics")
 
@@ -736,453 +736,56 @@ bool py_does_file_exist(const string& filename)
 
 py::dict py_read_parameter_file(string filename)
 {
-
-    //###############################################################
-    // Main parameter classes
-    //###############################################################
-
-    initial_def_PDE_vars HeatingPars;
-    inputs_Solve_PDE SolverPars;
-    Cosmos_parameters CosmoPars;
-
-    //###############################################################
-    // Local variables
-    //###############################################################
-
-    bool found;
-    int ival;
-    double dval;
-    string sval;
-
-    // Read file
     if(!py_does_file_exist(filename)) throw runtime_error("No such file or directory: "+filename);
     file_content pfc;
     parser_read_file(filename, pfc, 0);
 
-    //###############################################################
-    // Run mode check!!
-    //###############################################################
-
+    // Check unsupported driver modes before the native reader changes global state.
+    bool found;
+    string sval = "default";
     parser_read(pfc, "runmode", sval, found, 0);
-    if(found)
-        if(sval!="default")
-            throw invalid_argument("The code currently only supports \"default\" runmode. Please make sure this is entered correctly!");
-
-    //###############################################################
-    // COSMOLOGY PARAMETERS
-    //###############################################################
-
-    parser_read(pfc, "T0", dval, found, 0);
-    if(found) CosmoPars.T0=dval;
-
-    parser_read(pfc, "Omega_m", dval, found, 0);
-    if(found) CosmoPars.Omega_m=dval;
-
-    parser_read(pfc, "Omega_b", dval, found, 0);
-    if(found) CosmoPars.Omega_b=dval;
-
-    parser_read(pfc, "Omega_L", dval, found, 0);
-    if(found) CosmoPars.Omega_L=dval;
-
-    parser_read(pfc, "Omega_k", dval, found, 0);
-    if(found) CosmoPars.Omega_k=dval;
-
-    parser_read(pfc, "h100", dval, found, 0);
-    if(found) CosmoPars.h100=dval;
-
-    parser_read(pfc, "Yp", dval, found, 0);
-    if(found) CosmoPars.Yp=dval;
-
-    parser_read(pfc, "N_eff", dval, found, 0);
-    if(found) CosmoPars.Nnu=dval;
-
+    if(sval != "default")
+        throw invalid_argument("Python currently supports the default runmode only (heating modes 0-10).");
+    int ival = 0;
+    parser_read(pfc, "Model 21cm signal", ival, found, 0);
+    if(ival) throw invalid_argument("21cm modelling is not exposed by this Python interface.");
+    ival = 0;
     parser_read(pfc, "Reionization model", ival, found, 0);
-    if(found) CosmoPars.Rec.reion_model=ival;
+    if(ival < 0 || ival > 2)
+        throw invalid_argument("Python currently supports reionization models 0-2.");
 
-    //###############################################################
-    // SOLVER PARAMETERS
-    //###############################################################
-
+    // These native reader errors call exit(); report them as Python exceptions instead.
+    sval = "PDE";
     parser_read(pfc, "solver selection", sval, found, 0);
-    if(found) SolverPars.solver=sval;
-
-    parser_read(pfc, "xmin", dval, found, 0);
-    if(found) SolverPars.xmin=dval;
-
-    parser_read(pfc, "xmax", dval, found, 0);
-    if(found) SolverPars.xmax=dval;
-
-    parser_read(pfc, "npts", ival, found, 0);
-    if(found) SolverPars.npts=ival;
-
-    parser_read(pfc, "zstart", dval, found, 0);
-    if(found) SolverPars.zs=dval;
-
-    parser_read(pfc, "zend", dval, found, 0);
-    if(found) SolverPars.ze=dval;
-
-    parser_read(pfc, "zlate", dval, found, 0);
-    if(found) SolverPars.zlate=HeatingPars.zlate=dval;
-
-    parser_read(pfc, "solver do T shift", ival, found, 0);
-    if(found) SolverPars.RP.do_temperature_shift=ival;
-
-    parser_read(pfc, "solver T shift eps T", dval, found, 0);
-    if(found) SolverPars.RP.eps_thresh=dval;
-
-    parser_read(pfc, "solver careful initial part", ival, found, 0);
-    if(found) SolverPars.RP.do_fine_start=ival;
-
-    parser_read(pfc, "solver overshooting", ival, found, 0);
-    if(found) SolverPars.RP.overshoot=ival;
-
-    //###############################################################
-    // HEATING PARAMETERS
-    //###############################################################
-
+    if(sval != "PDE" && sval != "PDE-non-linear" && sval != "exact" && sval != "exact-Msc")
+        throw invalid_argument("Invalid solver selection.");
+    sval = "single";
+    parser_read(pfc, "solver setup", sval, found, 0);
+    if(sval != "single") throw invalid_argument("Python supports single solver setup only.");
+    ival = 0;
     parser_read(pfc, "Heating mode", ival, found, 0);
-    if(found) HeatingPars.heating_mode=ival;
-
-    // COMMON PARAMETERS ############################################
-
-    parser_read(pfc, "include Hubble cooling", ival, found, 0);
-    if(found) HeatingPars.include_Hubble=ival;
-
-    parser_read(pfc, "emission/absorption mode", ival, found, 0);
-    if(found) HeatingPars.emission_mode=ival;
-
-    parser_read(pfc, "switch off CMB background", ival, found, 0);
-    if(found) HeatingPars.exclude_CMB=ival;
-
-    parser_read(pfc, "include Lyc absorption", ival, found, 0);
-    if(found) HeatingPars.include_Lyc_absorption=ival;
-
-    parser_read(pfc, "evolve Xe", ival, found, 0);
-    if(found) HeatingPars.evolve_Xe=(bool)ival;
-
-    parser_read(pfc, "include collisions", ival, found, 0);
-    if(found) HeatingPars.include_collisions=ival;
-
-    parser_read(pfc, "branching ratios", sval, found, 0);
-    if(found) HeatingPars.branching_ratios=sval;
-
-    parser_read(pfc, "solve DC emission integral", ival, found, 0);
-    if(found) HeatingPars.solve_Idc_integral=ival;
-
-    parser_read(pfc, "include photon injection from decaying particle", ival, found, 0);
-    if(found) HeatingPars.include_photon_injection_decay=ival;
-
-    if(HeatingPars.include_photon_injection_decay)
+    if(ival < 0 || ival > 10) throw invalid_argument("Heating mode must be between 0 and 10.");
+    double dval = 3.0;
+    if(ival == 8)
     {
-        parser_read(pfc, "photon injection: f_dec", dval, found, 0);
-        if(found) HeatingPars.PIpars.f_dec=dval;
-
-        if(HeatingPars.PIpars.f_dec==0.0)
-        {
-            parser_read(pfc, "photon injection: DN_N_dec", dval, found, 0);
-            if(found) HeatingPars.PIpars.DN_N=dval;
-
-            if(HeatingPars.PIpars.DN_N==0.0)
-            {
-                parser_read(pfc, "photon injection: Drho_rho_dec", dval, found, 0);
-                if(found) HeatingPars.PIpars.Drho_rho=dval;
-            }
-        }
-
-        parser_read(pfc, "photon injection: x_dec", dval, found, 0);
-        if(found) HeatingPars.PIpars.x_dec=dval;
-
-        parser_read(pfc, "photon injection: mX_dec_in_eV", dval, found, 0);
-        if(found) HeatingPars.PIpars.x_dec=dval/(2.0*CosmoPars.T0*const_kB/const_e);
-
-        parser_read(pfc, "photon injection: Gamma_dec", dval, found, 0);
-        if(found) HeatingPars.PIpars.Gamma_dec=dval;
-
-        parser_read(pfc, "photon injection: sig_dec", dval, found, 0);
-        if(found) HeatingPars.PIpars.sig_dec=dval;
-
-        parser_read(pfc, "photon injection: HFdens", ival, found, 0);
-        if(found) HeatingPars.HFdens=ival;
-
-        parser_read(pfc, "photon injection: energy norm", ival, found, 0);
-        if(found) HeatingPars.pi_energy_norm=ival;
-
-        parser_read(pfc, "photon injection: stimulated", ival, found, 0);
-        if(found) HeatingPars.PIpars.stim=(bool)ival;
-    }
-
-    // ATOMIC TRANSITION PARAMETERS #################################
-
-    parser_read(pfc, "atomic trans: include Atomic emission terms", ival, found, 0);
-    if(!found) parser_read(pfc, "include Atomic emission terms", ival, found, 0);
-    if(found) HeatingPars.include_Atomic_Source_term=ival;
-
-    if(HeatingPars.include_Atomic_Source_term)
-    {
-        parser_read(pfc, "atomic trans: Atomic frequency points", ival, found, 0);
-        if(!found) parser_read(pfc, "Atomic frequency points", ival, found, 0);
-        if(found) HeatingPars.nptsx=ival;
-
-        parser_read(pfc, "atomic trans: number of Shells", ival, found, 0);
-        if(!found) parser_read(pfc, "number of Shells", ival, found, 0);
-        if(found) HeatingPars.nShells=ival;
-
-        parser_read(pfc, "atomic trans: include bound-bound transitions", ival, found, 0);
-        if(!found) parser_read(pfc, "include bound-bound transitions", ival, found, 0);
-        if(found) HeatingPars.bb_trans=ival;
-
-        parser_read(pfc, "atomic trans: include free-bound transitions", ival, found, 0);
-        if(!found) parser_read(pfc, "include free-bound transitions", ival, found, 0);
-        if(found) HeatingPars.fb_trans=ival;
-
-        parser_read(pfc, "Atomic Trans: include helium II", ival, found, 0);
-        if(!found) parser_read(pfc, "include helium II", ival, found, 0);
-        if(found) HeatingPars.include_HeII=ival;
-    }
-
-    // HEATING MODE 1 PARAMETERS ####################################
-    // annihilating particle cases
-
-    if(true)
-    {
-        parser_read(pfc, "f_ann", dval, found, 0);
-        if(found) HeatingPars.f_ann=dval;
-    }
-
-    // HEATING MODE 2 PARAMETERS ####################################
-    // decaying particle cases
-
-    if(true)
-    {
-        parser_read(pfc, "f_X", dval, found, 0);
-        if(found) HeatingPars.f_X=dval;
-
-        parser_read(pfc, "z_X", dval, found, 0);
-        if(found) HeatingPars.z_X=dval;
-
-        parser_read(pfc, "decay: include Hubble change", ival, found, 0);
-        if(found) HeatingPars.include_hubble_change=ival;
-
-        parser_read(pfc, "decay: Drho/rho_CMB", dval, found, 0);
-        if(found)
-        {
-            HeatingPars.f_X=HeatingPars.z_X;
-            HeatingPars.Drho_rho=dval;
-        }
-        else
-        {
-            parser_read(pfc, "decay: Drho/rho_initial", dval, found, 0);
-            if(found)
-            {
-                HeatingPars.f_X=HeatingPars.z_X;
-                HeatingPars.Drho_rho=dval/(1.0+dval);
-            }
-        }
-    }
-
-    // HEATING MODE 3 PARAMETERS ####################################
-    // delta-function energy release around heating redshift z_h (in time)
-
-    if(true)
-    {
-        parser_read(pfc, "f_h", dval, found, 0);
-        if(found) HeatingPars.f_h=dval;
-
-        parser_read(pfc, "z_h", dval, found, 0);
-        if(found) HeatingPars.z_h=dval;
-
-        parser_read(pfc, "delta: variable", sval, found, 0);
-        if(found) HeatingPars.variable_h=sval;
-    }
-
-    // HEATING MODE 4 PARAMETERS ####################################
-    // acoustic heating cases using approximations
-
-    if(true)
-    {
-        parser_read(pfc, "amplitude of scalar perturbation A0", dval, found, 0);
-        if(found) HeatingPars.A0=dval;
-
-        parser_read(pfc, "pivot scale k0", dval, found, 0);
-        if(found) HeatingPars.k0=dval;
-
-        parser_read(pfc, "spectral index nS", dval, found, 0);
-        if(found) HeatingPars.nS=dval;
-
-        parser_read(pfc, "running of spectral index nrun", dval, found, 0);
-        if(found) HeatingPars.nrun=dval;
-
-        parser_read(pfc, "treatment", sval, found, 0);
-        if(found) HeatingPars.treatment=sval;
-    }
-
-    // HEATING MODE 5 PARAMETERS ####################################
-    // file for external heating rate
-
-    if(true)
-    {
-        parser_read(pfc, "file with heating rate", sval, found, 0);
-        if(found) HeatingPars.heating_file_name=sval;
-    }
-
-    // HEATING MODE 6 PARAMETERS ####################################
-    // constant initialization for mu
-
-    if(true)
-    {
-        parser_read(pfc, "initial mu-parameter", dval, found, 0);
-        if(found) HeatingPars.mu_in=dval;
-    }
-
-    // HEATING MODE 7 PARAMETERS ####################################
-    // photon injection problems
-
-    if(true)
-    {
-        parser_read(pfc, "injection frequency xinj", dval, found, 0);
-        if(found) HeatingPars.xinj=dval;
-
-        parser_read(pfc, "fractional DN/N around xinj", dval, found, 0);
-        if(found) HeatingPars.DN_N=dval;
-    }
-
-    // Modes 8-10 use the same keys and precedence as the native reader.
-    if(HeatingPars.heating_mode==8)
-    {
-        parser_read(pfc, "soft emission: model", sval, found, 0);
-        if(found) HeatingPars.SEpars.model=sval;
-
-        parser_read(pfc, "soft emission: emission model", sval, found, 0);
-        if(found) HeatingPars.SEpars.emission_model=sval;
-
-        parser_read(pfc, "soft emission: cutoff frequency xinj0", dval, found, 0);
-        if(found) HeatingPars.SEpars.xinj=dval;
-
-        parser_read(pfc, "soft emission: fdm", dval, found, 0);
-        if(found) HeatingPars.SEpars.fdm=dval;
-
-        if(HeatingPars.SEpars.fdm<=0.0)
-        {
-            parser_read(pfc, "soft emission: Drho_rho", dval, found, 0);
-            if(found) HeatingPars.SEpars.Drho_rho=dval;
-        }
-
-        parser_read(pfc, "soft emission: eps_soft", dval, found, 0);
-        if(found) HeatingPars.SEpars.eps_soft=dval;
-
         parser_read(pfc, "soft emission: gamma", dval, found, 0);
-        if(found) HeatingPars.SEpars.gamma=dval;
-
-        parser_read(pfc, "soft emission: ion-exc-heat", ival, found, 0);
-        if(found) HeatingPars.SEpars.ion_exc_heat=ival;
-
-        if(HeatingPars.SEpars.gamma>=4.0)
-            throw invalid_argument("Soft emission gamma must be less than 4.");
-
-        if(HeatingPars.SEpars.model=="decay")
-        {
-            parser_read(pfc, "soft emission: Gamma_inj", dval, found, 0);
-            if(found) HeatingPars.SEpars.Gamma_inj=dval;
-        }
-
-        if(HeatingPars.SEpars.model=="power")
-        {
-            parser_read(pfc, "soft emission: f(z) power-law index", dval, found, 0);
-            if(found) HeatingPars.SEpars.power=dval;
-        }
-
-        if(HeatingPars.SEpars.model=="single")
-        {
-            parser_read(pfc, "soft emission: f(z) zinj", dval, found, 0);
-            if(found)
-            {
-                HeatingPars.SEpars.zinj=dval;
-                HeatingPars.z_h=dval; // to make the energy integrals more accurate
-                HeatingPars.f_h=HeatingPars.SEpars.Drho_rho;
-            }
-        }
-
-        if(HeatingPars.SEpars.emission_model=="M2") HeatingPars.SEpars.xinj=1.0;
+        if(dval >= 4.0) throw invalid_argument("Soft emission gamma must be less than 4.");
     }
 
-    //-----------------------------------------------------------------------------------------
-    // Cosmic string
-    //-----------------------------------------------------------------------------------------
-    if(HeatingPars.heating_mode==9)
-    {
-        parser_read(pfc, "cosmic-string: Gmu", dval, found, 0);
-        if(found) HeatingPars.CSpars.Gmu=dval;
+    // Reuse the conversion called by read_startup_data_parser. Override file output
+    // in memory so reading a runfile from Python does not create directories.
+    pfc.lines.push_back("write output = -1");
+    pfc.lines.push_back("show video = 0");
+    pfc.lines.push_back("verbosity level CosmoTherm = -1");
+    Parameters_from_initfile parameters;
+    parameters.verbosity = -1;
+    convert_entries(pfc, parameters, false);
+    auto &HeatingPars = parameters.SPDE_pars.def_PDE_vars;
 
-        parser_read(pfc, "cosmic-string: cur", dval, found, 0);
-        if(found) HeatingPars.CSpars.cur=dval;
-
-        parser_read(pfc, "cosmic-string: alpha", dval, found, 0);
-        if(found) HeatingPars.CSpars.alpha=dval;
-
-        parser_read(pfc, "cosmic-string: gamma_grav", dval, found, 0);
-        if(found) HeatingPars.CSpars.gamma_grav=dval;
-
-        parser_read(pfc, "cosmic-string: gamma_gamma", dval, found, 0);
-        if(found) HeatingPars.CSpars.gamma_gamma=dval;
-
-        parser_read(pfc, "cosmic-string: add_matter_CS", ival, found, 0);
-        if(found) HeatingPars.CSpars.add_matter_CS=ival;
-
-        parser_read(pfc, "cosmic-string: ion-exc-heat", ival, found, 0);
-        if(found) HeatingPars.CSpars.ion_exc_heat=ival;
-    }
-
-    //-----------------------------------------------------------------------------------------
-    // photon conversion
-    //-----------------------------------------------------------------------------------------
-    if(HeatingPars.heating_mode==10)
-    {
-        // Verbosity defaults are supplied by the C++ constructors.
-
-        parser_read(pfc, "photon-conversion: case", sval, found, 0);
-        if(found) HeatingPars.PCpars.con_case=HeatingPars.PCpars_m.con_case=sval;
-
-        parser_read(pfc, "photon-conversion: m_X", dval, found, 0);
-        if(found) HeatingPars.PCpars.m_X=HeatingPars.PCpars_m.m_X=dval;
-
-        parser_read(pfc, "photon-conversion: eps_X", dval, found, 0);
-        if(found) HeatingPars.PCpars.eps_X=HeatingPars.PCpars_m.eps_X=dval;
-
-        parser_read(pfc, "photon-conversion: gamma_X", dval, found, 0);
-        if(found) HeatingPars.PCpars.gamma_X=HeatingPars.PCpars_m.gamma_X=dval;
-
-        parser_read(pfc, "photon-conversion: zcon_crit", dval, found, 0);
-        if(found) HeatingPars.PCpars_m.zcon_crit=dval;
-
-        parser_read(pfc, "photon-conversion: shift G2", ival, found, 0);
-        if(found) HeatingPars.PCpars_m.shift_G2=(bool)ival;
-    }
-
-    // Additional configurable C++ settings (Python reader extensions).
-    parser_read(pfc, "cosmic-string: beta", dval, found, 0);
-    if(found) HeatingPars.CSpars.beta=dval;
-
-    parser_read(pfc, "photon-conversion: verbosity", ival, found, 0);
-    if(found) HeatingPars.PCpars.verbosity=HeatingPars.PCpars_m.verbosity=ival;
-
-    parser_read(pfc, "photon-conversion: sig", dval, found, 0);
-    if(found) HeatingPars.PCpars_m.sig=dval;
-
-    parser_read(pfc, "photon-conversion: zcon", dval, found, 0);
-    if(found) HeatingPars.PCpars.zcon=dval;
-
-    //###############################################################
-    // Cleanup
-    //###############################################################
     parser_free(pfc);
-
-    //###############################################################
-    // Returning read parameters
-    //###############################################################
-    py::dict dict;
-    dict["solver_parameters"] = SolverPars;
-    dict["cosmology_parameters"] = CosmoPars;
-    dict["heating_parameters"] = HeatingPars;
-
-    return dict;
+    py::dict result;
+    result["solver_parameters"] = parameters.SPDE_pars;
+    result["cosmology_parameters"] = parameters.cosm_pars;
+    result["heating_parameters"] = HeatingPars;
+    return result;
 }

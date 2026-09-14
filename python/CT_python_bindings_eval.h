@@ -34,13 +34,49 @@ namespace py = pybind11;
 // MAIN SOLVING FUNCTIONS
 //====================================================================================================================
 
-void py_check_parameters(const inputs_Solve_PDE& SolverPars, 
-                         const Cosmos_parameters& CosmoPars, 
+void py_check_parameters(const inputs_Solve_PDE& SolverPars,
+                         const Cosmos_parameters& CosmoPars,
                          const initial_def_PDE_vars& HeatingPars)
 {
-     if(HeatingPars.heating_mode<0 || HeatingPars.heating_mode>7)
-        throw invalid_argument("Invalid heating mode. Must be an integer from 0 to 7.");
-    
+    if(HeatingPars.heating_mode < 0 || HeatingPars.heating_mode > 10)
+        throw invalid_argument("Heating mode must be between 0 and 10.");
+
+    if(HeatingPars.include_photon_injection_decay)
+    {
+        const auto &p = HeatingPars.PIpars;
+        // Native Photon_Injection_pars::set_params currently requires Drho_rho
+        // before considering the alternative f_dec and DN_N normalizations.
+        if(p.Drho_rho == 0.0)
+            throw invalid_argument("The native decay-injection setup currently requires nonzero Drho_rho_dec; f_dec or DN_N_dec alone would terminate Python.");
+        if(!(p.Gamma_dec > 0.0 && p.x_dec > 0.0 && p.sig_dec > 0.0) ||
+           (p.f_dec == 0.0 && p.DN_N == 0.0 && p.Drho_rho == 0.0))
+            throw invalid_argument("Decay photon injection requires positive Gamma_dec, x_dec and sig_dec, and a nonzero normalization.");
+    }
+    if(HeatingPars.heating_mode == 8)
+    {
+        const auto &p = HeatingPars.SEpars;
+        if(p.model != "decay" && p.model != "power" && p.model != "single")
+            throw invalid_argument("soft_model must be decay, power or single.");
+        if(p.emission_model != "M1" && p.emission_model != "M2")
+            throw invalid_argument("soft_emission_model must be M1 or M2.");
+        if(!(p.gamma < 4.0) || (p.emission_model == "M1" && !(p.xinj > 0.0)) ||
+           (p.fdm == 0.0 && p.Drho_rho == 0.0) ||
+           (p.model == "decay" && !(p.Gamma_inj > 0.0)) ||
+           (p.model == "single" && !(p.zinj > 0.0)))
+            throw invalid_argument("Soft emission requires a normalization, a valid injection scale and gamma < 4.");
+    }
+    if(HeatingPars.heating_mode == 9 &&
+       !(HeatingPars.CSpars.Gmu > 0.0 && HeatingPars.CSpars.cur > 0.0))
+        throw invalid_argument("Cosmic strings require positive cs_Gmu and cs_cur.");
+    if(HeatingPars.heating_mode == 10)
+    {
+        const auto &p = HeatingPars.PCpars;
+        if(p.con_case != "dark-photon" && p.con_case != "axion")
+            throw invalid_argument("conversion_case must be dark-photon or axion.");
+        if(!(p.m_X > 0.0 || p.zcon > 0.0) || !(p.eps_X > 0.0 || p.gamma_X > 0.0))
+            throw invalid_argument("Photon conversion requires a positive mass or redshift and a positive mixing parameter.");
+    }
+
      if(! (SolverPars.solver=="PDE" || SolverPars.solver=="PDE-non-linear" ||
          SolverPars.solver=="exact" || SolverPars.solver=="exact-Msc") )
         throw invalid_argument("Invalid solver setup.");
@@ -53,100 +89,6 @@ void py_check_parameters(const inputs_Solve_PDE& SolverPars,
         throw invalid_argument("Invalid reionization model. Currently only supports reionization 1 and 2!");
 }
 
-void py_print_parameters(const inputs_Solve_PDE& SolverPars, 
-                         Cosmos_parameters& CosmoPars,
-                         const initial_def_PDE_vars& HeatingPars,
-                         int verbosity) {
-
-    Cosmos cosm;
-    set_cosmology(CosmoPars, cosm, 0);
-
-    if(verbosity>=0)
-    {
-        print_message(" Cosmology parameters");
-        cout << " Y_p: " << CosmoPars.Yp << "\t TCMB: " << CosmoPars.T0 << endl;
-        cout << " Omega_m: " << CosmoPars.Omega_m << "\t Omega_b: " << CosmoPars.Omega_b
-             << "\n Omega_L: " << CosmoPars.Omega_L << "\t Omega_k: " << CosmoPars.Omega_k
-             << "\t Omega_rel: " << cosm.calc_Orel(CosmoPars.T0, CosmoPars.Nnu, CosmoPars.h100)
-             << " Nnu= " << CosmoPars.Nnu << endl;
-        cout << " Hubble constant in units of 100 km s-1 Mpc-1: " << CosmoPars.h100 << endl;
-        cout << " Fudge factor for H recombination: " << CosmoPars.Rec.F << endl;
-    }
-
-    if(verbosity>=0)
-        print_message(" Heating-mode #" + int_to_string(HeatingPars.heating_mode));
-
-    if(verbosity>=0)
-    {
-        if(CosmoPars.Rec.reion_model>0)
-            cout << " Adding simple reionization treatment model " << CosmoPars.Rec.reion_model << endl;
-    }
-
-    if(verbosity>=0)
-    {
-        if(HeatingPars.heating_mode==0)
-            cout << " No external heating is included into computation." << endl;
-        else if(HeatingPars.heating_mode==1)
-        {
-            cout << " Heating by annihilating particles."
-                 << "\n Injection efficiency f_ann = " << HeatingPars.f_ann << " eV s^-1"  << endl;
-
-            if(HeatingPars.f_ann>1.0e-23)
-                cout << " WARNING: You are exceeding the Planck limit from CMB." << endl;
-        }
-        else if(HeatingPars.heating_mode==2)
-        {
-            cout << " Heating by decaying particles."
-                 << "\n Effective lifetime of particle 1/Gamma_X = " << cosm.t(HeatingPars.z_X)
-                 << " sec (or z_X = " << HeatingPars.z_X << ")" << endl;
-
-            if(HeatingPars.Drho_rho==0.0)
-                cout << " Assumed efficiency parameter f_X = " << HeatingPars.f_X << " eV"
-                     << " or f_X/z_X= " << HeatingPars.f_X/HeatingPars.z_X << endl;
-            else cout << " Will determine f_X to yield Drho/rho = " << HeatingPars.Drho_rho << endl;
-
-            if(HeatingPars.Drho_rho==0.0 && HeatingPars.f_X/HeatingPars.z_X>160.0)
-                cout << " WARNING: You are exceeding the recommended values by a lot."
-                     << " No garantee for results can be given...." << endl;
-        }
-        else if(HeatingPars.heating_mode==3)
-        {
-            cout << " Quasi-instantaneous heating";
-
-            if(HeatingPars.variable_h=="time") cout << " in time." << endl;
-            else if(HeatingPars.variable_h=="redshift") cout << " in redshift." << endl;
-
-            cout << " Injection occurs at z_h = " << HeatingPars.z_h << endl;
-            cout << " Assumed efficiency parameter f_h = " << HeatingPars.f_h << endl;
-        }
-        else if(HeatingPars.heating_mode==4)
-        {
-            cout << " Damping of accousting modes with power spectrum parameters "
-                 << "\n A0 = " << HeatingPars.A0 << " k0 = " << HeatingPars.k0 << endl;
-            cout << " nS = " << HeatingPars.nS << " nrun = " << HeatingPars.nrun << endl;
-            cout << " treatment = " << HeatingPars.treatment << endl;
-        }
-        else if(HeatingPars.heating_mode==5)
-        {
-            cout << " Loading external heating function from file = "
-                 << HeatingPars.heating_file_name << endl;
-        }
-        else if(HeatingPars.heating_mode==6)
-        {
-            cout << " Initializing with constant mu."
-                 << "\n Injection occurs at z_in = " << SolverPars.zs << endl;
-            cout << " Assumed initial mu = " << HeatingPars.mu_in << endl;
-        }
-        else if(HeatingPars.heating_mode==7)
-        {
-            cout << " Photon injection problem with"
-                 << " xinj = " << HeatingPars.xinj << endl;
-            cout << " and DN/N_inj = " << HeatingPars.DN_N << endl;
-        }
-    }
-
-}
-
 /*
 Verbosity levels as follow:
  -1 : Suppresses all output
@@ -157,40 +99,47 @@ Verbosity levels as follow:
   4 : Inputs, global energetics, each z, each step, more of each step, start/finish
 */
 
-py_Results py_solve_thermalization_problem(inputs_Solve_PDE& SolverPars, 
-                                         Cosmos_parameters& CosmoPars, 
+py_Results py_solve_thermalization_problem(const inputs_Solve_PDE& SolverPars,
+                                         const Cosmos_parameters& CosmoPars,
                                          const initial_def_PDE_vars& HeatingPars,
                                          int verbosity) {
 
     //Checking for errors here
     py_check_parameters(SolverPars, CosmoPars, HeatingPars);
 
-    //Printing the parameters
-    py_print_parameters(SolverPars, CosmoPars, HeatingPars, verbosity);
+    // Copy the Python inputs into the same configuration used by the executable.
+    // Setup may adjust these copies without changing the original Python objects.
+    Parameters_from_initfile parameters;
+    parameters.runmode = "default";
+    parameters.verbosity = verbosity;
+    parameters.cosm_pars = CosmoPars;
+    parameters.SPDE_pars = SolverPars;
+    parameters.SPDE_pars.def_PDE_vars = HeatingPars;
+    parameters.SPDE_pars.write_outputs = -1;
+
+    // The native reader applies these soft-emission choices while reading the file.
+    // Apply them to direct Python inputs too, before the common startup routine.
+    auto &heating = parameters.SPDE_pars.def_PDE_vars;
+    if(heating.heating_mode == 8)
+    {
+        if(heating.SEpars.model == "single")
+        {
+            heating.z_h = heating.SEpars.zinj;
+            heating.f_h = heating.SEpars.Drho_rho;
+        }
+        if(heating.SEpars.emission_model == "M2") heating.SEpars.xinj = 1.0;
+    }
+
+    // Use the executable's recombination, cosmology, grid preparation and reporting.
+    // set_startup_data calls update_settings after initializing cosmology.
+    Cosmos cosm;
+    set_startup_data(parameters, cosm);
 
     if(verbosity>=0) print_message(" Starting thermalization computation");
+    parameters.SPDE_pars.RP.Set_verbosity_PDE_Solver(verbosity-1);
 
-    //Setting some Cosmology stuff
-    CosmoPars.Rec.include_CF=1;
-    CosmoPars.Rec.f_ann= (HeatingPars.heating_mode == 1 ? HeatingPars.f_ann : 0.0);
-    CosmoPars.Rec.eval_ion_Tr=1;
-    if(CosmoPars.Rec.reion_model>0)
-    {
-        CosmoPars.Rec.eval_ion_Tr=1;
-        //vars_C.Rec.do_separate_H_He=1;
-        CosmoPars.Rec.collisions=2;
-    }
-    Cosmos cosm;
-    set_cosmology(CosmoPars, cosm, 0);
-
-    //More setup
-    SolverPars.def_PDE_vars = HeatingPars;
-    SolverPars.write_outputs = -1; //Suppress all file creation!
-    SolverPars.RP.Set_verbosity_PDE_Solver(verbosity-1);
-
-    //Where the magic happens
     Results_Data results;
-    Solve_Thermalization_Problem(SolverPars, cosm, results);
+    Solve_Thermalization_Problem(parameters.SPDE_pars, cosm, results);
 
     if(verbosity>=0) print_message(" Thermalization computation complete");
 
