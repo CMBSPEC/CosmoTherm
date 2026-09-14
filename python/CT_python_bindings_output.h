@@ -24,6 +24,7 @@ using namespace std;
 namespace py = pybind11;
 
 //Custom
+#include<physical_consts.h>
 #include<global_variables.h>
 #include<global_functions.h>
 #include<Cosmos.h>
@@ -148,13 +149,32 @@ vector<double> calc_Drho(const vector<double>& Te,const vector<double>& Tg)
     return Drho;
 }
 
-py::array_t<double> calc_DIx(const py::array_t<double>& x, const py::array_t<double>& Dnx)
+// Present-day reference temperature for the stored x = h nu / (k Tg) grid.
+vector<double> py_reference_temperatures(const py_Results& self)
+{
+    if(self.Tg.size()!=self.z.size())
+        throw invalid_argument("Intensity conversion requires one Tg value per redshift.");
+    vector<double> temperatures;
+    for(size_t i=0; i<self.z.size(); ++i)
+    {
+        if(!std::isfinite(self.z[i]) || self.z[i]<0.0 ||
+           !std::isfinite(self.Tg[i]) || self.Tg[i]<=0.0)
+            throw invalid_argument("Intensity conversion requires finite nonnegative redshifts and positive Tg.");
+        temperatures.push_back(self.Tg[i]/(1.0+self.z[i]));
+    }
+    return temperatures;
+}
+
+py::array_t<double> calc_DIx(const py::array_t<double>& x, const py::array_t<double>& Dnx,
+                            const py::array_t<double>& temperatures)
 {
     py::module_ numpy = py::module_::import("numpy");
     py::function power = numpy.attr("power");
     py::function multiply = numpy.attr("multiply");
-
-    return multiply(multiply(power(x,3.0),Dnx),270.0e+6); //convering to Jy/sr
+    // Same Jy/sr conversion as output_solution in Solve_PDE_outputs.cpp.
+    const double factor = 2.0*const_h/const_cl/const_cl/pow(const_h_kb, 3)*1.0e23;
+    py::object row_factors = multiply(power(temperatures, 3), factor).attr("reshape")(-1, 1);
+    return multiply(multiply(power(x, 3.0), Dnx), row_factors);
 }
 
 py::array_t<double> py_interp_1d(const vector<double> zgrid, const vector<double> fvals, const py::array_t<double> zinterp) {
@@ -495,30 +515,30 @@ void bind_output_classes(py::module_ &m)
         .def("get_DIx",
             [](const py_Results& self, py::array_t<double> z, py::array_t<double> x) {
                 py::array_t<double> Dnx = py::cast(self).attr("get_Dnx")(z,x).cast<py::array_t<double>>();
-                return calc_DIx(x,Dnx);
+                return calc_DIx(x, Dnx, py_interp_1d(self.z, py_reference_temperatures(self), z));
             },
             py::arg("z"),
             py::arg("x"),
-            "Spectral distortion signal DIx = (x^3 * Dnx * 270.0e+6) in Jy/sr at specified redshifts z and/or frequencies x"
+            "Spectral distortion signal DIx in present-day Jy/sr using the native Tg/(1+z) reference temperature at specified redshifts z and/or frequencies x"
             )
         
         .def("get_DIx",
             [](const py_Results& self, py::array_t<double> z) {
                 py::array_t<double> x = py::cast(self).attr("get_x")().cast<py::array_t<double>>();
                 py::array_t<double> Dnx = py::cast(self).attr("get_Dnx")(z).cast<py::array_t<double>>();
-                return calc_DIx(x,Dnx);
+                return calc_DIx(x, Dnx, py_interp_1d(self.z, py_reference_temperatures(self), z));
             },
             py::arg("z"),
-            "Spectral distortion signal DIx = (x^3 * Dnx * 270.0e+6) in Jy/sr at specified redshifts z"
+            "Spectral distortion signal DIx in present-day Jy/sr using the native Tg/(1+z) reference temperature at specified redshifts z"
             )
 
         .def("get_DIx",
             [](const py_Results& self) {
                 py::array_t<double> x = py::cast(self).attr("get_x")().cast<py::array_t<double>>();
                 py::array_t<double> Dnx = py::cast(self).attr("get_Dnx")().cast<py::array_t<double>>();
-                return calc_DIx(x,Dnx);
+                return calc_DIx(x, Dnx, py::module_::import("numpy").attr("array")(py_reference_temperatures(self)));
             },
-            "Spectral distortion signal DIx = (x^3 * Dnx * 270.0e+6) in Jy/sr at all redshifts z"
+            "Spectral distortion signal DIx in present-day Jy/sr using the native Tg/(1+z) reference temperature at all redshifts z"
             );
 
 }
