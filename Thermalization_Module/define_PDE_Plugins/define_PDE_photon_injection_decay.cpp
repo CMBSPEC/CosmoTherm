@@ -12,7 +12,9 @@
 //==================================================================================================
 void Photon_Injection_pars::set_params(double xmin)
 {
-    if(Drho_rho==0.0)
+    // The initialization routine accepts any of these three normalizations.
+    // Do not reject f_dec or DN_N before that routine converts them.
+    if(f_dec==0.0 && DN_N==0.0 && Drho_rho==0.0)
         throw_error("Photon_Injection_pars::set_params", "first set inputs", 1);
 
     // for very low frequency injection use effective heating until recombination

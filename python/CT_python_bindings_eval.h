@@ -55,10 +55,6 @@ void py_check_parameters(const inputs_Solve_PDE& SolverPars,
     if(HeatingPars.include_photon_injection_decay)
     {
         const auto &p = HeatingPars.PIpars;
-        // Native Photon_Injection_pars::set_params currently requires Drho_rho
-        // before considering the alternative f_dec and DN_N normalizations.
-        if(p.Drho_rho == 0.0)
-            throw invalid_argument("The native decay-injection setup currently requires nonzero Drho_rho_dec; f_dec or DN_N_dec alone would terminate Python.");
         if(!(p.Gamma_dec > 0.0 && p.x_dec > 0.0 && p.sig_dec > 0.0) ||
            (p.f_dec == 0.0 && p.DN_N == 0.0 && p.Drho_rho == 0.0))
             throw invalid_argument("Decay photon injection requires positive Gamma_dec, x_dec and sig_dec, and a nonzero normalization.");
