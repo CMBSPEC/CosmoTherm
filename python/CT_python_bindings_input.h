@@ -41,6 +41,9 @@ void bind_input_classes(py::module_ &m)
 
     py::class_<inputs_Solve_PDE>(m, "SolverParameters", "Class to store solver parameters")
         .def_readwrite("solver", &inputs_Solve_PDE::solver, "Solver type: 'exact', 'exact-Msc', 'PDE', 'PDE-non-linear'")
+        .def_readwrite("path", &inputs_Solve_PDE::path, "Output directory, used when the solver output level is positive")
+        .def_readwrite("addname", &inputs_Solve_PDE::addname, "Suffix for native output filenames")
+        .def_readwrite("write_outputs", &inputs_Solve_PDE::write_outputs, "Native output level: <=0 no files, 1 final spectrum, 2 also temperature history, 3 also energy/ionization history, >3 additional files")
         .def_readwrite("xmin", &inputs_Solve_PDE::xmin, "Lower frequency limit")    
         .def_readwrite("xmax", &inputs_Solve_PDE::xmax, "Upper frequency limit")
         .def_readwrite("npts", &inputs_Solve_PDE::npts, "Number of frequency points (recommended >2000)")
@@ -92,6 +95,8 @@ void bind_input_classes(py::module_ &m)
             inputs_Solve_PDE* self = new inputs_Solve_PDE();
             // Defaults come from inputs_Solve_PDE() and its nested
             // Solver_Run_parameters constructor in Solve_PDE.h.
+            // Python defaults to no files; explicit keywords can enable output.
+            self->write_outputs = 0;
             // Only explicitly supplied Python keywords override them below.
             //PARAMETERIZED CONSTRUCTION
             for (auto item : kwargs)
@@ -99,6 +104,12 @@ void bind_input_classes(py::module_ &m)
                 string par = item.first.cast<string>();
                 if(par=="solver")
                     self->solver = item.second.cast<string>();
+                else if(par=="path")
+                    self->path = item.second.cast<string>();
+                else if(par=="addname")
+                    self->addname = item.second.cast<string>();
+                else if(par=="write_outputs")
+                    self->write_outputs = item.second.cast<int>();
                 else if(par=="xmin")
                     self->xmin = item.second.cast<double>();
                 else if(par=="xmax")
@@ -140,6 +151,9 @@ void bind_input_classes(py::module_ &m)
                 ostringstream str;
                 str << "<cosmotherm.SolverParameters object at " << &self << ">: ";
                 str << "{'solver' = '" << self.solver << "', ";
+                str << "'path' = '" << self.path << "', ";
+                str << "'addname' = '" << self.addname << "', ";
+                str << "'write_outputs' = " << self.write_outputs << ", ";
                 str << "'xmin' = " << self.xmin << ", ";
                 str << "'xmax' = " << self.xmax << ", ";
                 str << "'npts' = " << self.npts << ", ";
@@ -774,12 +788,16 @@ py::dict py_read_parameter_file(string filename)
 
     // Reuse the conversion called by read_startup_data_parser. Override file output
     // in memory so reading a runfile from Python does not create directories.
+    int output_level = 0; // Python default when the runfile omits "write output".
+    parser_read(pfc, "write output", output_level, found, 0);
     pfc.lines.push_back("write output = -1");
     pfc.lines.push_back("show video = 0");
     pfc.lines.push_back("verbosity level CosmoTherm = -1");
     Parameters_from_initfile parameters;
     parameters.verbosity = -1;
     convert_entries(pfc, parameters, false);
+    // Preserve the requested level for the solve, without writing during reading.
+    parameters.SPDE_pars.write_outputs = output_level;
     auto &HeatingPars = parameters.SPDE_pars.def_PDE_vars;
 
     parser_free(pfc);
