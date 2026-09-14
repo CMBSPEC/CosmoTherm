@@ -1,3 +1,197 @@
+# Python interface: current status and remaining work
+
+This is the current backlog after the decay-injection normalization fix. The original
+10 September audit is retained below as history; its gap list is not current.
+Priority remains native C++ reuse, consistent parameter meanings, small reviewable
+changes, and a working local interface. FH and public distribution are deferred.
+
+## Completed foundation
+
+- [x] Local CMake/scikit-build-core build, importable package, required numerical and
+  plotting dependencies; macOS build and short data-dependent runs checked.
+- [x] Default thermalization entry point accepts heating modes 0–10 and decay photon
+  injection. Flat heating properties cover the five nested physics parameter objects.
+  Derived quantities and caches are intentionally not configurable inputs.
+- [x] Reuse native `convert_entries` for runfiles and `set_startup_data` for setup.
+  Old runfile aliases and Python-only runfile keys were removed.
+- [x] Native parameter defaults are reused, with the intentional Python output default
+  of 0. Explicit runfile/constructor values override it. Setup uses local copies.
+- [x] One output control: solver `write_outputs`. Python 0 means no files/directories
+  (translated to native -1); positive levels use native formats, paths and suffixes.
+  The notebook chooses `.python.dat`; this is not a library naming rule.
+- [x] Fixed missing getter call, reversed temperature arguments, result shape/index
+  checks, contiguous index conversion and export stream checks; reduced spline order
+  for small grids. Log interpolation now rejects nonpositive values explicitly.
+- [x] Keyword-constructor cleanup on exceptions, basic grid validation and checked
+  output-directory creation. Shared native follow-ups are recorded in `TIDY.md`.
+- [x] Fixed native decay setup rejecting `f_dec`/`DN_N` when `Drho_rho` is zero.
+  Short runs succeeded with each normalization; the energy-normalized case matched
+  the pre-fix result within numerical tolerance.
+- [x] Notebook example: saved-step animation, native final-spectrum output, terminal
+  instructions for the user's C++ run and loading that reference for comparison.
+  Plotting helper remains essentially original, with external LaTeX disabled.
+
+These are implementation and limited-check milestones, not a claim that every
+physics combination, solver or platform has been scientifically validated.
+
+## 1. Small remaining work in the existing interface
+
+| Priority | Item | What is missing / completion check |
+|---|---|---|
+| Follow-up | Audit remaining editable parameter coverage | `Fb`, `sigma_b` and `eps_dis` now have Python properties, constructor keywords and printed summaries, using native defaults and the existing runfile reader. Audit any remaining public configuration fields by intended use, rather than exposing internal caches. |
+| Done | Remove the partial extra parameter class | Removed the unused `_core.PhotonInjectionParameters` prototype. Photon-injection settings remain available through flat `HeatingParameters` properties; the native `Photon_Injection_pars` object is unchanged. |
+| Small/medium | Interpolation policy | The 1D helper now retains log-log interpolation for positive histories and uses linear values against log(redshift) for histories containing zero/negative values. Queries remain restricted to the stored positive redshift range and at least two distinct samples. Further policy changes, including z=0 or single-step interpolation, require separate review. Audit 2D ordering, duplicate grids and extrapolation explicitly. Keep raw getters usable. |
+| Done; broader validation later | Intensity convention | `get_DIx()` now uses native physical constants and the stored `Tg/(1+z)` reference temperature for each spectrum, replacing `270.0e6`. Requested-redshift overloads interpolate that reference temperature. Detailed comparisons across temperature-shifting runs remain part of the broader validation. |
+| Small | Current user documentation | Update the API documentation notebook for the shared reader/setup, flat parameter names, output levels and supported scope. Keep runnable examples compact and preserve comments/credits. Remove obsolete limitations and distinguish native files from the text export. |
+
+Scope clarification: the required ionization and temperature histories are the
+post-run quantities available in `CTSolution` and the detailed native output. A
+standalone background-history convenience function is not required and is excluded
+from this work.
+
+## 2. Agreed implementation work
+
+### All native reionization models
+
+- [ ] Inventory the native models and their required parameters, external files,
+  initialization and dependencies. Models 0–2 are currently accepted by Python.
+- [ ] Expose the inputs required for every native reionization model, reusing native
+  objects, runfile conversion and setup. Update both reader and solve restrictions
+  only when the corresponding model is usable; removing the checks alone is insufficient.
+- [ ] Identify any model that depends on 21cm settings and include those dependencies
+  as needed. A separate full 21cm workflow is not automatically implied.
+- [ ] Keep post-run `Xe`, temperatures and species fractions accessible in `CTSolution`.
+  No standalone background-history API is requested.
+
+### Save and reload complete Python results
+
+The user wants to retain expensive completed runs without repeatedly parsing native
+text files with different layouts. Native final-spectrum output remains useful, but
+is no longer the only requested persistence mechanism.
+
+- [ ] Add one consistent save/load format that reconstructs a usable `CTSolution`,
+  including all stored spectra, grids, temperatures and ionization histories.
+- [ ] Preserve input parameters and format version, plus the code version where
+  available. Decide how to attach this metadata: the current result object does not
+  yet retain the complete input configuration.
+- [ ] Consider a NumPy `.npz` archive with explicit arrays and structured metadata;
+  choose the final schema and API before implementation. Avoid requiring pickle.
+- [ ] Ensure loaded results support the same getters, interpolation and plotting as
+  in-memory results. Check a save/load round trip, including signed/zero histories
+  and the temperature information required by `get_DIx()`.
+- [ ] Offer optional automatic saving after a successful calculation. Write through
+  a temporary file and finalize on success so an incomplete write does not replace
+  an existing complete archive. Make overwrite behaviour explicit.
+- [ ] Preserve existing native text outputs and distinguish the archive from the
+  existing `save_solution` text exporter; avoid silently changing its format.
+
+Illustrative API only, not implemented or finalized:
+
+```python
+results.save("my_run.npz")
+results = ct.load_solution("my_run.npz")
+results.get_Xe()
+results.get_DIx()
+```
+
+Saving completed results protects analysis across kernel restarts. It does not
+recover a calculation interrupted before saving, and is not a solver checkpoint.
+Interrupted-run recovery is separate, unrequested work.
+
+### Compact examples and documentation
+
+- [ ] Basic run from a current native runfile, with post-run spectrum and histories.
+- [ ] Direct Python parameter configuration for representative heating mechanisms.
+- [ ] Reionization model selection and its associated parameters/file inputs.
+- [ ] Native output levels, output paths and distinct Python/C++ filename suffixes.
+- [ ] Save, restart, reload and continue analysis once persistence is implemented.
+- [ ] Extend the existing comparison notebook where practical rather than creating
+  many files. The user launches native reference runs from the terminal; examples
+  import those outputs. Explain stored getters versus interpolated queries and units.
+
+### Additional native drivers
+
+- [ ] **Heating Green's function (`Greens`)**: adapt the existing driver into a callable
+  path that returns injection-redshift grids and final spectra/normalizations. It
+  currently loops over solves and writes files. Reuse its physics settings; decide
+  how to expose results without duplicating the driver. This is more than one binding.
+- [ ] **Photon-injection Green's functions (`Greens-nu`, `Greens-nu-z`)**: separate from
+  the heating Green's function, with injection-frequency and possibly redshift axes.
+  Define array shapes and normalization before implementation.
+- [ ] **Thermalization visibility**: expose its native calculation and returned
+  visibility quantities. Do not confuse this with a background ionization history
+  or Thomson-scattering visibility. Confirm which quantity is wanted first.
+
+For each addition: one native path, the necessary input fields, explicit result
+meaning/units, a compact notebook example, and a comparison with a trusted native run.
+Avoid implementing all three merely because they are available in the executable.
+
+## 3. Reliability and scientific comparisons — broader work deferred
+
+The user prefers broader validation during actual use, rather than a dedicated
+reliability phase now. Keep focused checks for each implementation change and
+record unresolved limits; the items below are not all prerequisites for proceeding.
+For the current batch, reinstall, restart the kernel and rerun the existing
+comparison notebook as the final user-side integration check (not yet confirmed).
+
+
+- [ ] Representative Python/native comparisons for the supported modes and solver
+  choices, including non-linear/exact cases, atomic sources, reionization and
+  temperature shifting. The single short mode-6 comparison and other smoke runs
+  are not a complete reference set. Let the user launch C++ reference runs from
+  the terminal; Python examples should load their files.
+- [ ] A–B–A calculations with changed cosmology/heating versus fresh-process results,
+  to check global state and cache reset. No claim of thread safety or concurrent
+  solves; GIL release is not an isolated performance fix.
+- [ ] Shared recoverable errors: native `exit()` paths can still kill Python.
+  Selected wrapper checks are not comprehensive. Shared grid checks, directory
+  errors and output-level conventions are deferred in `TIDY.md`.
+- [ ] Missing/malformed runfiles and missing runtime data: make failures predictable
+  without duplicating the complete native parser in the wrapper.
+- [ ] Broader array/interpolation/export checks as those behaviours change. Keep the
+  existing installation check and notebook; do not add many narrow test files.
+- [ ] Verify the local build and runtime-data lookup on Linux. macOS/GCC is checked;
+  retain the source checkout for data access under the current installation model.
+
+## 4. Larger or optional scope — not required for the next small fixes
+
+- [ ] **FH**: its own settings, execution paths and result types; includes multiple
+  workflows, not just another heating mode. Do not start in the current small-fix pass.
+- [ ] **Standalone 21cm workflows**: separate scope beyond the dependencies required
+  to support all native reionization models above.
+- [ ] **Anisotropy, gravitational-wave, power-spectrum/PCA and other specialised
+  drivers**: select by research need rather than promising complete executable parity.
+- [ ] **Batch/loop orchestration**: ordinary Python loops are already possible, but
+  native scan drivers and safe parallel execution are not exposed as a complete API.
+- [ ] **Solver checkpoints and interrupted-run recovery**: separate from the requested
+  completed-result save/load feature; not currently requested.
+- [ ] **Plotting-library redesign**: deferred by user preference; keep styling and
+  animation experiments in the notebook rather than expanding the helper API now.
+- [ ] **Public wheels/PyPI, relocatable runtime data, release CI and hosted docs**:
+  deferred until the interface is finished; local build reliability remains in scope.
+
+## Suggested next order
+
+1. Finish the current batch: user reinstalls and reruns the existing notebook when
+   ready; review and commit only when requested. Parameter additions, redundant-class
+   removal, signed/zero interpolation and native intensity conversion are implemented
+   and have focused checks. Broader interpolation edge cases remain above.
+2. Inventory and implement all native reionization models with their required inputs.
+3. Add complete-result save/load and an example; agree the archive schema and metadata
+   handling first. This is now requested scope, unlike the earlier final-file-only plan.
+4. Build compact examples alongside features and finish the current-runfile parameter audit.
+5. Select the needed Green's-function and thermalization-visibility drivers; FH follows
+   as a separate larger stage. Public distribution remains deferred.
+
+The native intensity formula currently remains inline in C++ and is reproduced in
+the wrapper using the same constants. A shared conversion helper was discussed but
+has not been introduced; it is optional code organization, not missing physics.
+
+## Historical audit
+
+<details>
+<summary>Original audit and build notes (superseded by the status above)</summary>
+
 # Python interface: audit and work plan
 
 Audit date: 10 September 2026. Examined branch: `pyhton-interface`, at `6c719a8a`.
@@ -234,3 +428,5 @@ interpolation and plotting maintained in Python where appropriate.
 - No wheel, import, solver run, numerical comparison or Linux build was performed.
   Import, solver comparisons and Linux build checks remain current work; public
   distribution checks are deferred. None is an inferred success.
+
+</details>
