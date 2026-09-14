@@ -74,7 +74,7 @@ PYBIND11_MODULE(_core, m) {
           py::arg("cosmology_parameters"),
           py::arg("heating_parameters"),
           py::arg("verbosity") = 0,
-          "Function to evaluate thermalization history"
+          "Evaluate thermalization history. SolverParameters.write_outputs controls native files: <=0 disables output, 1 saves the final spectrum, higher levels add histories."
         );
 
     bind_output_classes(m);
@@ -84,7 +84,7 @@ PYBIND11_MODULE(_core, m) {
           py::arg("thermalization_solution"),
           py::arg("filename"),
           py::arg("ids") = -1,
-          "Function to save thermalization history solution to a file"
+          "Export a text table (8 significant digits). ids=-1 saves the final step; pass all indices to save every stored step. No matching CTSolution loader is provided."
         );
 
 }

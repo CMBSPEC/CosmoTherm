@@ -114,8 +114,25 @@ py_Results py_solve_thermalization_problem(const inputs_Solve_PDE& SolverPars,
     parameters.verbosity = verbosity;
     parameters.cosm_pars = CosmoPars;
     parameters.SPDE_pars = SolverPars;
+    parameters.path = SolverPars.path;
+    parameters.addname = SolverPars.addname;
     parameters.SPDE_pars.def_PDE_vars = HeatingPars;
-    parameters.SPDE_pars.write_outputs = -1;
+    const bool write_outputs = parameters.SPDE_pars.write_outputs > 0;
+    if(!write_outputs) parameters.SPDE_pars.special_outputs = "none";
+    if(write_outputs)
+    {
+        // Native output filenames are formed by appending to this directory.
+        if(parameters.path.empty()) throw invalid_argument("Output path must not be empty.");
+        if(parameters.path.back() != '/') parameters.path += '/';
+        parameters.SPDE_pars.path = parameters.path;
+        create_directory_if_it_does_not_exist(parameters.path, false);
+    }
+    if(verbosity >= 0)
+    {
+        if(write_outputs) cout << " File output enabled (level " << parameters.SPDE_pars.write_outputs << ")." << endl;
+        else cout << " File output disabled: results are kept in memory only."
+                  << " The configured output path shown below is inactive." << endl;
+    }
 
     // The native reader applies these soft-emission choices while reading the file.
     // Apply them to direct Python inputs too, before the common startup routine.

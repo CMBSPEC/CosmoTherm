@@ -16,7 +16,7 @@ import scipy.interpolate
 def main():
     print("cosmotherm", version("cosmotherm"), "from", ct.__file__)
     # A short evolution still initializes cosmology and loads native data tables.
-    solver = ct.SolverParameters(zs=1.0e5, ze=9.99e4, npts=2000)
+    solver = ct.SolverParameters(zs=1.0e5, ze=9.99e4, npts=2000, write_outputs=0)
     with tempfile.TemporaryDirectory() as workdir:
         previous = Path.cwd()
         try:
