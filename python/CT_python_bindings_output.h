@@ -161,12 +161,15 @@ py::array_t<double> py_interp_1d(const vector<double> zgrid, const vector<double
 
     if(zgrid.size()!=fvals.size() || zgrid.size()<2)
         throw invalid_argument("Interpolation requires at least two matching redshifts and values.");
-    // Preserve the existing log-log interpolation. A signed/zero-valued history
-    // needs a different interpolation policy; do not silently return NaNs.
+    // Positive histories retain log-log interpolation. For histories containing
+    // zeros or negative values, interpolate values linearly against log(redshift).
+    bool log_values = true;
     for(size_t i=0; i<zgrid.size(); ++i)
-        if(!std::isfinite(zgrid[i]) || zgrid[i]<=0.0 ||
-           !std::isfinite(fvals[i]) || fvals[i]<=0.0)
-            throw invalid_argument("Log-log interpolation requires finite, positive redshifts and values; use the raw getter for signed or zero values.");
+    {
+        if(!std::isfinite(zgrid[i]) || zgrid[i]<=0.0 || !std::isfinite(fvals[i]))
+            throw invalid_argument("Interpolation requires finite, positive redshifts and finite values.");
+        if(fvals[i]<=0.0) log_values = false;
+    }
     vector<double> sorted_z=zgrid;
     std::sort(sorted_z.begin(), sorted_z.end());
     if(std::adjacent_find(sorted_z.begin(), sorted_z.end())!=sorted_z.end())
@@ -181,9 +184,13 @@ py::array_t<double> py_interp_1d(const vector<double> zgrid, const vector<double
 
     py::module_ interp = py::module_::import("scipy.interpolate");
     py::function interp1d = interp.attr("interp1d");
-    py::function interp_1d_func = interp1d(log10(zgrid), log10(fvals));
-                 
-    return power(10,interp_1d_func(log10(zinterp)));
+    if(log_values)
+    {
+        py::function interp_1d_func = interp1d(log10(zgrid), log10(fvals));
+        return power(10,interp_1d_func(log10(zinterp)));
+    }
+    py::function interp_1d_func = interp1d(log10(zgrid), py::cast(fvals));
+    return interp_1d_func(log10(zinterp));
 }
 
 py::array_t<double> py_interp_2d_Dnx(const vector<double> zgrid, const vector<double> xgrid, 
@@ -211,7 +218,11 @@ py::array_t<double> py_interp_2d_Dnx(const vector<double> zgrid, const vector<do
 
 void bind_output_classes(py::module_ &m)
 {
-    py::class_<py_Results>(m, "CTSolution", "Class to store solution")
+    py::class_<py_Results>(m, "CTSolution",
+        "Class to store solution. One-dimensional history getters interpolate in log(redshift): "
+        "log(values) for strictly positive histories, otherwise values directly. "
+        "Queries must be within the stored positive redshift range; at least two distinct "
+        "redshifts are required. Getters without arguments return the stored samples.")
 
         //###############################################################
         // Member variables
