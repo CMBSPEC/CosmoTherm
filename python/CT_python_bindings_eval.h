@@ -40,10 +40,14 @@ namespace py = pybind11;
 // C++ returns thermalization and 21cm data in separate Results_Data members.
 // Group those existing results only in the wrapper, preserving the flat CTSolution API.
 // Keep the final quantities already returned by C++ as well as its histories.
+// This is the C++ storage type registered as CTSolution in bindings_output.h.
+// SavedSolution in results.py is a separate Python wrapper which forwards calls
+// to restored CTSolution objects; it contains no new solver or spectral formulas.
 struct py_Solution : Solution_History
 {
     Temperature_Data Sol21cm;
     string solver_mode;
+    bool evolve_Xe=false, include_Lyc_absorption=false;
     double Drho_rho_inj=0.0, Drho_rho_d=0.0, f_X=0.0;
     double Jmu=0.0, Jd=0.0, JN=0.0, Jrho=0.0, JrhoN=0.0;
     double Tg_Tz=0.0, Te_Tg=0.0;
@@ -203,6 +207,9 @@ py_Solution py_solve_thermalization_problem(const inputs_Solve_PDE& SolverPars,
 
     if(verbosity>=0) print_message(" Thermalization computation complete");
 
-    return py_Solution(std::move(results));
+    py_Solution solution(std::move(results));
+    solution.evolve_Xe=parameters.SPDE_pars.def_PDE_vars.evolve_Xe;
+    solution.include_Lyc_absorption=parameters.SPDE_pars.def_PDE_vars.include_Lyc_absorption;
+    return solution;
     
 }

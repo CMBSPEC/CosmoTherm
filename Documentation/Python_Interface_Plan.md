@@ -107,8 +107,8 @@ its heating, ionization and 21cm results. FH and other drivers, and readers for 
 native text files, are deferred.
 
 The intended path is: solve into memory, save selected data, reload for plotting.
-Storage format, loaded-result representation and public save/load signatures remain
-undecided. Save arrays and metadata without requiring pickle.
+NPZ is the agreed format. Save arrays and JSON metadata without pickle. Loaded
+results provide the same getter names as live results.
 
 ### Content audit: native outputs versus returned memory
 
@@ -123,8 +123,8 @@ the current Python result contains every column.
 |---|---|---|
 | Python <=0 | Main outputs disabled; wrapper uses native -1 because native 0 still writes run information; large-energetics branch has an unconditional file side effect (see inventory) | Native collection still retains all spectral and basic temperature/ionization samples |
 | 1 | Initial and final spectra, parameter information | Final raw spectrum and reference temperatures available; initial spectrum absent; full configuration absent from CTSolution |
-| 2 | Temperatures, ye, Heating_rates | Tz/Tg/Te available; effective temperatures, background comparisons, emissivity diagnostics, accumulated y quantities and heating-rate histories not returned |
-| 3 | Energies, Xi | Evolved Xe and Te/Tg available; energy/number bookkeeping histories and background comparisons not returned |
+| 2 | Temperatures, ye, Heating_rates | All main temperature, y and heating-rate quantities now retained or derivable |
+| 3 | Energies, Xi | Energy/number bookkeeping, evolved Xe and background comparisons now retained |
 | >3 | functions_z; energetics when the ordinary preliminary solve runs | Separate background and preliminary-solve tables not returned |
 
 Positive levels also add physics-dependent files: Xe_Xp_etc, Lyc_Info,
@@ -175,30 +175,41 @@ Solve_PDE_Plugins/Solve_PDE_outputs.cpp, and python/CT_python_bindings_{eval,out
   synthetic mixed/zero spectra recover signed coefficients across stored epochs.
   Malformed spectrum dimensions are rejected. No new test files.
 
-### Next step: saving from the existing result
+### NPZ saving and loading
 
-Keep the current in-memory CTSolution and its getters. The compact-result changes
-have been removed: no separate spectral grid, index mapping or snapshot helpers.
-The existing save_solution text exporter is restored, including its ids selection
-and stored Drho column. It exports spectra and history values at the selected
-spectral epochs; it does not save independent full histories or provide reloading.
+```python
+path = ct.save_results(result, "run.npz")  # write_outputs=2, spectra="final"
+loaded = ct.load_results(path)
+loaded.get_Te()             # full saved temperature history
+loaded.get_DI_N()           # one spectral row for a final-only archive
+loaded.spectrum_z           # redshift(s) of saved spectra
+```
 
-For the new save feature, select the final spectrum directly from Dnx.back() and
-save full histories for quantities selected by the agreed output level. Do not
-shorten or restructure the live result to select data for a file. The intended
-spectral save option is spectra="final" by default, with spectra="all" when requested;
-this is not implemented. Full spectral history must not be the default saved content.
-
-Before implementing the save feature:
-
-- [ ] Agree on saved quantities using the audit above; do not claim complete native
-  output-level coverage where required quantities are missing from memory.
-- [ ] Choose the storage format and required input/reference-temperature metadata.
-- [ ] Implement saving directly from existing arrays in the wrapper. Native changes
-  need a concrete missing quantity and should reuse existing calculations.
-- [ ] Decide the simplest loaded representation and plotting access when implementing
-  reload; do not redesign current getters in anticipation.
-- [ ] Check save/reload in the existing notebook or installation check. No new test files.
+- `ct.save_results(result, filename, write_outputs=2, spectra="final")` saves directly
+  from live native memory. Use `spectra="all"` explicitly for full spectral history.
+- Positive output levels select available native content; values >3 save the available
+  level-3 content. Unavailable special tables and initial spectrum remain absent.
+- Always retain z/Tz/Tg/DTg_Tg_N reference histories, x, selected raw Dnx, native final
+  nu/DI and scalar summaries. Derived spectral variants are recalculated by getters.
+- Level 2 adds thermal/y/heating histories; level 3 adds energy/Xi histories.
+  Enabled ionization/photoionization and available 21cm histories are included at
+  all positive levels. The wrapper retains the two native ionization flags for selection.
+- NPZ holds numeric arrays and JSON metadata: schema/package/native versions, saved
+  level and spectrum selection, units and reference conventions. Full input settings
+  are not captured; this is an analysis archive, not a restart/checkpoint format.
+- `load_results` returns a `SavedSolution` with the same getter names. For final-only
+  saves, full histories and the single spectral epoch use separate existing native
+  containers so the current getters remain unchanged. The large spectrum is held once.
+  With `spectra="all"`, one native container supplies both sets of getters.
+- `get_z()` describes histories; `spectrum_z` describes spectral rows (including GMY
+  coefficients). Missing output-level quantities raise AttributeError. Spectral
+  interpolation requires saved spectral history; final-only getters take no queries.
+- The existing `save_solution` text exporter remains available. NPZ saving/loading
+  is implemented in the Python wrapper; the native solver is unchanged.
+- [x] Build and existing installation check passed: levels 1–4, default final versus
+  all spectra, exact raw/native-final roundtrips, derived getters, history interpolation
+  and conditional ionization. A separate short z=35→34 run verified the five 21cm
+  arrays, and a malformed archive check verified spectrum-shape rejection.
 
 FH, other unsupported drivers, old-text readers, automatic saving and solver
 checkpoints remain outside this first implementation.

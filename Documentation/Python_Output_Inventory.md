@@ -470,6 +470,34 @@ Zero-normalization ratios can be nonfinite.
 | Native output levels | Not implemented by this exporter |
 | Matching loader | None |
 
+### NPZ archive — implemented
+
+| Item | Behavior |
+|---|---|
+| Save | `ct.save_results(result, "run.npz", write_outputs=2, spectra="final")` |
+| Load | `ct.load_results("run.npz")` → same getter names |
+| Always | Reference histories z/Tz/Tg/DTg_Tg_N; x; selected raw Dnx; native final nu/DI and scalar summaries |
+| Level 2 adds | Te/Drho, effective temperatures/shifts, Te_bg, Idc, ye/Dye/yg, eight heating rates |
+| Level 3 adds | Energy/number bookkeeping, Xe/Xe_bg/Te_Tg_bg |
+| Levels >3 | Same available data as 3; missing special tables recorded in coverage metadata |
+| Conditional, all levels | Evolved ionization histories if enabled; photoionization rates if evolved with Ly-c; nonempty 21cm histories |
+| Default spectrum | One final Dnx row, copied directly from native memory |
+| Full spectra | Explicit `spectra="all"`; no separate duplicate final Dnx row |
+| Derived spectra | Recomputed using the existing getters after loading |
+| Grids after loading | `get_z()` for full histories; `spectrum_z` for saved spectra and GMY fits |
+| Metadata | JSON: format/package/native versions, saved level, spectrum choice, units/reference conventions and coverage |
+| Limitations | Initial spectrum, special tables and complete input configuration absent; no solver restart |
+| File representation | Compressed NPZ; no pickled objects; standard NumPy can inspect it |
+
+Loaded results retain the native final `.nu`/`.DI` exactly. These are separate from
+raw Dnx and its reference grid, preserving both existing native representations.
+Unavailable quantities raise AttributeError; final-only archives do not support
+spectral interpolation. Returned arrays own their data after the archive closes.
+
+Verified: levels 1–4, final/all spectral selection, native final and derived values,
+thermal interpolation and conditional ionization roundtrips in the existing check;
+21cm roundtrip in a short z=35→34 run. Malformed spectral dimensions are rejected.
+
 ## 8. Comparison notes
 
 | Issue | Consequence |
@@ -498,7 +526,7 @@ Other solvers/heating regimes remain unverified.
 | Conditional diagnostics | Ly-continuum chemical potentials; cosmic-string diagnostics |
 | Preliminary solves | energetics, test_Hubble tables |
 | Already in C++ | **Now exposed:** all final fields in section 6 |
-| Metadata | Configuration snapshot, effective derived settings, code version, header diagnostics |
+| Metadata | Full configuration snapshot, effective derived settings and remaining header diagnostics; NPZ records package/native versions |
 
 ## 10. Requested quantities: can they be derived?
 
@@ -556,6 +584,7 @@ absolute-value columns remain ordinary calculations from the returned arrays.
 | Files and columns | [Solve_PDE_outputs.cpp](../Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_outputs.cpp) |
 | Native result structures | [Solve_PDE.h](../Thermalization_Module/Solve_PDE.h) |
 | Python getters and exporter | [CT_python_bindings_output.h](../python/CT_python_bindings_output.h) |
+| NPZ save/load and loaded getters | [results.py](../python/cosmotherm/results.py) |
 | Python return construction | [CT_python_bindings_eval.h](../python/CT_python_bindings_eval.h) |
 | Module functions | [CT_python_bindings.cpp](../python/CT_python_bindings.cpp) |
 | Preliminary energetics | [Solve_PDE_energetics.cpp](../Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_energetics.cpp) |

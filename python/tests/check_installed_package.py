@@ -46,6 +46,40 @@ def main():
                 assert values.shape == z.shape and np.isfinite(values).all()
             assert not list(Path(workdir).iterdir()), "Unexpected solver output files"
 
+            # NPZ keeps full selected histories but defaults to one raw spectral row.
+            for level in (1, 2, 3, 4):
+                path = ct.save_results(result, Path(workdir) / f"level{level}", write_outputs=level)
+                loaded = ct.load_results(path)
+                with np.load(path, allow_pickle=False) as archive:
+                    assert archive["Dnx"].shape == (1, len(x))
+                    assert ("Te" in archive) == (level >= 2)
+                    assert ("DG21_G21" in archive) == (level >= 3)
+                np.testing.assert_array_equal(loaded.get_Dnx(), dnx[-1:])
+                np.testing.assert_array_equal(loaded.spectrum_z, z[-1:])
+                np.testing.assert_array_equal(loaded.get_z(), z)
+                np.testing.assert_array_equal(loaded.DI, result.DI)
+                np.testing.assert_array_equal(loaded.nu, result.nu)
+                for name in derived_columns:
+                    np.testing.assert_array_equal(getattr(loaded, "get_" + name)(),
+                                                  getattr(result, "get_" + name)()[-1:])
+                if level >= 2:
+                    np.testing.assert_array_equal(loaded.get_Te(), result.get_Te())
+                    np.testing.assert_allclose(loaded.get_Te([z[len(z)//2]]),
+                                               result.get_Te([z[len(z)//2]]))
+                else:
+                    assert not hasattr(loaded, "get_Te")
+                assert loaded.get_21cm()["z"].size == 0
+                for key, values in loaded.get_GMY().items():
+                    np.testing.assert_array_equal(values, result.get_GMY()[key][-1:])
+            path = ct.save_results(result, Path(workdir) / "all.npz", spectra="all", write_outputs=3)
+            loaded = ct.load_results(path)
+            np.testing.assert_array_equal(loaded.get_Dnx(), dnx)
+            np.testing.assert_array_equal(loaded.spectrum_z, z)
+            np.testing.assert_array_equal(loaded.get_DI_GMY(), result.get_DI_GMY())
+            np.testing.assert_allclose(loaded.get_Dnx([z[len(z)//2]]),
+                                       result.get_Dnx([z[len(z)//2]]))
+            assert result.get_Dnx().shape == dnx.shape  # Saving leaves the live result intact.
+
             history_columns = {
                 "Temperatures": {4: "Tg_rho", 5: "Tg_N", 18: "Te_bg"},
                 "ye": {1: "ye", 2: "Dye", 3: "yg"},
@@ -75,6 +109,11 @@ def main():
                 ct.HeatingParameters(heating_mode=6, mu_in=1e-5,
                                      evolve_Xe=True, include_Lyc_absorption=True), verbosity=-1
             )
+            conditional = ct.load_results(ct.save_results(
+                result, Path(workdir) / "conditional.npz", write_outputs=1))
+            np.testing.assert_array_equal(conditional.get_Xe(), result.get_Xe())
+            np.testing.assert_array_equal(conditional.dXHI1s_dz_phot, result.dXHI1s_dz_phot)
+            np.testing.assert_array_equal(conditional.get_DI_N(), result.get_DI_N()[-1:])
             spectrum = np.loadtxt(next(Path(solver.path).rglob("Dn_final*")))
             np.testing.assert_allclose(result.nu, spectrum[:, 8], rtol=1e-14, atol=0)
             np.testing.assert_allclose(result.DI, spectrum[:, 11], rtol=1e-14, atol=0)

@@ -38,6 +38,7 @@ double const_HeI_A2s_1s = const_HeI_A2s_1s_0;
 namespace py = pybind11;
 
 //Custom
+#include<CosmoTherm.h>
 #include<Cosmos.h>
 #include<define_PDE.h>
 #include<Solve_PDE.h>
@@ -78,6 +79,14 @@ PYBIND11_MODULE(_core, m) {
         );
 
     bind_output_classes(m);
+    // Register the named functions defined in CT_python_bindings_output.h.
+    // m.def supplies their Python names; it does not define their C++ bodies.
+    // Leading '_' marks internal helpers by convention (not access control).
+    // results.py calls them; users call save_results/load_results from __init__.py.
+    m.def("_result_arrays", &py_result_arrays);
+    m.def("_restore_result", &py_restore_result);
+    // A string attribute for archive metadata, not a callable function.
+    m.attr("_native_version") = CosmoThermVersion;
 
     m.def("save_solution", 
           &py_save_solution,

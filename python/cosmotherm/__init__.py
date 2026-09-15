@@ -10,7 +10,12 @@ from ._core import (
     solve_thermalization_problem,
 )
 
+# Public functions implemented in Python; the solver/getters above come from C++.
+from .results import load_results, save_results
+
 __all__ = [
+    "load_results",
+    "save_results",
     "CosmologyParameters",
     "CTSolution",
     "HeatingParameters",

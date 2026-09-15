@@ -265,6 +265,152 @@ py::array_t<double> py_interp_2d_Dnx(const vector<double> zgrid, const vector<do
     return interp_2d_Dnx(zinterp,xinterp);
 }
 
+// NPZ data transfer. The two functions below are defined here and registered as
+// _core._result_arrays / _core._restore_result in CT_python_bindings.cpp.
+// cosmotherm/results.py chooses the output level and handles the NPZ file itself.
+//
+// This list maps an archive name to a native vector member; it holds no run data.
+// Example: {"Te", &Solution_History::Te} tells both functions where Te is stored.
+// field.first is the name; self.*field.second accesses that member on self.
+// It covers same-type history vectors. Spectra, scalars and 21cm data have different
+// shapes/types and are handled explicitly below. Python never needs this list.
+const pair<const char*, vector<double> Solution_History::*> py_history_fields[] = {
+    {"z", &Solution_History::z},
+    {"Tz", &Solution_History::Tz},
+    {"Tg", &Solution_History::Tg},
+    {"Te", &Solution_History::Te},
+    {"Drho", &Solution_History::Drho},
+    {"Xe", &Solution_History::Xe},
+    {"XHI", &Solution_History::XHI},
+    {"XHII", &Solution_History::XHII},
+    {"XHeI", &Solution_History::XHeI},
+    {"XHeII", &Solution_History::XHeII},
+    {"XHeIII", &Solution_History::XHeIII},
+    {"Tg_N", &Solution_History::Tg_N},
+    {"Tg_rho", &Solution_History::Tg_rho},
+    {"DTg_Tg_N", &Solution_History::DTg_Tg_N},
+    {"DTg_Tg_rho", &Solution_History::DTg_Tg_rho},
+    {"ye", &Solution_History::ye},
+    {"Dye", &Solution_History::Dye},
+    {"yg", &Solution_History::yg},
+    {"DG21_G21", &Solution_History::DG21_G21},
+    {"DG31_G31", &Solution_History::DG31_G31},
+    {"DT_Tg_shift_tot", &Solution_History::DT_Tg_shift_tot},
+    {"DTg_Tz_rho_in", &Solution_History::DTg_Tz_rho_in},
+    {"DTg_Tz_N_in", &Solution_History::DTg_Tz_N_in},
+    {"drhodlnz_external", &Solution_History::drhodlnz_external},
+    {"drhodlnz_Hubble", &Solution_History::drhodlnz_Hubble},
+    {"drhodlnz_CS", &Solution_History::drhodlnz_CS},
+    {"drhodlnz_em", &Solution_History::drhodlnz_em},
+    {"drhodlnz_Lyc", &Solution_History::drhodlnz_Lyc},
+    {"drhodlnz_reion", &Solution_History::drhodlnz_reion},
+    {"drhodlnz_low", &Solution_History::drhodlnz_low},
+    {"drhodlnz_high_heat", &Solution_History::drhodlnz_high_heat},
+    {"Te_bg", &Solution_History::Te_bg},
+    {"Xe_bg", &Solution_History::Xe_bg},
+    {"Te_Tg_bg", &Solution_History::Te_Tg_bg},
+    {"Idc", &Solution_History::Idc},
+    {"dXHI1s_dz_phot", &Solution_History::dXHI1s_dz_phot},
+    {"dXHeI1s_dz_phot", &Solution_History::dXHeI1s_dz_phot},
+    {"dXHeII1s_dz_phot", &Solution_History::dXHeII1s_dz_phot},
+};
+
+// Copy selected native data into owning NumPy arrays. This does not write a file
+// or alter self. Doing the spectral selection here avoids copying all Dnx into
+// Python just to select its final row. The returned dictionary also carries the
+// native final summaries and flags used by results.py for conditional selection.
+py::dict py_result_arrays(const py_Solution& self, const vector<string>& fields, bool all_spectra)
+{
+    py_check_spectrum_shape(self.z, self.x, self.Dnx);
+    if(self.z.empty() || self.x.empty())
+        throw invalid_argument("Cannot save a result with no spectrum.");
+    py::dict data;
+    for(const auto& field : py_history_fields)
+        if(find(fields.begin(), fields.end(), field.first)!=fields.end())
+        {
+            const auto& values=self.*field.second;
+            if(values.size()!=self.z.size())
+                throw invalid_argument(string("Cannot save mismatched history: ")+field.first);
+            data[field.first]=py::array(values.size(), values.data());
+        }
+    data["x"]=py::array(self.x.size(), self.x.data());
+    const size_t rows=all_spectra ? self.z.size() : 1;
+    py::array_t<double> Dnx({rows, self.x.size()});
+    auto out=Dnx.mutable_unchecked<2>();
+    for(size_t i=0; i<rows; ++i)
+    {
+        const auto& row=all_spectra ? self.Dnx[i] : self.Dnx.back();
+        for(size_t j=0; j<self.x.size(); ++j) out(i,j)=row[j];
+    }
+    data["Dnx"]=Dnx;
+    data["nu"]=py::array(self.nu.size(), self.nu.data());
+    data["DI"]=py::array(self.DI.size(), self.DI.data());
+    data["solver_mode"]=self.solver_mode;
+    data["evolve_Xe"]=self.evolve_Xe;
+    data["include_Lyc_absorption"]=self.include_Lyc_absorption;
+    data["Drho_rho_inj"]=self.Drho_rho_inj;
+    data["Drho_rho_d"]=self.Drho_rho_d;
+    data["f_X"]=self.f_X;
+    data["Jmu"]=self.Jmu;
+    data["Jd"]=self.Jd;
+    data["JN"]=self.JN;
+    data["Jrho"]=self.Jrho;
+    data["JrhoN"]=self.JrhoN;
+    data["Tg_Tz"]=self.Tg_Tz;
+    data["Te_Tg"]=self.Te_Tg;
+    return data;
+}
+
+// Fill a native result from arrays already read by results.py. Direct C++ member
+// assignment can restore fields that are intentionally read-only in the Python API.
+// Missing fields remain at their defaults: SavedSolution decides which getters to
+// expose. For a final-only archive it calls this once for full histories and once
+// for the final spectrum, supplying the appropriate z grid to each object.
+py_Solution py_restore_result(const py::dict& data)
+{
+    py_Solution result;
+    for(const auto& field : py_history_fields)
+        if(data.contains(field.first)) result.*field.second=data[field.first].cast<vector<double>>();
+    if(data.contains("x")) result.x=data["x"].cast<vector<double>>();
+    if(data.contains("Dnx"))
+    {
+        auto values=py::array_t<double, py::array::c_style | py::array::forcecast>::ensure(data["Dnx"]);
+        if(!values || values.ndim()!=2) throw invalid_argument("Saved Dnx must be two-dimensional.");
+        auto rows=values.unchecked<2>();
+        result.Dnx.resize(rows.shape(0));
+        for(py::ssize_t i=0; i<rows.shape(0); ++i)
+        {
+            result.Dnx[i].resize(rows.shape(1));
+            for(py::ssize_t j=0; j<rows.shape(1); ++j) result.Dnx[i][j]=rows(i,j);
+        }
+        py_check_spectrum_shape(result.z, result.x, result.Dnx);
+    }
+    if(data.contains("nu")) result.nu=data["nu"].cast<vector<double>>();
+    if(data.contains("DI")) result.DI=data["DI"].cast<vector<double>>();
+    if(data.contains("solver_mode")) result.solver_mode=data["solver_mode"].cast<string>();
+    if(data.contains("evolve_Xe")) result.evolve_Xe=data["evolve_Xe"].cast<bool>();
+    if(data.contains("include_Lyc_absorption")) result.include_Lyc_absorption=data["include_Lyc_absorption"].cast<bool>();
+    if(data.contains("Drho_rho_inj")) result.Drho_rho_inj=data["Drho_rho_inj"].cast<double>();
+    if(data.contains("Drho_rho_d")) result.Drho_rho_d=data["Drho_rho_d"].cast<double>();
+    if(data.contains("f_X")) result.f_X=data["f_X"].cast<double>();
+    if(data.contains("Jmu")) result.Jmu=data["Jmu"].cast<double>();
+    if(data.contains("Jd")) result.Jd=data["Jd"].cast<double>();
+    if(data.contains("JN")) result.JN=data["JN"].cast<double>();
+    if(data.contains("Jrho")) result.Jrho=data["Jrho"].cast<double>();
+    if(data.contains("JrhoN")) result.JrhoN=data["JrhoN"].cast<double>();
+    if(data.contains("Tg_Tz")) result.Tg_Tz=data["Tg_Tz"].cast<double>();
+    if(data.contains("Te_Tg")) result.Te_Tg=data["Te_Tg"].cast<double>();
+    if(data.contains("21cm_z")) result.Sol21cm.za=data["21cm_z"].cast<vector<double>>();
+    if(data.contains("21cm_TR")) result.Sol21cm.TRa=data["21cm_TR"].cast<vector<double>>();
+    if(data.contains("21cm_TM")) result.Sol21cm.TMa=data["21cm_TM"].cast<vector<double>>();
+    if(data.contains("21cm_TS")) result.Sol21cm.TSa=data["21cm_TS"].cast<vector<double>>();
+    if(data.contains("21cm_dTb")) result.Sol21cm.dTba=data["21cm_dTb"].cast<vector<double>>();
+    return result;
+}
+
+// Register the native result class and its public Python attributes/getters.
+// Short getters below are defined directly as lambdas in .def(...); larger helpers
+// are named functions above. Both become Python-callable only when registered.
 void bind_output_classes(py::module_ &m)
 {
     py::class_<py_Solution>(m, "CTSolution",
