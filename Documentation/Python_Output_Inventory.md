@@ -111,15 +111,15 @@ Notation: `d=Dnx`, `npl(x)=1/(exp(x)-1)`, `r=Tg/Tz`, `Tref0=Tg/(1+z)`,
 | 3 | `x^3 * (d + npl(x))` | Derived |
 | 4 | `(T-TCMB)/TCMB [header label]` | No; see header notes |
 | 5 | `DI = F*x^3*d` | Yes: `get_DIx()[-1]` |
-| 6 | `DI_N` | Derived using `DTg_Tg_N`; no getter |
-| 7 | `DI_G` | Derived using `DTg_Tg_N`; no getter |
-| 8 | `DI_GD` | No: G/μ/y decomposition |
+| 6 | `DI_N` | Yes: `get_DI_N()` |
+| 7 | `DI_G` | Yes: `get_DI_G()` |
+| 8 | `DI_GD` | Yes: `get_DI_GD()` |
 | 9 | `nu [GHz]` | Derived; also native final `.nu` |
 | 10 | `I_CMB = F*x^3*npl(x*r)` | Derived |
 | 11 | `I = F*x^3*(d+npl(x))` | Derived |
 | 12 | `DI_CMB = F*x^3*(d+npl(x)-npl(x*r))` | Derived; also native final `.DI` |
-| 13 | `DI_MY` | No: μ+y decomposition |
-| 14 | `DI_GMY` | No: G+μ+y decomposition |
+| 13 | `DI_MY` | Yes: `get_DI_MY()` |
+| 14 | `DI_GMY` | Yes: `get_DI_GMY()` |
 
 | Header data | Contents |
 |---|---|
@@ -476,7 +476,7 @@ Zero-normalization ratios can be nonfinite.
 |---|---|
 | Python collection starts after first step | `Dnx[0]` is not Dn_initial |
 | First invocation writes only a header: Temperatures, ye, Heating_rates, Energies, Xi, Cosmic_string_info | Numeric rows can omit the first Python sample |
-| Extra final native update; no extra main pyRes append | Verify final values by quantity; don't assume exact correspondence |
+| Extra final native update; no extra main history append | Verify final values by quantity; don't assume exact correspondence |
 | Extra final update also collects 21cm | Final redshift can occur twice |
 | x copied once; Tg can change | Physical frequencies require epoch-specific reference temperature |
 | Xe_Xp_etc and Cosmic_string_info use local string streams | Default precision, despite file streams configured for 16 digits |
@@ -492,7 +492,7 @@ Other solvers/heating regimes remain unverified.
 
 | Group | Missing from current Python results |
 |---|---|
-| Spectra | Initial spectrum; dedicated derived-spectrum and decomposition access |
+| Spectra | Initial spectrum; brightness-temperature diagnostic (column 4) |
 | Histories | Main ye, Heating_rates, Energies and Xi quantities are now retained |
 | Background / integrals | Separate functions_z table |
 | Conditional diagnostics | Ly-continuum chemical potentials; cosmic-string diagnostics |
@@ -502,7 +502,32 @@ Other solvers/heating regimes remain unverified.
 
 ## 10. Requested quantities: can they be derived?
 
-**Tg_N/Tg_rho and precise shifts are now native histories. Derived spectral getters remain unimplemented.**
+**Implemented:** native temperature histories plus on-demand spectral getters.
+
+| Getter | Returns |
+|---|---|
+| `get_DI_N()` | Spectrum relative to the number-temperature blackbody |
+| `get_DI_G()` | Spectrum minus the linear number-temperature G shift |
+| `get_DI_GD()` | Spectrum minus the fitted G component |
+| `get_DI_MY()` | Fitted mu + y spectrum |
+| `get_DI_GMY()` | Fitted G + mu + y spectrum |
+| `get_GMY()` | Dictionary: `D_T`, `mu`, `y`, each an Nz array |
+
+Spectra are owning NumPy arrays of shape `(Nz, Nx)`, in present-day Jy/sr,
+matching `get_DIx()`. Use `[-1]` for the final spectrum. These getters calculate
+all stored epochs on request; no interpolation arguments, cache or extra stored
+spectral histories. The fit uses the full stored frequency grid. Coefficients are
+dimensionless; fitted `D_T` is relative to Tg and fitted `y` is distinct from
+integrated `ye`, `Dye`, `yg`.
+
+```python
+DI_N_final = result.get_DI_N()[-1]
+fit = result.get_GMY()
+mu_final = fit["mu"][-1]
+```
+
+`Tg_N`/`Tg_rho` are already stored attributes. Simple temperature ratios and
+absolute-value columns remain ordinary calculations from the returned arrays.
 
 | Quantity | Needed | Derivation / existing native routine |
 |---|---|---|
@@ -518,9 +543,10 @@ Other solvers/heating regimes remain unverified.
 - `delta_N=DG21/G21_Int_pl`, `delta_rho=DG31/G31_Int_pl`.
 - If reintegrating independently, rebuild native weights with `compute_all_Lagrange_Polynomial_weights(5,x,...,weight_func)`, where `weight_func=x^3`; then use `compute_DGi_Integrals` with the native boundary exclusion (current `buf=1`). This needs numerical integration, not just a temperature ratio.
 - Use native `special_func_photon_integrals(delta_N,1/3)` for `delta_T_N`; subtracting 1 from a rounded temperature ratio loses precision for tiny distortions.
-- Native moments, temperatures and precise shifts are collected directly in `py_Results`; derived spectra need no extra spectral storage.
+- Native moments, temperatures and precise shifts are collected directly in `Solution_History`; derived spectra need no extra spectral storage.
 - Independent least-squares reconstruction from the supplied final-spectrum file reproduced DI_GD/DI_MY/DI_GMY with maximum error below **2.1e-14 of each column's peak amplitude**. One file checked; this is not validation across every solver/model.
-- Calculating on request would allow final or historical results without saving duplicate derived arrays. Public getter signatures remain undecided.
+- The wrapper calls native `temperature_shift_pre`, G/M/Y shapes and `decompose_GMY`; it does not duplicate the native fit or reintegrate photon moments.
+- Verified in the existing installation check: all five final derived spectra and fit coefficients against native output (short PDE-non-linear nonzero-mu run); synthetic signed G/M/Y mixtures and zero spectra across multiple epochs. This does not validate every physical regime.
 
 ## Sources
 

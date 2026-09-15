@@ -5,7 +5,7 @@ Git history. Reuse native C++ objects, defaults, runfile parsing and setup. Keep
 Python API simple and preserve current native runfile names. Prefer intuitive named
 data over indirect mappings when the memory cost is small. Make the smallest change
 needed for the agreed task; do not add unrequested generalizations. Keep interface-only
-changes in the wrapper. Extend the purpose-built native `py_Results` to retain
+changes in the wrapper. Extend the purpose-built native `Solution_History` to retain
 already computed quantities, as explicitly agreed. Other native changes need a
 concrete necessity, such as a bug fix. Public distribution
 is deferred until the interface is finished.
@@ -83,7 +83,7 @@ history function is requested.
 - [x] Return `results.get_21cm()` with owning NumPy arrays for the five fields already
   returned in native `Results_Data::Sol21cm`: `z`, `TR`, `TM`, `TS`, `dTb`.
   Temperatures are K except `dTb` (mK). A wrapper-only `py_Solution` groups the
-  existing `pyRes` and `Sol21cm` members. Native result structures and solver
+  existing `history` and `Sol21cm` members. Native result structures and solver
   collection are unchanged; ionization getters remain on the main result grid.
 - [x] Retain results independently of file output. Arrays use the native z<1000 grid
   and are empty when disabled or there are no eligible steps. No interpolation added.
@@ -145,7 +145,7 @@ Solve_PDE_Plugins/Solve_PDE_outputs.cpp, and python/CT_python_bindings_{eval,out
 
 ### Agreed output priorities
 
-- [x] Extend `py_Results` with 27 small histories: effective temperatures and precise
+- [x] Extend `Solution_History` with 27 small histories: effective temperatures and precise
   shifts, y quantities, number/energy moments and bookkeeping, eight heating rates,
   background comparisons, Idc and three photoionization contributions. Direct readonly
   Python attributes on the existing z grid; expose stored Drho too. No extra spectra.
@@ -165,9 +165,15 @@ Solve_PDE_Plugins/Solve_PDE_outputs.cpp, and python/CT_python_bindings_{eval,out
   consistency, not independently scientifically validated.
 - [x] Trace derivability of T_N/T_rho, DI_N/DI_G and G/mu/y decomposition. Existing
   spectrum arrays and native routines contain the ingredients; see inventory section 10.
-- [ ] Add only the agreed derived getters after deciding their simple interface.
-  Full evolution versus final-only usage is not yet decided. Prefer calculation on
-  request where native numerical accuracy can be preserved; no storage-format decision.
+- [x] Add `get_DI_N()`, `get_DI_G()`, `get_DI_GD()`, `get_DI_MY()`, `get_DI_GMY()`
+  and `get_GMY()` in the wrapper using existing native spectral routines. Spectra
+  have shape (Nz,Nx), matching get_DIx(); GMY returns named coefficient histories.
+  Calculation is on request at stored epochs; no new retained spectra, interpolation
+  options or storage-format decision.
+- [x] Rebuild and pass the existing installation check: all five derived final spectra
+  and GMY coefficients agree with native output in the short nonzero-mu run;
+  synthetic mixed/zero spectra recover signed coefficients across stored epochs.
+  Malformed spectrum dimensions are rejected. No new test files.
 
 ### Next step: saving from the existing result
 

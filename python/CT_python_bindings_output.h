@@ -30,6 +30,7 @@ namespace py = pybind11;
 #include<Cosmos.h>
 #include<initial_setup.h>
 #include<Solve_PDE.h>
+#include<Spectral_functions.h>
 #include<parser.h>
 
 //====================================================================================================================
@@ -47,6 +48,34 @@ void py_check_spectrum_shape(const vector<double>& z, const vector<double>& x,
     for(const auto& row : Dnx)
         if(row.size()!=x.size())
             throw invalid_argument("Each Dnx row must have one entry per frequency.");
+}
+
+// Existing native fit, defined in Solve_PDE_Plugins/Solve_PDE_outputs.cpp.
+// Coefficient order is D_T, mu, y (the native text header has an old label order).
+vector<double> decompose_GMY(const vector<double>& x, const vector<double>& Dnx);
+
+void py_check_derived_spectra(const py_Solution& self)
+{
+    py_check_spectrum_shape(self.z, self.x, self.Dnx);
+    for(size_t j=0; j<self.x.size(); ++j)
+        if(!std::isfinite(self.x[j]) || self.x[j]<=0.0 ||
+           (j>0 && self.x[j]<=self.x[j-1]))
+            throw invalid_argument("Derived spectra require finite, positive, increasing frequencies.");
+    for(const auto& row : self.Dnx)
+        for(double value : row)
+            if(!std::isfinite(value))
+                throw invalid_argument("Derived spectra require finite Dnx values.");
+}
+
+vector<double> py_decompose_GMY(const vector<double>& x, const vector<double>& Dnx)
+{
+    if(x.size()<3)
+        throw invalid_argument("G/mu/y decomposition requires at least three frequencies.");
+    auto coefficients=decompose_GMY(x, Dnx);
+    for(double value : coefficients)
+        if(!std::isfinite(value))
+            throw invalid_argument("G/mu/y decomposition failed for this frequency grid.");
+    return coefficients;
 }
 
 void py_save_solution(const py_Solution& history, const string oname,
@@ -576,6 +605,145 @@ void bind_output_classes(py::module_ &m)
             "Stored native 21cm history: z, TR/TM/TS in K and dTb in mK. "
             "Uses its own z<1000 grid; empty when disabled or no eligible steps. "
             "The native Global_21cm_modelling file contains the subset z<200.")
+
+        .def("get_DI_N",
+            [](const py_Solution& self) {
+                py_check_derived_spectra(self);
+                if(self.DTg_Tg_N.size()!=self.z.size())
+                    throw invalid_argument("Number-temperature shifts must match the redshift history.");
+                for(double shift : self.DTg_Tg_N)
+                    if(!std::isfinite(shift) || shift<=-1.0)
+                        throw invalid_argument("Number-temperature shifts must be finite and greater than -1.");
+                auto temperatures=py_reference_temperatures(self);
+                py::array_t<double> values({self.z.size(), self.x.size()});
+                auto out=values.mutable_unchecked<2>();
+                for(size_t i=0; i<self.z.size(); ++i)
+                {
+                    double factor=2.0*const_h/const_cl/const_cl
+                                  /pow(const_h_kb/temperatures[i], 3)*1.0e23;
+                    for(size_t j=0; j<self.x.size(); ++j)
+                    {
+                        double x=self.x[j];
+                        out(i,j)=factor*pow(x, 3)*(self.Dnx[i][j]-temperature_shift_pre(x, self.DTg_Tg_N[i]));
+                    }
+                }
+                return values;
+            },
+            "Intensity relative to the photon-number blackbody, present-day Jy/sr; shape (Nz, Nx), on stored grids."
+            )
+
+        .def("get_DI_G",
+            [](const py_Solution& self) {
+                py_check_derived_spectra(self);
+                if(self.DTg_Tg_N.size()!=self.z.size())
+                    throw invalid_argument("Number-temperature shifts must match the redshift history.");
+                for(double shift : self.DTg_Tg_N)
+                    if(!std::isfinite(shift) || shift<=-1.0)
+                        throw invalid_argument("Number-temperature shifts must be finite and greater than -1.");
+                auto temperatures=py_reference_temperatures(self);
+                py::array_t<double> values({self.z.size(), self.x.size()});
+                auto out=values.mutable_unchecked<2>();
+                for(size_t i=0; i<self.z.size(); ++i)
+                {
+                    double factor=2.0*const_h/const_cl/const_cl
+                                  /pow(const_h_kb/temperatures[i], 3)*1.0e23;
+                    for(size_t j=0; j<self.x.size(); ++j)
+                    {
+                        double x=self.x[j];
+                        out(i,j)=factor*pow(x, 3)*(self.Dnx[i][j]-nG_func(x)*self.DTg_Tg_N[i]);
+                    }
+                }
+                return values;
+            },
+            "Intensity after subtracting the linear number-temperature shift, present-day Jy/sr; shape (Nz, Nx), on stored grids."
+            )
+
+        .def("get_DI_GD",
+            [](const py_Solution& self) {
+                py_check_derived_spectra(self);
+                auto temperatures=py_reference_temperatures(self);
+                py::array_t<double> values({self.z.size(), self.x.size()});
+                auto out=values.mutable_unchecked<2>();
+                for(size_t i=0; i<self.z.size(); ++i)
+                {
+                    auto coefficients=py_decompose_GMY(self.x, self.Dnx[i]);
+                    double factor=2.0*const_h/const_cl/const_cl
+                                  /pow(const_h_kb/temperatures[i], 3)*1.0e23;
+                    for(size_t j=0; j<self.x.size(); ++j)
+                    {
+                        double x=self.x[j];
+                        out(i,j)=factor*pow(x, 3)*(self.Dnx[i][j]-nG_func(x)*coefficients[0]);
+                    }
+                }
+                return values;
+            },
+            "Intensity after subtracting the fitted G component, present-day Jy/sr; shape (Nz, Nx), on stored grids."
+            )
+
+        .def("get_DI_MY",
+            [](const py_Solution& self) {
+                py_check_derived_spectra(self);
+                auto temperatures=py_reference_temperatures(self);
+                py::array_t<double> values({self.z.size(), self.x.size()});
+                auto out=values.mutable_unchecked<2>();
+                for(size_t i=0; i<self.z.size(); ++i)
+                {
+                    auto coefficients=py_decompose_GMY(self.x, self.Dnx[i]);
+                    double factor=2.0*const_h/const_cl/const_cl
+                                  /pow(const_h_kb/temperatures[i], 3)*1.0e23;
+                    for(size_t j=0; j<self.x.size(); ++j)
+                    {
+                        double x=self.x[j];
+                        out(i,j)=factor*pow(x, 3)*(nM_func(x)*coefficients[1]+nY_func(x)*coefficients[2]);
+                    }
+                }
+                return values;
+            },
+            "Fitted mu plus y intensity, present-day Jy/sr; shape (Nz, Nx), on stored grids."
+            )
+
+        .def("get_DI_GMY",
+            [](const py_Solution& self) {
+                py_check_derived_spectra(self);
+                auto temperatures=py_reference_temperatures(self);
+                py::array_t<double> values({self.z.size(), self.x.size()});
+                auto out=values.mutable_unchecked<2>();
+                for(size_t i=0; i<self.z.size(); ++i)
+                {
+                    auto coefficients=py_decompose_GMY(self.x, self.Dnx[i]);
+                    double factor=2.0*const_h/const_cl/const_cl
+                                  /pow(const_h_kb/temperatures[i], 3)*1.0e23;
+                    for(size_t j=0; j<self.x.size(); ++j)
+                    {
+                        double x=self.x[j];
+                        out(i,j)=factor*pow(x, 3)*(nG_func(x)*coefficients[0]+nM_func(x)*coefficients[1]+nY_func(x)*coefficients[2]);
+                    }
+                }
+                return values;
+            },
+            "Fitted G plus mu plus y intensity, present-day Jy/sr; shape (Nz, Nx), on stored grids."
+            )
+
+        .def("get_GMY",
+            [](const py_Solution& self) {
+                py_check_derived_spectra(self);
+                py::array_t<double> D_T(self.z.size()), mu(self.z.size()), y(self.z.size());
+                for(size_t i=0; i<self.z.size(); ++i)
+                {
+                    auto coefficients=py_decompose_GMY(self.x, self.Dnx[i]);
+                    D_T.mutable_data()[i]=coefficients[0];
+                    mu.mutable_data()[i]=coefficients[1];
+                    y.mutable_data()[i]=coefficients[2];
+                }
+                py::dict values;
+                values["D_T"]=D_T;
+                values["mu"]=mu;
+                values["y"]=y;
+                return values;
+            },
+            "Native x^6-weighted G/mu/y fit: dictionary of dimensionless D_T, mu, y arrays on z. "
+            "D_T is relative to Tg; fitted y is distinct from integrated ye/Dye/yg."
+            )
 
         .def("get_DIx",
             [](const py_Solution& self, py::array_t<double> z, py::array_t<double> x) {

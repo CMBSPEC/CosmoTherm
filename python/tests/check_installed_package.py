@@ -36,6 +36,14 @@ def main():
             np.testing.assert_allclose(result.Te_Tg, result.Te[-1] / result.Tg[-1])
             for field in ("Drho_rho_inj", "Drho_rho_d", "f_X", "Jmu", "Jd", "JN", "Jrho", "JrhoN"):
                 assert isinstance(getattr(result, field), float)
+            derived_columns = {"DI_N": 5, "DI_G": 6, "DI_GD": 7, "DI_MY": 12, "DI_GMY": 13}
+            for name in derived_columns:
+                values = getattr(result, "get_" + name)()
+                assert values.shape == dnx.shape and np.isfinite(values).all(), name
+            coefficients = result.get_GMY()
+            assert set(coefficients) == {"D_T", "mu", "y"}
+            for values in coefficients.values():
+                assert values.shape == z.shape and np.isfinite(values).all()
             assert not list(Path(workdir).iterdir()), "Unexpected solver output files"
 
             history_columns = {
@@ -70,6 +78,20 @@ def main():
             spectrum = np.loadtxt(next(Path(solver.path).rglob("Dn_final*")))
             np.testing.assert_allclose(result.nu, spectrum[:, 8], rtol=1e-14, atol=0)
             np.testing.assert_allclose(result.DI, spectrum[:, 11], rtol=1e-14, atol=0)
+            for name, col in derived_columns.items():
+                values = getattr(result, "get_" + name)()
+                assert values.shape == result.get_Dnx().shape, name
+                reference = spectrum[:, col]
+                np.testing.assert_allclose(values[-1], reference, rtol=1e-12,
+                    atol=1e-12 * np.max(np.abs(reference)), err_msg=name)
+            spectrum_path = next(Path(solver.path).rglob("Dn_final*"))
+            header = next(line for line in spectrum_path.read_text().splitlines()
+                          if "decomposition =" in line)
+            # Native header says D_T,y,mu but writes D_T,mu,y.
+            native_fit = np.fromstring(header.split("=", 1)[1], sep=" ")
+            fitted = result.get_GMY()
+            np.testing.assert_allclose([fitted[key][-1] for key in ("D_T", "mu", "y")],
+                                       native_fit, rtol=1e-12, atol=1e-25)
             for prefix, columns in history_columns.items():
                 table = np.loadtxt(next(Path(solver.path).rglob(prefix + ".*")), ndmin=2)
                 # Native history files omit the first collected sample (header-only write).
@@ -103,6 +125,33 @@ def main():
 
         finally:
             os.chdir(previous)
+    # An exact mixed G/mu/y spectrum checks coefficient names, signs and all epochs.
+    synthetic = ct.CTSolution()
+    x = np.geomspace(0.01, 40.0, 300)
+    g = x * np.exp(-x) / (-np.expm1(-x))**2
+    m = g * (0.4561442592067353 - 1/x)  # Native alpha_mu (Definitions.h).
+    yshape = g * (x / np.tanh(x/2) - 4)
+    expected = np.array([[2e-5, -3e-6, 4e-7], [-1e-5, 5e-6, -2e-7], [0, 0, 0]])
+    synthetic.x = x.tolist()
+    synthetic.z = [100.0, 10.0, 0.0]
+    synthetic.Tg = [2.7255 * (1 + z) for z in synthetic.z]
+    synthetic.Dnx = (expected @ np.array([g, m, yshape])).tolist()
+    fitted = synthetic.get_GMY()
+    np.testing.assert_allclose(np.column_stack([fitted[key] for key in ("D_T", "mu", "y")]),
+                               expected, rtol=1e-10, atol=1e-19)
+    np.testing.assert_allclose(synthetic.get_DI_GMY(), synthetic.get_DIx(), rtol=1e-10, atol=1e-9)
+    np.testing.assert_allclose(synthetic.get_DI_GD(), synthetic.get_DI_MY(), rtol=1e-10, atol=1e-9)
+    # Returned coefficient arrays own their data; edits do not alter subsequent fits.
+    fitted["mu"][:] = 0
+    np.testing.assert_allclose(synthetic.get_GMY()["mu"], expected[:, 1], rtol=1e-10, atol=1e-19)
+    synthetic.Dnx = [[0.0]]
+    for name in ("get_GMY", "get_DI_N", "get_DI_G", "get_DI_GD", "get_DI_MY", "get_DI_GMY"):
+        try:
+            getattr(synthetic, name)()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(name + " accepted mismatched spectrum dimensions")
     print("Installed package, array access and native data smoke check passed")
 
 
