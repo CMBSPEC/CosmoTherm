@@ -58,7 +58,7 @@ struct Solver_Run_parameters
         eps_thresh=0.5;
         eps_dis=0.0;
         do_fine_start=0;
-        overshoot=1;
+        overshoot=0;
         solve_g_energetics=1;
         show_messages=0;
         glob_message_injection=0;
@@ -148,15 +148,15 @@ struct inputs_Solve_PDE
     //================================================================================
     inputs_Solve_PDE()
     {
-        xmin=1.0e-5; xmax=100.0; npts=5000;
+        xmin=1.0e-5; xmax=150.0; npts=4000;
         zs=1.0e+7; ze=200.0, zlate=-1.0;
         heating_file_name="./dQdz.dat";
-        write_outputs=1;
+        write_outputs=2;
         path="./"; addname=".dat";
         special_outputs="none";
         Grace_video=0; Grace_file_save=0; Grace_JPEG_save=0; // SE: Grace video is on by default, but can be turned off if not desired. Problematic for python interface
         Grace_print_sel="DIx";
-        solver="PDE";
+        solver="PDE-non-linear";
         setup="single";
     }
 
