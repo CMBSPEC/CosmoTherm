@@ -37,7 +37,7 @@ namespace py = pybind11;
 //====================================================================================================================
 
 void py_check_parameters(const inputs_Solve_PDE& SolverPars,
-                         const Cosmos_parameters& CosmoPars,
+                         const py_CosmologyParameters& CosmoPars,
                          const initial_def_PDE_vars& HeatingPars)
 {
     if(!std::isfinite(SolverPars.xmin) || !std::isfinite(SolverPars.xmax) ||
@@ -92,8 +92,8 @@ void py_check_parameters(const inputs_Solve_PDE& SolverPars,
         if(! (HeatingPars.variable_h=="time" || HeatingPars.variable_h=="redshift") )
             throw invalid_argument("Heating mode #3: Delta variable not allowed.");
 
-     if(! (CosmoPars.Rec.reion_model==0 or  CosmoPars.Rec.reion_model==1 or CosmoPars.Rec.reion_model==2) )
-        throw invalid_argument("Invalid reionization model. Python currently supports models 0, 1 and 2.");
+     if(CosmoPars.Rec.reion_model<0 || CosmoPars.Rec.reion_model>5)
+        throw invalid_argument("Invalid reionization model. Python currently supports models 0 through 5.");
 }
 
 /*
@@ -107,7 +107,7 @@ Verbosity levels as follow:
 */
 
 py_Results py_solve_thermalization_problem(const inputs_Solve_PDE& SolverPars,
-                                         const Cosmos_parameters& CosmoPars,
+                                         const py_CosmologyParameters& CosmoPars,
                                          const initial_def_PDE_vars& HeatingPars,
                                          int verbosity) {
 
@@ -120,6 +120,11 @@ py_Results py_solve_thermalization_problem(const inputs_Solve_PDE& SolverPars,
     parameters.runmode = "default";
     parameters.verbosity = verbosity;
     parameters.cosm_pars = CosmoPars;
+    parameters.P21cm = CosmoPars.P21cm;
+    // Reproduce native reader setup for every solve, including direct Python inputs.
+    parameters.P21cm.model_21cm = false; // Standalone 21cm signal output is not exposed.
+    parameters.P21cm.reion = (CosmoPars.Rec.reion_model==3 || CosmoPars.Rec.reion_model==4);
+    set_21cm_parameters(parameters.P21cm);
     parameters.SPDE_pars = SolverPars;
     parameters.path = SolverPars.path;
     parameters.addname = SolverPars.addname;

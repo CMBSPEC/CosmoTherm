@@ -53,15 +53,56 @@ from this work.
 
 ### All native reionization models
 
-- [ ] Inventory the native models and their required parameters, external files,
-  initialization and dependencies. Models 0–2 are currently accepted by Python.
-- [ ] Expose the inputs required for every native reionization model, reusing native
-  objects, runfile conversion and setup. Update both reader and solve restrictions
-  only when the corresponding model is usable; removing the checks alone is insufficient.
-- [ ] Identify any model that depends on 21cm settings and include those dependencies
-  as needed. A separate full 21cm workflow is not automatically implied.
-- [ ] Keep post-run `Xe`, temperatures and species fractions accessible in `CTSolution`.
-  No standalone background-history API is requested.
+Bindings and setup now cover the native model selectors 0–5. Numerical model
+comparisons and full low-redshift runs remain deferred, at the user's request.
+
+| Model | Native prescription | Additional configurable source inputs |
+|---|---|---|
+| 0 | No reionization | None |
+| 1 | Poulin | Native prescription has fixed coefficients |
+| 2 | JC | Native prescription has fixed coefficients |
+| 3 | Complete reionization with the native star-formation source | Five `reion_` properties below |
+| 4 | Slow reionization adaptation | Same five properties |
+| 5 | Native tanh switch in the recombination history | Fixed native transition; no runfile controls for its centre/width |
+
+- [x] Expose `reion_f_star`, `reion_N_ion`, `reion_f_esc`, `reion_f_X`,
+  `reion_f_alpha` on `CosmologyParameters`, including keywords and printed summaries.
+- [x] Preserve native `Cosmos_parameters` and `Pars21cm` together in the Python
+  cosmology object, and copy them into the native layout before each solve.
+  Reset the native 21cm parameter state for each solve, including models 0–2 and 5.
+- [x] Reuse the existing native runfile reader, retaining its parsed `P21cm` settings.
+  No duplicate parsing or legacy aliases were added. Source keys are read for
+  models 3–4, following native behaviour.
+- [x] Initialize `Pars21cm` with current-runfile defaults in its native header;
+  it previously left its fields uninitialized. Both switches default to false;
+  source defaults are 0.1, 4000, 0.1, 1, 1 respectively.
+- [x] Keep standalone `Model 21cm signal` output unsupported. `reion_f_alpha` is
+  preserved for consistency with the native source object; the reionization terms
+  themselves use the other four settings.
+- [ ] Compare post-run histories for the models during subsequent validation.
+
+Example direct configuration (existing solve API unchanged):
+
+```python
+cosmology = ct.CosmologyParameters(
+    reion_model=3,
+    reion_f_star=0.1,
+    reion_N_ion=4000,
+    reion_f_esc=0.1,
+    reion_f_X=1.0,
+    reion_f_alpha=1.0,
+)
+results = ct.solve_thermalization_problem(solver, cosmology, heating)
+# Select a run ending at low redshift to see reionization in the returned histories.
+```
+
+Native runfile equivalents retain their current names: `Reionization model` and
+`21cm modelling: f_star`, `N_ion`, `f_esc`, `f_X`, `f_alpha` (each with the prefix).
+`reion_f_X` is separate from particle-decay `HeatingParameters.f_X`.
+Models 3–4 reuse `Tools/Global_21cm_modelling/Data/dFcoll_dz.dat` through the native
+runtime data path. That table is precomputed for the assumptions of the accompanying
+native generation script; changing Python cosmology does not regenerate it.
+No standalone background-history function is added.
 
 ### Save and reload complete Python results
 
@@ -176,7 +217,8 @@ comparison notebook as the final user-side integration check (not yet confirmed)
    ready; review and commit only when requested. Parameter additions, redundant-class
    removal, signed/zero interpolation and native intensity conversion are implemented
    and have focused checks. Broader interpolation edge cases remain above.
-2. Inventory and implement all native reionization models with their required inputs.
+2. Implemented: bindings/setup for native reionization models 0–5 and their source inputs.
+   Numerical checks remain for later use.
 3. Add complete-result save/load and an example; agree the archive schema and metadata
    handling first. This is now requested scope, unlike the earlier final-file-only plan.
 4. Build compact examples alongside features and finish the current-runfile parameter audit.

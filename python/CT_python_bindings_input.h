@@ -34,6 +34,20 @@ namespace py = pybind11;
 // INPUT RELATED FUNCTIONS
 //====================================================================================================================
 
+// Native Cosmos_parameters contains reion_model, but its source settings live in
+// a separate Pars21cm object. Group both here so Python users can configure them
+// through one CosmologyParameters object without an extra solver argument.
+// This inherits the native cosmology fields and holds the native source object;
+// it does not duplicate their definitions. Each Python object retains its own settings.
+// Both parts are copied into the executable's configuration layout at solve time.
+struct py_CosmologyParameters : Cosmos_parameters
+{
+    Pars21cm P21cm;
+    py_CosmologyParameters() = default;
+    py_CosmologyParameters(const Cosmos_parameters &cosm, const Pars21cm &sources)
+        : Cosmos_parameters(cosm), P21cm(sources) {}
+};
+
 void bind_input_classes(py::module_ &m)
 {
     //###############################################################
@@ -186,7 +200,7 @@ void bind_input_classes(py::module_ &m)
     // Cosmology parameters
     //###############################################################
 
-    py::class_<Cosmos_parameters>(m, "CosmologyParameters", "Class to store cosmology parameters")
+    py::class_<py_CosmologyParameters>(m, "CosmologyParameters", "Class to store cosmology parameters")
         .def_readwrite("T0", &Cosmos_parameters::T0, "Present day CMB temperature in K")
         .def_readwrite("Omega_m", &Cosmos_parameters::Omega_m, "Total matter density")
         .def_readwrite("Omega_b", &Cosmos_parameters::Omega_b, "Baryon density")
@@ -202,18 +216,40 @@ void bind_input_classes(py::module_ &m)
 
         // --- Reionization ---
         .def_property("reion_model",
-            [](Cosmos_parameters& self) -> const int& 
+            [](py_CosmologyParameters& self) -> const int&
             {
                 return self.Rec.reion_model;
             },
-            [](Cosmos_parameters& self, const int& value)
+            [](py_CosmologyParameters& self, const int& value)
             {
                 self.Rec.reion_model = value;
             },
-             "Reionization model (0 to 2)")
+             "Reionization model: 0 none, 1 Poulin, 2 JC, 3 complete, 4 slow, 5 tanh")
+
+        // --- Source parameters for reionization models 3 and 4 ---
+        .def_property("reion_f_star",
+            [](const py_CosmologyParameters &self) { return self.P21cm.f_star; },
+            [](py_CosmologyParameters &self, double value) { self.P21cm.f_star = value; },
+            "Star formation efficiency")
+        .def_property("reion_N_ion",
+            [](const py_CosmologyParameters &self) { return self.P21cm.N_ion; },
+            [](py_CosmologyParameters &self, double value) { self.P21cm.N_ion = value; },
+            "Ionizing photons per baryon")
+        .def_property("reion_f_esc",
+            [](const py_CosmologyParameters &self) { return self.P21cm.f_esc; },
+            [](py_CosmologyParameters &self, double value) { self.P21cm.f_esc = value; },
+            "Ionizing photon escape fraction")
+        .def_property("reion_f_X",
+            [](const py_CosmologyParameters &self) { return self.P21cm.f_X; },
+            [](py_CosmologyParameters &self, double value) { self.P21cm.f_X = value; },
+            "X-ray emission scaling (distinct from HeatingParameters.f_X)")
+        .def_property("reion_f_alpha",
+            [](const py_CosmologyParameters &self) { return self.P21cm.f_alpha; },
+            [](py_CosmologyParameters &self, double value) { self.P21cm.f_alpha = value; },
+            "Lyman-alpha background scaling; retained with native 21cm settings")
 
         .def(py::init([](const py::kwargs& kwargs) {
-            auto self = std::make_unique<Cosmos_parameters>();
+            auto self = std::make_unique<py_CosmologyParameters>();
             // Defaults come from Cosmos_parameters() in Cosmos.h and the nested
             // RecPars constructor. Keep them shared with the C++ runfile path;
             // only explicitly supplied Python keywords override them below.
@@ -241,6 +277,16 @@ void bind_input_classes(py::module_ &m)
                     self->Fb = item.second.cast<double>();
                 else if(par=="sigma_b")
                     self->sigma_b = item.second.cast<double>();
+                else if(par=="reion_f_star")
+                    self->P21cm.f_star = item.second.cast<double>();
+                else if(par=="reion_N_ion")
+                    self->P21cm.N_ion = item.second.cast<double>();
+                else if(par=="reion_f_esc")
+                    self->P21cm.f_esc = item.second.cast<double>();
+                else if(par=="reion_f_X")
+                    self->P21cm.f_X = item.second.cast<double>();
+                else if(par=="reion_f_alpha")
+                    self->P21cm.f_alpha = item.second.cast<double>();
                 else if(par=="reion_model")
                     self->Rec.reion_model = item.second.cast<int>();
                 else
@@ -250,19 +296,19 @@ void bind_input_classes(py::module_ &m)
             }))
             
         .def(py::init(
-            [](const Cosmos_parameters &self) {
-                return new Cosmos_parameters(self);
+            [](const py_CosmologyParameters &self) {
+                return new py_CosmologyParameters(self);
             }))
 
         .def("__repr__",
-            [](const Cosmos_parameters &self) {
+            [](const py_CosmologyParameters &self) {
                 ostringstream str;
                 str << "<cosmotherm.CosmologyParameters object at " << &self << ">";
                 return str.str();
             })
 
         .def("__str__",
-            [](const Cosmos_parameters &self) {
+            [](const py_CosmologyParameters &self) {
                 ostringstream str;
                 str << "<cosmotherm.CosmologyParameters object at " << &self << ">: ";
                 str << "{'T0' = " << self.T0 << ", ";
@@ -275,6 +321,11 @@ void bind_input_classes(py::module_ &m)
                 str << "'Nnu' = " << self.Nnu << ", ";
                 str << "'Fb' = " << self.Fb << ", ";
                 str << "'sigma_b' = " << self.sigma_b << ", ";
+                str << "'reion_f_star' = " << self.P21cm.f_star << ", ";
+                str << "'reion_N_ion' = " << self.P21cm.N_ion << ", ";
+                str << "'reion_f_esc' = " << self.P21cm.f_esc << ", ";
+                str << "'reion_f_X' = " << self.P21cm.f_X << ", ";
+                str << "'reion_f_alpha' = " << self.P21cm.f_alpha << ", ";
                 str << "'reion_model' = " << self.Rec.reion_model << "}";
                 return str.str();
             });
@@ -799,8 +850,8 @@ py::dict py_read_parameter_file(string filename)
     if(ival) throw invalid_argument("21cm modelling is not exposed by this Python interface.");
     ival = 0;
     parser_read(pfc, "Reionization model", ival, found, 0);
-    if(ival < 0 || ival > 2)
-        throw invalid_argument("Python currently supports reionization models 0-2.");
+    if(ival < 0 || ival > 5)
+        throw invalid_argument("Python currently supports reionization models 0-5.");
 
     // These native reader errors call exit(); report them as Python exceptions instead.
     sval = "PDE";
@@ -837,7 +888,7 @@ py::dict py_read_parameter_file(string filename)
     parser_free(pfc);
     py::dict result;
     result["solver_parameters"] = parameters.SPDE_pars;
-    result["cosmology_parameters"] = parameters.cosm_pars;
+    result["cosmology_parameters"] = py_CosmologyParameters(parameters.cosm_pars, parameters.P21cm);
     result["heating_parameters"] = HeatingPars;
     return result;
 }
