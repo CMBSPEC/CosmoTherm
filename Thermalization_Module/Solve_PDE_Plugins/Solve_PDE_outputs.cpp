@@ -40,6 +40,7 @@ struct File_outputs
         save_final_spec=1;
         save_temp_sol=save_Xi_Drho_sol=save_rest=save_Xe_etc=save_Lyc_info=save_g21cm_info=0;
         save_CS_etc=0;
+        save_spectrum_21cm=0;
     }
 
     void open_files();

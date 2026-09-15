@@ -16,6 +16,7 @@
 #include<stdexcept>
 #include<cmath>
 #include<filesystem>
+#include<utility>
 using namespace std;
 
 //Pybind11
@@ -35,6 +36,17 @@ namespace py = pybind11;
 //====================================================================================================================
 // MAIN SOLVING FUNCTIONS
 //====================================================================================================================
+
+// C++ returns thermalization and 21cm data in separate Results_Data members.
+// Group those existing results only in the wrapper, preserving the flat CTSolution API.
+// No extra histories are collected by the native solver for Python.
+struct py_Solution : py_Results
+{
+    Temperature_Data Sol21cm;
+    py_Solution() = default;
+    explicit py_Solution(Results_Data&& results)
+        : py_Results(std::move(results.pyRes)), Sol21cm(std::move(results.Sol21cm)) {}
+};
 
 void py_check_parameters(const inputs_Solve_PDE& SolverPars,
                          const py_CosmologyParameters& CosmoPars,
@@ -94,6 +106,8 @@ void py_check_parameters(const inputs_Solve_PDE& SolverPars,
 
      if(CosmoPars.Rec.reion_model<0 || CosmoPars.Rec.reion_model>5)
         throw invalid_argument("Invalid reionization model. Python currently supports models 0 through 5.");
+    if(CosmoPars.P21cm.model_21cm && (CosmoPars.Rec.reion_model==1 || CosmoPars.Rec.reion_model==2))
+        throw invalid_argument("21cm signal modelling is incompatible with reionization models 1 and 2.");
 }
 
 /*
@@ -106,7 +120,7 @@ Verbosity levels as follow:
   4 : Inputs, global energetics, each z, each step, more of each step, start/finish
 */
 
-py_Results py_solve_thermalization_problem(const inputs_Solve_PDE& SolverPars,
+py_Solution py_solve_thermalization_problem(const inputs_Solve_PDE& SolverPars,
                                          const py_CosmologyParameters& CosmoPars,
                                          const initial_def_PDE_vars& HeatingPars,
                                          int verbosity) {
@@ -122,7 +136,6 @@ py_Results py_solve_thermalization_problem(const inputs_Solve_PDE& SolverPars,
     parameters.cosm_pars = CosmoPars;
     parameters.P21cm = CosmoPars.P21cm;
     // Reproduce native reader setup for every solve, including direct Python inputs.
-    parameters.P21cm.model_21cm = false; // Standalone 21cm signal output is not exposed.
     parameters.P21cm.reion = (CosmoPars.Rec.reion_model==3 || CosmoPars.Rec.reion_model==4);
     set_21cm_parameters(parameters.P21cm);
     parameters.SPDE_pars = SolverPars;
@@ -180,6 +193,6 @@ py_Results py_solve_thermalization_problem(const inputs_Solve_PDE& SolverPars,
 
     if(verbosity>=0) print_message(" Thermalization computation complete");
 
-    return results.pyRes;
+    return py_Solution(std::move(results));
     
 }

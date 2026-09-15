@@ -36,7 +36,7 @@ namespace py = pybind11;
 // OUTPUT RELATED FUNCTIONS
 //====================================================================================================================
 
-//py_Results class holds all the results and has been defined in Solve_PDE.h
+// py_Solution groups the native py_Results and Temperature_Data in the wrapper.
 
 // These arrays are writable from Python, so validate them before C++ indexing.
 void py_check_spectrum_shape(const vector<double>& z, const vector<double>& x,
@@ -49,7 +49,7 @@ void py_check_spectrum_shape(const vector<double>& z, const vector<double>& x,
             throw invalid_argument("Each Dnx row must have one entry per frequency.");
 }
 
-void py_save_solution(const py_Results& pyRes, const string oname,
+void py_save_solution(const py_Solution& pyRes, const string oname,
                       const py::array_t<int, py::array::c_style | py::array::forcecast> ids) {
 
 
@@ -150,7 +150,7 @@ vector<double> calc_Drho(const vector<double>& Te,const vector<double>& Tg)
 }
 
 // Present-day reference temperature for the stored x = h nu / (k Tg) grid.
-vector<double> py_reference_temperatures(const py_Results& self)
+vector<double> py_reference_temperatures(const py_Solution& self)
 {
     if(self.Tg.size()!=self.z.size())
         throw invalid_argument("Intensity conversion requires one Tg value per redshift.");
@@ -238,7 +238,7 @@ py::array_t<double> py_interp_2d_Dnx(const vector<double> zgrid, const vector<do
 
 void bind_output_classes(py::module_ &m)
 {
-    py::class_<py_Results>(m, "CTSolution",
+    py::class_<py_Solution>(m, "CTSolution",
         "Class to store solution. One-dimensional history getters interpolate in log(redshift): "
         "log(values) for strictly positive histories, otherwise values directly. "
         "Queries must be within the stored positive redshift range; at least two distinct "
@@ -272,14 +272,14 @@ void bind_output_classes(py::module_ &m)
         //###############################################################
 
         .def("__repr__",
-            [](const py_Results &t) {
+            [](const py_Solution &t) {
                 ostringstream str;
                 str << "<cosmotherm.CTSolution object at " << &t << ">";
                 return str.str();
             })
         
         .def("__str__",
-            [](const py_Results &t) {
+            [](const py_Solution &t) {
                 ostringstream str;
                 str << "<cosmotherm.CTSolution object at " << &t << ">";
                 return str.str();
@@ -288,7 +288,7 @@ void bind_output_classes(py::module_ &m)
         //###############################################################
 
         .def("get_z",
-            [](const py_Results& self) {
+            [](const py_Solution& self) {
                 return py::array(self.z.size(),self.z.data());
             },
             "Redshift grid"
@@ -297,7 +297,7 @@ void bind_output_classes(py::module_ &m)
         //###############################################################
 
         .def("get_x",
-            [](const py_Results& self) {
+            [](const py_Solution& self) {
                 return py::array(self.x.size(),self.x.data());
             },
             "Frequency grid"
@@ -306,7 +306,7 @@ void bind_output_classes(py::module_ &m)
         //###############################################################
 
         .def("get_Dnx",
-            [](const py_Results& self, py::array_t<double> z, py::array_t<double> x) {
+            [](const py_Solution& self, py::array_t<double> z, py::array_t<double> x) {
                 return py_interp_2d_Dnx(self.z,self.x,self.Dnx,z,x);
             },
             py::arg("z"),
@@ -315,7 +315,7 @@ void bind_output_classes(py::module_ &m)
             )
 
         .def("get_Dnx",
-            [](const py_Results& self, py::array_t<double> z) {
+            [](const py_Solution& self, py::array_t<double> z) {
                 auto x = py::array(self.x.size(),self.x.data());
                 return py_interp_2d_Dnx(self.z,self.x,self.Dnx,z,x);
             },
@@ -324,7 +324,7 @@ void bind_output_classes(py::module_ &m)
             )
 
         .def("get_Dnx",
-            [](const py_Results& self) {
+            [](const py_Solution& self) {
             py_check_spectrum_shape(self.z, self.x, self.Dnx);
             py::array_t<double, py::array::c_style> arr({self.z.size(), self.x.size()});
             auto ra = arr.mutable_unchecked();
@@ -339,7 +339,7 @@ void bind_output_classes(py::module_ &m)
         //###############################################################
         
         .def("get_Tz",
-            [](const py_Results& self, py::array_t<double> z) {
+            [](const py_Solution& self, py::array_t<double> z) {
                 return py_interp_1d(self.z, self.Tz, z);
             },
             py::arg("z"),
@@ -347,7 +347,7 @@ void bind_output_classes(py::module_ &m)
             )
 
         .def("get_Tz",
-            [](const py_Results& self) {
+            [](const py_Solution& self) {
                 return py::array(self.Tz.size(),self.Tz.data());
             },
             "Blackbody T0*(1+z) at all redshifts z"
@@ -356,7 +356,7 @@ void bind_output_classes(py::module_ &m)
         //###############################################################
         
         .def("get_Tg",
-            [](const py_Results& self, py::array_t<double> z) {
+            [](const py_Solution& self, py::array_t<double> z) {
                 return py_interp_1d(self.z, self.Tg, z);
             },
             py::arg("z"),
@@ -364,7 +364,7 @@ void bind_output_classes(py::module_ &m)
             )
 
         .def("get_Tg",
-            [](const py_Results& self) {
+            [](const py_Solution& self) {
                 return py::array(self.Tg.size(),self.Tg.data());
             },
             "Reference blackbody Tref0*(1+z) at all redshifts z"
@@ -373,7 +373,7 @@ void bind_output_classes(py::module_ &m)
         //###############################################################
 
         .def("get_Te",
-            [](const py_Results& self, py::array_t<double> z) {
+            [](const py_Solution& self, py::array_t<double> z) {
                 return py_interp_1d(self.z, self.Te, z);
             },
             py::arg("z"),
@@ -381,7 +381,7 @@ void bind_output_classes(py::module_ &m)
             )
 
         .def("get_Te",
-            [](const py_Results& self) {
+            [](const py_Solution& self) {
                 return py::array(self.Te.size(),self.Te.data());
             },
             "Electron temperature at all redshifts z"
@@ -390,7 +390,7 @@ void bind_output_classes(py::module_ &m)
         //###############################################################
 
         .def("get_Xe",
-            [](const py_Results& self, py::array_t<double> z) {
+            [](const py_Solution& self, py::array_t<double> z) {
                 return py_interp_1d(self.z, self.Xe, z);
             },
             py::arg("z"),
@@ -398,7 +398,7 @@ void bind_output_classes(py::module_ &m)
             )
 
         .def("get_Xe",
-            [](const py_Results& self) {
+            [](const py_Solution& self) {
                 return py::array(self.Xe.size(),self.Xe.data());
             },
             "Total electron fractions Xe = (Ne/NH) at all redshifts z"
@@ -407,7 +407,7 @@ void bind_output_classes(py::module_ &m)
         //###############################################################
 
         .def("get_XHI",
-            [](const py_Results& self, py::array_t<double> z) {
+            [](const py_Solution& self, py::array_t<double> z) {
                 return py_interp_1d(self.z, self.XHI, z);
             },
             py::arg("z"),
@@ -415,7 +415,7 @@ void bind_output_classes(py::module_ &m)
             )
 
         .def("get_XHI",
-            [](const py_Results& self) {
+            [](const py_Solution& self) {
                 return py::array(self.XHI.size(),self.XHI.data());
             },
             "Neutral hydrogen fractions XHI = (NHI/NH) at all redshifts z"
@@ -424,7 +424,7 @@ void bind_output_classes(py::module_ &m)
         //###############################################################
 
         .def("get_XHII",
-            [](const py_Results& self, py::array_t<double> z) {
+            [](const py_Solution& self, py::array_t<double> z) {
                 return py_interp_1d(self.z, self.XHII, z);
             },
             py::arg("z"),
@@ -432,7 +432,7 @@ void bind_output_classes(py::module_ &m)
             )
 
         .def("get_XHII",
-            [](const py_Results& self) {
+            [](const py_Solution& self) {
                 return py::array(self.XHII.size(),self.XHII.data());
             },
             "Ionized hydrogen fractions XHII = (NHII/NH) at all redshifts z"
@@ -441,7 +441,7 @@ void bind_output_classes(py::module_ &m)
         //###############################################################
 
         .def("get_XHeI",
-            [](const py_Results& self, py::array_t<double> z) {
+            [](const py_Solution& self, py::array_t<double> z) {
                 return py_interp_1d(self.z, self.XHeI, z);
             },
             py::arg("z"),
@@ -449,7 +449,7 @@ void bind_output_classes(py::module_ &m)
             )
 
         .def("get_XHeI",
-            [](const py_Results& self) {
+            [](const py_Solution& self) {
                 return py::array(self.XHeI.size(),self.XHeI.data());
             },
             "Neutral helium fractions XHeI = (NHeI/NH) at all redshifts z"
@@ -458,7 +458,7 @@ void bind_output_classes(py::module_ &m)
         //###############################################################
 
         .def("get_XHeII",
-            [](const py_Results& self, py::array_t<double> z) {
+            [](const py_Solution& self, py::array_t<double> z) {
                 return py_interp_1d(self.z, self.XHeII, z);
             },
             py::arg("z"),
@@ -466,7 +466,7 @@ void bind_output_classes(py::module_ &m)
             )
 
         .def("get_XHeII",
-            [](const py_Results& self) {
+            [](const py_Solution& self) {
                 return py::array(self.XHeII.size(),self.XHeII.data());
             },
             "Singly ionized helium fractions XHeII = (NHeII/NH) at all redshifts z"
@@ -475,7 +475,7 @@ void bind_output_classes(py::module_ &m)
         //###############################################################
 
         .def("get_XHeIII",
-            [](const py_Results& self, py::array_t<double> z) {
+            [](const py_Solution& self, py::array_t<double> z) {
                 return py_interp_1d(self.z, self.XHeIII, z);
             },
             py::arg("z"),
@@ -483,7 +483,7 @@ void bind_output_classes(py::module_ &m)
             )
 
         .def("get_XHeIII",
-            [](const py_Results& self) {
+            [](const py_Solution& self) {
                 return py::array(self.XHeIII.size(),self.XHeIII.data());
             },
             "Doubly ionized helium fraction XHeIII = (NHeIII/NH) at all redshifts z"
@@ -494,7 +494,7 @@ void bind_output_classes(py::module_ &m)
         //###############################################################
 
         .def("get_Drho",
-            [](const py_Results& self, py::array_t<double> z) {
+            [](const py_Solution& self, py::array_t<double> z) {
                 vector<double> Drho = calc_Drho(self.Te,self.Tg);
                 return py_interp_1d(self.z, Drho, z);
             },
@@ -503,7 +503,7 @@ void bind_output_classes(py::module_ &m)
             )
 
         .def("get_Drho",
-            [](const py_Results& self) {
+            [](const py_Solution& self) {
                 vector<double> Drho = calc_Drho(self.Te,self.Tg);
                 return py::array(Drho.size(),Drho.data());
             },
@@ -512,8 +512,24 @@ void bind_output_classes(py::module_ &m)
 
         //###############################################################
 
+        .def("get_21cm",
+            [](const py_Solution& self) {
+                py::dict signal;
+                // Return owning NumPy arrays, without exposing the solver's internal object.
+                auto numpy = py::module_::import("numpy");
+                signal["z"] = numpy.attr("array")(self.Sol21cm.za);
+                signal["TR"] = numpy.attr("array")(self.Sol21cm.TRa);
+                signal["TM"] = numpy.attr("array")(self.Sol21cm.TMa);
+                signal["TS"] = numpy.attr("array")(self.Sol21cm.TSa);
+                signal["dTb"] = numpy.attr("array")(self.Sol21cm.dTba);
+                return signal;
+            },
+            "Stored native 21cm history: z, TR/TM/TS in K and dTb in mK. "
+            "Uses its own z<1000 grid; empty when disabled or no eligible steps. "
+            "The native Global_21cm_modelling file contains the subset z<200.")
+
         .def("get_DIx",
-            [](const py_Results& self, py::array_t<double> z, py::array_t<double> x) {
+            [](const py_Solution& self, py::array_t<double> z, py::array_t<double> x) {
                 py::array_t<double> Dnx = py::cast(self).attr("get_Dnx")(z,x).cast<py::array_t<double>>();
                 return calc_DIx(x, Dnx, py_interp_1d(self.z, py_reference_temperatures(self), z));
             },
@@ -523,7 +539,7 @@ void bind_output_classes(py::module_ &m)
             )
         
         .def("get_DIx",
-            [](const py_Results& self, py::array_t<double> z) {
+            [](const py_Solution& self, py::array_t<double> z) {
                 py::array_t<double> x = py::cast(self).attr("get_x")().cast<py::array_t<double>>();
                 py::array_t<double> Dnx = py::cast(self).attr("get_Dnx")(z).cast<py::array_t<double>>();
                 return calc_DIx(x, Dnx, py_interp_1d(self.z, py_reference_temperatures(self), z));
@@ -533,7 +549,7 @@ void bind_output_classes(py::module_ &m)
             )
 
         .def("get_DIx",
-            [](const py_Results& self) {
+            [](const py_Solution& self) {
                 py::array_t<double> x = py::cast(self).attr("get_x")().cast<py::array_t<double>>();
                 py::array_t<double> Dnx = py::cast(self).attr("get_Dnx")().cast<py::array_t<double>>();
                 return calc_DIx(x, Dnx, py::module_::import("numpy").attr("array")(py_reference_temperatures(self)));

@@ -226,24 +226,29 @@ void bind_input_classes(py::module_ &m)
             },
              "Reionization model: 0 none, 1 Poulin, 2 JC, 3 complete, 4 slow, 5 tanh")
 
+        .def_property("model_21cm",
+            [](const py_CosmologyParameters &self) { return self.P21cm.model_21cm; },
+            [](py_CosmologyParameters &self, bool value) { self.P21cm.model_21cm = value; },
+            "Compute the native global 21cm signal (incompatible with reionization models 1 and 2)")
+
         // --- Source parameters for reionization models 3 and 4 ---
-        .def_property("reion_f_star",
+        .def_property("f_star_21cm",
             [](const py_CosmologyParameters &self) { return self.P21cm.f_star; },
             [](py_CosmologyParameters &self, double value) { self.P21cm.f_star = value; },
             "Star formation efficiency")
-        .def_property("reion_N_ion",
+        .def_property("N_ion_21cm",
             [](const py_CosmologyParameters &self) { return self.P21cm.N_ion; },
             [](py_CosmologyParameters &self, double value) { self.P21cm.N_ion = value; },
             "Ionizing photons per baryon")
-        .def_property("reion_f_esc",
+        .def_property("f_esc_21cm",
             [](const py_CosmologyParameters &self) { return self.P21cm.f_esc; },
             [](py_CosmologyParameters &self, double value) { self.P21cm.f_esc = value; },
             "Ionizing photon escape fraction")
-        .def_property("reion_f_X",
+        .def_property("f_X_21cm",
             [](const py_CosmologyParameters &self) { return self.P21cm.f_X; },
             [](py_CosmologyParameters &self, double value) { self.P21cm.f_X = value; },
             "X-ray emission scaling (distinct from HeatingParameters.f_X)")
-        .def_property("reion_f_alpha",
+        .def_property("f_alpha_21cm",
             [](const py_CosmologyParameters &self) { return self.P21cm.f_alpha; },
             [](py_CosmologyParameters &self, double value) { self.P21cm.f_alpha = value; },
             "Lyman-alpha background scaling; retained with native 21cm settings")
@@ -277,15 +282,17 @@ void bind_input_classes(py::module_ &m)
                     self->Fb = item.second.cast<double>();
                 else if(par=="sigma_b")
                     self->sigma_b = item.second.cast<double>();
-                else if(par=="reion_f_star")
+                else if(par=="model_21cm")
+                    self->P21cm.model_21cm = item.second.cast<bool>();
+                else if(par=="f_star_21cm")
                     self->P21cm.f_star = item.second.cast<double>();
-                else if(par=="reion_N_ion")
+                else if(par=="N_ion_21cm")
                     self->P21cm.N_ion = item.second.cast<double>();
-                else if(par=="reion_f_esc")
+                else if(par=="f_esc_21cm")
                     self->P21cm.f_esc = item.second.cast<double>();
-                else if(par=="reion_f_X")
+                else if(par=="f_X_21cm")
                     self->P21cm.f_X = item.second.cast<double>();
-                else if(par=="reion_f_alpha")
+                else if(par=="f_alpha_21cm")
                     self->P21cm.f_alpha = item.second.cast<double>();
                 else if(par=="reion_model")
                     self->Rec.reion_model = item.second.cast<int>();
@@ -321,11 +328,12 @@ void bind_input_classes(py::module_ &m)
                 str << "'Nnu' = " << self.Nnu << ", ";
                 str << "'Fb' = " << self.Fb << ", ";
                 str << "'sigma_b' = " << self.sigma_b << ", ";
-                str << "'reion_f_star' = " << self.P21cm.f_star << ", ";
-                str << "'reion_N_ion' = " << self.P21cm.N_ion << ", ";
-                str << "'reion_f_esc' = " << self.P21cm.f_esc << ", ";
-                str << "'reion_f_X' = " << self.P21cm.f_X << ", ";
-                str << "'reion_f_alpha' = " << self.P21cm.f_alpha << ", ";
+                str << "'model_21cm' = " << self.P21cm.model_21cm << ", ";
+                str << "'f_star_21cm' = " << self.P21cm.f_star << ", ";
+                str << "'N_ion_21cm' = " << self.P21cm.N_ion << ", ";
+                str << "'f_esc_21cm' = " << self.P21cm.f_esc << ", ";
+                str << "'f_X_21cm' = " << self.P21cm.f_X << ", ";
+                str << "'f_alpha_21cm' = " << self.P21cm.f_alpha << ", ";
                 str << "'reion_model' = " << self.Rec.reion_model << "}";
                 return str.str();
             });
@@ -847,11 +855,14 @@ py::dict py_read_parameter_file(string filename)
         throw invalid_argument("Python currently supports the default runmode only (heating modes 0-10).");
     int ival = 0;
     parser_read(pfc, "Model 21cm signal", ival, found, 0);
-    if(ival) throw invalid_argument("21cm modelling is not exposed by this Python interface.");
+    const bool model_21cm = (ival != 0);
     ival = 0;
     parser_read(pfc, "Reionization model", ival, found, 0);
     if(ival < 0 || ival > 5)
         throw invalid_argument("Python currently supports reionization models 0-5.");
+
+    if(model_21cm && (ival==1 || ival==2))
+        throw invalid_argument("21cm signal modelling is incompatible with reionization models 1 and 2.");
 
     // These native reader errors call exit(); report them as Python exceptions instead.
     sval = "PDE";
