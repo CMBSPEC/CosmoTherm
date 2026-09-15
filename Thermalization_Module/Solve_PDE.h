@@ -215,6 +215,35 @@ public:
     //Fractional density arrays - useful for testing reionization
     vector<double> Xe, XHI, XHII, XHeI, XHeII, XHeIII;
 
+    // Native output histories, all sampled on z (no extra spectral arrays).
+    vector<double> Tg_N; // Photon-number effective temperature [K]
+    vector<double> Tg_rho; // Photon-energy effective temperature [K]
+    vector<double> DTg_Tg_N; // Accurate Tg_N/Tg - 1
+    vector<double> DTg_Tg_rho; // Accurate Tg_rho/Tg - 1
+    vector<double> ye; // Integrated electron Compton y
+    vector<double> Dye; // Integrated excess electron Compton y
+    vector<double> yg; // Integrated reference-photon Compton y
+    vector<double> DG21_G21; // Fractional photon-number distortion relative to Tg
+    vector<double> DG31_G31; // Fractional photon-energy distortion relative to Tg
+    vector<double> DT_Tg_shift_tot; // Accumulated reference-temperature shift
+    vector<double> DTg_Tz_rho_in; // Initial energy-temperature shift relative to Tz
+    vector<double> DTg_Tz_N_in; // Initial number-temperature shift relative to Tz
+    vector<double> drhodlnz_external; // Native Heating_rates column: (1+z)*drhodz_external
+    vector<double> drhodlnz_Hubble; // Native Heating_rates column: (1+z)*drhodz_Hubble
+    vector<double> drhodlnz_CS; // Native Heating_rates column: (1+z)*drhodz_CS
+    vector<double> drhodlnz_em; // Native Heating_rates column: (1+z)*drhodz_em
+    vector<double> drhodlnz_Lyc; // Native Heating_rates column: (1+z)*drhodz_Lyc
+    vector<double> drhodlnz_reion; // Native Heating_rates column: (1+z)*drhodz_reion
+    vector<double> drhodlnz_low; // Native Heating_rates column: (1+z)*drhodz_low
+    vector<double> drhodlnz_high_heat; // Native Heating_rates column: (1+z)*drhodz_high_heat
+    vector<double> Te_bg; // Background electron temperature [K]
+    vector<double> Xe_bg; // Background electron fraction Ne/NH
+    vector<double> Te_Tg_bg; // Background electron/photon temperature ratio
+    vector<double> Idc; // Native double-Compton emission integral
+    vector<double> dXHI1s_dz_phot; // Net native HI photoionization contribution per redshift; zero when disabled
+    vector<double> dXHeI1s_dz_phot; // Net native HeI photoionization contribution per redshift; zero when disabled
+    vector<double> dXHeII1s_dz_phot; // Net native HeII photoionization contribution per redshift; zero when disabled
+
     void init_xarr(const vector<double> x)
     {
         this->x = x;
@@ -226,6 +255,33 @@ public:
         Dnx.push_back(V.Dnx);
         Tz.push_back(V.Tz); Tg.push_back(V.Tg); Te.push_back(V.Te);
         Drho.push_back(V.Drho);
+        Tg_N.push_back(V.Get_Tg_eff_N());
+        Tg_rho.push_back(V.Get_Tg_eff_rho());
+        DTg_Tg_N.push_back(V.Get_DTg_Tg_eff_N());
+        DTg_Tg_rho.push_back(V.Get_DTg_Tg_eff_rho());
+        ye.push_back(V.Get_ye());
+        Dye.push_back(V.Get_Dye());
+        yg.push_back(V.Get_yg());
+        DG21_G21.push_back(V.Get_DG21_G21());
+        DG31_G31.push_back(V.Get_DG31_G31());
+        DT_Tg_shift_tot.push_back(V.Get_DT_Tg_shift_tot());
+        DTg_Tz_rho_in.push_back(V.Get_DTg_Tz_rho_in());
+        DTg_Tz_N_in.push_back(V.Get_DTg_Tz_N_in());
+        drhodlnz_external.push_back((1.0+V.z)*V.drhodz_external);
+        drhodlnz_Hubble.push_back((1.0+V.z)*V.drhodz_Hubble);
+        drhodlnz_CS.push_back((1.0+V.z)*V.drhodz_CS);
+        drhodlnz_em.push_back((1.0+V.z)*V.drhodz_em);
+        drhodlnz_Lyc.push_back((1.0+V.z)*V.drhodz_Lyc);
+        drhodlnz_reion.push_back((1.0+V.z)*V.drhodz_reion);
+        drhodlnz_low.push_back((1.0+V.z)*V.drhodz_low);
+        drhodlnz_high_heat.push_back((1.0+V.z)*V.drhodz_high_heat);
+        Te_bg.push_back(V.cosm->Te(V.z));
+        Xe_bg.push_back(V.cosm->Xe(V.z));
+        Te_Tg_bg.push_back(V.cosm->Te_Tg(V.z));
+        Idc.push_back(V.Idc);
+        dXHI1s_dz_phot.push_back(V.inputs.initial.include_Lyc_absorption ? V.Get_dXHI1s_dz_phot() : 0.0);
+        dXHeI1s_dz_phot.push_back(V.inputs.initial.include_Lyc_absorption ? V.Get_dXHeI1s_dz_phot() : 0.0);
+        dXHeII1s_dz_phot.push_back(V.inputs.initial.include_Lyc_absorption ? V.Get_dXHeII1s_dz_phot() : 0.0);
         Xe.push_back(V.Xe); XHI.push_back(V.XHI); XHII.push_back(V.Xp); 
         XHeI.push_back(V.XHeI); XHeII.push_back(V.XHeII); XHeIII.push_back(V.XHeIII);
     }
@@ -235,6 +291,33 @@ public:
         z.clear(); x.clear(); Dnx.clear();
         Tz.clear(); Tg.clear(); Te.clear();
         Drho.clear();
+        Tg_N.clear();
+        Tg_rho.clear();
+        DTg_Tg_N.clear();
+        DTg_Tg_rho.clear();
+        ye.clear();
+        Dye.clear();
+        yg.clear();
+        DG21_G21.clear();
+        DG31_G31.clear();
+        DT_Tg_shift_tot.clear();
+        DTg_Tz_rho_in.clear();
+        DTg_Tz_N_in.clear();
+        drhodlnz_external.clear();
+        drhodlnz_Hubble.clear();
+        drhodlnz_CS.clear();
+        drhodlnz_em.clear();
+        drhodlnz_Lyc.clear();
+        drhodlnz_reion.clear();
+        drhodlnz_low.clear();
+        drhodlnz_high_heat.clear();
+        Te_bg.clear();
+        Xe_bg.clear();
+        Te_Tg_bg.clear();
+        Idc.clear();
+        dXHI1s_dz_phot.clear();
+        dXHeI1s_dz_phot.clear();
+        dXHeII1s_dz_phot.clear();
         Xe.clear(); XHI.clear(); XHII.clear();
         XHeI.clear(); XHeII.clear(); XHeIII.clear();
     }

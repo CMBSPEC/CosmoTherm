@@ -2,10 +2,12 @@
 
 Updated 15 September 2026. This file describes current work; earlier audits are in
 Git history. Reuse native C++ objects, defaults, runfile parsing and setup. Keep the
-Python API simple and preserve current native runfile names. Keep interface-only
-changes in the wrapper. Return data already returned by native C++; do not expand
-the native solver solely for Python. Native changes need a concrete necessity,
-such as a bug fix. Public distribution
+Python API simple and preserve current native runfile names. Prefer intuitive named
+data over indirect mappings when the memory cost is small. Make the smallest change
+needed for the agreed task; do not add unrequested generalizations. Keep interface-only
+changes in the wrapper. Extend the purpose-built native `py_Results` to retain
+already computed quantities, as explicitly agreed. Other native changes need a
+concrete necessity, such as a bug fix. Public distribution
 is deferred until the interface is finished.
 
 ## Implemented
@@ -100,27 +102,100 @@ The native routines use the collapse-fraction and HH/eH/pH collision tables from
 ## Next: save and reload completed results
 
 The user wants to keep expensive runs without parsing multiple native text formats.
+Start with the thermalization workflow already supported by the interface, including
+its heating, ionization and 21cm results. FH and other drivers, and readers for old
+native text files, are deferred.
 
-- [ ] Define one versioned archive containing all stored result arrays and input
-  parameters, with code version where available. `.npz` plus structured metadata
-  is a candidate; the schema/API is not finalized. Avoid requiring pickle.
-- [ ] Capture input metadata: `CTSolution` does not currently retain the full configuration.
-- [ ] Reconstruct a usable `CTSolution` with the same getters, interpolation and plotting.
-- [ ] Check a round trip, including signed/zero histories and intensity temperatures.
-- [ ] Offer optional automatic saving on successful completion, with safe file replacement
-  and explicit overwrite behaviour.
-- [ ] Add a save/restart/reload example. Preserve native text output and clearly distinguish
-  the archive from the existing `save_solution` text exporter.
+The intended path is: solve into memory, save selected data, reload for plotting.
+Storage format, loaded-result representation and public save/load signatures remain
+undecided. Save arrays and metadata without requiring pickle.
 
-Proposed usage, not implemented:
+### Content audit: native outputs versus returned memory
 
-```python
-results.save("my_run.npz")
-results = ct.load_solution("my_run.npz")
-```
+The detailed, column-by-column reference is
+[Python_Output_Inventory.md](Python_Output_Inventory.md), including conditional files,
+preliminary energetics outputs, current Python getters and sampling/header caveats.
 
-This saves completed results. Recovering interrupted calculations requires separate
-solver checkpoints and is not currently requested.
+Levels below are cumulative. They describe native file content, not a promise that
+the current Python result contains every column.
+
+| Level | Files added | Coverage in returned memory |
+|---|---|---|
+| Python <=0 | Main outputs disabled; wrapper uses native -1 because native 0 still writes run information; large-energetics branch has an unconditional file side effect (see inventory) | Native collection still retains all spectral and basic temperature/ionization samples |
+| 1 | Initial and final spectra, parameter information | Final raw spectrum and reference temperatures available; initial spectrum absent; full configuration absent from CTSolution |
+| 2 | Temperatures, ye, Heating_rates | Tz/Tg/Te available; effective temperatures, background comparisons, emissivity diagnostics, accumulated y quantities and heating-rate histories not returned |
+| 3 | Energies, Xi | Evolved Xe and Te/Tg available; energy/number bookkeeping histories and background comparisons not returned |
+| >3 | functions_z; energetics when the ordinary preliminary solve runs | Separate background and preliminary-solve tables not returned |
+
+Positive levels also add physics-dependent files: Xe_Xp_etc, Lyc_Info,
+Global_21cm_modelling, 21cm_z and Cosmic_string_info. Evolved ionization fractions
+and the five global 21cm fields are available; several diagnostic columns are not.
+The global 21cm return has its own z<1000 grid; its text output selects z<200.
+The 21cm_z spectral diagnostic can be derived from stored spectral samples using
+the native sampling rule. Spectral snapshots use the separate Grace_file_save
+switch; level >3 does not itself request full spectral history.
+
+Native Results_Data also returns final nu/DI and scalar summaries, now exposed
+by the wrapper as read-only properties with their native names. Its DI is relative to the CMB blackbody, whereas get_DIx() is
+relative to the stored reference blackbody. Preserve that distinction. Likewise,
+get_Drho() means Te/Tg-1, not the radiation energy density written in Energies.
+
+Sources: Thermalization_Module/Solve_PDE.cpp, Solve_PDE.h,
+Solve_PDE_Plugins/Solve_PDE_outputs.cpp, and python/CT_python_bindings_{eval,output}.h.
+
+### Agreed output priorities
+
+- [x] Extend `py_Results` with 27 small histories: effective temperatures and precise
+  shifts, y quantities, number/energy moments and bookkeeping, eight heating rates,
+  background comparisons, Idc and three photoionization contributions. Direct readonly
+  Python attributes on the existing z grid; expose stored Drho too. No extra spectra.
+- [x] Rebuild and run the existing installation check: finite aligned histories with
+  output disabled; level-3 native column comparisons with nonzero mu, including
+  temperatures, y, rates, moments, background values, Idc and enabled Ly-c rates.
+  This is a short PDE-non-linear consistency check, not validation of every mode.
+
+
+- [x] Expose all existing final Results_Data fields previously discarded by the wrapper:
+  solver_mode, Drho_rho_inj, Drho_rho_d, f_X, Jmu, Jd, JN, Jrho, JrhoN, Tg_Tz,
+  Te_Tg, nu and DI. Native names retained; DI means CMB-relative final intensity.
+  Wrapper-only change; no extra native collection or spectral-grid changes.
+- [x] Build and check existing installation script: native no-file smoke run, final
+  property access, and returned nu/DI agreement with native final-file columns from
+  the same solve. Other scalar assignments checked for access and temperature-ratio
+  consistency, not independently scientifically validated.
+- [x] Trace derivability of T_N/T_rho, DI_N/DI_G and G/mu/y decomposition. Existing
+  spectrum arrays and native routines contain the ingredients; see inventory section 10.
+- [ ] Add only the agreed derived getters after deciding their simple interface.
+  Full evolution versus final-only usage is not yet decided. Prefer calculation on
+  request where native numerical accuracy can be preserved; no storage-format decision.
+
+### Next step: saving from the existing result
+
+Keep the current in-memory CTSolution and its getters. The compact-result changes
+have been removed: no separate spectral grid, index mapping or snapshot helpers.
+The existing save_solution text exporter is restored, including its ids selection
+and stored Drho column. It exports spectra and history values at the selected
+spectral epochs; it does not save independent full histories or provide reloading.
+
+For the new save feature, select the final spectrum directly from Dnx.back() and
+save full histories for quantities selected by the agreed output level. Do not
+shorten or restructure the live result to select data for a file. The intended
+spectral save option is spectra="final" by default, with spectra="all" when requested;
+this is not implemented. Full spectral history must not be the default saved content.
+
+Before implementing the save feature:
+
+- [ ] Agree on saved quantities using the audit above; do not claim complete native
+  output-level coverage where required quantities are missing from memory.
+- [ ] Choose the storage format and required input/reference-temperature metadata.
+- [ ] Implement saving directly from existing arrays in the wrapper. Native changes
+  need a concrete missing quantity and should reuse existing calculations.
+- [ ] Decide the simplest loaded representation and plotting access when implementing
+  reload; do not redesign current getters in anticipation.
+- [ ] Check save/reload in the existing notebook or installation check. No new test files.
+
+FH, other unsupported drivers, old-text readers, automatic saving and solver
+checkpoints remain outside this first implementation.
 
 ## Remaining feature work
 

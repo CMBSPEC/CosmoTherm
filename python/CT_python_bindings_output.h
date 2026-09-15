@@ -256,12 +256,61 @@ void bind_output_classes(py::module_ &m)
         .def_readwrite("Tg", &py_Results::Tg, "Reference blackbody Tref0*(1+z)")
         .def_readwrite("Te", &py_Results::Te, "Electron temperature")
 
+        // Small native histories share the existing redshift grid.
+        .def_readonly("Drho", &py_Results::Drho, "Stored native Te/Tg - 1")
+        .def_readonly("Tg_N", &py_Results::Tg_N, "Photon-number effective temperature [K]")
+        .def_readonly("Tg_rho", &py_Results::Tg_rho, "Photon-energy effective temperature [K]")
+        .def_readonly("DTg_Tg_N", &py_Results::DTg_Tg_N, "Accurate Tg_N/Tg - 1")
+        .def_readonly("DTg_Tg_rho", &py_Results::DTg_Tg_rho, "Accurate Tg_rho/Tg - 1")
+        .def_readonly("ye", &py_Results::ye, "Integrated electron Compton y")
+        .def_readonly("Dye", &py_Results::Dye, "Integrated excess electron Compton y")
+        .def_readonly("yg", &py_Results::yg, "Integrated reference-photon Compton y")
+        .def_readonly("DG21_G21", &py_Results::DG21_G21, "Fractional photon-number distortion relative to Tg")
+        .def_readonly("DG31_G31", &py_Results::DG31_G31, "Fractional photon-energy distortion relative to Tg")
+        .def_readonly("DT_Tg_shift_tot", &py_Results::DT_Tg_shift_tot, "Accumulated reference-temperature shift")
+        .def_readonly("DTg_Tz_rho_in", &py_Results::DTg_Tz_rho_in, "Initial energy-temperature shift relative to Tz")
+        .def_readonly("DTg_Tz_N_in", &py_Results::DTg_Tz_N_in, "Initial number-temperature shift relative to Tz")
+        .def_readonly("drhodlnz_external", &py_Results::drhodlnz_external, "Native Heating_rates column: (1+z)*drhodz_external")
+        .def_readonly("drhodlnz_Hubble", &py_Results::drhodlnz_Hubble, "Native Heating_rates column: (1+z)*drhodz_Hubble")
+        .def_readonly("drhodlnz_CS", &py_Results::drhodlnz_CS, "Native Heating_rates column: (1+z)*drhodz_CS")
+        .def_readonly("drhodlnz_em", &py_Results::drhodlnz_em, "Native Heating_rates column: (1+z)*drhodz_em")
+        .def_readonly("drhodlnz_Lyc", &py_Results::drhodlnz_Lyc, "Native Heating_rates column: (1+z)*drhodz_Lyc")
+        .def_readonly("drhodlnz_reion", &py_Results::drhodlnz_reion, "Native Heating_rates column: (1+z)*drhodz_reion")
+        .def_readonly("drhodlnz_low", &py_Results::drhodlnz_low, "Native Heating_rates column: (1+z)*drhodz_low")
+        .def_readonly("drhodlnz_high_heat", &py_Results::drhodlnz_high_heat, "Native Heating_rates column: (1+z)*drhodz_high_heat")
+        .def_readonly("Te_bg", &py_Results::Te_bg, "Background electron temperature [K]")
+        .def_readonly("Xe_bg", &py_Results::Xe_bg, "Background electron fraction Ne/NH")
+        .def_readonly("Te_Tg_bg", &py_Results::Te_Tg_bg, "Background electron/photon temperature ratio")
+        .def_readonly("Idc", &py_Results::Idc, "Native double-Compton emission integral")
+        .def_readonly("dXHI1s_dz_phot", &py_Results::dXHI1s_dz_phot, "Net native HI photoionization contribution per redshift; zero when disabled")
+        .def_readonly("dXHeI1s_dz_phot", &py_Results::dXHeI1s_dz_phot, "Net native HeI photoionization contribution per redshift; zero when disabled")
+        .def_readonly("dXHeII1s_dz_phot", &py_Results::dXHeII1s_dz_phot, "Net native HeII photoionization contribution per redshift; zero when disabled")
+
         .def_readwrite("Xe", &py_Results::Xe, "Total electron fractions Xe = (Ne/NH)")
         .def_readwrite("XHI", &py_Results::XHI, "Neutral hydrogen fractions XHI = (NHI/NH)")
         .def_readwrite("XHII", &py_Results::XHII, "Ionized hydrogen fractions XHII = (NHII/NH)")
         .def_readwrite("XHeI", &py_Results::XHeI, "Neutral helium fractions XHeI = (NHeI/NH)")
         .def_readwrite("XHeII", &py_Results::XHeII, "Singly ionized helium fractions XHeII = (NHeII/NH)")
         .def_readwrite("XHeIII", &py_Results::XHeIII, "Doubly ionized helium fractions XHeIII = (NHeIII/NH)")
+
+        // Final native results. Preserve native names and normalizations.
+        .def_readonly("solver_mode", &py_Solution::solver_mode, "Actual native solver mode")
+        .def_readonly("Drho_rho_inj", &py_Solution::Drho_rho_inj, "Total injected fractional energy")
+        .def_readonly("Drho_rho_d", &py_Solution::Drho_rho_d, "Final fractional distortion energy")
+        .def_readonly("f_X", &py_Solution::f_X, "Native derived f_X for heating mode 2; zero otherwise")
+        .def_readonly("Jmu", &py_Solution::Jmu, "Final mu visibility; native normalization may give nonfinite values")
+        .def_readonly("Jd", &py_Solution::Jd, "Final distortion energy / injected fractional energy")
+        .def_readonly("JN", &py_Solution::JN, "Final total photon-number change / initial DN_N")
+        .def_readonly("Jrho", &py_Solution::Jrho, "Final total fractional energy change / injected fractional energy")
+        .def_readonly("JrhoN", &py_Solution::JrhoN, "Final (energy change - 4/3 photon-number change) / injected energy")
+        .def_readonly("Tg_Tz", &py_Solution::Tg_Tz, "Final reference/background temperature ratio")
+        .def_readonly("Te_Tg", &py_Solution::Te_Tg, "Final electron/reference temperature ratio")
+        .def_property_readonly("nu", [](const py_Solution& self) {
+                return py::array(self.nu.size(), self.nu.data());
+            }, "Final physical frequency grid in GHz (owning NumPy array)")
+        .def_property_readonly("DI", [](const py_Solution& self) {
+                return py::array(self.DI.size(), self.DI.data());
+            }, "Final CMB-relative intensity in Jy/sr; corresponds to native DI_CMB, not get_DIx()")
 
         //###############################################################
         // Member functions

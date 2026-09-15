@@ -39,13 +39,23 @@ namespace py = pybind11;
 
 // C++ returns thermalization and 21cm data in separate Results_Data members.
 // Group those existing results only in the wrapper, preserving the flat CTSolution API.
-// No extra histories are collected by the native solver for Python.
+// Keep the final quantities already returned by C++ as well as its histories.
 struct py_Solution : py_Results
 {
     Temperature_Data Sol21cm;
+    string solver_mode;
+    double Drho_rho_inj=0.0, Drho_rho_d=0.0, f_X=0.0;
+    double Jmu=0.0, Jd=0.0, JN=0.0, Jrho=0.0, JrhoN=0.0;
+    double Tg_Tz=0.0, Te_Tg=0.0;
+    vector<double> nu, DI;
     py_Solution() = default;
     explicit py_Solution(Results_Data&& results)
-        : py_Results(std::move(results.pyRes)), Sol21cm(std::move(results.Sol21cm)) {}
+        : py_Results(std::move(results.pyRes)), Sol21cm(std::move(results.Sol21cm)),
+          solver_mode(std::move(results.solver_mode)),
+          Drho_rho_inj(results.Drho_rho_inj), Drho_rho_d(results.Drho_rho_d), f_X(results.f_X),
+          Jmu(results.Jmu), Jd(results.Jd), JN(results.JN), Jrho(results.Jrho), JrhoN(results.JrhoN),
+          Tg_Tz(results.Tg_Tz), Te_Tg(results.Te_Tg),
+          nu(std::move(results.nu)), DI(std::move(results.DI)) {}
 };
 
 void py_check_parameters(const inputs_Solve_PDE& SolverPars,
