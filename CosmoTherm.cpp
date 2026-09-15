@@ -352,7 +352,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
               << " y_FIRAS | y_FIRAS-T | y_FIRAS-Tgal | y_FIRAS-Tygal |"
               << " y_PIXIE | y_PIXIE-T | y_PIXIE-Ty " << endl;
 
-    //double lnL_tau0=XePCA.lnLike_tau(res0.pyRes.z, res0.pyRes.Xe, cosm_ref);
+    //double lnL_tau0=XePCA.lnLike_tau(res0.history.z, res0.history.Xe, cosm_ref);
 
     //===========================================================================
     // open parameter file for use in loop
@@ -397,13 +397,13 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         if(issecondloop) ofilep1p2 << scientific << p1 << " ";
         ofilep1p2 << scientific << pv[i] << " ";
         
-        vector<double> mui=XePCA.convert(resv[i].pyRes.z, resv[i].pyRes.Xe,
-                                         res0   .pyRes.z, res0   .pyRes.Xe);
+        vector<double> mui=XePCA.convert(resv[i].history.z, resv[i].history.Xe,
+                                         res0   .history.z, res0   .history.Xe);
         
         vector<double> lnL=XePCA.lnLike(mui);
         
-        vector<double> tau_results=XePCA.lnLike_tau(resv[i].pyRes.z, resv[i].pyRes.Xe,
-                                                    res0   .pyRes.z, res0   .pyRes.Xe, cosm);
+        vector<double> tau_results=XePCA.lnLike_tau(resv[i].history.z, resv[i].history.Xe,
+                                                    res0   .history.z, res0   .history.Xe, cosm);
 
         //=======================================================================
         // checking other data tensions
@@ -443,7 +443,7 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
                    << endl;
         
         // free memory
-        resv[i].pyRes.clear();
+        resv[i].history.clear();
 
         //=======================================================================
         // output recombination histories spectra
@@ -455,11 +455,11 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
                 << " lnL_tau = " << tau_results.back()
                 << " lnL_PCA = " << lnL.back() << endl;
         
-        for(int iz=0; iz<(int)resv[i].pyRes.z.size(); iz++)
+        for(int iz=0; iz<(int)resv[i].history.z.size(); iz++)
             ofileXe << scientific
-                    << resv[i].pyRes.z [iz] << " "
-                    << resv[i].pyRes.Xe[iz] << " "
-                    << resv[i].pyRes.Te[iz] << endl;
+                    << resv[i].history.z [iz] << " "
+                    << resv[i].history.Xe[iz] << " "
+                    << resv[i].history.Te[iz] << endl;
         
         ofileXe.close();
         
@@ -494,9 +494,9 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
     ofileDI << endl;
     ofileDI << "# x | DIref | DI1 | ... | DIN [Jy/sr] " << endl;
     
-    for(int ix=0; ix<(int)res0.pyRes.x.size(); ix++)
+    for(int ix=0; ix<(int)res0.history.x.size(); ix++)
     {
-        ofileDI << scientific << res0.pyRes.x[ix] << " " << res0.DI[ix] << " ";
+        ofileDI << scientific << res0.history.x[ix] << " " << res0.DI[ix] << " ";
         
         for(int i=0; i<(int) pv.size(); i++)
             ofileDI << scientific << resv[i].DI[ix] << " ";
@@ -944,12 +944,12 @@ int main(int narg, char *args[])
         
         Xe_PCA_basis XePCA;
 
-        vector<double> mui=XePCA.convert(res1.pyRes.z, res1.pyRes.Xe,
-                                         res0.pyRes.z, res0.pyRes.Xe);
+        vector<double> mui=XePCA.convert(res1.history.z, res1.history.Xe,
+                                         res0.history.z, res0.history.Xe);
         
         vector<double> lnL=XePCA.lnLike(mui);
-        XePCA.lnLike_tau(res1.pyRes.z, res1.pyRes.Xe,
-                         res0.pyRes.z, res0.pyRes.Xe, cosmos);
+        XePCA.lnLike_tau(res1.history.z, res1.history.Xe,
+                         res0.history.z, res0.history.Xe, cosmos);
 
         //===========================================================================
         // checking other data tensions

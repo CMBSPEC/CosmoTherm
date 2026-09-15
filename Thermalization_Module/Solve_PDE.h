@@ -188,11 +188,10 @@ struct inputs_Solve_PDE
 //==================================================================================================
 //
 // JDMOD:
-// structures that returns any desired variables to the Python end of code
-// (may also be useful for accessing these results elsewhere) 
+// Evolution histories retained for native analysis and the Python interface.
 //
 //==================================================================================================
-class py_Results{
+class Solution_History{
 
 public:
 
@@ -350,8 +349,8 @@ struct Results_Data
     double JrhoN;        // distortion visibility based on final difference between photon energy and number
     double Tg_Tz, Te_Tg;
     
-    // python solution for processing
-    py_Results pyRes;    //JDMOD: See above for class definition
+    // Main evolution history shared by native analysis and Python
+    Solution_History history;    //JDMOD: See above for class definition
     Temperature_Data Sol21cm;
     
     // save spectrum and other info

@@ -40,7 +40,7 @@ namespace py = pybind11;
 // C++ returns thermalization and 21cm data in separate Results_Data members.
 // Group those existing results only in the wrapper, preserving the flat CTSolution API.
 // Keep the final quantities already returned by C++ as well as its histories.
-struct py_Solution : py_Results
+struct py_Solution : Solution_History
 {
     Temperature_Data Sol21cm;
     string solver_mode;
@@ -50,7 +50,7 @@ struct py_Solution : py_Results
     vector<double> nu, DI;
     py_Solution() = default;
     explicit py_Solution(Results_Data&& results)
-        : py_Results(std::move(results.pyRes)), Sol21cm(std::move(results.Sol21cm)),
+        : Solution_History(std::move(results.history)), Sol21cm(std::move(results.Sol21cm)),
           solver_mode(std::move(results.solver_mode)),
           Drho_rho_inj(results.Drho_rho_inj), Drho_rho_d(results.Drho_rho_d), f_X(results.f_X),
           Jmu(results.Jmu), Jd(results.Jd), JN(results.JN), Jrho(results.Jrho), JrhoN(results.JrhoN),

@@ -873,12 +873,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
                              all_outputs[k].path, all_outputs[k].exten);
 
         //================================================================================
-        // JDMOD: Pass on any desired results to pyRes within Results_Data
+        // JDMOD: Pass on any desired results to history within Results_Data
         //================================================================================
         for(int k=0; k<nSols; k++)
         {
-            if(results[k].pyRes.x.empty()) results[k].pyRes.init_xarr(ARD[k].ASD.V.x);
-            results[k].pyRes.update_solution(ARD[k].ASD.V);
+            if(results[k].history.x.empty()) results[k].history.init_xarr(ARD[k].ASD.V.x);
+            results[k].history.update_solution(ARD[k].ASD.V);
         }
 
         //================================================================================

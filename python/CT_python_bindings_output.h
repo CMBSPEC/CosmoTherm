@@ -36,7 +36,7 @@ namespace py = pybind11;
 // OUTPUT RELATED FUNCTIONS
 //====================================================================================================================
 
-// py_Solution groups the native py_Results and Temperature_Data in the wrapper.
+// py_Solution groups the native Solution_History and Temperature_Data in the wrapper.
 
 // These arrays are writable from Python, so validate them before C++ indexing.
 void py_check_spectrum_shape(const vector<double>& z, const vector<double>& x,
@@ -49,7 +49,7 @@ void py_check_spectrum_shape(const vector<double>& z, const vector<double>& x,
             throw invalid_argument("Each Dnx row must have one entry per frequency.");
 }
 
-void py_save_solution(const py_Solution& pyRes, const string oname,
+void py_save_solution(const py_Solution& history, const string oname,
                       const py::array_t<int, py::array::c_style | py::array::forcecast> ids) {
 
 
@@ -61,20 +61,20 @@ void py_save_solution(const py_Solution& pyRes, const string oname,
     //Converting negative indices to positive
     for(int i=0; i<(int)vec_ids.size(); i++)
     {
-        if(vec_ids[i] < -(int)pyRes.z.size() || vec_ids[i] > ((int)pyRes.z.size()-1))
+        if(vec_ids[i] < -(int)history.z.size() || vec_ids[i] > ((int)history.z.size()-1))
             throw out_of_range("One or more index out of range. Please enter a number in range -len(z) to len(z)-1.");
         if(vec_ids[i] < 0)
-            vec_ids[i] = vec_ids[i] + pyRes.z.size();
+            vec_ids[i] = vec_ids[i] + history.z.size();
     }
 
-    py_check_spectrum_shape(pyRes.z, pyRes.x, pyRes.Dnx);
+    py_check_spectrum_shape(history.z, history.x, history.Dnx);
     if(!vec_ids.empty())
     {
-        if(pyRes.x.empty()) throw invalid_argument("Cannot save a spectrum with no frequencies.");
-        for(const auto* values : {&pyRes.Tz, &pyRes.Tg, &pyRes.Te, &pyRes.Drho,
-                                 &pyRes.Xe, &pyRes.XHI, &pyRes.XHII, &pyRes.XHeI,
-                                 &pyRes.XHeII, &pyRes.XHeIII})
-            if(values->size()!=pyRes.z.size())
+        if(history.x.empty()) throw invalid_argument("Cannot save a spectrum with no frequencies.");
+        for(const auto* values : {&history.Tz, &history.Tg, &history.Te, &history.Drho,
+                                 &history.Xe, &history.XHI, &history.XHII, &history.XHeI,
+                                 &history.XHeII, &history.XHeIII})
+            if(values->size()!=history.z.size())
                 throw invalid_argument("Cannot save: all histories must have one entry per redshift.");
     }
 
@@ -103,27 +103,27 @@ void py_save_solution(const py_Solution& pyRes, const string oname,
     
     for(auto idx : vec_ids)
     {
-        ofile << setw(16) << setfill(' ') << pyRes.z[idx]
-              << setw(16) << setfill(' ') << pyRes.x[0]
-              << setw(16) << setfill(' ') << pyRes.Dnx[idx][0]
+        ofile << setw(16) << setfill(' ') << history.z[idx]
+              << setw(16) << setfill(' ') << history.x[0]
+              << setw(16) << setfill(' ') << history.Dnx[idx][0]
 
-              << setw(16) << setfill(' ') << pyRes.Tz[idx]
-              << setw(16) << setfill(' ') << pyRes.Tg[idx]
-              << setw(16) << setfill(' ') << pyRes.Te[idx]
-              << setw(16) << setfill(' ') << pyRes.Drho[idx]
+              << setw(16) << setfill(' ') << history.Tz[idx]
+              << setw(16) << setfill(' ') << history.Tg[idx]
+              << setw(16) << setfill(' ') << history.Te[idx]
+              << setw(16) << setfill(' ') << history.Drho[idx]
 
-              << setw(16) << setfill(' ') << pyRes.Xe[idx]
-              << setw(16) << setfill(' ') << pyRes.XHI[idx]
-              << setw(16) << setfill(' ') << pyRes.XHII[idx]
-              << setw(16) << setfill(' ') << pyRes.XHeI[idx]
-              << setw(16) << setfill(' ') << pyRes.XHeII[idx]
-              << setw(16) << setfill(' ') << pyRes.XHeIII[idx]
+              << setw(16) << setfill(' ') << history.Xe[idx]
+              << setw(16) << setfill(' ') << history.XHI[idx]
+              << setw(16) << setfill(' ') << history.XHII[idx]
+              << setw(16) << setfill(' ') << history.XHeI[idx]
+              << setw(16) << setfill(' ') << history.XHeII[idx]
+              << setw(16) << setfill(' ') << history.XHeIII[idx]
               << endl;
         
-        for(int j=1; j<(int)pyRes.x.size(); j++)
+        for(int j=1; j<(int)history.x.size(); j++)
         {
-            ofile << setw(32) << setfill(' ') << pyRes.x[j]
-                  << setw(16) << setfill(' ') << pyRes.Dnx[idx][j]
+            ofile << setw(32) << setfill(' ') << history.x[j]
+                  << setw(16) << setfill(' ') << history.Dnx[idx][j]
                   << endl;
         }
 
@@ -248,50 +248,50 @@ void bind_output_classes(py::module_ &m)
         // Member variables
         //###############################################################
 
-        .def_readwrite("z", &py_Results::z, "Redshift grid")
-        .def_readwrite("x", &py_Results::x, "Frequency grid")
-        .def_readwrite("Dnx", &py_Results::Dnx, "Spectral distortion grid")
+        .def_readwrite("z", &Solution_History::z, "Redshift grid")
+        .def_readwrite("x", &Solution_History::x, "Frequency grid")
+        .def_readwrite("Dnx", &Solution_History::Dnx, "Spectral distortion grid")
 
-        .def_readwrite("Tz", &py_Results::Tz, "Blackbody T0*(1+z)")
-        .def_readwrite("Tg", &py_Results::Tg, "Reference blackbody Tref0*(1+z)")
-        .def_readwrite("Te", &py_Results::Te, "Electron temperature")
+        .def_readwrite("Tz", &Solution_History::Tz, "Blackbody T0*(1+z)")
+        .def_readwrite("Tg", &Solution_History::Tg, "Reference blackbody Tref0*(1+z)")
+        .def_readwrite("Te", &Solution_History::Te, "Electron temperature")
 
         // Small native histories share the existing redshift grid.
-        .def_readonly("Drho", &py_Results::Drho, "Stored native Te/Tg - 1")
-        .def_readonly("Tg_N", &py_Results::Tg_N, "Photon-number effective temperature [K]")
-        .def_readonly("Tg_rho", &py_Results::Tg_rho, "Photon-energy effective temperature [K]")
-        .def_readonly("DTg_Tg_N", &py_Results::DTg_Tg_N, "Accurate Tg_N/Tg - 1")
-        .def_readonly("DTg_Tg_rho", &py_Results::DTg_Tg_rho, "Accurate Tg_rho/Tg - 1")
-        .def_readonly("ye", &py_Results::ye, "Integrated electron Compton y")
-        .def_readonly("Dye", &py_Results::Dye, "Integrated excess electron Compton y")
-        .def_readonly("yg", &py_Results::yg, "Integrated reference-photon Compton y")
-        .def_readonly("DG21_G21", &py_Results::DG21_G21, "Fractional photon-number distortion relative to Tg")
-        .def_readonly("DG31_G31", &py_Results::DG31_G31, "Fractional photon-energy distortion relative to Tg")
-        .def_readonly("DT_Tg_shift_tot", &py_Results::DT_Tg_shift_tot, "Accumulated reference-temperature shift")
-        .def_readonly("DTg_Tz_rho_in", &py_Results::DTg_Tz_rho_in, "Initial energy-temperature shift relative to Tz")
-        .def_readonly("DTg_Tz_N_in", &py_Results::DTg_Tz_N_in, "Initial number-temperature shift relative to Tz")
-        .def_readonly("drhodlnz_external", &py_Results::drhodlnz_external, "Native Heating_rates column: (1+z)*drhodz_external")
-        .def_readonly("drhodlnz_Hubble", &py_Results::drhodlnz_Hubble, "Native Heating_rates column: (1+z)*drhodz_Hubble")
-        .def_readonly("drhodlnz_CS", &py_Results::drhodlnz_CS, "Native Heating_rates column: (1+z)*drhodz_CS")
-        .def_readonly("drhodlnz_em", &py_Results::drhodlnz_em, "Native Heating_rates column: (1+z)*drhodz_em")
-        .def_readonly("drhodlnz_Lyc", &py_Results::drhodlnz_Lyc, "Native Heating_rates column: (1+z)*drhodz_Lyc")
-        .def_readonly("drhodlnz_reion", &py_Results::drhodlnz_reion, "Native Heating_rates column: (1+z)*drhodz_reion")
-        .def_readonly("drhodlnz_low", &py_Results::drhodlnz_low, "Native Heating_rates column: (1+z)*drhodz_low")
-        .def_readonly("drhodlnz_high_heat", &py_Results::drhodlnz_high_heat, "Native Heating_rates column: (1+z)*drhodz_high_heat")
-        .def_readonly("Te_bg", &py_Results::Te_bg, "Background electron temperature [K]")
-        .def_readonly("Xe_bg", &py_Results::Xe_bg, "Background electron fraction Ne/NH")
-        .def_readonly("Te_Tg_bg", &py_Results::Te_Tg_bg, "Background electron/photon temperature ratio")
-        .def_readonly("Idc", &py_Results::Idc, "Native double-Compton emission integral")
-        .def_readonly("dXHI1s_dz_phot", &py_Results::dXHI1s_dz_phot, "Net native HI photoionization contribution per redshift; zero when disabled")
-        .def_readonly("dXHeI1s_dz_phot", &py_Results::dXHeI1s_dz_phot, "Net native HeI photoionization contribution per redshift; zero when disabled")
-        .def_readonly("dXHeII1s_dz_phot", &py_Results::dXHeII1s_dz_phot, "Net native HeII photoionization contribution per redshift; zero when disabled")
+        .def_readonly("Drho", &Solution_History::Drho, "Stored native Te/Tg - 1")
+        .def_readonly("Tg_N", &Solution_History::Tg_N, "Photon-number effective temperature [K]")
+        .def_readonly("Tg_rho", &Solution_History::Tg_rho, "Photon-energy effective temperature [K]")
+        .def_readonly("DTg_Tg_N", &Solution_History::DTg_Tg_N, "Accurate Tg_N/Tg - 1")
+        .def_readonly("DTg_Tg_rho", &Solution_History::DTg_Tg_rho, "Accurate Tg_rho/Tg - 1")
+        .def_readonly("ye", &Solution_History::ye, "Integrated electron Compton y")
+        .def_readonly("Dye", &Solution_History::Dye, "Integrated excess electron Compton y")
+        .def_readonly("yg", &Solution_History::yg, "Integrated reference-photon Compton y")
+        .def_readonly("DG21_G21", &Solution_History::DG21_G21, "Fractional photon-number distortion relative to Tg")
+        .def_readonly("DG31_G31", &Solution_History::DG31_G31, "Fractional photon-energy distortion relative to Tg")
+        .def_readonly("DT_Tg_shift_tot", &Solution_History::DT_Tg_shift_tot, "Accumulated reference-temperature shift")
+        .def_readonly("DTg_Tz_rho_in", &Solution_History::DTg_Tz_rho_in, "Initial energy-temperature shift relative to Tz")
+        .def_readonly("DTg_Tz_N_in", &Solution_History::DTg_Tz_N_in, "Initial number-temperature shift relative to Tz")
+        .def_readonly("drhodlnz_external", &Solution_History::drhodlnz_external, "Native Heating_rates column: (1+z)*drhodz_external")
+        .def_readonly("drhodlnz_Hubble", &Solution_History::drhodlnz_Hubble, "Native Heating_rates column: (1+z)*drhodz_Hubble")
+        .def_readonly("drhodlnz_CS", &Solution_History::drhodlnz_CS, "Native Heating_rates column: (1+z)*drhodz_CS")
+        .def_readonly("drhodlnz_em", &Solution_History::drhodlnz_em, "Native Heating_rates column: (1+z)*drhodz_em")
+        .def_readonly("drhodlnz_Lyc", &Solution_History::drhodlnz_Lyc, "Native Heating_rates column: (1+z)*drhodz_Lyc")
+        .def_readonly("drhodlnz_reion", &Solution_History::drhodlnz_reion, "Native Heating_rates column: (1+z)*drhodz_reion")
+        .def_readonly("drhodlnz_low", &Solution_History::drhodlnz_low, "Native Heating_rates column: (1+z)*drhodz_low")
+        .def_readonly("drhodlnz_high_heat", &Solution_History::drhodlnz_high_heat, "Native Heating_rates column: (1+z)*drhodz_high_heat")
+        .def_readonly("Te_bg", &Solution_History::Te_bg, "Background electron temperature [K]")
+        .def_readonly("Xe_bg", &Solution_History::Xe_bg, "Background electron fraction Ne/NH")
+        .def_readonly("Te_Tg_bg", &Solution_History::Te_Tg_bg, "Background electron/photon temperature ratio")
+        .def_readonly("Idc", &Solution_History::Idc, "Native double-Compton emission integral")
+        .def_readonly("dXHI1s_dz_phot", &Solution_History::dXHI1s_dz_phot, "Net native HI photoionization contribution per redshift; zero when disabled")
+        .def_readonly("dXHeI1s_dz_phot", &Solution_History::dXHeI1s_dz_phot, "Net native HeI photoionization contribution per redshift; zero when disabled")
+        .def_readonly("dXHeII1s_dz_phot", &Solution_History::dXHeII1s_dz_phot, "Net native HeII photoionization contribution per redshift; zero when disabled")
 
-        .def_readwrite("Xe", &py_Results::Xe, "Total electron fractions Xe = (Ne/NH)")
-        .def_readwrite("XHI", &py_Results::XHI, "Neutral hydrogen fractions XHI = (NHI/NH)")
-        .def_readwrite("XHII", &py_Results::XHII, "Ionized hydrogen fractions XHII = (NHII/NH)")
-        .def_readwrite("XHeI", &py_Results::XHeI, "Neutral helium fractions XHeI = (NHeI/NH)")
-        .def_readwrite("XHeII", &py_Results::XHeII, "Singly ionized helium fractions XHeII = (NHeII/NH)")
-        .def_readwrite("XHeIII", &py_Results::XHeIII, "Doubly ionized helium fractions XHeIII = (NHeIII/NH)")
+        .def_readwrite("Xe", &Solution_History::Xe, "Total electron fractions Xe = (Ne/NH)")
+        .def_readwrite("XHI", &Solution_History::XHI, "Neutral hydrogen fractions XHI = (NHI/NH)")
+        .def_readwrite("XHII", &Solution_History::XHII, "Ionized hydrogen fractions XHII = (NHII/NH)")
+        .def_readwrite("XHeI", &Solution_History::XHeI, "Neutral helium fractions XHeI = (NHeI/NH)")
+        .def_readwrite("XHeII", &Solution_History::XHeII, "Singly ionized helium fractions XHeII = (NHeII/NH)")
+        .def_readwrite("XHeIII", &Solution_History::XHeIII, "Doubly ionized helium fractions XHeIII = (NHeIII/NH)")
 
         // Final native results. Preserve native names and normalizations.
         .def_readonly("solver_mode", &py_Solution::solver_mode, "Actual native solver mode")
