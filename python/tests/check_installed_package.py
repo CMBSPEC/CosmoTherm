@@ -16,7 +16,7 @@ import scipy.interpolate
 def main():
     print("cosmotherm", version("cosmotherm"), "from", ct.__file__)
     # A short evolution still initializes cosmology and loads native data tables.
-    solver = ct.SolverParameters(zs=1.0e5, ze=9.99e4, npts=2000, write_outputs=0)
+    solver = ct.SolverParameters(zs=1.0e5, ze=9.99e4, npts=2000, write_outputs=-1)
     with tempfile.TemporaryDirectory() as workdir:
         previous = Path.cwd()
         try:
@@ -24,6 +24,22 @@ def main():
             result = ct.solve_thermalization_problem(
                 solver, ct.CosmologyParameters(), ct.HeatingParameters(), verbosity=-1
             )
+            configuration = result.run_configuration
+            assert configuration["solver"]["write_outputs"] == -1
+            # Snapshots are detached from both caller objects and returned dictionaries.
+            solver.zs = 2e5
+            configuration["solver"]["zs"] = 3e5
+            assert result.run_configuration["solver"]["zs"] == 1e5
+            solver.zs = 1e5
+            for group, cls in (("solver", ct.SolverParameters),
+                               ("cosmology", ct.CosmologyParameters),
+                               ("heating", ct.HeatingParameters)):
+                settings = result.run_configuration[group]
+                expected_fields = {name for name, prop in vars(cls).items() if isinstance(prop, property)}
+                assert set(settings) == expected_fields
+                restored_parameters = cls(**settings)
+                for name, value in settings.items():
+                    assert getattr(restored_parameters, name) == value
             z, x, dnx = result.get_z(), result.get_x(), result.get_Dnx()
             assert len(z) > 0 and len(x) > 0
             assert dnx.shape == (len(z), len(x))
@@ -50,6 +66,7 @@ def main():
             for level in (1, 2, 3, 4):
                 path = ct.save_results(result, Path(workdir) / f"level{level}", write_outputs=level)
                 loaded = ct.load_results(path)
+                assert loaded.run_configuration == result.run_configuration
                 with np.load(path, allow_pickle=False) as archive:
                     assert archive["Dnx"].shape == (1, len(x))
                     assert ("Te" in archive) == (level >= 2)
@@ -79,6 +96,26 @@ def main():
             np.testing.assert_allclose(loaded.get_Dnx([z[len(z)//2]]),
                                        result.get_Dnx([z[len(z)//2]]))
             assert result.get_Dnx().shape == dnx.shape  # Saving leaves the live result intact.
+
+            # Direct decay-energy input must follow the native reader's f_X seed.
+            decay = ct.HeatingParameters(heating_mode=2, z_X=1e5, Drho_rho=1e-6)
+            decay_result = ct.solve_thermalization_problem(
+                solver, ct.CosmologyParameters(), decay, verbosity=-1
+            )
+            assert decay.f_X == 0.0  # Startup changes only the working copy.
+            assert decay_result.run_configuration["heating"]["f_X"] == decay.z_X
+            assert np.isfinite(decay_result.get_Dnx()).all()
+            assert decay_result.f_X > 0.0
+
+            # Level 0 now reaches native code unchanged: report, but no spectra.
+            report_solver = ct.SolverParameters(zs=1e5, ze=9.99e4, npts=2000,
+                                               write_outputs=0, path=str(Path(workdir) / "report"))
+            report = ct.solve_thermalization_problem(
+                report_solver, ct.CosmologyParameters(), ct.HeatingParameters(), verbosity=-1
+            )
+            assert report.run_configuration["solver"]["write_outputs"] == 0
+            assert list((Path(workdir) / "report" / "run_info").glob("parameter_info*"))
+            assert not list((Path(workdir) / "report").rglob("Dn_final*"))
 
             history_columns = {
                 "Temperatures": {4: "Tg_rho", 5: "Tg_N", 18: "Te_bg"},

@@ -1,6 +1,6 @@
 # Python interface work plan
 
-Updated 15 September 2026. This file describes current work; earlier audits are in
+Updated 16 September 2026. This file describes current work; earlier audits are in
 Git history. Reuse native C++ objects, defaults, runfile parsing and setup. Keep the
 Python API simple and preserve current native runfile names. Prefer intuitive named
 data over indirect mappings when the memory cost is small. Make the smallest change
@@ -16,7 +16,8 @@ is deferred until the interface is finished.
 - Default thermalization workflow, heating modes 0–10 and decay photon injection.
   Flat heating properties expose the nested native physics settings.
 - Native runfile conversion and startup; setup works on copies of Python inputs.
-- Python output level 0 disables files; positive levels use native output formats.
+- Python uses native output levels unchanged: <0 main output off, 0 parameter report,
+  positive levels add spectra/histories. Python defaults to -1.
   The comparison notebook uses separate Python/C++ suffixes.
 - Missing `Fb`, `sigma_b`, `eps_dis` properties, keywords and printed summaries.
 - Removal of the unused partial `PhotonInjectionParameters` binding.
@@ -27,23 +28,42 @@ is deferred until the interface is finished.
 - Native decay normalization accepts `f_dec` or `DN_N` without requiring `Drho_rho`.
 - Reionization models 0–5: bindings and native setup implemented; compiled successfully.
 
-Implementation does not imply full scientific validation. Earlier changes have
-focused checks; the new reionization runs below have not yet been completed.
+## Current interface: completed checks
 
-## Now: reionization checks in `test.ipynb`
+- [x] Save cosmology, heating and solver configuration with NPZ results.
+  `run_configuration` contains public settings passed to the solver after startup,
+  selected native controls, verbosity and working directory. Caller edits cannot
+  change the captured snapshot. External file contents are not embedded.
+- [x] Execute save/load examples: final spectrum + full small histories, optional
+  full spectra, plotting and reconstruction of parameter objects.
+  See section 5 of [the documentation notebook](../python/cosmotherm%20-%20documentation.ipynb).
+- [x] Audit current native single-run inputs: 103 properties, all constructor
+  keywords, assignment/copy checks. Input documentation is deferred pending the
+  supplied runfile documentation.
+- [x] Run all six reionization models to low redshift; check repeated runs and
+  compare model 3 with a separate native executable run.
 
-- [ ] Reinstall the current source and restart the notebook kernel.
-- [ ] Check defaults, constructor keywords, assignment, copying and native runfile reading.
-- [ ] Run models 0–5 to low redshift; inspect returned temperatures and ionization histories.
-- [ ] Compare model 3 → model 0 → model 3 to check for stale state between runs.
-- [ ] Compare one model-3/4 run with native output, including histories and final spectrum.
+### Validation recorded on 16 September 2026
 
-The notebook has separate cells for these steps, starting with one model. It also
-updates the older flat-parameter and intensity examples. Cells are prepared, not
-recorded as passed. The user runs C++ references from the terminal; Python imports
-the files. The existing native comparison example is in `runfiles/Testing.ipynb`.
-Keep tests/examples in these notebooks and the existing installation check rather
-than adding many narrow test files.
+| Check | Result / scope |
+|---|---|
+| Existing installed-package check | Pass; configuration roundtrip, native levels -1/0, NPZ levels 1–4, final/all spectra, derived getters and native columns |
+| Reionization 0–5 | Pass; z=100→0.1, npts=2000, finite temperature/ionization histories and final spectra |
+| Repeated runs | Model 3→0→3 agrees; model 3 agrees with a fresh process; notebook also repeats custom source settings and full spectra |
+| Standalone C++ model 3 | Python temperatures, Xe and final spectrum agree with native text output (relative tolerance 1e-10) |
+| Heating modes 0–10 + decay photon injection | Short PDE-non-linear runs pass; returned fields compared with same-run native files and NPZ roundtrips |
+| Decay heating mode 2 | Fixed direct `Drho_rho` input: seed `f_X=z_X` as the native reader does; regression passes |
+| Solvers | PDE, PDE-non-linear and exact-Msc pass short nonzero-mu checks; exact-Msc uses npts=500 |
+| `exact` solver | Incomplete: npts=500 exceeded 180 s during matrix preparation; npts=100 probe also stopped after several minutes |
+| Temperature-shift setting | Short enabled-setting run passes; not a convergence study |
+| Global 21cm | Notebook model 3, z=100→5, returns 583 finite signal samples |
+| Notebook execution | Local `test.ipynb` code cells and tracked documentation section 5 executed with installed package; figures rendered using Agg |
+
+These are consistency and regression checks, not a scientific convergence study
+or validation of every parameter combination. Temporary matrix scripts/logs were
+kept outside the repository; durable regressions reuse the existing installation
+check. No new test files. The local `test.ipynb` is ignored by Git; the tracked
+notebook contains the reusable save/load example.
 
 ### Reionization reference
 
@@ -89,7 +109,7 @@ history function is requested.
   and are empty when disabled or there are no eligible steps. No interpolation added.
 - [x] Reuse native `Global_21cm_modelling` and `21cm_z` outputs at positive output levels;
   the global-signal text file contains only z<200. Initialize its spectrum-output flag.
-- [x] Add a simple example at the end of `test.ipynb` (not automatically executed).
+- [x] Add a simple example at the end of `test.ipynb` (executed in the current validation).
 - [x] Compile and short z=35→34 smoke check: finite arrays, the five returned columns agree
   with native output from the same solve, no files when output is off, empty arrays
   when disabled, preserved runfile switch, and rejection of incompatible models.
@@ -99,7 +119,7 @@ history function is requested.
 The native routines use the collapse-fraction and HH/eH/pH collision tables from
 `Tools/Global_21cm_modelling/Data`. Their existing physical approximations are unchanged.
 
-## Next: save and reload completed results
+## Save and reload completed results
 
 The user wants to keep expensive runs without parsing multiple native text formats.
 Start with the thermalization workflow already supported by the interface, including
@@ -112,17 +132,14 @@ results provide the same getter names as live results.
 
 ### Content audit: native outputs versus returned memory
 
-The detailed, column-by-column reference is
-[Python_Output_Inventory.md](Python_Output_Inventory.md), including conditional files,
-preliminary energetics outputs, current Python getters and sampling/header caveats.
-
 Levels below are cumulative. They describe native file content, not a promise that
 the current Python result contains every column.
 
 | Level | Files added | Coverage in returned memory |
 |---|---|---|
-| Python <=0 | Main outputs disabled; wrapper uses native -1 because native 0 still writes run information; large-energetics branch has an unconditional file side effect (see inventory) | Native collection still retains all spectral and basic temperature/ionization samples |
-| 1 | Initial and final spectra, parameter information | Final raw spectrum and reference temperatures available; initial spectrum absent; full configuration absent from CTSolution |
+| <0 | Main outputs disabled; large-energetics branch has an unconditional `./temp/test_Hubble.dat` output | Native collection still retains all spectral and basic temperature/ionization samples |
+| 0 | Parameter report and output directories | Same in-memory collection |
+| 1 | Initial and final spectra, parameter information | Final raw spectrum and reference temperatures available; initial spectrum absent; public input configuration captured |
 | 2 | Temperatures, ye, Heating_rates | All main temperature, y and heating-rate quantities now retained or derivable |
 | 3 | Energies, Xi | Energy/number bookkeeping, evolved Xe and background comparisons now retained |
 | >3 | functions_z; energetics when the ordinary preliminary solve runs | Separate background and preliminary-solve tables not returned |
@@ -164,7 +181,7 @@ Solve_PDE_Plugins/Solve_PDE_outputs.cpp, and python/CT_python_bindings_{eval,out
   the same solve. Other scalar assignments checked for access and temperature-ratio
   consistency, not independently scientifically validated.
 - [x] Trace derivability of T_N/T_rho, DI_N/DI_G and G/mu/y decomposition. Existing
-  spectrum arrays and native routines contain the ingredients; see inventory section 10.
+  spectrum arrays and native routines contain the ingredients.
 - [x] Add `get_DI_N()`, `get_DI_G()`, `get_DI_GD()`, `get_DI_MY()`, `get_DI_GMY()`
   and `get_GMY()` in the wrapper using existing native spectral routines. Spectra
   have shape (Nz,Nx), matching get_DIx(); GMY returns named coefficient histories.
@@ -195,8 +212,9 @@ loaded.spectrum_z           # redshift(s) of saved spectra
   Enabled ionization/photoionization and available 21cm histories are included at
   all positive levels. The wrapper retains the two native ionization flags for selection.
 - NPZ holds numeric arrays and JSON metadata: schema/package/native versions, saved
-  level and spectrum selection, units and reference conventions. Full input settings
-  are not captured; this is an analysis archive, not a restart/checkpoint format.
+  level and spectrum selection, units, reference conventions and run configuration.
+  The configuration covers all public settings, not every internal derived
+  value. Older archives return `None` for configuration. This is not a checkpoint.
 - `load_results` returns a `SavedSolution` with the same getter names. For final-only
   saves, full histories and the single spectral epoch use separate existing native
   containers so the current getters remain unchanged. The large spectrum is held once.
@@ -216,9 +234,9 @@ checkpoints remain outside this first implementation.
 
 ## Remaining feature work
 
-- [ ] Finish the current-runfile parameter audit; expose configurable inputs, not caches.
-- [ ] Compact examples: basic run, direct heating settings, reionization, output levels,
-  native comparisons and result reload. Update API documentation and preserve credits.
+- [x] Finish the current-runfile parameter audit.
+- [x] Update installation/usage documentation and execute result-reload examples;
+  preserve existing notebook credits. Reionization/native comparisons remain in local `test.ipynb`.
 - [ ] Heating Green's functions (`Greens`): reuse the native driver and return grids,
   spectra and normalizations. It currently loops over solves and writes files.
 - [ ] Photon-injection Green's functions (`Greens-nu`, `Greens-nu-z`): define frequency/
