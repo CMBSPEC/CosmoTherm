@@ -6,6 +6,7 @@ This checks installation and native data access, not scientific accuracy.
 from importlib.metadata import version
 from pathlib import Path
 import os
+import re
 import tempfile
 
 import cosmotherm as ct
@@ -15,6 +16,19 @@ import scipy.interpolate
 
 def main():
     print("cosmotherm", version("cosmotherm"), "from", ct.__file__)
+    cosmology = ct.CosmologyParameters(N_eff=2.95)
+    assert cosmology.N_eff == 2.95
+    cosmology.N_eff = 3.046
+    assert cosmology.N_eff == 3.046
+    # Internal native fields without supported runfile keys are not public inputs.
+    for name in ("cs_beta", "conversion_zcon", "conversion_sig", "conversion_verbosity"):
+        assert not hasattr(ct.HeatingParameters(), name)
+        try:
+            ct.HeatingParameters(**{name: 1})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(name + " was accepted as a public input")
     # A short evolution still initializes cosmology and loads native data tables.
     solver = ct.SolverParameters(zs=1.0e5, ze=9.99e4, npts=2000, write_outputs=-1)
     with tempfile.TemporaryDirectory() as workdir:
@@ -108,13 +122,18 @@ def main():
             assert decay_result.f_X > 0.0
 
             # Level 0 now reaches native code unchanged: report, but no spectra.
-            report_solver = ct.SolverParameters(zs=1e5, ze=9.99e4, npts=2000,
+            report_solver = ct.SolverParameters(zs=100, ze=99.5, zlate=99.75, npts=2000,
                                                write_outputs=0, path=str(Path(workdir) / "report"))
             report = ct.solve_thermalization_problem(
                 report_solver, ct.CosmologyParameters(), ct.HeatingParameters(), verbosity=-1
             )
             assert report.run_configuration["solver"]["write_outputs"] == 0
-            assert list((Path(workdir) / "report" / "run_info").glob("parameter_info*"))
+            # Native report includes both fields: one Python setting must control both.
+            info = next((Path(workdir) / "report" / "run_info").glob("parameter_info*")).read_text()
+            assert [float(value) for value in re.findall(r"\bzlate\s*=\s*([^\s]+)", info)] == [99.75, 99.75]
+            assert report.run_configuration["solver"]["zlate"] == 99.75
+            assert "zlate" not in report.run_configuration["heating"]
+            assert np.isfinite(report.get_Dnx()).all()
             assert not list((Path(workdir) / "report").rglob("Dn_final*"))
 
             history_columns = {

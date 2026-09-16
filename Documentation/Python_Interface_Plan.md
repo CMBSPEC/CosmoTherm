@@ -16,6 +16,9 @@ is deferred until the interface is finished.
 - Default thermalization workflow, heating modes 0–10 and decay photon injection.
   Flat heating properties expose the nested native physics settings.
 - Native runfile conversion and startup; setup works on copies of Python inputs.
+  `solver.zlate` supplies both native late-time switches, matching the single runfile key.
+  Exposed inputs follow the supported native runfile reader; internal-only string beta
+  and conversion redshift/width/verbosity have no separate Python properties.
 - Python uses native output levels unchanged: <0 main output off, 0 parameter report,
   positive levels add spectra/histories. Python defaults to -1.
   The comparison notebook uses separate Python/C++ suffixes.
@@ -37,7 +40,7 @@ is deferred until the interface is finished.
 - [x] Execute save/load examples: final spectrum + full small histories, optional
   full spectra, plotting and reconstruction of parameter objects.
   See section 5 of [the documentation notebook](../python/cosmotherm%20-%20documentation.ipynb).
-- [x] Audit current native single-run inputs: 103 properties, all constructor
+- [x] Audit current native single-run inputs: 98 properties, all constructor
   keywords, assignment/copy checks. Input documentation is deferred pending the
   supplied runfile documentation.
 - [x] Run all six reionization models to low redshift; check repeated runs and
