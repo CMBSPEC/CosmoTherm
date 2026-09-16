@@ -162,12 +162,9 @@ py_Solution py_solve_thermalization_problem(const inputs_Solve_PDE& SolverPars,
     parameters.path = SolverPars.path;
     parameters.addname = SolverPars.addname;
     parameters.SPDE_pars.def_PDE_vars = HeatingPars;
-    const bool output_enabled = parameters.SPDE_pars.write_outputs > 0;
+    const bool output_enabled = parameters.SPDE_pars.write_outputs >= 0;
     if(!output_enabled)
     {
-        // Native level 0 still writes run information and opens directories.
-        // Use -1 internally so Python's documented 0 means no files at all.
-        parameters.SPDE_pars.write_outputs = -1;
         parameters.SPDE_pars.special_outputs = "none";
     }
     if(output_enabled)
