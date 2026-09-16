@@ -68,7 +68,7 @@ void bind_input_classes(py::module_ &m)
         .def_readwrite("npts", &inputs_Solve_PDE::npts, "Number of frequency points (recommended >2000)")
         .def_readwrite("zs", &inputs_Solve_PDE::zs, "Upper redshift limit") 
         .def_readwrite("ze", &inputs_Solve_PDE::ze, "Lower redshift limit") 
-        .def_readwrite("zlate", &inputs_Solve_PDE::zlate, "Redshift below which only sources are integrated")
+        .def_readwrite("zlate", &inputs_Solve_PDE::zlate, "Shared redshift for late source integration and electron-scattering treatment")
 
         // --- Temperature-shift and integration controls ---
         .def_property("do_temperature_shift",
@@ -208,7 +208,7 @@ void bind_input_classes(py::module_ &m)
         .def_readwrite("Omega_L", &Cosmos_parameters::Omega_L, "Dark energy density")
         .def_readwrite("h100", &Cosmos_parameters::h100, "Hubble constant in units of 100 km/s/Mpc")
         .def_readwrite("Yp", &Cosmos_parameters::Yp, "Primordial helium mass fraction")
-        .def_readwrite("Nnu", &Cosmos_parameters::Nnu, "Effective number of relativistic species")
+        .def_readwrite("N_eff", &Cosmos_parameters::Nnu, "Effective number of relativistic species")
 
         // --- Baryon density enhancement and variance ---
         .def_readwrite("Fb", &Cosmos_parameters::Fb, "Baryon density enhancement")
@@ -276,7 +276,7 @@ void bind_input_classes(py::module_ &m)
                     self->h100 = item.second.cast<double>();
                 else if(par=="Yp")
                     self->Yp = item.second.cast<double>();
-                else if(par=="Nnu")
+                else if(par=="N_eff")
                     self->Nnu = item.second.cast<double>();
                 else if(par=="Fb")
                     self->Fb = item.second.cast<double>();
@@ -325,7 +325,7 @@ void bind_input_classes(py::module_ &m)
                 str << "'Omega_k' = " << self.Omega_k << ", ";
                 str << "'h100' = " << self.h100 << ", ";
                 str << "'Yp' = " << self.Yp << ", ";
-                str << "'Nnu' = " << self.Nnu << ", ";
+                str << "'N_eff' = " << self.Nnu << ", ";
                 str << "'Fb' = " << self.Fb << ", ";
                 str << "'sigma_b' = " << self.sigma_b << ", ";
                 str << "'model_21cm' = " << self.P21cm.model_21cm << ", ";
@@ -355,8 +355,6 @@ void bind_input_classes(py::module_ &m)
         .def_readwrite("include_collisions", &initial_def_PDE_vars::include_collisions, "Switch to include collisional processes from ground-state")
         .def_readwrite("branching_ratios", &initial_def_PDE_vars::branching_ratios, "Branching ratios for heating (CK4 or full)")
         .def_readwrite("solve_Idc_integral", &initial_def_PDE_vars::solve_Idc_integral, "Switch to explicitly solve int x^4 n(1+n) dx for DC")
-
-        .def_readwrite("zlate", &initial_def_PDE_vars::zlate, "Redshift for late electron-scattering treatment; set SolverParameters.zlate separately for late source integration")
 
         // Photon injection from decay
         .def_readwrite("include_photon_injection_decay", &initial_def_PDE_vars::include_photon_injection_decay, "Enable photon injection from decay")
@@ -592,8 +590,6 @@ void bind_input_classes(py::module_ &m)
                     self->HFdens = item.second.cast<int>();
                 else if(par=="pi_energy_norm")
                     self->pi_energy_norm = item.second.cast<int>();
-                else if(par=="zlate")
-                    self->zlate = item.second.cast<double>();
 
                 else if(par=="include_Atomic_Source_term")
                     self->include_Atomic_Source_term = item.second.cast<int>();
@@ -755,7 +751,6 @@ void bind_input_classes(py::module_ &m)
                 str << "'evolve_Xe' = " << self.evolve_Xe << ", ";
                 str << "'include_collisions' = " << self.include_collisions << ", ";
                 str << "'branching_ratios' = '" << self.branching_ratios << "', ";
-                str << "'zlate' = " << self.zlate << ", ";
                 str << "'include_photon_injection_decay' = " << self.include_photon_injection_decay << ", ";
                 str << "'HFdens' = " << self.HFdens << ", ";
                 str << "'pi_energy_norm' = " << self.pi_energy_norm << ", ";

@@ -194,6 +194,8 @@ py_Solution py_solve_thermalization_problem(const inputs_Solve_PDE& SolverPars,
     parameters.path = SolverPars.path;
     parameters.addname = SolverPars.addname;
     parameters.SPDE_pars.def_PDE_vars = HeatingPars;
+    // The native runfile's single zlate sets both integration and scattering switches.
+    parameters.SPDE_pars.def_PDE_vars.zlate = SolverPars.zlate;
     const bool output_enabled = parameters.SPDE_pars.write_outputs >= 0;
     if(!output_enabled)
     {
