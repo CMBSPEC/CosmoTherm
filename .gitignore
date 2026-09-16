@@ -1,3 +1,7 @@
+# Generated build files and Python caches
+build/
+__pycache__/
+
 test*
 Transfer_Database*
 *.o
@@ -618,4 +622,3 @@ PIXIE-old/
 frequency_hierarchy_module/FH_Tools/FH_bessel_data/
 Transfer_Database/
 Transfer_Database-*/
-
