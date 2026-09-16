@@ -218,7 +218,7 @@ py_Solution py_solve_thermalization_problem(const inputs_Solve_PDE& SolverPars,
                   << " The configured output path shown below is inactive." << endl;
     }
 
-    // The native reader applies these soft-emission choices while reading the file.
+    // The native reader applies these heating choices while reading the file.
     // Apply them to direct Python inputs too, before the common startup routine.
     auto &heating = parameters.SPDE_pars.def_PDE_vars;
     // Match the runfile reader: Drho_rho selects normalization by total energy.
@@ -234,6 +234,10 @@ py_Solution py_solve_thermalization_problem(const inputs_Solve_PDE& SolverPars,
         }
         if(heating.SEpars.emission_model == "M2") heating.SEpars.xinj = 1.0;
     }
+
+    // Conversion diagnostics follow the main verbosity, as in the native reader.
+    if(heating.heating_mode == 10)
+        heating.PCpars.verbosity = heating.PCpars_m.verbosity = verbosity;
 
     // Use the executable's recombination, cosmology, grid preparation and reporting.
     // set_startup_data calls update_settings after initializing cosmology.

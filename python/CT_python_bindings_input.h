@@ -495,10 +495,6 @@ void bind_input_classes(py::module_ &m)
             [](const initial_def_PDE_vars &self) { return self.CSpars.alpha; },
             [](initial_def_PDE_vars &self, double value) { self.CSpars.alpha = value; },
             "cosmic-string: alpha")
-        .def_property("cs_beta",
-            [](const initial_def_PDE_vars &self) { return self.CSpars.beta; },
-            [](initial_def_PDE_vars &self, double value) { self.CSpars.beta = value; },
-            "cosmic-string: beta")
         .def_property("cs_gamma_grav",
             [](const initial_def_PDE_vars &self) { return self.CSpars.gamma_grav; },
             [](initial_def_PDE_vars &self, double value) { self.CSpars.gamma_grav = value; },
@@ -533,10 +529,6 @@ void bind_input_classes(py::module_ &m)
             [](const initial_def_PDE_vars &self) { return self.PCpars.gamma_X; },
             [](initial_def_PDE_vars &self, double value) { self.PCpars.gamma_X = self.PCpars_m.gamma_X = value; },
             "photon-conversion: gamma_X")
-        .def_property("conversion_verbosity",
-            [](const initial_def_PDE_vars &self) { return self.PCpars.verbosity; },
-            [](initial_def_PDE_vars &self, int value) { self.PCpars.verbosity = self.PCpars_m.verbosity = value; },
-            "photon-conversion: verbosity")
         .def_property("conversion_zcon_crit",
             [](const initial_def_PDE_vars &self) { return self.PCpars_m.zcon_crit; },
             [](initial_def_PDE_vars &self, double value) { self.PCpars_m.zcon_crit = value; },
@@ -545,14 +537,6 @@ void bind_input_classes(py::module_ &m)
             [](const initial_def_PDE_vars &self) { return self.PCpars_m.shift_G2; },
             [](initial_def_PDE_vars &self, bool value) { self.PCpars_m.shift_G2 = value; },
             "photon-conversion: shift G2")
-        .def_property("conversion_sig",
-            [](const initial_def_PDE_vars &self) { return self.PCpars_m.sig; },
-            [](initial_def_PDE_vars &self, double value) { self.PCpars_m.sig = value; },
-            "photon-conversion: sig")
-        .def_property("conversion_zcon",
-            [](const initial_def_PDE_vars &self) { return self.PCpars.zcon; },
-            [](initial_def_PDE_vars &self, double value) { self.PCpars.zcon = value; },
-            "photon-conversion: zcon")
 
         .def(py::init([](const py::kwargs& kwargs) {
             auto self = std::make_unique<initial_def_PDE_vars>();
@@ -690,8 +674,6 @@ void bind_input_classes(py::module_ &m)
                     self->CSpars.cur = item.second.cast<double>();
                 else if(par=="cs_alpha")
                     self->CSpars.alpha = item.second.cast<double>();
-                else if(par=="cs_beta")
-                    self->CSpars.beta = item.second.cast<double>();
                 else if(par=="cs_gamma_grav")
                     self->CSpars.gamma_grav = item.second.cast<double>();
                 else if(par=="cs_gamma_gamma")
@@ -709,16 +691,10 @@ void bind_input_classes(py::module_ &m)
                     self->PCpars.eps_X = self->PCpars_m.eps_X = item.second.cast<double>();
                 else if(par=="conversion_gamma_X")
                     self->PCpars.gamma_X = self->PCpars_m.gamma_X = item.second.cast<double>();
-                else if(par=="conversion_verbosity")
-                    self->PCpars.verbosity = self->PCpars_m.verbosity = item.second.cast<int>();
                 else if(par=="conversion_zcon_crit")
                     self->PCpars_m.zcon_crit = item.second.cast<double>();
                 else if(par=="conversion_shift_G2")
                     self->PCpars_m.shift_G2 = item.second.cast<bool>();
-                else if(par=="conversion_sig")
-                    self->PCpars_m.sig = item.second.cast<double>();
-                else if(par=="conversion_zcon")
-                    self->PCpars.zcon = item.second.cast<double>();
 
                 else
                      throw invalid_argument("HeatingParameters() got an unexpected keyword argument '"+par+"'");
@@ -807,7 +783,6 @@ void bind_input_classes(py::module_ &m)
                 str << "'cs_Gmu' = " << self.CSpars.Gmu << "; ";
                 str << "'cs_cur' = " << self.CSpars.cur << "; ";
                 str << "'cs_alpha' = " << self.CSpars.alpha << "; ";
-                str << "'cs_beta' = " << self.CSpars.beta << "; ";
                 str << "'cs_gamma_grav' = " << self.CSpars.gamma_grav << "; ";
                 str << "'cs_gamma_gamma' = " << self.CSpars.gamma_gamma << "; ";
                 str << "'cs_add_matter_CS' = " << self.CSpars.add_matter_CS << "; ";
@@ -816,11 +791,8 @@ void bind_input_classes(py::module_ &m)
                 str << "'conversion_m_X' = " << self.PCpars.m_X << "; ";
                 str << "'conversion_eps_X' = " << self.PCpars.eps_X << "; ";
                 str << "'conversion_gamma_X' = " << self.PCpars.gamma_X << "; ";
-                str << "'conversion_verbosity' = " << self.PCpars.verbosity << "; ";
                 str << "'conversion_zcon_crit' = " << self.PCpars_m.zcon_crit << "; ";
                 str << "'conversion_shift_G2' = " << self.PCpars_m.shift_G2 << "; ";
-                str << "'conversion_sig' = " << self.PCpars_m.sig << "; ";
-                str << "'conversion_zcon' = " << self.PCpars.zcon << "; ";
                 str << "}";
                 return str.str();
             });
