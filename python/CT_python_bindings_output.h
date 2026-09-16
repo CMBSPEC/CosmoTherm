@@ -346,6 +346,7 @@ py::dict py_result_arrays(const py_Solution& self, const vector<string>& fields,
     data["nu"]=py::array(self.nu.size(), self.nu.data());
     data["DI"]=py::array(self.DI.size(), self.DI.data());
     data["solver_mode"]=self.solver_mode;
+    data["run_configuration_json"]=self.run_configuration_json;
     data["evolve_Xe"]=self.evolve_Xe;
     data["include_Lyc_absorption"]=self.include_Lyc_absorption;
     data["Drho_rho_inj"]=self.Drho_rho_inj;
@@ -388,6 +389,7 @@ py_Solution py_restore_result(const py::dict& data)
     if(data.contains("nu")) result.nu=data["nu"].cast<vector<double>>();
     if(data.contains("DI")) result.DI=data["DI"].cast<vector<double>>();
     if(data.contains("solver_mode")) result.solver_mode=data["solver_mode"].cast<string>();
+    if(data.contains("run_configuration_json")) result.run_configuration_json=data["run_configuration_json"].cast<string>();
     if(data.contains("evolve_Xe")) result.evolve_Xe=data["evolve_Xe"].cast<bool>();
     if(data.contains("include_Lyc_absorption")) result.include_Lyc_absorption=data["include_Lyc_absorption"].cast<bool>();
     if(data.contains("Drho_rho_inj")) result.Drho_rho_inj=data["Drho_rho_inj"].cast<double>();
@@ -469,6 +471,10 @@ void bind_output_classes(py::module_ &m)
         .def_readwrite("XHeIII", &Solution_History::XHeIII, "Doubly ionized helium fractions XHeIII = (NHeIII/NH)")
 
         // Final native results. Preserve native names and normalizations.
+        .def_property_readonly("run_configuration", [](const py_Solution& self) {
+                // Return a fresh dictionary so edits cannot change the captured run.
+                return py::module_::import("json").attr("loads")(self.run_configuration_json);
+            }, "Solver/cosmology/heating settings passed to the solver after startup; None for manually constructed results.")
         .def_readonly("solver_mode", &py_Solution::solver_mode, "Actual native solver mode")
         .def_readonly("Drho_rho_inj", &py_Solution::Drho_rho_inj, "Total injected fractional energy")
         .def_readonly("Drho_rho_d", &py_Solution::Drho_rho_d, "Final fractional distortion energy")

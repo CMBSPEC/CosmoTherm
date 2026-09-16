@@ -48,7 +48,8 @@ def save_results(result, filename, *, write_outputs=2, spectra="final"):
     Reference histories and native final summaries are always included.
     Conditional ionization and available 21cm histories are retained as enabled.
     Only the final raw spectrum is saved unless spectra='all'.
-    This is an analysis archive, not a solver checkpoint or full input snapshot.
+    The parameter settings passed to the solver after startup are included.
+    This is an analysis archive, not a solver checkpoint; external files are not embedded.
     """
     if not isinstance(write_outputs, int) or write_outputs < 1:
         raise ValueError("write_outputs must be a positive integer; no archive is written for level 0.")
@@ -80,7 +81,8 @@ def save_results(result, filename, *, write_outputs=2, spectra="final"):
         "history_fields": sorted(fields),
         "units": {"temperatures": "K", "nu": "GHz", "DI": "Jy/sr", "21cm_dTb": "mK"},
         "DI_reference": "CMB", "Dnx_reference": "Tg",
-        "coverage": "Available main histories only; initial spectrum, special tables and full inputs are absent.",
+        "run_configuration": json.loads(data.pop("run_configuration_json")),
+        "coverage": "Available main histories and parameter snapshots; initial spectrum, special tables and external file contents are absent.",
     }
     # Store metadata as text alongside numeric arrays; no Python object is pickled.
     data["metadata"] = json.dumps(metadata)
@@ -120,6 +122,12 @@ class SavedSolution:
             self._spectra = _core._restore_result(spectrum)
             self._history = _core._restore_result(
                 {name: value for name, value in data.items() if name not in ("x", "Dnx")})
+
+    @property
+    def run_configuration(self):
+        """Settings captured at solve time; None for archives predating this feature."""
+        # As on live results, return a detached copy of the recorded settings.
+        return json.loads(json.dumps(self.metadata.get("run_configuration")))
 
     @property
     def spectrum_z(self):

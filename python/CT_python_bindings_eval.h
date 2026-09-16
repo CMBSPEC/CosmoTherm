@@ -47,6 +47,8 @@ struct py_Solution : Solution_History
 {
     Temperature_Data Sol21cm;
     string solver_mode;
+    // JSON freezes parameter values at solve time; caller objects may change later.
+    string run_configuration_json="null";
     bool evolve_Xe=false, include_Lyc_absorption=false;
     double Drho_rho_inj=0.0, Drho_rho_d=0.0, f_X=0.0;
     double Jmu=0.0, Jd=0.0, JN=0.0, Jrho=0.0, JrhoN=0.0;
@@ -61,6 +63,36 @@ struct py_Solution : Solution_History
           Tg_Tz(results.Tg_Tz), Te_Tg(results.Te_Tg),
           nu(std::move(results.nu)), DI(std::move(results.DI)) {}
 };
+
+// Read the properties already declared in bindings_input.h. This avoids maintaining
+// a second list of parameter names for archives; the flat nested-physics properties
+// are included too. Values are plain bool/int/float/string, suitable for JSON.
+py::dict py_parameter_values(const py::object& parameters)
+{
+    py::dict values;
+    auto property=py::module_::import("builtins").attr("property");
+    for(auto item : py::type::of(parameters).attr("__dict__").attr("items")())
+    {
+        auto entry=py::reinterpret_borrow<py::tuple>(item);
+        if(py::isinstance(entry[1], property))
+        {
+            string name=entry[0].cast<string>();
+            values[entry[0]]=parameters.attr(name.c_str());
+        }
+    }
+    return values;
+}
+
+py::dict py_run_configuration(const inputs_Solve_PDE& solver,
+                              const py_CosmologyParameters& cosmology,
+                              const initial_def_PDE_vars& heating)
+{
+    py::dict values;
+    values["solver"]=py_parameter_values(py::cast(solver));
+    values["cosmology"]=py_parameter_values(py::cast(cosmology));
+    values["heating"]=py_parameter_values(py::cast(heating));
+    return values;
+}
 
 void py_check_parameters(const inputs_Solve_PDE& SolverPars,
                          const py_CosmologyParameters& CosmoPars,
@@ -209,12 +241,31 @@ py_Solution py_solve_thermalization_problem(const inputs_Solve_PDE& SolverPars,
     if(verbosity>=0) print_message(" Starting thermalization computation");
     parameters.SPDE_pars.RP.Set_verbosity_PDE_Solver(verbosity-1);
 
+    // Capture startup adjustments before evolution. Native solver-internal derived
+    // normalizations are separate final-result fields, not input parameters.
+    py::dict configuration=py_run_configuration(
+        parameters.SPDE_pars, py_CosmologyParameters(parameters.cosm_pars, parameters.P21cm),
+        parameters.SPDE_pars.def_PDE_vars);
+    configuration["verbosity"]=verbosity;
+    configuration["working_directory"]=std::filesystem::current_path().string();
+    configuration["scope"]="Exposed settings passed to the solver after startup; not solver caches or a checkpoint. External file contents are not embedded.";
+    // These native driver controls are not exposed as parameter-object properties.
+    py::dict controls;
+    controls["setup"]=parameters.SPDE_pars.setup;
+    controls["special_outputs"]=parameters.SPDE_pars.special_outputs;
+    controls["solve_g_energetics"]=parameters.SPDE_pars.RP.solve_g_energetics;
+    controls["num_jac_PDE"]=parameters.SPDE_pars.RP.num_jac_PDE;
+    controls["Saha_recombination"]=parameters.cosm_pars.Saha_recombination;
+    configuration["native_controls"]=controls;
+    string configuration_json=py::module_::import("json").attr("dumps")(configuration).cast<string>();
+
     Results_Data results;
     Solve_Thermalization_Problem(parameters.SPDE_pars, cosm, results);
 
     if(verbosity>=0) print_message(" Thermalization computation complete");
 
     py_Solution solution(std::move(results));
+    solution.run_configuration_json=std::move(configuration_json);
     solution.evolve_Xe=parameters.SPDE_pars.def_PDE_vars.evolve_Xe;
     solution.include_Lyc_absorption=parameters.SPDE_pars.def_PDE_vars.include_Lyc_absorption;
     return solution;
