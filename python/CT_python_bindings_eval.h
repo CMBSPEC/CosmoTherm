@@ -78,6 +78,12 @@ void py_check_parameters(const inputs_Solve_PDE& SolverPars,
     if(HeatingPars.heating_mode < 0 || HeatingPars.heating_mode > 10)
         throw invalid_argument("Heating mode must be between 0 and 10.");
 
+    // The native decay initializer exits the process on invalid lifetime/normalization.
+    if(HeatingPars.heating_mode==2 &&
+       (!std::isfinite(HeatingPars.z_X) || HeatingPars.z_X<=0.0 ||
+        (HeatingPars.f_X==0.0 && HeatingPars.Drho_rho==0.0)))
+        throw invalid_argument("Decay heating requires positive z_X and nonzero f_X or Drho_rho.");
+
     if(HeatingPars.include_photon_injection_decay)
     {
         const auto &p = HeatingPars.PIpars;
@@ -184,6 +190,10 @@ py_Solution py_solve_thermalization_problem(const inputs_Solve_PDE& SolverPars,
     // The native reader applies these soft-emission choices while reading the file.
     // Apply them to direct Python inputs too, before the common startup routine.
     auto &heating = parameters.SPDE_pars.def_PDE_vars;
+    // Match the runfile reader: Drho_rho selects normalization by total energy.
+    // f_X is a nonzero seed here; the native solver determines its physical value.
+    if(heating.heating_mode == 2 && heating.Drho_rho != 0.0)
+        heating.f_X=heating.z_X;
     if(heating.heating_mode == 8)
     {
         if(heating.SEpars.model == "single")
