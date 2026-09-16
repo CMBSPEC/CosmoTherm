@@ -60,7 +60,7 @@ void bind_input_classes(py::module_ &m)
         // --- Output files ---
         .def_readwrite("path", &inputs_Solve_PDE::path, "Output directory, used when the solver output level is positive")
         .def_readwrite("addname", &inputs_Solve_PDE::addname, "Suffix for native output filenames")
-        .def_readwrite("write_outputs", &inputs_Solve_PDE::write_outputs, "Native output level: <=0 no files, 1 final spectrum, 2 also temperature history, 3 also energy/ionization history, >3 additional files")
+        .def_readwrite("write_outputs", &inputs_Solve_PDE::write_outputs, "Native output level: <0 main outputs off, 0 parameter report only, 1 initial/final spectra, 2 also temperature history, 3 also energy/ionization history, >3 additional files")
 
         // --- Frequency and redshift grids ---
         .def_readwrite("xmin", &inputs_Solve_PDE::xmin, "Lower frequency limit")    
@@ -121,7 +121,7 @@ void bind_input_classes(py::module_ &m)
             // Defaults come from inputs_Solve_PDE() and its nested
             // Solver_Run_parameters constructor in Solve_PDE.h.
             // Python defaults to no files; explicit keywords can enable output.
-            self->write_outputs = 0;
+            self->write_outputs = -1;
             // Only explicitly supplied Python keywords override them below.
             // The temporary owner cleans up if a keyword conversion throws.
             //PARAMETERIZED CONSTRUCTION
@@ -884,7 +884,7 @@ py::dict py_read_parameter_file(string filename)
 
     // Reuse the conversion called by read_startup_data_parser. Override file output
     // in memory so reading a runfile from Python does not create directories.
-    int output_level = 0; // Python default when the runfile omits "write output".
+    int output_level = -1; // Python default when the runfile omits "write output".
     parser_read(pfc, "write output", output_level, found, 0);
     pfc.lines.push_back("write output = -1");
     pfc.lines.push_back("show video = 0");
