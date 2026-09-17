@@ -39,7 +39,7 @@ is deferred until the interface is finished.
   change the captured snapshot. External file contents are not embedded.
 - [x] Execute save/load examples: final spectrum + full small histories, optional
   full spectra, plotting and reconstruction of parameter objects.
-  See section 5 of [the documentation notebook](../python/cosmotherm%20-%20documentation.ipynb).
+  See section 5 of [the documentation notebook](../pyhton%20notebooks/cosmotherm%20-%20documentation.ipynb).
 - [x] Audit current native single-run inputs: 98 properties, all constructor
   keywords, assignment/copy checks. Input documentation is deferred pending the
   supplied runfile documentation.
@@ -252,7 +252,7 @@ checkpoints remain outside this first implementation.
   Only the distortion energy needs dividing for the alternative native visibility
   convention: `Drho_rho_d / heating.f_h`. Green's-function spectral normalization
   is a separate choice. The redundant `heating_response` helper was removed.
-  See [the explicit scan example](../python/heating_response.ipynb) for settings,
+  See [the explicit scan example](../pyhton%20notebooks/heating_response.ipynb) for settings,
   spectral references and questions for Jens; no new native driver binding.
   The notebook saves only the six native delta-z visibility columns for the whole
   scan in one NumPy NPZ file, plus final redshift and normalization metadata.
@@ -267,7 +267,7 @@ checkpoints remain outside this first implementation.
 - [x] First FH slice: `FHParameters`, `read_parameter_file`, and
   `solve_frequency_hierarchy` for native `Freq_hierarchy_sing` / `yn_system`.
   Supports no/Gaussian/decay heating and `source_mode="no_source"`. Other systems
-  and sources are rejected explicitly. See [the FH example](../python/frequency_hierarchy.ipynb).
+  and sources are rejected explicitly. See [the FH example](../pyhton%20notebooks/frequency_hierarchy.ipynb).
   The wrapper collector uses native solver callbacks and returns dictionaries of
   named arrays, matching requested native tables. `state_file` selects histories
   and basis tables; `spectrum_file` selects final spectra only. No files are written.

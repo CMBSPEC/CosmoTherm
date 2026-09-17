@@ -67,7 +67,7 @@ def main():
     # Notebook working directories must not shadow the installed native package.
     root = Path(__file__).resolve().parents[2]
     with tempfile.TemporaryDirectory() as outside:
-        for directory in (root, root / "python", root / "runfiles", Path(outside)):
+        for directory in (root, root / "pyhton notebooks", root / "runfiles", Path(outside)):
             subprocess.run([sys.executable, "-c",
                             "import cosmotherm; from cosmotherm import _core"],
                            cwd=directory, check=True)

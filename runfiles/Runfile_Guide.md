@@ -319,7 +319,7 @@ The code also accepts the special mode `6`; values outside 0–6 are rejected.
 The first Python FH interface supports `Freq_hierarchy_sing` with `yn_system`,
 `no_source`, and no/Gaussian/decay heating. Use `FHParameters`,
 `read_parameter_file` and `solve_frequency_hierarchy`; see the
-[FH example](../python/frequency_hierarchy.ipynb). Other FH workflows remain unexposed.
+[FH example](../pyhton%20notebooks/frequency_hierarchy.ipynb). Other FH workflows remain unexposed.
 `state_file` and `spectrum_file` select returned tables rather than disk files.
 
 ### Evolution system

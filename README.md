@@ -119,6 +119,11 @@ Installation compiles the C++ library and Python extension automatically; there 
 no separate `make` step. It does not replace the standalone `CosmoTherm` executable.
 The pybind11 submodule is pinned in Git and must be initialized before installing.
 
+Example notebooks live in `pyhton notebooks/`. Open them there and select the virtual
+environment where CosmoTherm is installed as the notebook kernel. Avoid using
+`python/` as the kernel working directory: its source package can hide the installed
+package containing the compiled extension.
+
 Matplotlib is installed with the package. Plotting helpers are available as
 `cosmotherm.plotting_functions`.
 The existing plotting helper uses LaTeX, and saving animations uses ffmpeg.
