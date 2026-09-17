@@ -96,12 +96,13 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
     result["final_z"]=solver.get_state()[0];
     if(history)
     {
+        py::dict states;
         auto& rows=history->rows;
         // Match full_state: its first column is scale factor, not redshift.
         for(auto& row : rows) row[0]=1.0/(1.0+row[0]);
         header[0]="a=1/(1+z)";
         py::dict state=py_fh_table(header, rows);
-        result["full_state"]=state;
+        states["full"]=state;
         // Computation-basis columns are aliases of the full state, not copies.
         py::dict computation;
         computation["a=1/(1+z)"]=state["a=1/(1+z)"];
@@ -110,7 +111,7 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
         for(int k=1; k<=input.yn_max; ++k)
             computation[py::str("y"+to_string(k))]=state[py::str("y_"+to_string(k)+"_bg")];
         computation["mu"]=state["mu_bg"];
-        result["computation_basis_bg"]=computation;
+        states["computation-basis"]=computation;
         for(auto basis : {scattering_basis, observer_basis})
         {
             rdistortion_converter converter(basis);
@@ -124,7 +125,7 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
             vector<string> columns={"a=1/(1+z)", "theta", "y"};
             for(size_t j=3; j+1<converted[0].size(); ++j) columns.push_back("r"+to_string(j-2));
             columns.push_back("mu");
-            result[basis==scattering_basis ? "scattering_basis_bg" : "observer_basis_bg"]=py_fh_table(columns, converted);
+            states[basis==scattering_basis ? "scattering-basis" : "observer-basis"]=py_fh_table(columns, converted);
         }
         if(!input.custom_outputs.empty())
         {
@@ -134,9 +135,10 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
             custom["z"]=z;
             for(const auto& name : input.custom_outputs) custom[py::str(name)]=state[py::str(name)];
             custom["a=1/(1+z)"]=state["a=1/(1+z)"];
-            result["custom_state"]=custom;
+            states["custom"]=custom;
         }
         // yn_system has no native custom_redshift_info columns.
+        result["state"]=states;
     }
     if(input.spectrum_file)
     {

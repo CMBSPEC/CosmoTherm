@@ -271,6 +271,8 @@ checkpoints remain outside this first implementation.
   The wrapper collector uses native solver callbacks and returns dictionaries of
   named arrays, matching requested native tables. `state_file` selects histories
   and basis tables; `spectrum_file` selects final spectra only. No files are written.
+  Tables are grouped consistently under `result["state"]` and `result["spectra"]`;
+  e.g. `result["state"]["computation-basis"]`. Raw/custom state tables use `full`/`custom`.
   Native conversions/builders are reused; computation-basis columns alias raw
   state columns. `yn_system` has no custom-redshift diagnostic table.
   The native cosmology cache is refreshed for each call. FH data paths now use

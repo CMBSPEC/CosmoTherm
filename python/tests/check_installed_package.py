@@ -7,6 +7,8 @@ from importlib.metadata import version
 from pathlib import Path
 import os
 import re
+import subprocess
+import sys
 import tempfile
 
 import cosmotherm as ct
@@ -31,16 +33,16 @@ def check_frequency_hierarchy():
             changed = ct.solve_frequency_hierarchy(parameters, cosmology)
             cosmology.h100 = h100
             repeated = ct.solve_frequency_hierarchy(parameters, cosmology)
-            for name, values in first["full_state"].items():
-                np.testing.assert_array_equal(values, repeated["full_state"][name])
-            assert not np.array_equal(first["full_state"]["mu_bg"], changed["full_state"]["mu_bg"])
-            assert np.shares_memory(first["full_state"]["mu_bg"], first["computation_basis_bg"]["mu"])
+            for name, values in first["state"]["full"].items():
+                np.testing.assert_array_equal(values, repeated["state"]["full"][name])
+            assert not np.array_equal(first["state"]["full"]["mu_bg"], changed["state"]["full"]["mu_bg"])
+            assert np.shares_memory(first["state"]["full"]["mu_bg"], first["state"]["computation-basis"]["mu"])
             for spectrum in first["spectra"].values():
                 assert spectrum["x"].shape == spectrum["DI"].shape
                 assert np.isfinite(spectrum["DI"]).all()
             parameters.state_file = 0
             final = ct.solve_frequency_hierarchy(parameters, cosmology)
-            assert "full_state" not in final and "spectra" in final
+            assert "state" not in final and "spectra" in final
             assert not list(Path(workdir).iterdir())
             runfile = Path(workdir) / "fh.ini"
             runfile.write_text("runmode = Freq_hierarchy_sing\nFH: ode_def = yn_system\n"
@@ -62,6 +64,13 @@ def check_frequency_hierarchy():
 
 def main():
     print("cosmotherm", version("cosmotherm"), "from", ct.__file__)
+    # Notebook working directories must not shadow the installed native package.
+    root = Path(__file__).resolve().parents[2]
+    with tempfile.TemporaryDirectory() as outside:
+        for directory in (root, root / "python", root / "runfiles", Path(outside)):
+            subprocess.run([sys.executable, "-c",
+                            "import cosmotherm; from cosmotherm import _core"],
+                           cwd=directory, check=True)
     cosmology = ct.CosmologyParameters(N_eff=2.95)
     assert cosmology.N_eff == 2.95
     cosmology.N_eff = 3.046
