@@ -44,6 +44,27 @@ def check_frequency_hierarchy():
             final = ct.solve_frequency_hierarchy(parameters, cosmology)
             assert "state" not in final and "spectra" in final
             assert not list(Path(workdir).iterdir())
+            # FH archives retain the same tables and shared columns as live runs.
+            for state_flag, spectrum_flag in ((1, 1), (0, 1), (1, 0), (0, 0)):
+                parameters.state_file, parameters.spectrum_file = state_flag, spectrum_flag
+                live = first if (state_flag, spectrum_flag) == (1, 1) else (
+                    final if (state_flag, spectrum_flag) == (0, 1) else
+                    ct.solve_frequency_hierarchy(parameters, cosmology))
+                saved_path = ct.save_results(live, Path(workdir) / "fh-result")
+                loaded = ct.load_results(saved_path)
+                assert loaded.keys() == live.keys()
+                assert loaded["run_configuration"] == live["run_configuration"]
+                assert loaded["final_z"] == live["final_z"]
+                for group in ("state", "spectra"):
+                    for label, table in live.get(group, {}).items():
+                        assert list(loaded[group][label]) == list(table)
+                        for name, values in table.items():
+                            np.testing.assert_array_equal(values, loaded[group][label][name])
+                if state_flag:
+                    assert loaded["state"]["full"]["mu_bg"] is loaded["state"]["computation-basis"]["mu"]
+                    assert loaded["state"]["full"]["mu_bg"] is loaded["state"]["custom"]["mu_bg"]
+                # Loaded FH dictionaries can be saved again directly.
+                ct.save_results(loaded, saved_path)
             runfile = Path(workdir) / "fh.ini"
             runfile.write_text("runmode = Freq_hierarchy_sing\nFH: ode_def = yn_system\n"
                                "FH: zstart = 110000\nFH: zend = 90000\nFH: zpts = 20\n")

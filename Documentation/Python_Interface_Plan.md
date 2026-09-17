@@ -275,6 +275,13 @@ checkpoints remain outside this first implementation.
   and basis tables; `spectrum_file` selects final spectra only. No files are written.
   Tables are grouped consistently under `result["state"]` and `result["spectra"]`;
   e.g. `result["state"]["computation-basis"]`. Raw/custom state tables use `full`/`custom`.
+  Dark-photon source initialization also writes derived gamma back to the run
+  settings, so `run_configuration` records the strength used for epsilon inputs.
+  Acoustic-source inspection: background heating requires `isotropic` mode;
+  native setup loads `Transfer_Database/Heating_rate_Database_ell_0<tag>_<PS-model>.dat`
+  (with `_TC` before `.dat` for the approximation). This checkout has no `Transfer_Database`.
+  A binding will need the native power-spectrum/database settings and cleanup
+  of the allocated heater and power-spectrum objects between notebook runs.
   Native conversions/builders are reused; computation-basis columns alias raw
   state columns. `yn_system` has no custom-redshift diagnostic table.
   The native cosmology cache is refreshed for each call. FH data paths now use
@@ -284,8 +291,10 @@ checkpoints remain outside this first implementation.
   numerical M treatment; all Gaussian state/basis/custom/spectrum tables checked.
   A changed-cosmology A-B-A check and the existing installation check passed.
 - [ ] Remaining FH: additional systems/sources, anisotropies, transfer functions,
-  power spectra and batch drivers. FH save/load with result getters is not yet
-  implemented; the existing `ct.save_results` format remains thermalization-only.
+  power spectra and batch drivers.
+- [x] FH NPZ save/load through `ct.save_results` / `ct.load_results`: retain the
+  same nested dictionaries, configuration and final redshift; store shared
+  columns once. Save all tables selected by the native FH output switches.
 
 Choose driver order by research need. Add a compact example with each new workflow.
 

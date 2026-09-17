@@ -10,6 +10,8 @@ Where each part lives:
 
 Saving:  CTSolution -> _result_arrays -> named arrays -> NumPy NPZ file.
 Loading: NPZ file -> named arrays -> SavedSolution -> _restore_result -> CTSolution.
+FH results are already dictionaries of arrays: save/load preserves that structure
+directly in Python, using a JSON table map alongside the NPZ arrays.
 
 The C++ helpers handle native storage (including read-only Python properties).
 Python handles the file format, so the native solver does not depend on NPZ.
@@ -40,8 +42,13 @@ _SPECTRAL = {"x", "Dnx", "get_x", "get_Dnx", "get_DIx", "get_DI_N", "get_DI_G",
              "get_DI_GD", "get_DI_MY", "get_DI_GMY", "get_GMY"}
 
 
-def save_results(result, filename, *, write_outputs=2, spectra="final"):
-    """Save a live CTSolution to NPZ and return its path.
+def save_results(result, filename, *, write_outputs=None, spectra=None):
+    """Save a thermalization solution or FH result to NPZ and return its path.
+
+    FH saves all returned tables, configuration and final redshift, selected at
+    solve time by state_file/spectrum_file. Loading returns the same dictionary
+    structure. write_outputs and spectra apply only to thermalization results.
+    Thermalization defaults are write_outputs=2 and spectra="final".
 
     Levels 1/2/3 follow available native spectrum/thermal/energy outputs;
     levels above 3 retain level-3 content (special tables are unavailable).
@@ -51,6 +58,12 @@ def save_results(result, filename, *, write_outputs=2, spectra="final"):
     The parameter settings passed to the solver after startup are included.
     This is an analysis archive, not a solver checkpoint; external files are not embedded.
     """
+    if isinstance(result, dict) and "fh" in result.get("run_configuration", {}):
+        if write_outputs is not None or spectra is not None:
+            raise ValueError("FH saves its returned tables; select state_file/spectrum_file when solving.")
+        return _save_fh_results(result, filename)
+    write_outputs = 2 if write_outputs is None else write_outputs
+    spectra = "final" if spectra is None else spectra
     if not isinstance(write_outputs, int) or write_outputs < 1:
         raise ValueError("write_outputs must be a positive integer; no archive is written for level 0.")
     if spectra not in ("final", "all"):
@@ -91,6 +104,51 @@ def save_results(result, filename, *, write_outputs=2, spectra="final"):
         path = Path(str(path) + ".npz")
     np.savez_compressed(path, **data)
     return path
+
+
+def _save_fh_results(result, filename):
+    # NPZ stores flat arrays. The small JSON table map preserves the nested names
+    # and column order. Shared full/computation/custom columns are stored once.
+    data, tables, array_names = {}, {}, {}
+    for group in ("state", "spectra"):
+        if group not in result:
+            continue
+        tables[group] = {}
+        for label, columns in result[group].items():
+            tables[group][label] = {}
+            for name, values in columns.items():
+                identity = id(values)
+                if identity not in array_names:
+                    key = f"array_{len(data)}"
+                    array_names[identity] = key
+                    data[key] = values
+                tables[group][label][name] = array_names[identity]
+    metadata = {
+        "format": "cosmotherm-fh-results", "format_version": 1,
+        "package_version": version("cosmotherm"), "native_version": str(_core._native_version),
+        "run_configuration": result["run_configuration"], "final_z": result["final_z"],
+        "tables": tables,
+    }
+    data["metadata"] = json.dumps(metadata)
+    path = Path(filename)
+    if path.suffix != ".npz":
+        path = Path(str(path) + ".npz")
+    np.savez_compressed(path, **data)
+    return path
+
+
+def _load_fh_results(archive, metadata):
+    # Read each array once so shared columns remain shared after the file closes.
+    data = {name: archive[name] for name in archive.files if name != "metadata"}
+    result = {"run_configuration": metadata["run_configuration"], "final_z": metadata["final_z"]}
+    for group, tables in metadata["tables"].items():
+        result[group] = {}
+        for label, columns in tables.items():
+            table = {name: data[key] for name, key in columns.items()}
+            if any(values.ndim != 1 for values in table.values()) or len({len(v) for v in table.values()}) > 1:
+                raise ValueError("Saved FH table columns must be vectors of equal length.")
+            result[group][label] = table
+    return result
 
 
 class SavedSolution:
@@ -152,11 +210,13 @@ class SavedSolution:
 
 
 def load_results(filename):
-    """Load an NPZ archive without pickle and return a SavedSolution."""
+    """Load without pickle: SavedSolution for thermalization, a dictionary for FH."""
     # Read the arrays while the archive is open; native containers will own their
     # restored data, so getters remain usable after this file has closed.
     with np.load(filename, allow_pickle=False) as archive:
         metadata = json.loads(str(archive["metadata"].item()))
+        if metadata.get("format") == "cosmotherm-fh-results" and metadata.get("format_version") == 1:
+            return _load_fh_results(archive, metadata)
         if metadata.get("format") != "cosmotherm-results" or metadata.get("format_version") != 1:
             raise ValueError("Unsupported CosmoTherm result archive format.")
         if metadata.get("spectra") not in ("final", "all"):
