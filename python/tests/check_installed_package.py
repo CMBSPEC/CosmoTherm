@@ -112,6 +112,7 @@ def main():
             assert result.get_Dnx().shape == dnx.shape  # Saving leaves the live result intact.
 
             # Direct decay-energy input must follow the native reader's f_X seed.
+            assert not Path("temp/test_Hubble.dat").exists()
             decay = ct.HeatingParameters(heating_mode=2, z_X=1e5, Drho_rho=1e-6)
             decay_result = ct.solve_thermalization_problem(
                 solver, ct.CosmologyParameters(), decay, verbosity=-1
@@ -120,6 +121,7 @@ def main():
             assert decay_result.run_configuration["heating"]["f_X"] == decay.z_X
             assert np.isfinite(decay_result.get_Dnx()).all()
             assert decay_result.f_X > 0.0
+            assert not Path("temp/test_Hubble.dat").exists()
 
             # Level 0 now reaches native code unchanged: report, but no spectra.
             report_solver = ct.SolverParameters(zs=100, ze=99.5, zlate=99.75, npts=2000,
@@ -247,6 +249,40 @@ def main():
             pass
         else:
             raise AssertionError(name + " accepted mismatched spectrum dimensions")
+    # Interpolation must preserve axis/query order and never silently extrapolate.
+    sample = ct.CTSolution()
+    sample.z = [2.0, 0.0, 1.0]
+    sample.x = [3.0, 1.0, 2.0]
+    sample.Dnx = [[2*z + 3*x for x in sample.x] for z in sample.z]
+    zq, xq = np.array([1.5, 0.0, 1.5]), np.array([2.5, 1.0])
+    np.testing.assert_allclose(sample.get_Dnx(zq, xq),
+                               2*zq[:, None] + 3*xq[None, :], atol=1e-13)
+    for zq, xq in (([-0.1], [2.0]), ([1.0], [4.0]), ([np.nan], [2.0])):
+        try:
+            sample.get_Dnx(np.array(zq), np.array(xq))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Spectral interpolation accepted invalid queries")
+    sample.z = [2.0, 1.0, 1.0]
+    try:
+        sample.get_Dnx(np.array([1.5]))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Spectral interpolation accepted duplicate grid points")
+    # 1D histories still use log(z); zero redshift and single-point histories
+    # remain available raw but cannot be interpolated with that convention.
+    for grid in ([1.0], [2.0, 0.0], [2.0, 2.0]):
+        sample.z = grid
+        sample.Te = [10.0] * len(grid)
+        np.testing.assert_array_equal(sample.get_Te(), sample.Te)
+        try:
+            sample.get_Te(np.array([1.0]))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Invalid log-redshift interpolation grid accepted")
     print("Installed package, array access and native data smoke check passed")
 
 

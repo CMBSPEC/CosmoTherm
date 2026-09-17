@@ -249,20 +249,43 @@ py::array_t<double> py_interp_2d_Dnx(const vector<double> zgrid, const vector<do
     py_check_spectrum_shape(zgrid, xgrid, Dnx);
     if(zgrid.size()<2 || xgrid.size()<2)
         throw invalid_argument("Spectral interpolation requires at least two redshifts and two frequencies.");
+    // Sort both stored axes with their corresponding data. Queries retain the
+    // caller's order, including repeated points; do not extrapolate silently.
+    auto check_axis = [](const vector<double>& grid, const py::array_t<double>& query) {
+        vector<double> sorted=grid;
+        std::sort(sorted.begin(), sorted.end());
+        for(double value : sorted)
+            if(!std::isfinite(value))
+                throw invalid_argument("Spectral interpolation grids must be finite.");
+        if(std::adjacent_find(sorted.begin(), sorted.end())!=sorted.end())
+            throw invalid_argument("Spectral interpolation grid points must be distinct.");
+        if(query.ndim()!=1)
+            throw invalid_argument("Spectral interpolation queries must be one-dimensional arrays.");
+        auto values=query.unchecked<1>();
+        for(py::ssize_t i=0; i<values.shape(0); ++i)
+            if(!std::isfinite(values(i)) || values(i)<sorted.front() || values(i)>sorted.back())
+                throw invalid_argument("Spectral interpolation queries must be finite and within the stored grid.");
+    };
+    check_axis(zgrid, zinterp);
+    check_axis(xgrid, xinterp);
+    for(const auto& row : Dnx)
+        for(double value : row)
+            if(!std::isfinite(value))
+                throw invalid_argument("Spectral interpolation values must be finite.");
+
     py::module_ numpy = py::module_::import("numpy");
-    py::function flip = numpy.attr("flip");
-    py::function argsort = numpy.attr("argsort");
-    py::function sort = numpy.attr("sort");
-
+    auto iz=numpy.attr("argsort")(zgrid);
+    auto ix=numpy.attr("argsort")(xgrid);
+    auto values=numpy.attr("take")(Dnx, iz, py::arg("axis")=0);
+    values=numpy.attr("take")(values, ix, py::arg("axis")=1);
     py::module_ interp = py::module_::import("scipy.interpolate");
-    py::function RBS = interp.attr("RectBivariateSpline");
     // Cubic splines require four samples. Use lower degree for shorter grids.
-    py::function interp_2d_Dnx = RBS(flip(zgrid), xgrid, flip(Dnx,0),
-                                    py::arg("kx")=std::min(3, int(zgrid.size())-1),
-                                    py::arg("ky")=std::min(3, int(xgrid.size())-1));
-    //performs flips here since z is in descending order and RectBivariateSpline requires ascending order
-
-    return interp_2d_Dnx(zinterp,xinterp);
+    auto spline=interp.attr("RectBivariateSpline")(
+        numpy.attr("take")(zgrid, iz), numpy.attr("take")(xgrid, ix), values,
+        py::arg("kx")=std::min(3, int(zgrid.size())-1),
+        py::arg("ky")=std::min(3, int(xgrid.size())-1));
+    auto queries=numpy.attr("meshgrid")(zinterp, xinterp, py::arg("indexing")="ij");
+    return spline(queries[py::int_(0)], queries[py::int_(1)], py::arg("grid")=false);
 }
 
 // NPZ data transfer. The two functions below are defined here and registered as

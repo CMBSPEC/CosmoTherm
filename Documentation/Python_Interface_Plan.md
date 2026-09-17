@@ -140,12 +140,12 @@ the current Python result contains every column.
 
 | Level | Files added | Coverage in returned memory |
 |---|---|---|
-| <0 | Main outputs disabled; large-energetics branch has an unconditional `./temp/test_Hubble.dat` output | Native collection still retains all spectral and basic temperature/ionization samples |
+| <0 | Main outputs disabled (including the large-energetics diagnostic) | Native collection still retains all spectral and basic temperature/ionization samples |
 | 0 | Parameter report and output directories | Same in-memory collection |
 | 1 | Initial and final spectra, parameter information | Final raw spectrum and reference temperatures available; initial spectrum absent; public input configuration captured |
 | 2 | Temperatures, ye, Heating_rates | All main temperature, y and heating-rate quantities now retained or derivable |
 | 3 | Energies, Xi | Energy/number bookkeeping, evolved Xe and background comparisons now retained |
-| >3 | functions_z; energetics when the ordinary preliminary solve runs | Separate background and preliminary-solve tables not returned |
+| >3 | functions_z; energetics when the ordinary preliminary solve runs | Separate background and preliminary-solve tables not returned; large-energetics diagnostic `./temp/test_Hubble.dat` also follows this level |
 
 Positive levels also add physics-dependent files: Xe_Xp_etc, Lyc_Info,
 Global_21cm_modelling, 21cm_z and Cosmic_string_info. Evolved ionization fractions
@@ -270,13 +270,19 @@ Choose driver order by research need. Add a compact example with each new workfl
 
 ## Broader checks and maintenance — during use
 
+- [x] Rebuilt wrapper and passed the existing installation check after spectral
+  interpolation fixes: unordered/repeated queries, zero-redshift spectral samples,
+  duplicate grids and invalid queries. Existing 1D restrictions also checked.
+- [x] Large-energetics diagnostic now follows `write_outputs > 3`. Checked absence
+  at -1 and 0, presence at 4, and identical final spectra between levels 0 and 4.
 - Representative native/Python comparisons across heating modes, solvers, atomic
   sources, reionization and temperature shifts; convergence checks where needed.
 - Repeated runs versus fresh processes, global/cache state and concurrency limits.
   No thread-safety claim.
-- Remaining interpolation edge cases: z=0, single-step histories, 2D ordering,
-  duplicate grids and extrapolation. Current 1D queries require positive redshifts,
-  at least two distinct samples and queries within the stored range.
+- Spectral interpolation sorts stored axes with their data, preserves query order
+  and repeated queries, and rejects duplicate grids/nonfinite data/out-of-range queries.
+  1D log-redshift interpolation still requires positive redshifts and at least two
+  distinct samples; zero-redshift and single-sample histories remain available raw.
 - Native `exit()` paths, malformed/missing inputs, runtime data errors and shared
   validation. Common C++ follow-ups are recorded in `TIDY.md`.
 - Linux local installation and runtime data lookup.
