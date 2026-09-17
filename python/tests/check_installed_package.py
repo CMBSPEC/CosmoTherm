@@ -42,6 +42,13 @@ def check_frequency_hierarchy():
             final = ct.solve_frequency_hierarchy(parameters, cosmology)
             assert "full_state" not in final and "spectra" in final
             assert not list(Path(workdir).iterdir())
+            runfile = Path(workdir) / "fh.ini"
+            runfile.write_text("runmode = Freq_hierarchy_sing\nFH: ode_def = yn_system\n"
+                               "FH: zstart = 110000\nFH: zend = 90000\nFH: zpts = 20\n")
+            parsed = ct.read_parameter_file(str(runfile))
+            assert set(parsed) == {"fh_parameters", "cosmology_parameters"}
+            assert isinstance(parsed["fh_parameters"], ct.FHParameters)
+            assert parsed["fh_parameters"].zs == 110000
             parameters.source_mode = "Acoustic_heating"
             try:
                 ct.solve_frequency_hierarchy(parameters, cosmology)

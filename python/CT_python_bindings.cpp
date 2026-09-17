@@ -60,10 +60,19 @@ PYBIND11_MODULE(_core, m) {
 
     m.def("read_parameter_file",[](string filename) {
           py::scoped_ostream_redirect stream(cout,py::module_::import("sys").attr("stdout"));
-          return py_read_parameter_file(filename);
+          if(!py_does_file_exist(filename)) throw runtime_error("No such file or directory: "+filename);
+          file_content file;
+          parser_read_file(filename, file, 0);
+          string mode="default";
+          bool found;
+          parser_read(file, "runmode", mode, found, 0);
+          // Pass the same contents by reference; their strings are freed on return.
+          if(mode=="Freq_hierarchy_sing") return py_read_fh_parameter_file(file);
+          if(mode!="default") throw invalid_argument("Unsupported Python runmode: "+mode);
+          return py_read_parameter_file(file);
           },
           py::arg("filename"),
-          "Function to read solver, cosmology and heating parameters from a file"
+          "Read parameters according to runmode: solver/cosmology/heating for default, FH/cosmology for supported Freq_hierarchy_sing runs."
         );
 
     m.def("solve_thermalization_problem",[](inputs_Solve_PDE& SolverPars, 

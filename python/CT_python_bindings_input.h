@@ -808,18 +808,11 @@ bool py_does_file_exist(const string& filename)
 //###############################################################
 // Runfile reader: reuse native C++ parameter conversion
 //###############################################################
-py::dict py_read_parameter_file(string filename)
+// Convert the already-read contents selected by the public runmode dispatcher.
+py::dict py_read_parameter_file(file_content& pfc)
 {
-    if(!py_does_file_exist(filename)) throw runtime_error("No such file or directory: "+filename);
-    file_content pfc;
-    parser_read_file(filename, pfc, 0);
-
-    // Check unsupported driver modes before the native reader changes global state.
     bool found;
-    string sval = "default";
-    parser_read(pfc, "runmode", sval, found, 0);
-    if(sval != "default")
-        throw invalid_argument("Python currently supports the default runmode only (heating modes 0-10).");
+    string sval;
     int ival = 0;
     parser_read(pfc, "Model 21cm signal", ival, found, 0);
     const bool model_21cm = (ival != 0);
@@ -863,7 +856,6 @@ py::dict py_read_parameter_file(string filename)
     parameters.SPDE_pars.write_outputs = output_level;
     auto &HeatingPars = parameters.SPDE_pars.def_PDE_vars;
 
-    parser_free(pfc);
     py::dict result;
     result["solver_parameters"] = parameters.SPDE_pars;
     result["cosmology_parameters"] = py_CosmologyParameters(parameters.cosm_pars, parameters.P21cm);

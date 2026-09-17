@@ -264,7 +264,7 @@ checkpoints remain outside this first implementation.
   results agree within 4e-11 relative. This identifies input-rounding sensitivity,
   not evidence of scan-state contamination; its numerical origin/convergence
   remains to be investigated before scientific use.
-- [x] First FH slice: `FHParameters`, `read_fh_parameter_file`, and
+- [x] First FH slice: `FHParameters`, `read_parameter_file`, and
   `solve_frequency_hierarchy` for native `Freq_hierarchy_sing` / `yn_system`.
   Supports no/Gaussian/decay heating and `source_mode="no_source"`. Other systems
   and sources are rejected explicitly. See [the FH example](../python/frequency_hierarchy.ipynb).
