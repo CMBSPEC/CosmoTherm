@@ -644,7 +644,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     if(RP.solve_g_energetics)
     {
         if(hmode==2 && Drho_rho!=0.0)
-            Drho_rho=Solve_global_energetics_large(zs, ze, cosm, startup, RP.show_messages);
+            Drho_rho=Solve_global_energetics_large(zs, ze, cosm, startup, outputs.save_rest, RP.show_messages);
         else
             Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest,
                                              path, exten, RP.show_messages);
