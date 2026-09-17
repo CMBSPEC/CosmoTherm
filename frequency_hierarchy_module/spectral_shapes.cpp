@@ -25,14 +25,14 @@
 //------------------------------------------------------------------------------
 //string PCA_DIR_OBS="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15/";
 //string PCA_DIR_OBS="frequency_hierarchy_module/PCA-database/PCA_data_5_1000_5/";
-string PCA_DIR_OBS="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1/";
+string PCA_DIR_OBS=string(THERMALIZEPATH)+"frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1/";
 //string PCA_DIR_OBS="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_15_PIXIE/";
 //string PCA_DIR_OBS="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_PIXIE/";
 
 //------------------------------------------------------------------------------
 // Scattering basis configs
 //------------------------------------------------------------------------------
-string PCA_DIR_SC="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_G/";
+string PCA_DIR_SC=string(THERMALIZEPATH)+"frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_G/";
 //string PCA_DIR_SC="frequency_hierarchy_module/PCA-database/PCA_data_30_1000_1_YnG/";
 
 using namespace std;
@@ -166,7 +166,7 @@ double spectrum_builder::get_Drho_rho_tot(const vector<double> &yi)
 yspectrum_builder::yspectrum_builder(string M_treatment)
 {
 
-    string M_filename="./frequency_hierarchy_module/matrices-v2.0/newM.dat";
+    string M_filename=string(THERMALIZEPATH)+"frequency_hierarchy_module/matrices-v2.0/newM.dat";
 
     // import data and initialise the M spline if requested
     if(M_treatment=="numerical")
