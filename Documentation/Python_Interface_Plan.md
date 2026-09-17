@@ -248,6 +248,22 @@ checkpoints remain outside this first implementation.
 - [ ] Photon-injection Green's functions (`Greens-nu`, `Greens-nu-z`): define frequency/
   redshift axes and result shapes separately from heating Green's functions.
 - [ ] Thermalization visibility: expose the native workflow and define returned quantities.
+  Use ordinary results directly: `Jd` for visibility, unchanged `DI` for spectra.
+  Only the distortion energy needs dividing for the alternative native visibility
+  convention: `Drho_rho_d / heating.f_h`. Green's-function spectral normalization
+  is a separate choice. The redundant `heating_response` helper was removed.
+  See [the explicit scan example](../python/heating_response.ipynb) for settings,
+  spectral references and questions for Jens; no new native driver binding.
+  The notebook saves only the six native delta-z visibility columns for the whole
+  scan in one NumPy NPZ file, plus final redshift and normalization metadata.
+  Default `Jd` is unchanged; `visibility_mode=True` selects the native file's
+  denominator explicitly. Read with `np.load`; this is not the single-run
+  `ct.save_results` format. No spectra, histories or per-run configurations retained.
+  The short native/Python scan mismatch was reproduced by changing z_h from
+  110000.0 to the native grid's 110000.00000000001. With identical redshifts the
+  results agree within 4e-11 relative. This identifies input-rounding sensitivity,
+  not evidence of scan-state contamination; its numerical origin/convergence
+  remains to be investigated before scientific use.
 - [ ] FH: a separate larger stage with its settings, drivers and result types.
 
 Choose driver order by research need. Add a compact example with each new workflow.
