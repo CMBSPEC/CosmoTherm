@@ -240,8 +240,11 @@ checkpoints remain outside this first implementation.
 - [x] Finish the current-runfile parameter audit.
 - [x] Update installation/usage documentation and execute result-reload examples;
   preserve existing notebook credits. Reionization/native comparisons remain in local `test.ipynb`.
-- [ ] Heating Green's functions (`Greens`): reuse the native driver and return grids,
-  spectra and normalizations. It currently loops over solves and writes files.
+- [ ] Ask Jens: should heating Green's functions (`Greens`) be a notebook loop using
+  the existing Python solver, or a dedicated interface workflow? Confirm the desired
+  normalization. A two-redshift comparison matched native spectra within 1.5e-11
+  relative to each spectrum's peak; save/load also passed. Native spectra are not
+  divided by the injected energy fraction. Defer implementation until discussed.
 - [ ] Photon-injection Green's functions (`Greens-nu`, `Greens-nu-z`): define frequency/
   redshift axes and result shapes separately from heating Green's functions.
 - [ ] Thermalization visibility: expose the native workflow and define returned quantities.
