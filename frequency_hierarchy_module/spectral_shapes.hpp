@@ -82,7 +82,7 @@ private:
     double xmin = 0.001;
     double xmax = 50.0;
     int npts = 500;
-    int spline_mem_M;
+    int spline_mem_M=-1;
     
 
     vector<double> xvals;

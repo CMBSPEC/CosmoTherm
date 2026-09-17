@@ -195,8 +195,9 @@ yspectrum_builder::yspectrum_builder(string M_treatment)
     }
 }
 
-yspectrum_builder::~yspectrum_builder() //TO DO: clear the spline?
+yspectrum_builder::~yspectrum_builder()
 {
+    if(spline_mem_M>=0) free_spline_JC(spline_mem_M, "yspectrum_builder::~yspectrum_builder");
     xvals.clear();
     Gx.clear(); Mx.clear();
     Ykx.clear();
