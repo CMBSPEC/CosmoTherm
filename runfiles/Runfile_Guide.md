@@ -23,8 +23,9 @@ runmode = default
 
 Use the exact names below, including capitalisation, hyphens and underscores.
 A run mode supplied on the command line takes precedence over the runfile value.
-Python currently exposes `default` through `ct.solve_thermalization_problem(...)`;
-the other drivers listed below are not yet exposed.
+Python exposes `default` through `ct.solve_thermalization_problem(...)`, and the
+background `yn_system` subset of `Freq_hierarchy_sing` through
+`ct.solve_frequency_hierarchy(...)`. Other drivers listed below are not yet exposed.
 
 ### Thermalization
 
@@ -315,7 +316,11 @@ The code also accepts the special mode `6`; values outside 0–6 are rejected.
 
 ## Frequency-hierarchy settings
 
-These workflows and their dedicated settings are not yet exposed in Python.
+The first Python FH interface supports `Freq_hierarchy_sing` with `yn_system`,
+`no_source`, and no/Gaussian/decay heating. Use `FHParameters`,
+`read_fh_parameter_file` and `solve_frequency_hierarchy`; see the
+[FH example](../python/frequency_hierarchy.ipynb). Other FH workflows remain unexposed.
+`state_file` and `spectrum_file` select returned tables rather than disk files.
 
 ### Evolution system
 

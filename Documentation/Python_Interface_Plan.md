@@ -264,7 +264,24 @@ checkpoints remain outside this first implementation.
   results agree within 4e-11 relative. This identifies input-rounding sensitivity,
   not evidence of scan-state contamination; its numerical origin/convergence
   remains to be investigated before scientific use.
-- [ ] FH: a separate larger stage with its settings, drivers and result types.
+- [x] First FH slice: `FHParameters`, `read_fh_parameter_file`, and
+  `solve_frequency_hierarchy` for native `Freq_hierarchy_sing` / `yn_system`.
+  Supports no/Gaussian/decay heating and `source_mode="no_source"`. Other systems
+  and sources are rejected explicitly. See [the FH example](../python/frequency_hierarchy.ipynb).
+  The wrapper collector uses native solver callbacks and returns dictionaries of
+  named arrays, matching requested native tables. `state_file` selects histories
+  and basis tables; `spectrum_file` selects final spectra only. No files are written.
+  Native conversions/builders are reused; computation-basis columns alias raw
+  state columns. `yn_system` has no custom-redshift diagnostic table.
+  The native cosmology cache is refreshed for each call. FH data paths now use
+  `THERMALIZEPATH`; the numerical M-template spline is freed with its builder.
+  These native changes affect resource handling, not the evolution equations.
+  Short native comparisons passed for Gaussian, no-heating, normalized decay and
+  numerical M treatment; all Gaussian state/basis/custom/spectrum tables checked.
+  A changed-cosmology A-B-A check and the existing installation check passed.
+- [ ] Remaining FH: additional systems/sources, anisotropies, transfer functions,
+  power spectra and batch drivers. FH save/load with result getters is not yet
+  implemented; the existing `ct.save_results` format remains thermalization-only.
 
 Choose driver order by research need. Add a compact example with each new workflow.
 

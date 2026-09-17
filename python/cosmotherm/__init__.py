@@ -4,10 +4,13 @@ from ._core import (
     CosmologyParameters,
     CTSolution,
     HeatingParameters,
+    FHParameters,
     SolverParameters,
     read_parameter_file,
+    read_fh_parameter_file,
     save_solution,
     solve_thermalization_problem,
+    solve_frequency_hierarchy,
 )
 
 # Public functions implemented in Python; the solver/getters above come from C++.
@@ -19,8 +22,11 @@ __all__ = [
     "CosmologyParameters",
     "CTSolution",
     "HeatingParameters",
+    "FHParameters",
     "SolverParameters",
     "read_parameter_file",
+    "read_fh_parameter_file",
     "save_solution",
     "solve_thermalization_problem",
+    "solve_frequency_hierarchy",
 ]

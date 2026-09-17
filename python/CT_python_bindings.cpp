@@ -45,6 +45,7 @@ namespace py = pybind11;
 #include<CT_python_bindings_input.h>
 #include<CT_python_bindings_eval.h>
 #include<CT_python_bindings_output.h>
+#include<CT_python_bindings_fh.h>
 
 //====================================================================================================================
 // MAIN BINDING MODULE
@@ -55,6 +56,7 @@ PYBIND11_MODULE(_core, m) {
     m.doc() = "Python wrapper written in Pybind11 for the cosmological thermalization code CosmoTherm.";
 
     bind_input_classes(m);
+    bind_fh(m);
 
     m.def("read_parameter_file",[](string filename) {
           py::scoped_ostream_redirect stream(cout,py::module_::import("sys").attr("stdout"));

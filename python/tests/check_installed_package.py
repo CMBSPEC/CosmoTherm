@@ -14,6 +14,45 @@ import numpy as np
 import scipy.interpolate
 
 
+def check_frequency_hierarchy():
+    # Background FH uses its own output switches and refreshes cosmology per run.
+    parameters = ct.FHParameters(ode_def="yn_system", yn_max=5,
+        heating_mode="Gaussian_heating", Drho_rho=1e-5, z_heat=1e5,
+        relative_width_heat=0.01, zs=1.1e5, ze=9e4, zpts=20,
+        state_file=1, spectrum_file=1, custom_outputs=["mu_bg"])
+    cosmology = ct.CosmologyParameters()
+    with tempfile.TemporaryDirectory() as workdir:
+        previous = Path.cwd()
+        try:
+            os.chdir(workdir)  # FH data must not depend on the working directory.
+            first = ct.solve_frequency_hierarchy(parameters, cosmology)
+            h100 = cosmology.h100
+            cosmology.h100 = 0.72
+            changed = ct.solve_frequency_hierarchy(parameters, cosmology)
+            cosmology.h100 = h100
+            repeated = ct.solve_frequency_hierarchy(parameters, cosmology)
+            for name, values in first["full_state"].items():
+                np.testing.assert_array_equal(values, repeated["full_state"][name])
+            assert not np.array_equal(first["full_state"]["mu_bg"], changed["full_state"]["mu_bg"])
+            assert np.shares_memory(first["full_state"]["mu_bg"], first["computation_basis_bg"]["mu"])
+            for spectrum in first["spectra"].values():
+                assert spectrum["x"].shape == spectrum["DI"].shape
+                assert np.isfinite(spectrum["DI"]).all()
+            parameters.state_file = 0
+            final = ct.solve_frequency_hierarchy(parameters, cosmology)
+            assert "full_state" not in final and "spectra" in final
+            assert not list(Path(workdir).iterdir())
+            parameters.source_mode = "Acoustic_heating"
+            try:
+                ct.solve_frequency_hierarchy(parameters, cosmology)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Unsupported FH source accepted")
+        finally:
+            os.chdir(previous)
+
+
 def main():
     print("cosmotherm", version("cosmotherm"), "from", ct.__file__)
     cosmology = ct.CosmologyParameters(N_eff=2.95)
@@ -283,6 +322,7 @@ def main():
             pass
         else:
             raise AssertionError("Invalid log-redshift interpolation grid accepted")
+    check_frequency_hierarchy()
     print("Installed package, array access and native data smoke check passed")
 
 
