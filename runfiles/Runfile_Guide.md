@@ -317,7 +317,7 @@ The code also accepts the special mode `6`; values outside 0–6 are rejected.
 ## Frequency-hierarchy settings
 
 The first Python FH interface supports `Freq_hierarchy_sing` with `yn_system`,
-`no_source`, and no/Gaussian/decay heating. Use `FHParameters`,
+`no_source` / `Inject_T_shift`, and no/Gaussian/decay heating. Use `FHParameters`,
 `read_parameter_file` and `solve_frequency_hierarchy`; see the
 [FH example](../pyhton%20notebooks/frequency_hierarchy.ipynb). Other FH workflows remain unexposed.
 `state_file` and `spectrum_file` select returned tables rather than disk files.
@@ -346,6 +346,20 @@ The first Python FH interface supports `Freq_hierarchy_sing` with `yn_system`,
 | `no_source` | No extra photons at background or perturbation level. |
 | `Dp_p_conversion` | Conversion into dark photons removes energy from the CMB. Reads the `photon-conversion:` parameters. |
 | `Inject_T_shift` | Injection of an average temperature change; reads the `FH: T injection` settings. |
+
+For `Inject_T_shift`, the additional `FHParameters` mappings are:
+
+| Runfile key | Attribute |
+|---|---|
+| `FH: T injection model` | `model` (`delta`, `delta-initial`, `power-law`) |
+| `FH: T injection beta` | `beta` |
+| `FH: T injection zstart` | `zstart` (source switch; solver start is `zs`) |
+
+`FH: z_heat`, `FH: relative_width_heat`, `FH: Drho_rho` and
+`FH: initial distortion` use `z_heat`, `relative_width_heat`, `Drho_rho` and
+`initial_distortion`. Set `initial_distortion=True` for `delta-initial`.
+The power-law rate uses `beta`, not `Drho_rho`; native initialization still
+requires nonzero `Drho_rho` (or its `normalize_Dlnrho` default).
 
 ### Thermalization and resolution
 

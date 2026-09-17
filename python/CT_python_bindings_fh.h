@@ -36,8 +36,8 @@ public:
 
 void py_check_fh(const FH_info& p)
 {
-    if(p.ode_def!="yn_system" || p.source_mode!="no_source")
-        throw invalid_argument("FH currently supports yn_system with source_mode='no_source' only.");
+    if(p.ode_def!="yn_system" || (p.source_mode!="no_source" && p.source_mode!="Inject_T_shift"))
+        throw invalid_argument("FH currently supports yn_system with no_source or Inject_T_shift.");
     if(p.heating_mode!="no_heating" && p.heating_mode!="Gaussian_heating" && p.heating_mode!="Decay_heating")
         throw invalid_argument("FH heating_mode must be no_heating, Gaussian_heating or Decay_heating.");
     if(!std::isfinite(p.zs) || !std::isfinite(p.ze) || p.ze<=0 || p.zs<=p.ze || p.zpts<2)
@@ -56,6 +56,20 @@ void py_check_fh(const FH_info& p)
         throw invalid_argument("Gaussian heating requires positive finite z_heat and relative_width_heat.");
     if(p.heating_mode=="Decay_heating" && (!std::isfinite(p.Gamma_X) || p.Gamma_X<=0))
         throw invalid_argument("Decay heating requires positive finite Gamma_X.");
+    if(p.source_mode=="Inject_T_shift")
+    {
+        if(p.model!="delta" && p.model!="delta-initial" && p.model!="power-law")
+            throw invalid_argument("FH T injection model must be delta, delta-initial or power-law.");
+        // The native source constructor requires nonzero Drho_rho even for power-law.
+        if(p.Drho_rho==0 && !p.normalize_Dlnrho)
+            throw invalid_argument("Inject_T_shift requires nonzero Drho_rho.");
+        if(!std::isfinite(p.z_heat) || p.z_heat<0 || !std::isfinite(p.relative_width_heat) || p.relative_width_heat<0)
+            throw invalid_argument("Temperature injection redshift and width must be finite and nonnegative.");
+        if(p.model=="delta" && (p.z_heat==0 || p.relative_width_heat==0))
+            throw invalid_argument("Delta temperature injection requires positive z_heat and relative_width_heat.");
+        if(p.model=="power-law" && (!std::isfinite(p.beta) || !std::isfinite(p.zstart) || p.zstart<0))
+            throw invalid_argument("Power-law temperature injection requires finite beta and nonnegative finite zstart.");
+    }
 }
 
 py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyParameters& cosmology, int verbosity)
@@ -67,6 +81,9 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
     pars.runmode="Freq_hierarchy_sing";
     pars.verbosity=verbosity;
     pars.FH=input;
+    // One public redshift, matching the runfile's FH: z_heat. The native source
+    // factory stores this same setting in zcon rather than the heating z_heat.
+    if(pars.FH.source_mode=="Inject_T_shift") pars.FH.zcon=pars.FH.z_heat;
     pars.cosm_pars=cosmology;
     pars.P21cm=cosmology.P21cm;
     pars.P21cm.reion=(cosmology.Rec.reion_model==3 || cosmology.Rec.reion_model==4);
@@ -171,9 +188,9 @@ py::dict py_read_fh_parameter_file(file_content& file)
     parser_read(file, "FH: ode_def", ode, found, 0);
     parser_read(file, "FH: source_mode", source, found, 0);
     parser_read(file, "FH: heating_mode", heating, found, 0);
-    if(ode!="yn_system" || source!="no_source" ||
+    if(ode!="yn_system" || (source!="no_source" && source!="Inject_T_shift") ||
        (heating!="no_heating" && heating!="Gaussian_heating" && heating!="Decay_heating"))
-        throw invalid_argument("This FH interface supports yn_system, no_source, and no/Gaussian/Decay heating only.");
+        throw invalid_argument("This FH interface supports yn_system, no_source/Inject_T_shift, and no/Gaussian/Decay heating only.");
     int model=0;
     parser_read(file, "Model 21cm signal", model, found, 0);
     if(model) throw invalid_argument("Global 21cm output is not supported by the FH interface.");
@@ -183,6 +200,7 @@ py::dict py_read_fh_parameter_file(file_content& file)
     Parameters_from_initfile pars;
     pars.verbosity=-1;
     convert_entries(file, pars, false);
+    if(pars.FH.source_mode=="Inject_T_shift") pars.FH.z_heat=pars.FH.zcon;
     py_check_fh(pars.FH);
     py::dict result;
     result["fh_parameters"]=pars.FH;
@@ -203,6 +221,9 @@ void bind_fh(py::module_& m)
         .def_readwrite("normalize_Dlnrho", &FH_info::normalize_Dlnrho)
         .def_readwrite("Drho_rho", &FH_info::Drho_rho)
         .def_readwrite("z_heat", &FH_info::z_heat)
+        .def_readwrite("model", &FH_info::model, "FH: T injection model (delta, delta-initial, power-law)")
+        .def_readwrite("beta", &FH_info::beta, "FH: T injection beta")
+        .def_readwrite("zstart", &FH_info::zstart, "FH: T injection zstart; distinct from solver start zs")
         .def_readwrite("relative_width_heat", &FH_info::relative_width_heat)
         .def_readwrite("fdm", &FH_info::fdm)
         .def_readwrite("Gamma_X", &FH_info::Gamma_X)
@@ -228,6 +249,9 @@ void bind_fh(py::module_& m)
                 else if(name=="normalize_Dlnrho") p->normalize_Dlnrho=item.second.cast<bool>();
                 else if(name=="Drho_rho") p->Drho_rho=item.second.cast<double>();
                 else if(name=="z_heat") p->z_heat=item.second.cast<double>();
+                else if(name=="model") p->model=item.second.cast<string>();
+                else if(name=="beta") p->beta=item.second.cast<double>();
+                else if(name=="zstart") p->zstart=item.second.cast<double>();
                 else if(name=="relative_width_heat") p->relative_width_heat=item.second.cast<double>();
                 else if(name=="fdm") p->fdm=item.second.cast<double>();
                 else if(name=="Gamma_X") p->Gamma_X=item.second.cast<double>();

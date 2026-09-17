@@ -51,6 +51,21 @@ def check_frequency_hierarchy():
             assert set(parsed) == {"fh_parameters", "cosmology_parameters"}
             assert isinstance(parsed["fh_parameters"], ct.FHParameters)
             assert parsed["fh_parameters"].zs == 110000
+            # The native temperature source uses zcon internally, but the public
+            # redshift remains z_heat, exactly as in its runfile key.
+            runfile.write_text(runfile.read_text() +
+                "FH: source_mode = Inject_T_shift\nFH: Drho_rho = 1e-5\n"
+                "FH: z_heat = 100000\nFH: relative_width_heat = 0.01\n"
+                "FH: T injection model = delta-initial\nFH: initial distortion = 1\n"
+                "FH: state_file = 1\n")
+            parsed = ct.read_parameter_file(str(runfile))
+            source = ct.solve_frequency_hierarchy(**parsed)
+            assert parsed["fh_parameters"].z_heat == 100000
+            np.testing.assert_allclose(source["state"]["full"]["theta_bg"][0], -1e-5 / 4)
+            direct = ct.FHParameters(**source["run_configuration"]["fh"])
+            restored = ct.solve_frequency_hierarchy(direct, parsed["cosmology_parameters"])
+            for name, values in source["state"]["full"].items():
+                np.testing.assert_array_equal(values, restored["state"]["full"][name])
             parameters.source_mode = "Acoustic_heating"
             try:
                 ct.solve_frequency_hierarchy(parameters, cosmology)
