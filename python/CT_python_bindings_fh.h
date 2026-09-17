@@ -36,8 +36,8 @@ public:
 
 void py_check_fh(const FH_info& p)
 {
-    if(p.ode_def!="yn_system" || (p.source_mode!="no_source" && p.source_mode!="Inject_T_shift"))
-        throw invalid_argument("FH currently supports yn_system with no_source or Inject_T_shift.");
+    if(p.ode_def!="yn_system" || (p.source_mode!="no_source" && p.source_mode!="Inject_T_shift" && p.source_mode!="Dp_p_conversion"))
+        throw invalid_argument("FH currently supports yn_system with no_source, Inject_T_shift or Dp_p_conversion.");
     if(p.heating_mode!="no_heating" && p.heating_mode!="Gaussian_heating" && p.heating_mode!="Decay_heating")
         throw invalid_argument("FH heating_mode must be no_heating, Gaussian_heating or Decay_heating.");
     if(!std::isfinite(p.zs) || !std::isfinite(p.ze) || p.ze<=0 || p.zs<=p.ze || p.zpts<2)
@@ -56,6 +56,16 @@ void py_check_fh(const FH_info& p)
         throw invalid_argument("Gaussian heating requires positive finite z_heat and relative_width_heat.");
     if(p.heating_mode=="Decay_heating" && (!std::isfinite(p.Gamma_X) || p.Gamma_X<=0))
         throw invalid_argument("Decay heating requires positive finite Gamma_X.");
+    if(p.source_mode=="Dp_p_conversion")
+    {
+        if(!std::isfinite(p.m_dp) || !std::isfinite(p.zcon) || (p.m_dp<=0 && p.zcon<=0))
+            throw invalid_argument("Dark-photon conversion requires positive conversion_m_X or conversion_zcon.");
+        if(!std::isfinite(p.eps_dp) || !std::isfinite(p.gamma_dp) || !std::isfinite(p.Drho_rho_d) ||
+           (p.eps_dp<=0 && p.gamma_dp<=0 && p.Drho_rho_d==0))
+            throw invalid_argument("Set conversion_eps_X, conversion_gamma_X or conversion_Drho_rho_d.");
+        if(!std::isfinite(p.relative_width_heat) || p.relative_width_heat<=0)
+            throw invalid_argument("Dark-photon conversion requires positive finite relative_width_heat.");
+    }
     if(p.source_mode=="Inject_T_shift")
     {
         if(p.model!="delta" && p.model!="delta-initial" && p.model!="power-law")
@@ -188,9 +198,9 @@ py::dict py_read_fh_parameter_file(file_content& file)
     parser_read(file, "FH: ode_def", ode, found, 0);
     parser_read(file, "FH: source_mode", source, found, 0);
     parser_read(file, "FH: heating_mode", heating, found, 0);
-    if(ode!="yn_system" || (source!="no_source" && source!="Inject_T_shift") ||
+    if(ode!="yn_system" || (source!="no_source" && source!="Inject_T_shift" && source!="Dp_p_conversion") ||
        (heating!="no_heating" && heating!="Gaussian_heating" && heating!="Decay_heating"))
-        throw invalid_argument("This FH interface supports yn_system, no_source/Inject_T_shift, and no/Gaussian/Decay heating only.");
+        throw invalid_argument("This FH interface supports yn_system, no_source/Inject_T_shift/Dp_p_conversion, and no/Gaussian/Decay heating only.");
     int model=0;
     parser_read(file, "Model 21cm signal", model, found, 0);
     if(model) throw invalid_argument("Global 21cm output is not supported by the FH interface.");
@@ -221,6 +231,12 @@ void bind_fh(py::module_& m)
         .def_readwrite("normalize_Dlnrho", &FH_info::normalize_Dlnrho)
         .def_readwrite("Drho_rho", &FH_info::Drho_rho)
         .def_readwrite("z_heat", &FH_info::z_heat)
+        .def_readwrite("conversion_m_X", &FH_info::m_dp)
+        .def_readwrite("conversion_eps_X", &FH_info::eps_dp)
+        .def_readwrite("conversion_gamma_X", &FH_info::gamma_dp)
+        .def_readwrite("conversion_zcon", &FH_info::zcon)
+        .def_readwrite("conversion_Drho_rho_d", &FH_info::Drho_rho_d)
+        .def_readwrite("conversion_Xe_evol", &FH_info::Xe_evol)
         .def_readwrite("model", &FH_info::model, "FH: T injection model (delta, delta-initial, power-law)")
         .def_readwrite("beta", &FH_info::beta, "FH: T injection beta")
         .def_readwrite("zstart", &FH_info::zstart, "FH: T injection zstart; distinct from solver start zs")
@@ -249,6 +265,12 @@ void bind_fh(py::module_& m)
                 else if(name=="normalize_Dlnrho") p->normalize_Dlnrho=item.second.cast<bool>();
                 else if(name=="Drho_rho") p->Drho_rho=item.second.cast<double>();
                 else if(name=="z_heat") p->z_heat=item.second.cast<double>();
+                else if(name=="conversion_m_X") p->m_dp=item.second.cast<double>();
+                else if(name=="conversion_eps_X") p->eps_dp=item.second.cast<double>();
+                else if(name=="conversion_gamma_X") p->gamma_dp=item.second.cast<double>();
+                else if(name=="conversion_zcon") p->zcon=item.second.cast<double>();
+                else if(name=="conversion_Drho_rho_d") p->Drho_rho_d=item.second.cast<double>();
+                else if(name=="conversion_Xe_evol") p->Xe_evol=item.second.cast<bool>();
                 else if(name=="model") p->model=item.second.cast<string>();
                 else if(name=="beta") p->beta=item.second.cast<double>();
                 else if(name=="zstart") p->zstart=item.second.cast<double>();

@@ -267,7 +267,8 @@ checkpoints remain outside this first implementation.
 - [x] First FH slice: `FHParameters`, `read_parameter_file`, and
   `solve_frequency_hierarchy` for native `Freq_hierarchy_sing` / `yn_system`.
   Supports no/Gaussian/decay heating and `no_source` / `Inject_T_shift`
-  (delta, delta-initial, power-law). Other systems
+  (delta, delta-initial, power-law), plus `Dp_p_conversion` using native
+  mass/redshift and mixing/gamma/energy-change inputs. Other systems
   and sources are rejected explicitly. See [the FH example](../pyhton%20notebooks/frequency_hierarchy.ipynb).
   The wrapper collector uses native solver callbacks and returns dictionaries of
   named arrays, matching requested native tables. `state_file` selects histories

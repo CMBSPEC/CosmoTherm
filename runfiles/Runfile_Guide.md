@@ -256,7 +256,20 @@ default. Conversion diagnostics follow the solve function's `verbosity` argument
 matching the runfile's `verbosity level CosmoTherm`. These have no separate
 Python heating parameters.
 
-The FH-only `Drho_rho_d` and `Xe_evol` settings have no Python mapping.
+For FH `source_mode="Dp_p_conversion"`, use these `FHParameters` attributes:
+
+| Key after `photon-conversion:` | Attribute |
+|---|---|
+| `m_X` | `conversion_m_X` |
+| `eps_X` | `conversion_eps_X` |
+| `gamma_X` | `conversion_gamma_X` |
+| `zcon` | `conversion_zcon` |
+| `Drho_rho_d` | `conversion_Drho_rho_d` |
+| `Xe_evol` | `conversion_Xe_evol` |
+
+FH uses `relative_width_heat` for conversion width. A positive mass takes
+precedence over `conversion_zcon`; native setup determines the other value.
+The FH branch does not read `case`, `zcon_crit` or `shift G2`.
 
 ## Atomic transitions and continuous photon injection
 
@@ -317,7 +330,7 @@ The code also accepts the special mode `6`; values outside 0–6 are rejected.
 ## Frequency-hierarchy settings
 
 The first Python FH interface supports `Freq_hierarchy_sing` with `yn_system`,
-`no_source` / `Inject_T_shift`, and no/Gaussian/decay heating. Use `FHParameters`,
+`no_source` / `Inject_T_shift` / `Dp_p_conversion`, and no/Gaussian/decay heating. Use `FHParameters`,
 `read_parameter_file` and `solve_frequency_hierarchy`; see the
 [FH example](../pyhton%20notebooks/frequency_hierarchy.ipynb). Other FH workflows remain unexposed.
 `state_file` and `spectrum_file` select returned tables rather than disk files.

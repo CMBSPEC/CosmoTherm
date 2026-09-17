@@ -66,6 +66,20 @@ def check_frequency_hierarchy():
             restored = ct.solve_frequency_hierarchy(direct, parsed["cosmology_parameters"])
             for name, values in source["state"]["full"].items():
                 np.testing.assert_array_equal(values, restored["state"]["full"][name])
+            runfile.write_text(runfile.read_text().replace("Inject_T_shift", "Dp_p_conversion") +
+                "photon-conversion: zcon = 100000\nphoton-conversion: gamma_X = 1e-5\n")
+            parsed = ct.read_parameter_file(str(runfile))
+            dark = ct.solve_frequency_hierarchy(**parsed)
+            used = dark["run_configuration"]["fh"]
+            assert used["conversion_m_X"] > 0 and used["conversion_eps_X"] > 0
+            assert np.isfinite(dark["state"]["full"]["mu_bg"]).all()
+            # An epsilon-specified source must report its derived gamma too.
+            mixing = parsed["fh_parameters"]
+            mixing.conversion_gamma_X = 0
+            mixing.conversion_eps_X = used["conversion_eps_X"]
+            derived = ct.solve_frequency_hierarchy(mixing, parsed["cosmology_parameters"])
+            assert derived["run_configuration"]["fh"]["conversion_gamma_X"] > 0
+            assert mixing.conversion_gamma_X == 0  # Only the run's copy is updated.
             parameters.source_mode = "Acoustic_heating"
             try:
                 ct.solve_frequency_hierarchy(parameters, cosmology)
