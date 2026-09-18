@@ -481,7 +481,8 @@ void FH_final_k_macro(Parameters_from_initfile* params, Cosmos* cosm)
         if (params->FH.state_file)
             observers[i].push_back(new FH_full_state_observer{solvers[i], path + "full_state" + add});
             
-        observers[i].push_back(new FH_custom_state_observer{solvers[i], path, "", add, params->FH.custom_outputs});
+        if(params->FH.state_file)
+            observers[i].push_back(new FH_custom_state_observer{solvers[i], path, "", add, params->FH.custom_outputs});
     }
 
 #ifdef OPENMP_ACTIVATED

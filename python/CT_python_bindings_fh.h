@@ -26,8 +26,11 @@ class py_FH_history : public FH_Observer
 public:
     FH_solver& solver;
     vector<vector<double>> rows;
-    vector<size_t> columns;
-    py_FH_history(FH_solver& value, const vector<size_t>& selected) : solver(value), columns(selected)
+    // Raw columns copied directly; custom outputs may need basis conversion.
+    vector<size_t> raw_columns;
+    FH_requested_outputs custom_outputs;
+    py_FH_history(FH_solver& source, const vector<size_t>& raw_column_indices, const vector<string>& output_names)
+        : solver(source), raw_columns(raw_column_indices), custom_outputs(source.get_state_header(), output_names)
     { solver.add_observer(this); }
     ~py_FH_history() { solver.remove_observer(this); }
     void update(size_t, const FH_events& event) override
@@ -36,7 +39,9 @@ public:
         {
             auto state=solver.get_state();
             vector<double> row;
-            for(auto column : columns) row.push_back(state[column]);
+            for(auto column : raw_columns) row.push_back(state[column]);
+            auto values=custom_outputs.evaluate(state, true); // Python retains total theta.
+            row.insert(row.end(), values.begin(), values.end());
             rows.push_back(std::move(row));
         }
     }
@@ -123,19 +128,24 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
     FH_solver solver(create_ode_def(&pars, &cosm, pars.FH.ksing));
     solver.set_verbosity(verbosity);
     auto header=solver.get_state_header();
+    if(input.state_file)
     for(const auto& name : input.custom_outputs)
-        if(std::find(header.begin()+1, header.end(), name)==header.end())
+        if(name.find(':')==string::npos && std::find(header.begin()+1, header.end(), name)==header.end())
             throw invalid_argument("Unknown FH requested output: "+name);
-    vector<size_t> columns={0};
+    vector<size_t> raw_columns={0};
     vector<string> saved_header={header[0]};
-    // state_file explicitly requests everything. Otherwise retain only requested
-    // native columns, not a full history that is filtered after the solve.
-    for(size_t j=1; j<header.size(); ++j)
-        if(input.state_file || std::find(input.custom_outputs.begin(), input.custom_outputs.end(), header[j])!=input.custom_outputs.end())
-        { columns.push_back(j); saved_header.push_back(header[j]); }
+    // Full-state storage is opt-in. Qualified requests are evaluated at each
+    // sample, so their input coefficient blocks need no retained history.
+    if(input.state_file)
+        for(size_t j=1; j<header.size(); ++j)
+        { raw_columns.push_back(j); saved_header.push_back(header[j]); }
+    vector<string> output_names;
+    for(const auto& name : input.custom_outputs)
+        if(input.state_file && name.find(':')!=string::npos)
+        { output_names.push_back(name); saved_header.push_back(name); }
     std::unique_ptr<py_FH_history> history;
-    if(input.state_file || !input.custom_outputs.empty())
-        history=std::make_unique<py_FH_history>(solver, columns);
+    if(input.state_file)
+        history=std::make_unique<py_FH_history>(solver, raw_columns, output_names);
     solver.solve_system(pars.FH.zs, pars.FH.ze, pars.FH.zpts);
     py::dict result;
     py::dict configuration;
@@ -153,7 +163,10 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
         py::dict state=py_fh_table(saved_header, rows);
         if(input.state_file)
         {
-            states["full"]=state;
+            py::dict full;
+            full["a=1/(1+z)"]=state["a=1/(1+z)"];
+            for(size_t j=1; j<header.size(); ++j) full[py::str(header[j])]=state[py::str(header[j])];
+            states["full"]=full;
             vector<string> blocks={"_bg"};
             if(input.ode_def!="yn_system")
                 for(int ell=0; ell<=max(input.ell_max_FH, 4); ++ell) blocks.push_back("_"+to_string(ell));

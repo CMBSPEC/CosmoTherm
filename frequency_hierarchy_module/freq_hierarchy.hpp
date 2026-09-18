@@ -12,6 +12,7 @@
 // Includes
 //============================================================================//
 #include <list>
+#include <memory>
 #include <fstream>
 #include <utility>
 #include <unordered_map>
@@ -468,6 +469,28 @@ public:
 //============================================================================//
 // State files with control over selected outputs
 //============================================================================//
+// Resolve requested state names once; convert only requested basis/multipole blocks.
+// Unqualified names refer to native state columns. Qualified names are, e.g.,
+// scattering:mu_2 or observer:r1_bg. State vectors include redshift at index 0.
+class FH_requested_outputs
+{
+    struct Block {
+        string suffix;
+        int basis;
+        vector<size_t> columns;
+    };
+    struct Column {
+        int block; // -1 for a raw state column
+        size_t column;
+    };
+    vector<Block> blocks;
+    vector<Column> columns;
+    std::unique_ptr<rdistortion_converter> scattering, observer;
+public:
+    FH_requested_outputs(const vector<string>& header, const vector<string>& output_names);
+    vector<double> evaluate(const vector<double>& state, bool total_theta);
+};
+
 class FH_custom_state_observer: public FH_Observer
 {
 private:
@@ -475,7 +498,7 @@ private:
     bool connected;
     string path, label, addname, fname;
 
-    vector<int> selected_vars;
+    FH_requested_outputs custom_outputs;
     vector<string> header;
     vector<vector<double>> data;
 

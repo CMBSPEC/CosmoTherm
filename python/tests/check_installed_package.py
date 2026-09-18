@@ -90,8 +90,10 @@ def check_frequency_hierarchy():
                 assert getattr(read_inputs, name) == getattr(anisotropy, name)
             read_inputs.state_file = 0
             read_inputs.custom_outputs = ["theta_0", "mu_2", "y_0_1"]
+            disabled = ct.solve_frequency_hierarchy(read_inputs, cosmology)
+            assert "state" not in disabled
+            read_inputs.state_file = 1
             selected = ct.solve_frequency_hierarchy(read_inputs, cosmology)
-            assert set(selected["state"]) == {"custom"}
             assert list(selected["state"]["custom"]) == ["z", "theta_0", "mu_2", "y_0_1", "a=1/(1+z)"]
             read_inputs.state_file = 1
             full = ct.solve_frequency_hierarchy(read_inputs, cosmology)
@@ -102,6 +104,34 @@ def check_frequency_hierarchy():
             np.testing.assert_array_equal(full["state"]["scattering-basis"]["theta"], full["state"]["full"]["theta_bg"])
             loaded = ct.load_results(ct.save_results(selected, Path(workdir) / "selected"))
             np.testing.assert_array_equal(loaded["state"]["custom"]["mu_2"], selected["state"]["custom"]["mu_2"])
+            requested = ["theta_0", "scattering:mu_2", "observer:r1_0",
+                         "scattering:theta_2", "observer:theta_0", "observer:y_bg"]
+            read_inputs.state_file = 1
+            read_inputs.custom_outputs = requested
+            qualified = ct.solve_frequency_hierarchy(read_inputs, cosmology)
+            assert "full" in qualified["state"] and "custom" in qualified["state"]
+            custom = qualified["state"]["custom"]
+            for name, table, column in (
+                    ("scattering:mu_2", "scattering-basis_2", "mu"),
+                    ("observer:r1_0", "observer-basis_0", "r1"),
+                    ("scattering:theta_2", "scattering-basis_2", "theta"),
+                    ("observer:theta_0", "observer-basis_0", "theta"),
+                    ("observer:y_bg", "observer-basis", "y")):
+                np.testing.assert_array_equal(custom[name], full["state"][table][column])
+            archived = ct.load_results(ct.save_results(qualified, Path(workdir) / "qualified"))
+            assert list(archived["state"]["custom"]) == ["z"] + requested + ["a=1/(1+z)"]
+            np.testing.assert_array_equal(archived["state"]["custom"]["observer:r1_0"], custom["observer:r1_0"])
+            anisotropy_file.write_text(anisotropy_file.read_text() +
+                "FH: requested outputs = " + " ".join(requested) + "\n")
+            assert ct.read_parameter_file(str(anisotropy_file))["fh_parameters"].custom_outputs == requested
+            for invalid in ("unknown:mu_2", "observer:r999_0", "scattering:mu_999"):
+                read_inputs.custom_outputs = [invalid]
+                try:
+                    ct.solve_frequency_hierarchy(read_inputs, cosmology)
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError("Invalid qualified state output accepted")
             # The native temperature source uses zcon internally, but the public
             # redshift remains z_heat, exactly as in its runfile key.
             runfile.write_text(runfile.read_text() +

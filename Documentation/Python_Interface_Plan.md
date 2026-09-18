@@ -295,8 +295,10 @@ checkpoints remain outside this first implementation.
 - [x] Single-run anisotropy inputs exposed on `FHParameters`: perturbation switches,
   multipole limits, initial mode, electron-fluctuation/moment settings, `ksing`,
   `r` and `nT`. The reader accepts native single-run systems. Solving supports `yn_system`
-  and `yn_T_aniso_system` (the obsolete `yn_aniso_system` is rejected). With `state_file=0`, `custom_outputs`
-  retains only selected native state columns; `state_file=1` requests full state
+  and `yn_T_aniso_system` (the obsolete `yn_aniso_system` is rejected). With `state_file=1`, `custom_outputs`
+  accepts raw names and `scattering:` / `observer:` qualified columns, converting
+  requested blocks during collection. `state_file=0` disables all state output.
+  Native custom output accepts the same names; `state_file=1` requests full state
   and basis histories. Multipole basis keys end in `_0`, `_1`, etc.; Python theta includes
   the original temperature component, unlike native converted multipole text columns. Anisotropy spectra and additional redshift
   diagnostics are not exposed yet.

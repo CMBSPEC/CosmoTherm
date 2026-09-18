@@ -498,8 +498,22 @@ Python preserves this setting when reading a runfile, but exposes no
 `special_outputs` property. Grace controls also have no Python properties.
 
 The FH output switches control state and spectrum files separately.
-`FH: requested outputs` lists custom-state variables using the names in the
-state header.
+`FH: requested outputs` accepts raw state names and basis-qualified names:
+
+```ini
+FH: state_file = 1
+FH: requested outputs = theta_0 scattering:mu_2 observer:r1_0
+```
+
+This writes full state output plus the selected custom-state columns and native
+redshift diagnostics. `state_file=0` disables all state output, including custom output. Unqualified names refer to raw state columns.
+Prefixes are `scattering:` and `observer:`; converted components are `theta`,
+`y`, `mu`, and `r1` through the basis's available residual modes. Use `_bg` for
+backgrounds or `_<ell>` for multipoles, e.g. `observer:y_bg`.
+The same strings work in Python's `fh.custom_outputs` and remain the column names
+in the returned/saved custom table. The custom table contains the requested columns alongside the full-state tables.
+Python includes original theta in converted columns; native text multipole theta
+keeps only the conversion contribution, consistent with the existing basis files.
 
 Grace's temporary spectrum and image files go under `temp/Sol` and `temp/JPEG`
 in the chosen output directory. `Grace: plot type = DIx` shows the distortion;

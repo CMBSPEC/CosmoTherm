@@ -6,6 +6,7 @@
 //============================================================================//
 
 #include <tuple>
+#include <stdexcept>
 
 #include "freq_hierarchy.hpp"
 #include "spectral_shapes.hpp"
@@ -478,30 +479,114 @@ void FH_full_state_observer::write_file(const basis_request &req)
 //============================================================================//
 // FH_custom_state_observer class
 //============================================================================//
+static size_t find_state_column(const vector<string>& header, const string& name)
+{
+    // Column zero is redshift; requested variables start at column one.
+    for(size_t column=1; column<header.size(); ++column)
+    {
+        if(header[column]==name) return column;
+    }
+    throw std::invalid_argument("Unknown FH state column: "+name);
+}
+
+FH_requested_outputs::FH_requested_outputs(const vector<string>& header, const vector<string>& output_names)
+{
+    for(const string& name : output_names)
+    {
+        size_t colon=name.find(':');
+        if(colon==string::npos)
+        {
+            columns.push_back({-1, find_state_column(header, name)});
+            continue;
+        }
+        string basis_name=name.substr(0, colon), variable=name.substr(colon+1);
+        if(basis_name!="scattering" && basis_name!="observer")
+            throw std::invalid_argument("FH output basis must be scattering or observer: "+name);
+        size_t split=variable.rfind('_');
+        if(split==string::npos) throw std::invalid_argument("FH basis output needs _bg or a multipole suffix: "+name);
+        string component=variable.substr(0, split), suffix=variable.substr(split);
+        int basis=(basis_name=="scattering" ? 0 : 1);
+        // Keep one converter per requested basis and reuse it for every sample.
+        rdistortion_converter* converter;
+        if(basis==0)
+        {
+            if(!scattering) scattering=std::make_unique<rdistortion_converter>(scattering_basis);
+            converter=scattering.get();
+        }
+        else
+        {
+            if(!observer) observer=std::make_unique<rdistortion_converter>(observer_basis);
+            converter=observer.get();
+        }
+        size_t column;
+        if(component=="theta") column=0;
+        else if(component=="y") column=1;
+        else if(component=="mu") column=converter->Get_rmax()+2;
+        else
+        {
+            int residual=0;
+            for(int r=1; r<=converter->Get_rmax(); ++r)
+                if(component=="r"+to_string(r)) residual=r;
+            if(!residual) throw std::invalid_argument("Unknown FH converted component: "+name);
+            column=1+residual;
+        }
+        size_t block=0;
+        while(block<blocks.size() && (blocks[block].basis!=basis || blocks[block].suffix!=suffix)) ++block;
+        if(block==blocks.size())
+        {
+            Block selected{suffix, basis, {find_state_column(header, "theta"+suffix)}};
+            for(int n=0; ; ++n)
+            {
+                string y="y_"+to_string(n)+suffix;
+                if(std::find(header.begin(), header.end(), y)==header.end()) break;
+                selected.columns.push_back(find_state_column(header, y));
+            }
+            if(selected.columns.size()==1) throw std::invalid_argument("No FH distortion block for: "+name);
+            selected.columns.push_back(find_state_column(header, "mu"+suffix));
+            blocks.push_back(std::move(selected));
+        }
+        columns.push_back({int(block), column});
+    }
+}
+
+vector<double> FH_requested_outputs::evaluate(const vector<double>& state, bool total_theta)
+{
+    vector<vector<double>> converted;
+    for(const Block& block : blocks)
+    {
+        vector<double> coefficients;
+        for(size_t column : block.columns) coefficients.push_back(state[column]);
+        rdistortion_converter* converter;
+        if(block.basis==0) converter=scattering.get();
+        else converter=observer.get();
+
+        if(total_theta || block.suffix=="_bg")
+            converted.push_back(converter->convert_w_theta(coefficients));
+        else
+            converted.push_back(converter->convert(coefficients));
+    }
+    vector<double> result;
+    for(const Column& column : columns)
+    {
+        if(column.block<0) result.push_back(state[column.column]);
+        else result.push_back(converted[column.block][column.column]);
+    }
+    return result;
+}
+
 FH_custom_state_observer::FH_custom_state_observer(FH_solver* fs,
                                                    string path, string label, string addname,
                                                    vector<string> &requested_variables):
-subject{fs}, connected{true}, path{path}, label{label}, addname{addname}
+subject{fs}, connected{true}, path{path}, label{label}, addname{addname},
+custom_outputs(fs->get_state_header(), requested_variables)
 {
     subject->add_observer(this);
-
-    unordered_map<string, int> index_map=subject->get_index_map();
-
-    // get requested indices in index_map
-    for(int v=0; v<(int)requested_variables.size(); v++)
-    {
-        string var=requested_variables[v];
-        
-        if(!is_in(var, index_map)) continue;
-        
-        selected_vars.push_back(index_map.at(var)+1); // +1 because z is i=0
-    }
 
     // save header entries
     if(requested_variables.size()>0)
     {
         header.push_back("z");
-        for(int i=0; i<(int)selected_vars.size(); i++) header.push_back(subject->get_state_header()[selected_vars[i]]);
+        for(const string& name : requested_variables) header.push_back(name);
         header.push_back("a=1/(1+z)");
     }
 
@@ -529,9 +614,9 @@ void FH_custom_state_observer::update(size_t, const FH_events& event)
             // redshift
             selected_outputs.push_back(state_vals[0]);
             
-            for(int i=0; i<(int)selected_vars.size(); i++)
-                selected_outputs.push_back(state_vals[selected_vars[i]]);
-            
+            vector<double> values=custom_outputs.evaluate(state_vals, false);
+            selected_outputs.insert(selected_outputs.end(), values.begin(), values.end());
+
             // a=1/(1+z)
             selected_outputs.push_back(1.0/(1.0+state_vals[0]));
             
