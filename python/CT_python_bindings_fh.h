@@ -184,6 +184,7 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
                     {
                         vector<double> coefficients;
                         for(auto column : coefficient_columns) coefficients.push_back(row[column]);
+                        // Python returns total theta; native text multipoles omit original theta.
                         auto values=converter.convert_w_theta(coefficients);
                         values.insert(values.begin(), row[0]);
                         converted.push_back(std::move(values));

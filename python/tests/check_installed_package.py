@@ -97,7 +97,9 @@ def check_frequency_hierarchy():
             full = ct.solve_frequency_hierarchy(read_inputs, cosmology)
             for name in read_inputs.custom_outputs:
                 np.testing.assert_array_equal(selected["state"]["custom"][name], full["state"]["full"][name])
+            # Python deliberately retains total theta, unlike native text multipoles.
             np.testing.assert_array_equal(full["state"]["scattering-basis_2"]["theta"], full["state"]["full"]["theta_2"])
+            np.testing.assert_array_equal(full["state"]["scattering-basis"]["theta"], full["state"]["full"]["theta_bg"])
             loaded = ct.load_results(ct.save_results(selected, Path(workdir) / "selected"))
             np.testing.assert_array_equal(loaded["state"]["custom"]["mu_2"], selected["state"]["custom"]["mu_2"])
             # The native temperature source uses zcon internally, but the public
