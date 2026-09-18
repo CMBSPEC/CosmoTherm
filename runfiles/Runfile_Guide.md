@@ -342,7 +342,7 @@ The first Python FH interface supports `Freq_hierarchy_sing` with `yn_system`,
 | `aniso_system` | Standard anisotropy Boltzmann-like hierarchy. |
 | `aniso_system_deltae` | Extended anisotropy system including the energy-density perturbation (`delta_e`). |
 | `yn_system` | Background distortion evolution using the yn/y/mu basis. |
-| `yn_aniso_system` | Coupled temperature-anisotropy and spectral-distortion hierarchies. |
+| `yn_aniso_system` | Obsolete; use `yn_T_aniso_system`. Rejected by the Python interface. |
 | `yn_T_aniso_system` | Improved FH treatment of `yn_aniso_system`. |
 
 ### Heating and photon sources

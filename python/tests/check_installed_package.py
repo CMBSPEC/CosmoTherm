@@ -41,12 +41,14 @@ def check_frequency_hierarchy():
                 assert spectrum["x"].shape == spectrum["DI"].shape
                 assert np.isfinite(spectrum["DI"]).all()
             parameters.state_file = 0
+            parameters.custom_outputs = []
             final = ct.solve_frequency_hierarchy(parameters, cosmology)
             assert "state" not in final and "spectra" in final
             assert not list(Path(workdir).iterdir())
             # FH archives retain the same tables and shared columns as live runs.
             for state_flag, spectrum_flag in ((1, 1), (0, 1), (1, 0), (0, 0)):
                 parameters.state_file, parameters.spectrum_file = state_flag, spectrum_flag
+                parameters.custom_outputs = ["mu_bg"] if state_flag else []
                 live = first if (state_flag, spectrum_flag) == (1, 1) else (
                     final if (state_flag, spectrum_flag) == (0, 1) else
                     ct.solve_frequency_hierarchy(parameters, cosmology))
@@ -72,6 +74,32 @@ def check_frequency_hierarchy():
             assert set(parsed) == {"fh_parameters", "cosmology_parameters"}
             assert isinstance(parsed["fh_parameters"], ct.FHParameters)
             assert parsed["fh_parameters"].zs == 110000
+            # Additional-system inputs can be prepared before output support is added.
+            anisotropy = ct.FHParameters(ode_def="yn_T_aniso_system", ksing=0.01,
+                ell_max_FH=8, include_pol=False, pert_mode="CDM-iso",
+                delta_e_model="tau_c-sigma_e", tau_r=0.2, sigma_r=0.1)
+            anisotropy.perturbed_heating = False
+            anisotropy_file = Path(workdir) / "anisotropy.ini"
+            anisotropy_file.write_text(runfile.read_text().replace("yn_system", "yn_T_aniso_system") +
+                "FH: ksing = 0.01\nFH: ell_max_FH = 8\nFH: include pol = 0\n"
+                "FH: pert_mode = CDM-iso\nFH: delta_e_model = tau_c-sigma_e\n"
+                "FH: tau_r = 0.2\nFH: sigma_r = 0.1\nFH: perturbed heating = 0\n")
+            read_inputs = ct.read_parameter_file(str(anisotropy_file))["fh_parameters"]
+            for name in ("ode_def", "ksing", "ell_max_FH", "include_pol", "pert_mode",
+                         "delta_e_model", "tau_r", "sigma_r", "perturbed_heating"):
+                assert getattr(read_inputs, name) == getattr(anisotropy, name)
+            read_inputs.state_file = 0
+            read_inputs.custom_outputs = ["theta_0", "mu_2", "y_0_1"]
+            selected = ct.solve_frequency_hierarchy(read_inputs, cosmology)
+            assert set(selected["state"]) == {"custom"}
+            assert list(selected["state"]["custom"]) == ["z", "theta_0", "mu_2", "y_0_1", "a=1/(1+z)"]
+            read_inputs.state_file = 1
+            full = ct.solve_frequency_hierarchy(read_inputs, cosmology)
+            for name in read_inputs.custom_outputs:
+                np.testing.assert_array_equal(selected["state"]["custom"][name], full["state"]["full"][name])
+            np.testing.assert_array_equal(full["state"]["scattering-basis_2"]["theta"], full["state"]["full"]["theta_2"])
+            loaded = ct.load_results(ct.save_results(selected, Path(workdir) / "selected"))
+            np.testing.assert_array_equal(loaded["state"]["custom"]["mu_2"], selected["state"]["custom"]["mu_2"])
             # The native temperature source uses zcon internally, but the public
             # redshift remains z_heat, exactly as in its runfile key.
             runfile.write_text(runfile.read_text() +

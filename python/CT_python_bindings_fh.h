@@ -1,4 +1,4 @@
-// Single background FH solve. Keep FH-specific collection and bindings here;
+// Single FH solve. Keep FH-specific collection and bindings here;
 // use the native solver, heating, basis conversion and spectrum builders.
 #pragma once
 #include <freq_hierarchy.hpp>
@@ -20,24 +20,38 @@ py::dict py_fh_table(const vector<string>& header, const vector<vector<double>>&
 }
 
 // Native observers write files in their destructors. This observer only collects
-// the state history requested by state_file; spectrum_file needs the last state.
+// full or selected state histories; spectrum_file needs only the last state.
 class py_FH_history : public FH_Observer
 {
 public:
     FH_solver& solver;
     vector<vector<double>> rows;
-    explicit py_FH_history(FH_solver& value) : solver(value) { solver.add_observer(this); }
+    vector<size_t> columns;
+    py_FH_history(FH_solver& value, const vector<size_t>& selected) : solver(value), columns(selected)
+    { solver.add_observer(this); }
     ~py_FH_history() { solver.remove_observer(this); }
     void update(size_t, const FH_events& event) override
     {
-        if(event==solver_start || event==solver_step) rows.push_back(solver.get_state());
+        if(event==solver_start || event==solver_step)
+        {
+            auto state=solver.get_state();
+            vector<double> row;
+            for(auto column : columns) row.push_back(state[column]);
+            rows.push_back(std::move(row));
+        }
     }
 };
 
 void py_check_fh(const FH_info& p)
 {
-    if(p.ode_def!="yn_system" || (p.source_mode!="no_source" && p.source_mode!="Inject_T_shift" && p.source_mode!="Dp_p_conversion"))
-        throw invalid_argument("FH currently supports yn_system with no_source, Inject_T_shift or Dp_p_conversion.");
+    if(p.ode_def=="yn_aniso_system")
+        throw invalid_argument("yn_aniso_system is obsolete; use yn_T_aniso_system.");
+    if((p.ode_def!="yn_system" && p.ode_def!="yn_T_aniso_system") || (p.source_mode!="no_source" && p.source_mode!="Inject_T_shift" && p.source_mode!="Dp_p_conversion"))
+        throw invalid_argument("FH solving supports yn_system and yn_T_aniso_system with no_source, Inject_T_shift or Dp_p_conversion.");
+    if(p.ode_def!="yn_system" && (!std::isfinite(p.ksing) || p.ksing<=0))
+        throw invalid_argument("Anisotropy runs require positive finite ksing.");
+    if(p.ode_def!="yn_system" && p.spectrum_file)
+        throw invalid_argument("Anisotropy output currently supports state tables; set spectrum_file=0.");
     if(p.heating_mode!="no_heating" && p.heating_mode!="Gaussian_heating" && p.heating_mode!="Decay_heating")
         throw invalid_argument("FH heating_mode must be no_heating, Gaussian_heating or Decay_heating.");
     if(!std::isfinite(p.zs) || !std::isfinite(p.ze) || p.ze<=0 || p.zs<=p.ze || p.zpts<2)
@@ -106,14 +120,22 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
     // cosmology it contains. Refresh for each solve, including a new runfile in
     // the same Python process. A separate executable launch starts a fresh cache.
     spline_cache::get_instance().initialise(cosm);
-    FH_solver solver(create_ode_def(&pars, &cosm));
+    FH_solver solver(create_ode_def(&pars, &cosm, pars.FH.ksing));
     solver.set_verbosity(verbosity);
     auto header=solver.get_state_header();
     for(const auto& name : input.custom_outputs)
         if(std::find(header.begin()+1, header.end(), name)==header.end())
             throw invalid_argument("Unknown FH requested output: "+name);
+    vector<size_t> columns={0};
+    vector<string> saved_header={header[0]};
+    // state_file explicitly requests everything. Otherwise retain only requested
+    // native columns, not a full history that is filtered after the solve.
+    for(size_t j=1; j<header.size(); ++j)
+        if(input.state_file || std::find(input.custom_outputs.begin(), input.custom_outputs.end(), header[j])!=input.custom_outputs.end())
+        { columns.push_back(j); saved_header.push_back(header[j]); }
     std::unique_ptr<py_FH_history> history;
-    if(input.state_file) history=std::make_unique<py_FH_history>(solver);
+    if(input.state_file || !input.custom_outputs.empty())
+        history=std::make_unique<py_FH_history>(solver, columns);
     solver.solve_system(pars.FH.zs, pars.FH.ze, pars.FH.zpts);
     py::dict result;
     py::dict configuration;
@@ -127,32 +149,51 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
         auto& rows=history->rows;
         // Match full_state: its first column is scale factor, not redshift.
         for(auto& row : rows) row[0]=1.0/(1.0+row[0]);
-        header[0]="a=1/(1+z)";
-        py::dict state=py_fh_table(header, rows);
-        states["full"]=state;
-        // Computation-basis columns are aliases of the full state, not copies.
-        py::dict computation;
-        computation["a=1/(1+z)"]=state["a=1/(1+z)"];
-        computation["theta"]=state["theta_bg"];
-        computation["y"]=state["y_0_bg"];
-        for(int k=1; k<=input.yn_max; ++k)
-            computation[py::str("y"+to_string(k))]=state[py::str("y_"+to_string(k)+"_bg")];
-        computation["mu"]=state["mu_bg"];
-        states["computation-basis"]=computation;
-        for(auto basis : {scattering_basis, observer_basis})
+        saved_header[0]="a=1/(1+z)";
+        py::dict state=py_fh_table(saved_header, rows);
+        if(input.state_file)
         {
-            rdistortion_converter converter(basis);
-            vector<vector<double>> converted;
-            for(const auto& row : rows)
+            states["full"]=state;
+            vector<string> blocks={"_bg"};
+            if(input.ode_def!="yn_system")
+                for(int ell=0; ell<=max(input.ell_max_FH, 4); ++ell) blocks.push_back("_"+to_string(ell));
+            for(const auto& suffix : blocks)
             {
-                auto values=converter.convert_w_theta(vector<double>(row.begin()+1, row.end()));
-                values.insert(values.begin(), row[0]);
-                converted.push_back(std::move(values));
+                if(!state.contains(py::str("theta"+suffix)) || !state.contains(py::str("mu"+suffix))) continue;
+                string label=(suffix=="_bg" ? "" : suffix);
+                // Computation-basis columns are aliases of the full state, not copies.
+                py::dict computation;
+                computation["a=1/(1+z)"]=state["a=1/(1+z)"];
+                computation["theta"]=state[py::str("theta"+suffix)];
+                computation["y"]=state[py::str("y_0"+suffix)];
+                for(int k=1; k<=input.yn_max; ++k)
+                    computation[py::str("y"+to_string(k))]=state[py::str("y_"+to_string(k)+suffix)];
+                computation["mu"]=state[py::str("mu"+suffix)];
+                states[py::str("computation-basis"+label)]=computation;
+                for(auto basis : {scattering_basis, observer_basis})
+                {
+                    rdistortion_converter converter(basis);
+                    vector<vector<double>> converted;
+                    vector<size_t> coefficient_columns;
+                    vector<string> names={"theta"+suffix};
+                    for(int k=0; k<=input.yn_max; ++k) names.push_back("y_"+to_string(k)+suffix);
+                    names.push_back("mu"+suffix);
+                    for(const auto& name : names)
+                        coefficient_columns.push_back(std::find(saved_header.begin(), saved_header.end(), name)-saved_header.begin());
+                    for(const auto& row : rows)
+                    {
+                        vector<double> coefficients;
+                        for(auto column : coefficient_columns) coefficients.push_back(row[column]);
+                        auto values=converter.convert_w_theta(coefficients);
+                        values.insert(values.begin(), row[0]);
+                        converted.push_back(std::move(values));
+                    }
+                    vector<string> columns={"a=1/(1+z)", "theta", "y"};
+                    for(size_t j=3; j+1<converted[0].size(); ++j) columns.push_back("r"+to_string(j-2));
+                    columns.push_back("mu");
+                    states[py::str(string(basis==scattering_basis ? "scattering-basis" : "observer-basis")+label)]=py_fh_table(columns, converted);
+                }
             }
-            vector<string> columns={"a=1/(1+z)", "theta", "y"};
-            for(size_t j=3; j+1<converted[0].size(); ++j) columns.push_back("r"+to_string(j-2));
-            columns.push_back("mu");
-            states[basis==scattering_basis ? "scattering-basis" : "observer-basis"]=py_fh_table(columns, converted);
         }
         if(!input.custom_outputs.empty())
         {
@@ -198,9 +239,16 @@ py::dict py_read_fh_parameter_file(file_content& file)
     parser_read(file, "FH: ode_def", ode, found, 0);
     parser_read(file, "FH: source_mode", source, found, 0);
     parser_read(file, "FH: heating_mode", heating, found, 0);
-    if(ode!="yn_system" || (source!="no_source" && source!="Inject_T_shift" && source!="Dp_p_conversion") ||
+    // Reading inputs does not imply that Python can collect this system's outputs.
+    if(ode=="yn_aniso_system")
+        throw invalid_argument("yn_aniso_system is obsolete; use yn_T_aniso_system.");
+    const vector<string> systems={"yn_system", "aniso_system", "aniso_system_deltae",
+                                  "yn_T_aniso_system", "aniso_system_tensor"};
+    if(std::find(systems.begin(), systems.end(), ode)==systems.end())
+        throw invalid_argument("Unknown FH ode_def: "+ode);
+    if((source!="no_source" && source!="Inject_T_shift" && source!="Dp_p_conversion") ||
        (heating!="no_heating" && heating!="Gaussian_heating" && heating!="Decay_heating"))
-        throw invalid_argument("This FH interface supports yn_system, no_source/Inject_T_shift/Dp_p_conversion, and no/Gaussian/Decay heating only.");
+        throw invalid_argument("FH input reading supports no_source/Inject_T_shift/Dp_p_conversion and no/Gaussian/Decay heating only.");
     int model=0;
     parser_read(file, "Model 21cm signal", model, found, 0);
     if(model) throw invalid_argument("Global 21cm output is not supported by the FH interface.");
@@ -211,7 +259,7 @@ py::dict py_read_fh_parameter_file(file_content& file)
     pars.verbosity=-1;
     convert_entries(file, pars, false);
     if(pars.FH.source_mode=="Inject_T_shift") pars.FH.z_heat=pars.FH.zcon;
-    py_check_fh(pars.FH);
+    if(ode=="yn_system") py_check_fh(pars.FH);
     py::dict result;
     result["fh_parameters"]=pars.FH;
     result["cosmology_parameters"]=py_CosmologyParameters(pars.cosm_pars, pars.P21cm);
@@ -220,7 +268,7 @@ py::dict py_read_fh_parameter_file(file_content& file)
 
 void bind_fh(py::module_& m)
 {
-    py::class_<FH_info>(m, "FHParameters", "Native FH settings for a single yn_system run; output switches select returned tables, not files.")
+    py::class_<FH_info>(m, "FHParameters", "Native FH inputs; solving supports yn_system and yn_T_aniso_system. Output switches select returned tables, not files.")
         .def_readwrite("ode_def", &FH_info::ode_def)
         .def_readwrite("heating_mode", &FH_info::heating_mode)
         .def_readwrite("source_mode", &FH_info::source_mode)
@@ -248,6 +296,37 @@ void bind_fh(py::module_& m)
         .def_readwrite("zpts", &FH_info::zpts)
         .def_readwrite("state_file", &FH_info::state_file)
         .def_readwrite("spectrum_file", &FH_info::spectrum_file)
+        // Perturbation switches (native FH runfile inputs).
+        .def_readwrite("perturbed_heating", &FH_info::perturbed_heating)
+        .def_readwrite("perturbed_therm_em", &FH_info::perturbed_therm_em)
+        .def_readwrite("perturbed_therm_sc", &FH_info::perturbed_therm_sc)
+        .def_readwrite("Potential_driving", &FH_info::Potential_driving)
+        .def_readwrite("Doppler_driving", &FH_info::Doppler_driving)
+        .def_readwrite("calc_corrs", &FH_info::calc_corrs)
+        .def_readwrite("kinematic_corrs", &FH_info::kinematic_corrs)
+        .def_readwrite("PS_tight_coupling", &FH_info::PS_tight_coupling)
+        .def_readwrite("include_pol", &FH_info::include_pol)
+        .def_readwrite("include_DXe", &FH_info::include_DXe)
+        // Hierarchy resolution (native FH runfile inputs).
+        .def_readwrite("ell_max_neutrino", &FH_info::ell_max_neutrino)
+        .def_readwrite("ell_max_theta", &FH_info::ell_max_theta)
+        .def_readwrite("ell_max_FH", &FH_info::ell_max_FH)
+        .def_readwrite("p_max_moments", &FH_info::p_max_moments)
+        // Perturbation and electron-fluctuation models (native FH runfile inputs).
+        .def_readwrite("pert_mode", &FH_info::pert_mode)
+        .def_readwrite("delta_e_model", &FH_info::delta_e_model)
+        .def_readwrite("stat_model", &FH_info::stat_model)
+        .def_readwrite("moment_model", &FH_info::moment_model)
+        // Single-mode and electron-fluctuation inputs (native FH runfile inputs).
+        .def_readwrite("ksing", &FH_info::ksing)
+        .def_readwrite("zeta_r", &FH_info::zeta_r)
+        .def_readwrite("Deta_r", &FH_info::Deta_r)
+        .def_readwrite("Deta_r_rs", &FH_info::Deta_r_rs)
+        .def_readwrite("tau_r", &FH_info::tau_r)
+        .def_readwrite("sigma_r", &FH_info::sigma_r)
+        .def_readwrite("gamma", &FH_info::gamma)
+        .def_readwrite("r", &FH_info::r)
+        .def_readwrite("nT", &FH_info::nT)
         .def_readwrite("custom_outputs", &FH_info::custom_outputs)
         .def(py::init([](const py::kwargs& kwargs) {
             auto p=std::make_unique<FH_info>();
@@ -282,6 +361,33 @@ void bind_fh(py::module_& m)
                 else if(name=="zpts") p->zpts=item.second.cast<int>();
                 else if(name=="state_file") p->state_file=item.second.cast<int>();
                 else if(name=="spectrum_file") p->spectrum_file=item.second.cast<int>();
+                else if(name=="perturbed_heating") p->perturbed_heating=item.second.cast<bool>();
+                else if(name=="perturbed_therm_em") p->perturbed_therm_em=item.second.cast<bool>();
+                else if(name=="perturbed_therm_sc") p->perturbed_therm_sc=item.second.cast<bool>();
+                else if(name=="Potential_driving") p->Potential_driving=item.second.cast<bool>();
+                else if(name=="Doppler_driving") p->Doppler_driving=item.second.cast<bool>();
+                else if(name=="calc_corrs") p->calc_corrs=item.second.cast<bool>();
+                else if(name=="kinematic_corrs") p->kinematic_corrs=item.second.cast<bool>();
+                else if(name=="PS_tight_coupling") p->PS_tight_coupling=item.second.cast<bool>();
+                else if(name=="include_pol") p->include_pol=item.second.cast<bool>();
+                else if(name=="include_DXe") p->include_DXe=item.second.cast<bool>();
+                else if(name=="ell_max_neutrino") p->ell_max_neutrino=item.second.cast<int>();
+                else if(name=="ell_max_theta") p->ell_max_theta=item.second.cast<int>();
+                else if(name=="ell_max_FH") p->ell_max_FH=item.second.cast<int>();
+                else if(name=="p_max_moments") p->p_max_moments=item.second.cast<int>();
+                else if(name=="pert_mode") p->pert_mode=item.second.cast<string>();
+                else if(name=="delta_e_model") p->delta_e_model=item.second.cast<string>();
+                else if(name=="stat_model") p->stat_model=item.second.cast<string>();
+                else if(name=="moment_model") p->moment_model=item.second.cast<string>();
+                else if(name=="ksing") p->ksing=item.second.cast<double>();
+                else if(name=="zeta_r") p->zeta_r=item.second.cast<double>();
+                else if(name=="Deta_r") p->Deta_r=item.second.cast<double>();
+                else if(name=="Deta_r_rs") p->Deta_r_rs=item.second.cast<double>();
+                else if(name=="tau_r") p->tau_r=item.second.cast<double>();
+                else if(name=="sigma_r") p->sigma_r=item.second.cast<double>();
+                else if(name=="gamma") p->gamma=item.second.cast<double>();
+                else if(name=="r") p->r=item.second.cast<double>();
+                else if(name=="nT") p->nT=item.second.cast<double>();
                 else if(name=="custom_outputs") p->custom_outputs=item.second.cast<vector<string>>();
                 else throw invalid_argument("Unknown FH parameter: "+name);
             }
@@ -292,5 +398,5 @@ void bind_fh(py::module_& m)
         return py_solve_frequency_hierarchy(fh, cosmology, verbosity);
     },
           py::arg("fh_parameters"), py::arg("cosmology_parameters"), py::arg("verbosity")=-1,
-          "Solve native yn_system; return requested FH tables in memory. No files are written.");
+          "Solve a native yn hierarchy; return requested FH tables in memory. No files are written.");
 }

@@ -292,6 +292,15 @@ checkpoints remain outside this first implementation.
   A changed-cosmology A-B-A check and the existing installation check passed.
 - [ ] Remaining FH: additional systems/sources, anisotropies, transfer functions,
   power spectra and batch drivers.
+- [x] Single-run anisotropy inputs exposed on `FHParameters`: perturbation switches,
+  multipole limits, initial mode, electron-fluctuation/moment settings, `ksing`,
+  `r` and `nT`. The reader accepts native single-run systems. Solving supports `yn_system`
+  and `yn_T_aniso_system` (the obsolete `yn_aniso_system` is rejected). With `state_file=0`, `custom_outputs`
+  retains only selected native state columns; `state_file=1` requests full state
+  and basis histories. Multipole basis keys end in `_0`, `_1`, etc.; theta includes
+  the original temperature component. Anisotropy spectra and additional redshift
+  diagnostics are not exposed yet.
+  Acoustic-source and batch/power-spectrum input expansion remains deferred.
 - [x] FH NPZ save/load through `ct.save_results` / `ct.load_results`: retain the
   same nested dictionaries, configuration and final redshift; store shared
   columns once. Save all tables selected by the native FH output switches.
