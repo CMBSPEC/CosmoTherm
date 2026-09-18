@@ -456,8 +456,8 @@ void FH_full_state_observer::write_file(const basis_request &req)
         for (vector<double>& row : data)
         {
             y_vecs.push_back(get_y_vec(row, index_map, addon, 1));
-            if(addon == "_bg") r_vecs.push_back(converter.convert_w_theta(y_vecs.back()));
-            else r_vecs.push_back(converter.convert(y_vecs.back()));
+            // Report total theta for backgrounds and multipoles in every basis.
+            r_vecs.push_back(converter.convert_w_theta(y_vecs.back()));
         }
 
         //vector<string> y_header = {"z", "theta", "y"};
@@ -638,8 +638,8 @@ void FH_final_state_observer::write_file()
         for (vector<double>& row : data)
         {
             y_vecs.push_back(get_y_vec(row, index_map, addon, 1));
-            if(addon == "_bg") r_vecs.push_back(converter.convert_w_theta(y_vecs.back()));
-            else r_vecs.push_back(converter.convert(y_vecs.back()));
+            // Match the history writer: include the original temperature mode.
+            r_vecs.push_back(converter.convert_w_theta(y_vecs.back()));
         }
 
         vector<string> y_header = {"zh", "theta", "y"};
