@@ -300,8 +300,10 @@ checkpoints remain outside this first implementation.
   requested blocks during collection. `state_file=0` disables all state output.
   Native custom output accepts the same names; `state_file=1` requests full state
   and basis histories. Multipole basis keys end in `_0`, `_1`, etc.; Python theta includes
-  the original temperature component, unlike native converted multipole text columns. Anisotropy spectra and additional redshift
-  diagnostics are not exposed yet.
+  the original temperature component, unlike native converted multipole text columns. With `spectrum_file=1`, final anisotropy spectra are returned for the background
+  and multipoles 0–2 in all three native bases, independently of state output.
+  Multipole spectrum keys append `_0`, `_1`, `_2`; background keys are unchanged.
+  Additional redshift diagnostics are not exposed yet.
   Acoustic-source and batch/power-spectrum input expansion remains deferred.
 - [x] FH NPZ save/load through `ct.save_results` / `ct.load_results`: retain the
   same nested dictionaries, configuration and final redshift; store shared

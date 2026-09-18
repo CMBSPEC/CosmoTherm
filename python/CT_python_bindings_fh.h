@@ -55,8 +55,6 @@ void py_check_fh(const FH_info& p)
         throw invalid_argument("FH solving supports yn_system and yn_T_aniso_system with no_source, Inject_T_shift or Dp_p_conversion.");
     if(p.ode_def!="yn_system" && (!std::isfinite(p.ksing) || p.ksing<=0))
         throw invalid_argument("Anisotropy runs require positive finite ksing.");
-    if(p.ode_def!="yn_system" && p.spectrum_file)
-        throw invalid_argument("Anisotropy output currently supports state tables; set spectrum_file=0.");
     if(p.heating_mode!="no_heating" && p.heating_mode!="Gaussian_heating" && p.heating_mode!="Decay_heating")
         throw invalid_argument("FH heating_mode must be no_heating, Gaussian_heating or Decay_heating.");
     if(!std::isfinite(p.zs) || !std::isfinite(p.ze) || p.ze<=0 || p.zs<=p.ze || p.zpts<2)
@@ -224,21 +222,30 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
     }
     if(input.spectrum_file)
     {
-        auto final=solver.get_state();
-        vector<double> coefficients(final.begin()+1, final.end());
+        vector<double> final_state=solver.get_state();
+        unordered_map<string, int> indices=solver.get_index_map();
         yspectrum_builder computation(input.M_treatment);
         rspectrum_builder scattering(scattering_basis, 6), observer(observer_basis, 6);
         py::dict spectra;
-        for(spectrum_builder* builder : vector<spectrum_builder*>{&computation, &scattering, &observer})
+        // Match the native spectrum writer: final background and multipoles 0-2.
+        // Background keys retain their existing names; multipoles append _0, etc.
+        for(const string& suffix : vector<string>{"_bg", "_0", "_1", "_2"})
         {
-            auto x=builder->get_xvals();
-            auto intensity=builder->get_distortion(coefficients);
-            // Preserve the native output_spec_file Jy/sr convention exactly.
-            for(auto& value : intensity) value*=2.70216413e8;
-            py::dict spectrum;
-            spectrum["x"]=py::array_t<double>(x.size(), x.data());
-            spectrum["DI"]=py::array_t<double>(intensity.size(), intensity.data());
-            spectra[py::str(builder->get_spectrum_label())]=spectrum;
+            if(indices.find("theta"+suffix)==indices.end()) continue;
+            vector<double> coefficients=get_y_vec(final_state, indices, suffix, 1);
+            string label_suffix;
+            if(suffix!="_bg") label_suffix=suffix;
+            for(spectrum_builder* builder : vector<spectrum_builder*>{&computation, &scattering, &observer})
+            {
+                vector<double> x=builder->get_xvals();
+                vector<double> intensity=builder->get_distortion(coefficients);
+                // Preserve the native output_spec_file Jy/sr convention exactly.
+                for(double& value : intensity) value*=2.70216413e8;
+                py::dict spectrum;
+                spectrum["x"]=py::array_t<double>(x.size(), x.data());
+                spectrum["DI"]=py::array_t<double>(intensity.size(), intensity.data());
+                spectra[py::str(builder->get_spectrum_label()+label_suffix)]=spectrum;
+            }
         }
         result["spectra"]=spectra;
     }

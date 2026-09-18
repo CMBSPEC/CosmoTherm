@@ -92,6 +92,13 @@ def check_frequency_hierarchy():
             read_inputs.custom_outputs = ["theta_0", "mu_2", "y_0_1"]
             disabled = ct.solve_frequency_hierarchy(read_inputs, cosmology)
             assert "state" not in disabled
+            read_inputs.spectrum_file = 1
+            spectra_only = ct.solve_frequency_hierarchy(read_inputs, cosmology)
+            assert "state" not in spectra_only
+            expected_spectra = {basis + suffix
+                for basis in ("computation-basis", "scattering-basis_rmax6", "observer-basis_rmax6")
+                for suffix in ("", "_0", "_1", "_2")}
+            assert set(spectra_only["spectra"]) == expected_spectra
             read_inputs.state_file = 1
             selected = ct.solve_frequency_hierarchy(read_inputs, cosmology)
             assert list(selected["state"]["custom"]) == ["z", "theta_0", "mu_2", "y_0_1", "a=1/(1+z)"]
@@ -103,6 +110,11 @@ def check_frequency_hierarchy():
             np.testing.assert_array_equal(full["state"]["scattering-basis_2"]["theta"], full["state"]["full"]["theta_2"])
             np.testing.assert_array_equal(full["state"]["scattering-basis"]["theta"], full["state"]["full"]["theta_bg"])
             loaded = ct.load_results(ct.save_results(selected, Path(workdir) / "selected"))
+            for name, spectrum in spectra_only["spectra"].items():
+                assert np.isfinite(spectrum["DI"]).all()
+                np.testing.assert_array_equal(spectrum["DI"], selected["spectra"][name]["DI"])
+                np.testing.assert_array_equal(spectrum["DI"], loaded["spectra"][name]["DI"])
+                np.testing.assert_array_equal(spectrum["x"], loaded["spectra"][name]["x"])
             np.testing.assert_array_equal(loaded["state"]["custom"]["mu_2"], selected["state"]["custom"]["mu_2"])
             requested = ["theta_0", "scattering:mu_2", "observer:r1_0",
                          "scattering:theta_2", "observer:theta_0", "observer:y_bg"]
