@@ -97,6 +97,10 @@ FH_info::FH_info()
     PS_tight_coupling=0; // COMMENT: it very important to set default values! [JC]
     r=nT=0;
     PS_model="LCDM";
+    // Match the native LCDM_PS and M1_PS model defaults when runfile keys are absent.
+    k0=0.002; A0=2.4e-9; nS=0.96; nrun=0.0;
+    kp=1.0e+2; Ap=1.0e-5; np=2.0; kc=1.0e+3;
+    PSM=nullptr;
     fNL=0;
 
     damping_lmax=0;
