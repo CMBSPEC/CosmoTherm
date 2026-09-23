@@ -2123,6 +2123,16 @@ int get_max_threads()
 #endif
 }
 
+int get_num_procs()
+{
+#ifdef OPENMP_ACTIVATED
+    int numprocs=omp_get_num_procs();
+    return (numprocs>0 ? numprocs : 1);
+#else
+    return 1;
+#endif
+}
+
 void set_num_threads(int numthreads)
 {
 #ifdef OPENMP_ACTIVATED
