@@ -402,6 +402,10 @@ string set_file_label(const Parameters_from_initfile* params)
 
 string create_path(const Parameters_from_initfile* params)
 {
+    // FH can be called directly (for example through Python), without the
+    // thermalization setup having created the configured output root first.
+    if(!params->path.empty())
+        create_directory_if_it_does_not_exist(params->path, 1);
     string path=params->path+"./FH/";
     create_directory_if_it_does_not_exist(path, 1);
     

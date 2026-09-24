@@ -647,6 +647,9 @@ public:
 Heating_function* create_heating_function(Parameters_from_initfile*, Cosmos*);
 Source_function* create_source_function(Parameters_from_initfile*, Cosmos*, double, int);
 
+string set_file_label(const Parameters_from_initfile*);
+string create_path(const Parameters_from_initfile*);
+
 FH_ODE_def* create_ode_def(Parameters_from_initfile*, Cosmos*, double);
 FH_ODE_def* create_ode_def(Parameters_from_initfile*, Cosmos*);
 
@@ -659,7 +662,15 @@ void FH_final_k_macro(Parameters_from_initfile*, Cosmos*);
 void FH_batch_macro(Parameters_from_initfile*, Cosmos*);
 void FH_Database_macro(const Parameters_from_initfile& params, Cosmos* cosm);
 
-void FH_power_spectrum_macro_JC(Parameters_from_initfile*, Cosmos*);
+struct FH_table
+{
+    vector<string> header;
+    vector<vector<double>> rows;
+};
+
+// Always return the computed table. Native output switches independently
+// control whether state and power-spectrum files are also written.
+FH_table FH_power_spectrum_macro_JC(Parameters_from_initfile*, Cosmos*);
 void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile*, Cosmos*);
 void FH_power_spectrum_macro_adaptive(Parameters_from_initfile*, Cosmos*);
 

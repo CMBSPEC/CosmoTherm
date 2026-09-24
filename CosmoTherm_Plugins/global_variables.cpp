@@ -109,7 +109,7 @@ FH_info::FH_info()
     dissipation_mode="anisotropic";
     HH=NULL;
     
-    screen_print = state_file = spectrum_file = 0;
+    screen_print = state_file = spectrum_file = power_spectrum_file = 0;
 }
 
 void FH_info::init_PS()
@@ -206,7 +206,8 @@ void FH_info::show() const
 
     cout << " screen_print: " << screen_print << "\t"
          << "state_file: " << state_file << "\t"
-         << "spectrum_file: " << spectrum_file << endl;
+         << "spectrum_file: " << spectrum_file << "\t"
+         << "power_spectrum_file: " << power_spectrum_file << endl;
     
     if(custom_outputs.size()>0)
     {

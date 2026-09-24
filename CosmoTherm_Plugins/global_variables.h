@@ -137,7 +137,7 @@ struct FH_info
     //==============================================================================================
     // output parameters
     //==============================================================================================
-    int screen_print, state_file, spectrum_file;
+    int screen_print, state_file, spectrum_file, power_spectrum_file;
     vector<string> custom_outputs;
 
     FH_info();

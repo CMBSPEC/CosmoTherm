@@ -686,6 +686,10 @@ void convert_entries(const struct file_content &pfc,
         
         parser_read(pfc, "FH: spectrum_file", ival, found, show_params);
         if(found) inp.FH.spectrum_file=ival;
+
+        parser_read(pfc, "FH: power_spectrum_file", ival, found, show_params);
+        if(found) inp.FH.power_spectrum_file=ival;
+        else inp.FH.power_spectrum_file=inp.FH.spectrum_file;
         
         parser_read(pfc, "FH: requested outputs", svals, found, show_params);
         if(found) inp.FH.custom_outputs=svals;
