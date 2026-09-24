@@ -44,6 +44,8 @@ struct py_Solution
     vector<double> z, x;
     vector<vector<double>> Dnx;
     vector<double> Tg, Te, Xe;
+    // Final native observable: physical frequency [GHz] and CMB-relative intensity [Jy/sr].
+    vector<double> nu, DI;
     vector<double> z_21cm, dTb_21cm;
     // JSON freezes parameter values at solve time; caller objects may change later.
     string run_configuration_json="null";
@@ -53,6 +55,7 @@ struct py_Solution
         : z(std::move(results.history.z)), x(std::move(results.history.x)),
           Dnx(std::move(results.history.Dnx)), Tg(std::move(results.history.Tg)),
           Te(std::move(results.history.Te)), Xe(std::move(results.history.Xe)),
+          nu(std::move(results.nu)), DI(std::move(results.DI)),
           z_21cm(std::move(results.Sol21cm.za)),
           dTb_21cm(std::move(results.Sol21cm.dTba)),
           Drho_rho_d(results.Drho_rho_d), Jd(results.Jd) {}

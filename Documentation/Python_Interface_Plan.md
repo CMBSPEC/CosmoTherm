@@ -130,13 +130,15 @@ The public thermalization result contains only:
 
 - `z`, `x`, `Dnx`
 - `Tg`, `Te`, `Xe`
+- final `nu`, `DI`, and the derived `get_DIx()` convenience method
 - `Drho_rho_d`, `Jd`
 - `run_configuration`
 - optional `signal_21cm` with `z` and `dTb`
 
-Quantities such as `Tz`, `Drho`, physical frequency/intensity, effective
-temperatures and G/mu/y decompositions are derived by users from the fundamental
-result. Heating rates, individual species, photoionization terms and other native
+Quantities such as `Tz`, `Drho`, effective temperatures and G/mu/y decompositions
+are derived by users from the fundamental result. The important final CMB-relative
+`DI` and the reference-blackbody `get_DIx()` conversion remain directly available.
+Heating rates, individual species, photoionization terms and other native
 diagnostics remain in the C++ file outputs. `SolverParameters.write_outputs`
 therefore controls files only and does not change the returned Python object.
 

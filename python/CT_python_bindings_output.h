@@ -18,6 +18,8 @@ using namespace std;
 #include <pybind11/stl.h>
 namespace py = pybind11;
 
+#include <physical_consts.h>
+
 // The native solver output and py_Solution intentionally have different shapes.
 // Only the small scientific result selected in CT_python_bindings_eval.h is bound here.
 
@@ -114,6 +116,34 @@ py::array_t<double> py_Dnx_array(const py_Solution& self)
     return values;
 }
 
+vector<double> py_reference_temperatures(const py_Solution& self)
+{
+    if(self.Tg.size()!=self.z.size())
+        throw invalid_argument("Intensity conversion requires one Tg value per redshift.");
+    vector<double> temperatures;
+    temperatures.reserve(self.z.size());
+    for(size_t i=0; i<self.z.size(); ++i)
+    {
+        if(!std::isfinite(self.z[i]) || self.z[i]<0.0 ||
+           !std::isfinite(self.Tg[i]) || self.Tg[i]<=0.0)
+            throw invalid_argument("Intensity conversion requires finite nonnegative redshifts and positive Tg.");
+        temperatures.push_back(self.Tg[i]/(1.0+self.z[i]));
+    }
+    return temperatures;
+}
+
+py::array_t<double> py_calc_DIx(const py::array_t<double>& x,
+                                const py::array_t<double>& Dnx,
+                                const py::array_t<double>& temperatures)
+{
+    auto numpy=py::module_::import("numpy");
+    const double factor=2.0*const_h/const_cl/const_cl/pow(const_h_kb, 3)*1.0e23;
+    auto row_factors=numpy.attr("multiply")(
+        numpy.attr("power")(temperatures, 3), factor).attr("reshape")(-1, 1);
+    return numpy.attr("multiply")(
+        numpy.attr("multiply")(numpy.attr("power")(x, 3.0), Dnx), row_factors);
+}
+
 py::dict py_21cm_result(const py_Solution& self)
 {
     auto numpy=py::module_::import("numpy");
@@ -141,6 +171,8 @@ py::dict py_result_arrays(const py_Solution& self)
     data["Tg"]=numpy.attr("array")(self.Tg);
     data["Te"]=numpy.attr("array")(self.Te);
     data["Xe"]=numpy.attr("array")(self.Xe);
+    data["nu"]=numpy.attr("array")(self.nu);
+    data["DI"]=numpy.attr("array")(self.DI);
     data["Drho_rho_d"]=self.Drho_rho_d;
     data["Jd"]=self.Jd;
     data["run_configuration_json"]=self.run_configuration_json;
@@ -161,6 +193,8 @@ py_Solution py_restore_result(const py::dict& data)
     restore_vector("Tg", result.Tg);
     restore_vector("Te", result.Te);
     restore_vector("Xe", result.Xe);
+    restore_vector("nu", result.nu);
+    restore_vector("DI", result.DI);
     restore_vector("21cm_z", result.z_21cm);
     restore_vector("21cm_dTb", result.dTb_21cm);
     if(data.contains("Drho_rho_d")) result.Drho_rho_d=data["Drho_rho_d"].cast<double>();
@@ -216,6 +250,12 @@ void bind_output_classes(py::module_& m)
         .def_readwrite("Tg", &py_Solution::Tg, "Reference blackbody temperature [K]")
         .def_readwrite("Te", &py_Solution::Te, "Electron temperature [K]")
         .def_readwrite("Xe", &py_Solution::Xe, "Free-electron fraction Ne/NH")
+        .def_property_readonly("nu", [](const py_Solution& self) {
+            return py::module_::import("numpy").attr("array")(self.nu);
+        }, "Final physical frequency grid [GHz]")
+        .def_property_readonly("DI", [](const py_Solution& self) {
+            return py::module_::import("numpy").attr("array")(self.DI);
+        }, "Final CMB-relative intensity [Jy/sr]")
         .def_readonly("Drho_rho_d", &py_Solution::Drho_rho_d,
                       "Final fractional energy in the distortion")
         .def_readonly("Jd", &py_Solution::Jd,
@@ -264,6 +304,30 @@ void bind_output_classes(py::module_& m)
         .def("get_Xe", [](const py_Solution& self, py::array_t<double> z) {
             return py_interp_1d(self.z, self.Xe, z);
         }, py::arg("z"))
+        .def("get_DIx", [](const py_Solution& self) {
+            auto numpy=py::module_::import("numpy");
+            return py_calc_DIx(numpy.attr("array")(self.x), py_Dnx_array(self),
+                               numpy.attr("array")(py_reference_temperatures(self)));
+        }, "Intensity relative to the stored Tg blackbody [Jy/sr] on all stored redshifts and frequencies")
+        .def("get_DIx", [](const py_Solution& self, py::array_t<double> z) {
+            auto numpy=py::module_::import("numpy");
+            z=numpy.attr("atleast_1d")(z).cast<py::array_t<double>>();
+            auto x=numpy.attr("array")(self.x).cast<py::array_t<double>>();
+            auto Dnx=py_interp_2d_Dnx(self.z, self.x, self.Dnx, z, x);
+            auto temperatures=py_interp_1d(self.z, py_reference_temperatures(self), z);
+            return py_calc_DIx(x, Dnx, temperatures);
+        }, py::arg("z"),
+           "Intensity relative to the stored Tg blackbody [Jy/sr] at selected redshifts")
+        .def("get_DIx", [](const py_Solution& self, py::array_t<double> z,
+                            py::array_t<double> x) {
+            auto numpy=py::module_::import("numpy");
+            z=numpy.attr("atleast_1d")(z).cast<py::array_t<double>>();
+            x=numpy.attr("atleast_1d")(x).cast<py::array_t<double>>();
+            auto Dnx=py_interp_2d_Dnx(self.z, self.x, self.Dnx, z, x);
+            auto temperatures=py_interp_1d(self.z, py_reference_temperatures(self), z);
+            return py_calc_DIx(x, Dnx, temperatures);
+        }, py::arg("z"), py::arg("x"),
+           "Intensity relative to the stored Tg blackbody [Jy/sr] at selected redshifts and frequencies")
         .def("get_21cm", &py_21cm_result,
              "Optional 21-cm result with z and dTb; arrays are empty when disabled");
 }

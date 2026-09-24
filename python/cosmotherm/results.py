@@ -24,7 +24,7 @@ import numpy as np
 
 from . import _core
 
-_THERMAL_FIELDS = ("z", "x", "Dnx", "Tg", "Te", "Xe")
+_THERMAL_FIELDS = ("z", "x", "Dnx", "Tg", "Te", "Xe", "nu", "DI")
 
 
 def save_results(result, filename):
@@ -41,7 +41,7 @@ def save_results(result, filename):
         "format": "cosmotherm-results", "format_version": 2,
         "package_version": version("cosmotherm"), "native_version": str(_core._native_version),
         "fields": list(_THERMAL_FIELDS) + ["Drho_rho_d", "Jd", "signal_21cm"],
-        "units": {"temperatures": "K", "21cm_dTb": "mK"},
+        "units": {"temperatures": "K", "nu": "GHz", "DI": "Jy/sr", "21cm_dTb": "mK"},
         "Dnx_reference": "Tg",
         "run_configuration": json.loads(data.pop("run_configuration_json")),
         "coverage": "Complete public Python result; native diagnostic tables and external file contents are absent.",
@@ -125,6 +125,8 @@ def load_results(filename):
             raise ValueError(f"Saved history {name} does not match z.")
     if data["x"].ndim != 1 or data["Dnx"].shape != (len(z), len(data["x"])):
         raise ValueError("Saved spectrum dimensions do not match its grids.")
+    if data["nu"].ndim != 1 or data["DI"].shape != data["nu"].shape:
+        raise ValueError("Saved final nu and DI must be vectors with the same shape.")
     if "21cm_z" not in data or "21cm_dTb" not in data or data["21cm_z"].shape != data["21cm_dTb"].shape:
         raise ValueError("Saved 21cm z and dTb histories must have the same shape.")
     data = {name: value.item() if value.ndim == 0 else value for name, value in data.items()}
