@@ -16,27 +16,30 @@ settings.
 
 The C++ executable needs:
 
-- A C++17 compiler. GNU C++ (`g++`) is recommended for the current build, which
-  enables OpenMP by default.
-- Make and Git.
+- A C++17 compiler with OpenMP support. GNU C++ (`g++`) is recommended.
+  OpenMP is required; CMake stops with an explanatory error if it is unavailable.
+- CMake 3.15 or newer, Make and Git.
 - [GSL](https://www.gnu.org/software/gsl/) and its development headers.
 - [Boost](https://www.boost.org/) headers.
 
-Grace is optional and provides live plots. Using it requires the `grace_np` library
-and headers at build time, as well as a working xmgrace installation for plotting.
-The instructions below explain how to build without it.
+Grace is optional and provides live plots. CMake enables support when it finds
+both the `grace_np` library and its headers; otherwise, the code builds without
+live plotting. Displaying plots also requires a working xmgrace installation.
 
 On macOS with [Homebrew](https://brew.sh/), install the compiler and libraries with:
 
 ```sh
-brew install gcc gsl boost
+brew install cmake gcc gsl boost
 ```
+
+Use Homebrew GCC on macOS: Apple's default compiler does not include OpenMP.
+CMake looks for versioned GNU compiler names such as `g++-15` automatically.
 
 On Debian or Ubuntu:
 
 ```sh
 sudo apt update
-sudo apt install git build-essential libgsl-dev libboost-dev
+sudo apt install git build-essential cmake libgsl-dev libboost-dev
 ```
 
 ### Get the source
@@ -55,50 +58,61 @@ git submodule update --init --recursive
 
 ### Configure and compile
 
-The current build uses `Makefile.in`, with a top-level `Makefile` that forwards
-build commands to it. Check the settings at the top of `Makefile.in` before
-compiling; its supplied compiler and library paths are for a Homebrew installation
-and may not match your machine. Edit the existing assignments in `Makefile.in`. 
+CMake is the supported build system. The top-level `Makefile` forwards commands
+to CMake. `Makefile.old` and `Makefile.in` are archived copies kept for reference
+only; their settings do not control the current build.
 
-| Setting in `Makefile.in` | What it means and what to enter |
-|---|---|
-| `CC` | The compiler that turns the C++ source into the executable. Set, for example, `CC = g++` on Linux. On macOS, use the GNU compiler you installed, such as `CC = /opt/homebrew/bin/g++-15` **if that file exists on your machine**. The version number and path may differ; Apple's `g++` command may invoke Clang. |
-| `DEF_INC_PATH` | A shared directory containing dependency headers (`.h` files), used when compiling. For example: `DEF_INC_PATH = /opt/homebrew/include/`. |
-| `DEF_LIB_PATH` | A shared directory containing compiled dependency libraries, used when linking. For example: `DEF_LIB_PATH = /opt/homebrew/lib/`. |
-| `GSL_INC_PATH`, `GSL_LIB_PATH` | Initially use the shared directories above through `$(DEF_INC_PATH)` and `$(DEF_LIB_PATH)`. Keep those assignments if GSL is installed there. Otherwise, replace them with GSL's own include and library directories; this changes the paths for GSL only. |
-| `BOOST_INC_PATH` | Initially uses `$(DEF_INC_PATH)`. Keep that assignment if the shared include directory contains the `boost/` folder. Otherwise, set it to the directory containing `boost/`. |
-| `USE_GRACE` | `USE_GRACE = -D GRACE_DEFINED` enables live-plot support and requires Grace's headers and library. To disable it, replace that line with `USE_GRACE =` (nothing after `=`). |
-| `USE_OPENMP` | `USE_OPENMP = -D OPENMP_ACTIVATED` enables parallel computation and requires compiler support for OpenMP. To disable it, replace that line with `USE_OPENMP =`. |
+The [former Makefile build guide](old_README.md) is preserved for
+reference.
 
-For Homebrew, `brew --prefix` prints its installation directory. Append `include/`
-and `lib/` to that path for `DEF_INC_PATH` and `DEF_LIB_PATH`, respectively—for
-example, `/opt/homebrew/include/` and `/opt/homebrew/lib/`.
-
-Then compile from the repository root:
+Compile from the repository root:
 
 ```sh
 make
 ```
 
-This produces the `CosmoTherm` executable in the repository root. Run `make` again
-after changing source files to rebuild the affected parts.
+The first build selects a compiler, locates the libraries and saves the settings
+inside `build/`. CMake prints the selected compiler, library locations and OpenMP
+and Grace status. Subsequent builds reuse those settings and rebuild the affected
+parts when source files or headers change.
 
-You can also supply settings on the command line without editing `Makefile.in`.
-**A command-line assignment takes precedence over the assignment in the file for
-that invocation of `make`.**
-For a standard Debian/Ubuntu installation with GNU C++ and no Grace:
+This produces the `CosmoTherm` executable in the repository root, so the usual
+`./CosmoTherm` command stays the same. You do not need to enter `build/`.
+
+You can also run the two steps directly:
 
 ```sh
-make CC=g++ USE_GRACE=
+cmake -B build
+cmake --build build -j4
 ```
 
-Here `CC=g++` selects `g++` even if `Makefile.in` names another compiler, and
-`USE_GRACE=` disables Grace even if the file enables it. Neither assignment changes
-the file, so repeat them on subsequent builds.
+The first command configures the build; the second compiles it. `-j4` allows up
+to four compilation jobs at once. This does not set the number of CPU cores used
+by a simulation.
 
-If you change the compiler or
-build settings after compiling, run `make tidy` before rebuilding so that existing
-object files are not reused with the previous settings.
+### If CMake cannot find your compiler or libraries
+
+Supply settings when configuring instead of editing a tracked Makefile or
+`CMakeLists.txt`:
+
+| Setting | What it means and what to enter |
+|---|---|
+| `CMAKE_CXX_COMPILER` | The compiler that turns the C++ source into the executable. For example, `cmake -B build -DCMAKE_CXX_COMPILER=/opt/homebrew/bin/g++-15` **if that file exists on your machine**. The version number and path may differ. On Linux, you can select GNU C++ with `cmake -B build -DCMAKE_CXX_COMPILER=g++`. |
+| `CMAKE_PREFIX_PATH` | An installation directory in which CMake should look for dependencies. For example, `cmake -B build -DCMAKE_PREFIX_PATH=/path/to/installation`. Use the prefix containing the `include/` and `lib/` directories. For Homebrew, `brew --prefix` prints its installation directory. |
+
+Then run `make` or `cmake --build build`. CMake remembers these choices in
+`build/`, so you do not need to repeat them on every build.
+
+If you change compilers, run `make tidy` before configuring again. Do the same
+after moving or renaming the repository: data-file paths are fixed when the code
+is compiled and must be updated by rebuilding in the new location.
+
+### Cleaning
+
+- `make clean` removes compiled files but keeps the saved CMake settings.
+- `make tidy` removes the `build/` directory and the executable, including the
+  saved settings. It is useful when changing compilers or moving the repository;
+  it is not needed before every compilation.
 
 ## Working with the code
 

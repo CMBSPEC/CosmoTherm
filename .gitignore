@@ -1,5 +1,10 @@
-# Generated build files and Python caches
+# CMake build folder. Must never be committed: it holds the settings CMake
+# worked out for one particular machine (compiler location, library paths).
+# Sharing it would put one person's machine back into git, which is the exact
+# problem the CMake build exists to remove. Safe to delete at any time -
+# deleting it is the replacement for "make tidy".
 build/
+CMakeUserPresets.json
 __pycache__/
 
 test*

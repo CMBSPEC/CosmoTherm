@@ -22,7 +22,6 @@
 #include <cmath>
 #include <limits.h>
 #include <vector>
-#include <omp.h>
 
 //==================================================================================================
 // required libs
@@ -819,7 +818,7 @@ void Heater_mixing::create_Heating_rate_Database(string tag, int nthreads, vecto
 #endif
             for(int ik=0; ik<(int)kvals.size(); ik++)
             {
-                int tid = omp_get_thread_num(); // use the copy of the database for each tid
+                int tid = get_thread_num(); // use the copy of the database for each thread
                 Hk[tid].Set_k(kvals[ik]);
                 data[ell][iz][ik] = Hk[tid].k1_integral(iz, ell);
             }

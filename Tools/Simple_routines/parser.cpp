@@ -28,7 +28,15 @@ int parser_read_file(string filename, struct file_content &pfc, bool show_lines)
     ifstream ifile(filename.c_str());
     
     if(!ifile) {
-        cerr << " parser_read_file :: Error opening parameter file " << filename << " Exiting. " << endl;
+        // Used for the runfile and for most of the reference data tables, so do not call this
+        // a "parameter file". If the folder was moved after building, the path shown here is
+        // the old one and points at nothing - hence the hint.
+        cerr << "\n parser_read_file :: Error opening file:\n"
+             << "   " << filename << "\n\n"
+             << " Check the name is right. If the path above is not where CosmoTherm actually\n"
+             << " is, the folder was moved or renamed after the program was built - rebuild\n"
+             << " with:  make tidy && make\n"
+             << " Exiting." << endl;
         exit(1);
     }
 

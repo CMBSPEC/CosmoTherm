@@ -23,6 +23,15 @@
 
 using namespace std;
 
+//==================================================================================================
+// NOTE: nothing in CosmoTherm currently uses this class. File.h is included only by File.cpp
+// itself. Data files and the runfile are read through parser_read_file() (parser.cpp) instead,
+// and the frequency hierarchy tools open their own ifstreams. Kept in case it is wanted again.
+//
+// Worth knowing before spending time on it: the error message in inputFile::open() is in German
+// and ends in exit(0), which reports success. Both would need fixing if the class is ever
+// brought back into use, but neither can happen today because nothing calls it.
+//==================================================================================================
 class inputFile
 {
 private:
