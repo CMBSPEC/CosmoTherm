@@ -60,6 +60,48 @@ py::array py_Dnx_view(const py::object& self)
     return py_view(s.Dnx, {(py::ssize_t)s.z.size(), (py::ssize_t)s.x.size()}, self);
 }
 
+// Independent, changeable copy for the user (like CAMB and CLASS return).
+py::array_t<double> py_copy(const vector<double>& values)
+{
+    return py::array_t<double>((py::ssize_t)values.size(), values.data());
+}
+
+// A query given as one number or a 1D array. 'single' remembers a plain number,
+// so the answer can drop that axis again (as NumPy and CLASS do).
+struct py_Query
+{
+    py::array_t<double> values;
+    bool single;
+};
+
+py_Query py_query(const py::object& query, const string& name)
+{
+    auto numpy=py::module_::import("numpy");
+    py::array values=numpy.attr("asarray")(query, py::arg("dtype")="float64");
+    if(values.ndim()>1)
+        throw invalid_argument(name+" must be a number or a one-dimensional array.");
+    return {numpy.attr("atleast_1d")(values).cast<py::array_t<double>>(), values.ndim()==0};
+}
+
+// Remove the axes that were asked for with a single number; a single value
+// comes back as a NumPy scalar.
+py::object py_drop_single_axes(const py::array& values, bool single_z, bool single_x=false)
+{
+    py::list shape;
+    for(py::ssize_t axis=0; axis<values.ndim(); ++axis)
+        if(!(axis==0 && single_z) && !(axis==1 && single_x)) shape.append(values.shape(axis));
+    py::object result=values.attr("reshape")(py::tuple(shape));
+    if(shape.empty()) return result[py::tuple()];
+    return result;
+}
+
+string py_range_text(double low, double high)
+{
+    ostringstream text;
+    text << "[" << low << ", " << high << "]";
+    return text.str();
+}
+
 py::array_t<double> py_interp_1d(const vector<double> zgrid, const vector<double> fvals,
                                  const py::array_t<double> zinterp)
 {
@@ -81,6 +123,10 @@ py::array_t<double> py_interp_1d(const vector<double> zgrid, const vector<double
     if(!numpy.attr("all")(numpy.attr("isfinite")(zinterp)).cast<bool>() ||
        !numpy.attr("all")(numpy.attr("greater")(zinterp, 0.0)).cast<bool>())
         throw invalid_argument("Interpolation queries must be finite, positive redshifts.");
+    if(!numpy.attr("all")(numpy.attr("greater_equal")(zinterp, sorted_z.front())).cast<bool>() ||
+       !numpy.attr("all")(numpy.attr("less_equal")(zinterp, sorted_z.back())).cast<bool>())
+        throw invalid_argument("Interpolation redshifts must lie within the stored range "
+                               +py_range_text(sorted_z.front(), sorted_z.back())+".");
     auto log10=numpy.attr("log10");
     auto interp1d=py::module_::import("scipy.interpolate").attr("interp1d");
     if(log_values)
@@ -97,7 +143,7 @@ py::array_t<double> py_interp_2d_Dnx(const vector<double> zgrid,
 {
     if(zgrid.size()<2 || xgrid.size()<2)
         throw invalid_argument("Spectral interpolation requires at least two redshifts and two frequencies.");
-    auto check_axis=[](const vector<double>& grid, const py::array_t<double>& query) {
+    auto check_axis=[](const vector<double>& grid, const py::array_t<double>& query, const string& name) {
         vector<double> sorted=grid;
         sort(sorted.begin(), sorted.end());
         for(double value : sorted)
@@ -110,10 +156,11 @@ py::array_t<double> py_interp_2d_Dnx(const vector<double> zgrid,
         auto values=query.unchecked<1>();
         for(py::ssize_t i=0; i<values.shape(0); ++i)
             if(!std::isfinite(values(i)) || values(i)<sorted.front() || values(i)>sorted.back())
-                throw invalid_argument("Spectral interpolation queries must be finite and within the stored grid.");
+                throw invalid_argument("Spectral interpolation "+name+" must be finite and within the stored range "
+                                       +py_range_text(sorted.front(), sorted.back())+".");
     };
-    check_axis(zgrid, zinterp);
-    check_axis(xgrid, xinterp);
+    check_axis(zgrid, zinterp, "z");
+    check_axis(xgrid, xinterp, "x");
     auto numpy=py::module_::import("numpy");
     if(!numpy.attr("all")(numpy.attr("isfinite")(Dnx)).cast<bool>())
         throw invalid_argument("Spectral interpolation values must be finite.");
@@ -158,12 +205,11 @@ py::array_t<double> py_calc_DIx(const py::array_t<double>& x,
         numpy.attr("multiply")(numpy.attr("power")(x, 3.0), Dnx), row_factors);
 }
 
-py::dict py_21cm_result(const py::object& self)
+py::dict py_21cm_result(const py_Solution& s)
 {
-    const auto& s=self.cast<const py_Solution&>();
     py::dict signal;
-    signal["z"]=py_view(s.z_21cm, self);
-    signal["dTb"]=py_view(s.dTb_21cm, self);
+    signal["z"]=py_copy(s.z_21cm);
+    signal["dTb"]=py_copy(s.dTb_21cm);
     return signal;
 }
 
@@ -265,32 +311,52 @@ void py_save_solution(const py_Solution& solution, const string oname,
     if(!output) throw runtime_error("Failed to write solution file: "+oname);
 }
 
+// Tg, Te or Xe: the stored history when z is omitted, otherwise interpolated.
+py::object py_get_history(const py_Solution& s, const vector<double>& values, const py::object& z)
+{
+    if(z.is_none()) return py_copy(values);
+    auto query=py_query(z, "z");
+    return py_drop_single_axes(py_interp_1d(s.z, values, query.values), query.single);
+}
+
+// Dnx on the stored grid; an omitted z or x means "use the stored grid" on that axis.
+py::object py_get_Dnx(const py::object& self, const py::object& z, const py::object& x)
+{
+    const auto& s=self.cast<const py_Solution&>();
+    if(z.is_none() && x.is_none()) return py_copy(s.Dnx).attr("reshape")(s.z.size(), s.x.size());
+    auto zq=z.is_none() ? py_Query{py_copy(s.z), false} : py_query(z, "z");
+    auto xq=x.is_none() ? py_Query{py_copy(s.x), false} : py_query(x, "x");
+    return py_drop_single_axes(py_interp_2d_Dnx(s.z, s.x, py_Dnx_view(self), zq.values, xq.values),
+                               zq.single, xq.single);
+}
+
+// Intensity relative to the stored Tg blackbody; same z/x rules as py_get_Dnx.
+py::object py_get_DIx(const py::object& self, const py::object& z, const py::object& x)
+{
+    const auto& s=self.cast<const py_Solution&>();
+    auto numpy=py::module_::import("numpy");
+    auto zq=z.is_none() ? py_Query{py_copy(s.z), false} : py_query(z, "z");
+    auto xq=x.is_none() ? py_Query{py_copy(s.x), false} : py_query(x, "x");
+    py::array Dnx=(z.is_none() && x.is_none()) ? py_Dnx_view(self)
+        : py::array(py_interp_2d_Dnx(s.z, s.x, py_Dnx_view(self), zq.values, xq.values));
+    py::array temperatures=z.is_none() ? py::array(numpy.attr("array")(py_reference_temperatures(s)))
+        : py::array(py_interp_1d(s.z, py_reference_temperatures(s), zq.values));
+    return py_drop_single_axes(py_calc_DIx(xq.values, Dnx, temperatures), zq.single, xq.single);
+}
+
 void bind_output_classes(py::module_& m)
 {
-    // Read-only NumPy property for a stored 1D field.
-    auto field=[](vector<double> py_Solution::*member) {
-        return [member](const py::object& self) {
-            return py_view(self.cast<const py_Solution&>().*member, self);
-        };
-    };
-
     py::class_<py_Solution>(m, "CTSolution",
         "Small Python thermalization result, independent of native C++ diagnostics. "
-        "All arrays are read-only; use .copy() to get an array you can change.")
+        "Arrays come from the get_ methods, as in CAMB and CLASS; each call returns a new copy. "
+        "Where z or x is optional, leaving it out means the stored grid; a single number "
+        "instead of an array drops that axis from the answer.")
         .def(py::init(&py_make_solution), py::kw_only(),
              py::arg("z"), py::arg("x"), py::arg("Dnx"),
              py::arg("Tg"), py::arg("Te"), py::arg("Xe"),
              py::arg("nu")=vector<double>(), py::arg("DI")=vector<double>(),
              py::arg("Drho_rho_d")=0.0, py::arg("Jd")=0.0,
              "Build a result from arrays, e.g. for tests. Dnx has shape (len(z), len(x)).")
-        .def_property_readonly("z", field(&py_Solution::z), "Redshift grid")
-        .def_property_readonly("x", field(&py_Solution::x), "Dimensionless frequency grid")
-        .def_property_readonly("Dnx", &py_Dnx_view, "Spectral distortion on (z, x)")
-        .def_property_readonly("Tg", field(&py_Solution::Tg), "Reference blackbody temperature [K]")
-        .def_property_readonly("Te", field(&py_Solution::Te), "Electron temperature [K]")
-        .def_property_readonly("Xe", field(&py_Solution::Xe), "Free-electron fraction Ne/NH")
-        .def_property_readonly("nu", field(&py_Solution::nu), "Final physical frequency grid [GHz]")
-        .def_property_readonly("DI", field(&py_Solution::DI), "Final CMB-relative intensity [Jy/sr]")
         .def_readonly("Drho_rho_d", &py_Solution::Drho_rho_d,
                       "Final fractional energy in the distortion")
         .def_readonly("Jd", &py_Solution::Jd,
@@ -298,66 +364,28 @@ void bind_output_classes(py::module_& m)
         .def_property_readonly("run_configuration", [](const py_Solution& self) {
             return py::module_::import("json").attr("loads")(self.run_configuration_json);
         }, "Settings passed to the solver after startup")
-        .def_property_readonly("signal_21cm", &py_21cm_result,
-                               "Optional 21-cm result with z and dTb")
         .def("__repr__", [](const py_Solution& self) {
             ostringstream text;
             text << "<cosmotherm.CTSolution: " << self.z.size() << " redshifts, "
                  << self.x.size() << " frequencies>";
             return text.str();
         })
-        .def("get_z", field(&py_Solution::z))
-        .def("get_x", field(&py_Solution::x))
-        .def("get_Dnx", &py_Dnx_view)
-        .def("get_Dnx", [](const py::object& self, py::array_t<double> z) {
-            const auto& s=self.cast<const py_Solution&>();
-            auto x=py::array(s.x.size(), s.x.data());
-            return py_interp_2d_Dnx(s.z, s.x, py_Dnx_view(self), z, x);
-        }, py::arg("z"))
-        .def("get_Dnx", [](const py::object& self, py::array_t<double> z,
-                            py::array_t<double> x) {
-            const auto& s=self.cast<const py_Solution&>();
-            return py_interp_2d_Dnx(s.z, s.x, py_Dnx_view(self), z, x);
-        }, py::arg("z"), py::arg("x"))
-        .def("get_Tg", field(&py_Solution::Tg))
-        .def("get_Tg", [](const py_Solution& self, py::array_t<double> z) {
-            return py_interp_1d(self.z, self.Tg, z);
-        }, py::arg("z"))
-        .def("get_Te", field(&py_Solution::Te))
-        .def("get_Te", [](const py_Solution& self, py::array_t<double> z) {
-            return py_interp_1d(self.z, self.Te, z);
-        }, py::arg("z"))
-        .def("get_Xe", field(&py_Solution::Xe))
-        .def("get_Xe", [](const py_Solution& self, py::array_t<double> z) {
-            return py_interp_1d(self.z, self.Xe, z);
-        }, py::arg("z"))
-        .def("get_DIx", [](const py::object& self) {
-            const auto& s=self.cast<const py_Solution&>();
-            auto numpy=py::module_::import("numpy");
-            return py_calc_DIx(py_view(s.x, self), py_Dnx_view(self),
-                               numpy.attr("array")(py_reference_temperatures(s)));
-        }, "Intensity relative to the stored Tg blackbody [Jy/sr] on all stored redshifts and frequencies")
-        .def("get_DIx", [](const py::object& self, py::array_t<double> z) {
-            const auto& s=self.cast<const py_Solution&>();
-            auto numpy=py::module_::import("numpy");
-            z=numpy.attr("atleast_1d")(z).cast<py::array_t<double>>();
-            auto x=numpy.attr("array")(s.x).cast<py::array_t<double>>();
-            auto Dnx=py_interp_2d_Dnx(s.z, s.x, py_Dnx_view(self), z, x);
-            auto temperatures=py_interp_1d(s.z, py_reference_temperatures(s), z);
-            return py_calc_DIx(x, Dnx, temperatures);
-        }, py::arg("z"),
-           "Intensity relative to the stored Tg blackbody [Jy/sr] at selected redshifts")
-        .def("get_DIx", [](const py::object& self, py::array_t<double> z,
-                            py::array_t<double> x) {
-            const auto& s=self.cast<const py_Solution&>();
-            auto numpy=py::module_::import("numpy");
-            z=numpy.attr("atleast_1d")(z).cast<py::array_t<double>>();
-            x=numpy.attr("atleast_1d")(x).cast<py::array_t<double>>();
-            auto Dnx=py_interp_2d_Dnx(s.z, s.x, py_Dnx_view(self), z, x);
-            auto temperatures=py_interp_1d(s.z, py_reference_temperatures(s), z);
-            return py_calc_DIx(x, Dnx, temperatures);
-        }, py::arg("z"), py::arg("x"),
-           "Intensity relative to the stored Tg blackbody [Jy/sr] at selected redshifts and frequencies")
+        .def("get_z", [](const py_Solution& s) { return py_copy(s.z); }, "Redshift grid")
+        .def("get_x", [](const py_Solution& s) { return py_copy(s.x); }, "Dimensionless frequency grid")
+        .def("get_Dnx", &py_get_Dnx, py::arg("z")=py::none(), py::arg("x")=py::none(),
+             "Spectral distortion, shape (len(z), len(x))")
+        .def("get_Tg", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.Tg, z); },
+             py::arg("z")=py::none(), "Reference blackbody temperature [K]")
+        .def("get_Te", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.Te, z); },
+             py::arg("z")=py::none(), "Electron temperature [K]")
+        .def("get_Xe", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.Xe, z); },
+             py::arg("z")=py::none(), "Free-electron fraction Ne/NH")
+        .def("get_DIx", &py_get_DIx, py::arg("z")=py::none(), py::arg("x")=py::none(),
+             "Intensity relative to the stored Tg blackbody [Jy/sr], shape (len(z), len(x))")
+        .def("get_nu", [](const py_Solution& s) { return py_copy(s.nu); },
+             "Final physical frequency grid [GHz]")
+        .def("get_DI", [](const py_Solution& s) { return py_copy(s.DI); },
+             "Final CMB-relative intensity [Jy/sr] on get_nu()")
         .def("get_21cm", &py_21cm_result,
              "Optional 21-cm result with z and dTb; arrays are empty when disabled");
 }

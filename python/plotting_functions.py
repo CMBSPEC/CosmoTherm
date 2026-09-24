@@ -102,7 +102,7 @@ def plot_DIx(sols,
     lines = []
     for (i,(sol,z),c,ls,lw,la) in zip(range(nsols),sols,colors,linestyles,linewidths,labels):
         x = sol.get_x()
-        DIx = sol.get_DIx(z)[0]
+        DIx = sol.get_DIx(z)
         line, = ax.plot(x,DIx,color=c,linestyle=ls,linewidth=lw,label=str(la),zorder=i)
         lines.append(line)
         
