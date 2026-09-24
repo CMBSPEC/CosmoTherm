@@ -37,31 +37,25 @@ namespace py = pybind11;
 // MAIN SOLVING FUNCTIONS
 //====================================================================================================================
 
-// C++ returns thermalization and 21cm data in separate Results_Data members.
-// Group those existing results only in the wrapper, preserving the flat CTSolution API.
-// Keep the final quantities already returned by C++ as well as its histories.
-// This is the C++ storage type registered as CTSolution in bindings_output.h.
-// SavedSolution in results.py is a separate Python wrapper which forwards calls
-// to restored CTSolution objects; it contains no new solver or spectral formulas.
-struct py_Solution : Solution_History
+// Python deliberately has its own small result type.  The native Results_Data can
+// grow diagnostics for C++ files without changing the public Python interface.
+struct py_Solution
 {
-    Temperature_Data Sol21cm;
-    string solver_mode;
+    vector<double> z, x;
+    vector<vector<double>> Dnx;
+    vector<double> Tg, Te, Xe;
+    vector<double> z_21cm, dTb_21cm;
     // JSON freezes parameter values at solve time; caller objects may change later.
     string run_configuration_json="null";
-    bool evolve_Xe=false, include_Lyc_absorption=false;
-    double Drho_rho_inj=0.0, Drho_rho_d=0.0, f_X=0.0;
-    double Jmu=0.0, Jd=0.0, JN=0.0, Jrho=0.0, JrhoN=0.0;
-    double Tg_Tz=0.0, Te_Tg=0.0;
-    vector<double> nu, DI;
+    double Drho_rho_d=0.0, Jd=0.0;
     py_Solution() = default;
     explicit py_Solution(Results_Data&& results)
-        : Solution_History(std::move(results.history)), Sol21cm(std::move(results.Sol21cm)),
-          solver_mode(std::move(results.solver_mode)),
-          Drho_rho_inj(results.Drho_rho_inj), Drho_rho_d(results.Drho_rho_d), f_X(results.f_X),
-          Jmu(results.Jmu), Jd(results.Jd), JN(results.JN), Jrho(results.Jrho), JrhoN(results.JrhoN),
-          Tg_Tz(results.Tg_Tz), Te_Tg(results.Te_Tg),
-          nu(std::move(results.nu)), DI(std::move(results.DI)) {}
+        : z(std::move(results.history.z)), x(std::move(results.history.x)),
+          Dnx(std::move(results.history.Dnx)), Tg(std::move(results.history.Tg)),
+          Te(std::move(results.history.Te)), Xe(std::move(results.history.Xe)),
+          z_21cm(std::move(results.Sol21cm.za)),
+          dTb_21cm(std::move(results.Sol21cm.dTba)),
+          Drho_rho_d(results.Drho_rho_d), Jd(results.Jd) {}
 };
 
 // Read the properties already declared in bindings_input.h. This avoids maintaining
@@ -272,8 +266,6 @@ py_Solution py_solve_thermalization_problem(const inputs_Solve_PDE& SolverPars,
 
     py_Solution solution(std::move(results));
     solution.run_configuration_json=std::move(configuration_json);
-    solution.evolve_Xe=parameters.SPDE_pars.def_PDE_vars.evolve_Xe;
-    solution.include_Lyc_absorption=parameters.SPDE_pars.def_PDE_vars.include_Lyc_absorption;
     return solution;
     
 }

@@ -95,26 +95,24 @@ It is incompatible with models 1 and 2, as in C++.
 
 Models 3–4 use `Tools/Global_21cm_modelling/Data/dFcoll_dz.dat`. Its precomputed
 cosmology assumptions are not updated automatically when Python cosmology changes.
-Post-run histories are available through `CTSolution`; no standalone background
-history function is requested.
+The main electron fraction is available through `CTSolution`; detailed native
+background and species histories remain file diagnostics.
 
 ### Global 21cm signal
 
 - [x] Expose `model_21cm` as a property, constructor keyword and printed setting.
 - [x] Preserve the native runfile switch and check incompatible models 1/2 before
   the native reader can terminate the process.
-- [x] Return `results.get_21cm()` with owning NumPy arrays for the five fields already
-  returned in native `Results_Data::Sol21cm`: `z`, `TR`, `TM`, `TS`, `dTb`.
-  Temperatures are K except `dTb` (mK). A wrapper-only `py_Solution` groups the
-  existing `history` and `Sol21cm` members. Native result structures and solver
-  collection are unchanged; ionization getters remain on the main result grid.
+- [x] Return only the important 21cm observable through `results.signal_21cm` or
+  `results.get_21cm()`: its own `z` grid and `dTb` in mK. Native `TR`, `TM` and
+  `TS` remain available to the C++ output machinery but are not duplicated in Python.
 - [x] Retain results independently of file output. Arrays use the native z<1000 grid
   and are empty when disabled or there are no eligible steps. No interpolation added.
 - [x] Reuse native `Global_21cm_modelling` and `21cm_z` outputs at positive output levels;
   the global-signal text file contains only z<200. Initialize its spectrum-output flag.
 - [x] Add a simple example at the end of `test.ipynb` (executed in the current validation).
-- [x] Compile and short z=35→34 smoke check: finite arrays, the five returned columns agree
-  with native output from the same solve, no files when output is off, empty arrays
+- [x] Compile and short z=35→34 smoke check: finite arrays agree with native output
+  from the same solve, no files when output is off, empty arrays
   when disabled, preserved runfile switch, and rejection of incompatible models.
   This is not an independent command-line physics comparison.
 - [ ] Broader redshift, cosmology, heating and solver comparisons during subsequent use.
@@ -122,118 +120,46 @@ history function is requested.
 The native routines use the collapse-fraction and HH/eH/pH collision tables from
 `Tools/Global_21cm_modelling/Data`. Their existing physical approximations are unchanged.
 
-## Save and reload completed results
+## Thermalization output design
 
-The user wants to keep expensive runs without parsing multiple native text formats.
-Start with the thermalization workflow already supported by the interface, including
-its heating, ionization and 21cm results. FH and other drivers, and readers for old
-native text files, are deferred.
+The Python result is deliberately independent of native `Results_Data` and
+`Solution_History`. Native structures may retain detailed histories for C++ file
+output without automatically making them public Python attributes.
 
-The intended path is: solve into memory, save selected data, reload for plotting.
-NPZ is the agreed format. Save arrays and JSON metadata without pickle. Loaded
-results provide the same getter names as live results.
+The public thermalization result contains only:
 
-### Content audit: native outputs versus returned memory
+- `z`, `x`, `Dnx`
+- `Tg`, `Te`, `Xe`
+- `Drho_rho_d`, `Jd`
+- `run_configuration`
+- optional `signal_21cm` with `z` and `dTb`
 
-Levels below are cumulative. They describe native file content, not a promise that
-the current Python result contains every column.
-
-| Level | Files added | Coverage in returned memory |
-|---|---|---|
-| <0 | Main outputs disabled (including the large-energetics diagnostic) | Native collection still retains all spectral and basic temperature/ionization samples |
-| 0 | Parameter report and output directories | Same in-memory collection |
-| 1 | Initial and final spectra, parameter information | Final raw spectrum and reference temperatures available; initial spectrum absent; public input configuration captured |
-| 2 | Temperatures, ye, Heating_rates | All main temperature, y and heating-rate quantities now retained or derivable |
-| 3 | Energies, Xi | Energy/number bookkeeping, evolved Xe and background comparisons now retained |
-| >3 | functions_z; energetics when the ordinary preliminary solve runs | Separate background and preliminary-solve tables not returned; large-energetics diagnostic `./temp/test_Hubble.dat` also follows this level |
-
-Positive levels also add physics-dependent files: Xe_Xp_etc, Lyc_Info,
-Global_21cm_modelling, 21cm_z and Cosmic_string_info. Evolved ionization fractions
-and the five global 21cm fields are available; several diagnostic columns are not.
-The global 21cm return has its own z<1000 grid; its text output selects z<200.
-The 21cm_z spectral diagnostic can be derived from stored spectral samples using
-the native sampling rule. Spectral snapshots use the separate Grace_file_save
-switch; level >3 does not itself request full spectral history.
-
-Native Results_Data also returns final nu/DI and scalar summaries, now exposed
-by the wrapper as read-only properties with their native names. Its DI is relative to the CMB blackbody, whereas get_DIx() is
-relative to the stored reference blackbody. Preserve that distinction. Likewise,
-get_Drho() means Te/Tg-1, not the radiation energy density written in Energies.
-
-Sources: Thermalization_Module/Solve_PDE.cpp, Solve_PDE.h,
-Solve_PDE_Plugins/Solve_PDE_outputs.cpp, and python/CT_python_bindings_{eval,output}.h.
-
-### Agreed output priorities
-
-- [x] Extend `Solution_History` with 27 small histories: effective temperatures and precise
-  shifts, y quantities, number/energy moments and bookkeeping, eight heating rates,
-  background comparisons, Idc and three photoionization contributions. Direct readonly
-  Python attributes on the existing z grid; expose stored Drho too. No extra spectra.
-- [x] Rebuild and run the existing installation check: finite aligned histories with
-  output disabled; level-3 native column comparisons with nonzero mu, including
-  temperatures, y, rates, moments, background values, Idc and enabled Ly-c rates.
-  This is a short PDE-non-linear consistency check, not validation of every mode.
-
-
-- [x] Expose all existing final Results_Data fields previously discarded by the wrapper:
-  solver_mode, Drho_rho_inj, Drho_rho_d, f_X, Jmu, Jd, JN, Jrho, JrhoN, Tg_Tz,
-  Te_Tg, nu and DI. Native names retained; DI means CMB-relative final intensity.
-  Wrapper-only change; no extra native collection or spectral-grid changes.
-- [x] Build and check existing installation script: native no-file smoke run, final
-  property access, and returned nu/DI agreement with native final-file columns from
-  the same solve. Other scalar assignments checked for access and temperature-ratio
-  consistency, not independently scientifically validated.
-- [x] Trace derivability of T_N/T_rho, DI_N/DI_G and G/mu/y decomposition. Existing
-  spectrum arrays and native routines contain the ingredients.
-- [x] Add `get_DI_N()`, `get_DI_G()`, `get_DI_GD()`, `get_DI_MY()`, `get_DI_GMY()`
-  and `get_GMY()` in the wrapper using existing native spectral routines. Spectra
-  have shape (Nz,Nx), matching get_DIx(); GMY returns named coefficient histories.
-  Calculation is on request at stored epochs; no new retained spectra, interpolation
-  options or storage-format decision.
-- [x] Rebuild and pass the existing installation check: all five derived final spectra
-  and GMY coefficients agree with native output in the short nonzero-mu run;
-  synthetic mixed/zero spectra recover signed coefficients across stored epochs.
-  Malformed spectrum dimensions are rejected. No new test files.
+Quantities such as `Tz`, `Drho`, physical frequency/intensity, effective
+temperatures and G/mu/y decompositions are derived by users from the fundamental
+result. Heating rates, individual species, photoionization terms and other native
+diagnostics remain in the C++ file outputs. `SolverParameters.write_outputs`
+therefore controls files only and does not change the returned Python object.
 
 ### NPZ saving and loading
 
 ```python
-path = ct.save_results(result, "run.npz")  # write_outputs=2, spectra="final"
+path = ct.save_results(result, "run.npz")
 loaded = ct.load_results(path)
-loaded.get_Te()             # full saved temperature history
-loaded.get_DI_N()           # one spectral row for a final-only archive
-loaded.spectrum_z           # redshift(s) of saved spectra
+loaded.get_Te()
+loaded.get_Dnx()
 ```
 
-- `ct.save_results(result, filename, write_outputs=2, spectra="final")` saves directly
-  from live native memory. Use `spectra="all"` explicitly for full spectral history.
-- Positive output levels select available native content; values >3 save the available
-  level-3 content. Unavailable special tables and initial spectrum remain absent.
-- Always retain z/Tz/Tg/DTg_Tg_N reference histories, x, selected raw Dnx, native final
-  nu/DI and scalar summaries. Derived spectral variants are recalculated by getters.
-- Level 2 adds thermal/y/heating histories; level 3 adds energy/Xi histories.
-  Enabled ionization/photoionization and available 21cm histories are included at
-  all positive levels. The wrapper retains the two native ionization flags for selection.
-- NPZ holds numeric arrays and JSON metadata: schema/package/native versions, saved
-  level and spectrum selection, units, reference conventions and run configuration.
-  The configuration covers all public settings, not every internal derived
-  value. Older archives return `None` for configuration. This is not a checkpoint.
-- `load_results` returns a `SavedSolution` with the same getter names. For final-only
-  saves, full histories and the single spectral epoch use separate existing native
-  containers so the current getters remain unchanged. The large spectrum is held once.
-  With `spectra="all"`, one native container supplies both sets of getters.
-- `get_z()` describes histories; `spectrum_z` describes spectral rows (including GMY
-  coefficients). Missing output-level quantities raise AttributeError. Spectral
-  interpolation requires saved spectral history; final-only getters take no queries.
-- The existing `save_solution` text exporter remains available. NPZ saving/loading
-  is implemented in the Python wrapper; the native solver is unchanged.
-- [x] Build and existing installation check passed: levels 1–4, default final versus
-  all spectra, exact raw/native-final roundtrips, derived getters, history interpolation
-  and conditional ionization. A separate short z=35→34 run verified the five 21cm
-  arrays, and a malformed archive check verified spectrum-shape rejection.
+- Thermalization NPZ format version 2 saves the complete small Python result; it
+  has no native output-level or final-spectrum selection.
+- `load_results` returns `CTSolution`, the same type as a live result.
+- The archive includes numeric arrays, scalar summaries, units, package/native
+  versions and the captured run configuration. It is not a solver checkpoint.
+- FH saving and loading retain the existing full returned dictionaries and format.
+- The `save_solution` text exporter remains available and writes the same minimal
+  thermalization fields.
 
-FH, other unsupported drivers, old-text readers, automatic saving and solver
-checkpoints remain outside this first implementation.
+Other unsupported drivers, old-text readers, automatic saving and solver
+checkpoints remain outside this implementation.
 
 ## Remaining feature work
 
@@ -248,7 +174,7 @@ checkpoints remain outside this first implementation.
 - [ ] Photon-injection Green's functions (`Greens-nu`, `Greens-nu-z`): define frequency/
   redshift axes and result shapes separately from heating Green's functions.
 - [ ] Thermalization visibility: expose the native workflow and define returned quantities.
-  Use ordinary results directly: `Jd` for visibility, unchanged `DI` for spectra.
+  Use ordinary results directly: `Jd` for visibility and derive intensity from `Dnx`.
   Only the distortion energy needs dividing for the alternative native visibility
   convention: `Drho_rho_d / heating.f_h`. Green's-function spectral normalization
   is a separate choice. The redundant `heating_response` helper was removed.

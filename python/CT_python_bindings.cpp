@@ -86,7 +86,7 @@ PYBIND11_MODULE(_core, m) {
           py::arg("cosmology_parameters"),
           py::arg("heating_parameters"),
           py::arg("verbosity") = 0,
-          "Evaluate thermalization history. SolverParameters.write_outputs controls native files: <0 disables main output, 0 writes the parameter report, 1 saves initial/final spectra, higher levels add histories."
+          "Evaluate thermalization history. The small Python result is independent of file output. SolverParameters.write_outputs controls native files only: <0 disables main output, 0 writes the parameter report, 1 saves initial/final spectra, and higher levels add histories."
         );
 
     bind_output_classes(m);

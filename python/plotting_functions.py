@@ -3,6 +3,21 @@ import matplotlib as mpl
 from matplotlib import pyplot as plt
 from matplotlib import animation
 
+# Match the constants used by the native solver (cgs units).
+_CT_KB = 1.3806504e-16
+_CT_H = 6.62606896e-27
+_CT_C = 2.99792458e10
+
+
+def _intensity_from_solution(solution, redshifts):
+    """Derive present-day Jy/sr relative to the stored Tg blackbody."""
+    redshifts = np.atleast_1d(np.asarray(redshifts, dtype=float))
+    x = solution.get_x()
+    dnx = solution.get_Dnx(redshifts)
+    reference_temperature = solution.get_Tg(redshifts) / (1.0 + redshifts)
+    conversion = 2.0 * _CT_KB**3 / (_CT_H**2 * _CT_C**2) * 1.0e23
+    return conversion * reference_temperature[:, None]**3 * x[None, :]**3 * dnx
+
 ###############################################################
 # Plotting
 ###############################################################
@@ -102,7 +117,7 @@ def plot_DIx(sols,
     lines = []
     for (i,(sol,z),c,ls,lw,la) in zip(range(nsols),sols,colors,linestyles,linewidths,labels):
         x = sol.get_x()
-        DIx = sol.get_DIx(z)[0]
+        DIx = _intensity_from_solution(sol, z)[0]
         line, = ax.plot(x,DIx,color=c,linestyle=ls,linewidth=lw,label=str(la),zorder=i)
         lines.append(line)
         
@@ -156,7 +171,7 @@ def animate_DIx(sols,
     sols_DIx = []
     for sol in sols:
         sols_x.append(sol.get_x())
-        sols_DIx.append(sol.get_DIx(z=zvals[::-1])[::-1])
+        sols_DIx.append(_intensity_from_solution(sol, zvals[::-1])[::-1])
 
     fig, ax, lines = plot_DIx(np.vstack((sols.T,[zstart]*len(sols))).T,
                               colors,linestyles,linewidths,labels,**kwargs)
