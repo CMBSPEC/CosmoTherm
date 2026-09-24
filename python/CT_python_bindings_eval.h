@@ -42,7 +42,9 @@ namespace py = pybind11;
 struct py_Solution
 {
     vector<double> z, x;
-    vector<vector<double>> Dnx;
+    // Stored flat, row by row: Dnx[i*x.size()+j] belongs to z[i] and x[j].
+    // One continuous block lets Python view it as a (z, x) array without copying.
+    vector<double> Dnx;
     vector<double> Tg, Te, Xe;
     // Final native observable: physical frequency [GHz] and CMB-relative intensity [Jy/sr].
     vector<double> nu, DI;
@@ -53,12 +55,24 @@ struct py_Solution
     py_Solution() = default;
     explicit py_Solution(Results_Data&& results)
         : z(std::move(results.history.z)), x(std::move(results.history.x)),
-          Dnx(std::move(results.history.Dnx)), Tg(std::move(results.history.Tg)),
+          Tg(std::move(results.history.Tg)),
           Te(std::move(results.history.Te)), Xe(std::move(results.history.Xe)),
           nu(std::move(results.nu)), DI(std::move(results.DI)),
           z_21cm(std::move(results.Sol21cm.za)),
           dTb_21cm(std::move(results.Sol21cm.dTba)),
-          Drho_rho_d(results.Drho_rho_d), Jd(results.Jd) {}
+          Drho_rho_d(results.Drho_rho_d), Jd(results.Jd)
+    {
+        const auto& rows=results.history.Dnx;
+        if(rows.size()!=z.size())
+            throw runtime_error("Native Dnx history does not have one row per redshift.");
+        Dnx.reserve(z.size()*x.size());
+        for(const auto& row : rows)
+        {
+            if(row.size()!=x.size())
+                throw runtime_error("Native Dnx row does not match the frequency grid.");
+            Dnx.insert(Dnx.end(), row.begin(), row.end());
+        }
+    }
 };
 
 // py_parameter_values is defined in CT_python_bindings_input.h.
