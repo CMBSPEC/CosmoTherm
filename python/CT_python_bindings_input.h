@@ -48,6 +48,62 @@ struct py_CosmologyParameters : Cosmos_parameters
         : Cosmos_parameters(cosm), P21cm(sources) {}
 };
 
+// Each parameter name is written once, in its class's attribute definitions
+// (.def_readwrite / .def_property). The helpers below read that list, so the
+// keyword constructor, the printout and saved run configurations cannot drift.
+
+// Read the properties already declared in bindings_input.h. This avoids maintaining
+// a second list of parameter names for archives; the flat nested-physics properties
+// are included too. Values are plain bool/int/float/string, suitable for JSON.
+py::dict py_parameter_values(const py::object& parameters)
+{
+    py::dict values;
+    auto property=py::module_::import("builtins").attr("property");
+    for(auto item : py::type::of(parameters).attr("__dict__").attr("items")())
+    {
+        auto entry=py::reinterpret_borrow<py::tuple>(item);
+        if(py::isinstance(entry[1], property))
+        {
+            string name=entry[0].cast<string>();
+            values[entry[0]]=parameters.attr(name.c_str());
+        }
+    }
+    return values;
+}
+
+// Keyword constructor shared by all parameter classes. Start from the given
+// defaults and set each keyword through its attribute, exactly as obj.name = value
+// would: same type conversion, same side effects (e.g. synchronized C++ copies).
+template<class T>
+T py_parameters_from_kwargs(const T& defaults, const py::kwargs& kwargs)
+{
+    py::object self=py::cast(defaults);
+    py::object type=py::type::of(self);
+    auto property=py::module_::import("builtins").attr("property");
+    for(auto item : kwargs)
+    {
+        string name=item.first.cast<string>();
+        if(!py::isinstance(type.attr("__dict__").attr("get")(name), property))
+            throw py::type_error(type.attr("__name__").cast<string>()
+                                 +"() got an unexpected keyword argument '"+name+"'");
+        self.attr(name.c_str())=item.second;
+    }
+    return self.cast<T>();
+}
+
+string py_parameters_repr(const py::object& self)
+{
+    ostringstream str;
+    str << "<cosmotherm." << py::type::of(self).attr("__name__").cast<string>()
+        << " object at " << self.ptr() << ">";
+    return str.str();
+}
+
+string py_parameters_str(const py::object& self)
+{
+    return py_parameters_repr(self)+": "+py::repr(py_parameter_values(self)).cast<string>();
+}
+
 void bind_input_classes(py::module_ &m)
 {
     //###############################################################
@@ -117,84 +173,21 @@ void bind_input_classes(py::module_ &m)
              "Switch to allow overshooting at each time-step (solves faster but can become less accurate)")
         
          .def(py::init([](const py::kwargs& kwargs) {
-            auto self = std::make_unique<inputs_Solve_PDE>();
             // Defaults come from inputs_Solve_PDE() and its nested
             // Solver_Run_parameters constructor in Solve_PDE.h.
             // Python defaults to no files; explicit keywords can enable output.
-            self->write_outputs = -1;
-            // Only explicitly supplied Python keywords override them below.
-            // The temporary owner cleans up if a keyword conversion throws.
-            //PARAMETERIZED CONSTRUCTION
-            for (auto item : kwargs)
-            {
-                string par = item.first.cast<string>();
-                if(par=="solver")
-                    self->solver = item.second.cast<string>();
-                else if(par=="path")
-                    self->path = item.second.cast<string>();
-                else if(par=="addname")
-                    self->addname = item.second.cast<string>();
-                else if(par=="write_outputs")
-                    self->write_outputs = item.second.cast<int>();
-                else if(par=="xmin")
-                    self->xmin = item.second.cast<double>();
-                else if(par=="xmax")
-                    self->xmax = item.second.cast<double>();
-                else if(par=="npts")
-                    self->npts = item.second.cast<int>();
-                else if(par=="zs")
-                    self->zs = item.second.cast<double>();
-                else if(par=="ze")
-                    self->ze = item.second.cast<double>();
-                else if(par=="zlate")
-                    self->zlate = item.second.cast<double>();
-                else if(par=="do_temperature_shift")
-                    self->RP.do_temperature_shift = item.second.cast<int>();
-                else if(par=="eps_thresh")
-                    self->RP.eps_thresh = item.second.cast<double>();
-                else if(par=="eps_dis")
-                    self->RP.eps_dis = item.second.cast<double>();
-                else if(par=="do_fine_start")
-                    self->RP.do_fine_start = item.second.cast<int>();
-                else if(par=="overshoot")
-                    self->RP.overshoot = item.second.cast<int>();
-                else
-                     throw invalid_argument("SolverParameters() got an unexpected keyword argument '"+par+"'");
-            }
-            return self.release();
+            inputs_Solve_PDE defaults;
+            defaults.write_outputs = -1;
+            // Only explicitly supplied Python keywords override them.
+            return py_parameters_from_kwargs(defaults, kwargs);
             }))
 
         .def(py::init(
             [](const inputs_Solve_PDE &self) {
                 return new inputs_Solve_PDE(self);
             }))
-        .def("__repr__",
-            [](const inputs_Solve_PDE &self) {
-                ostringstream str;
-                str << "<cosmotherm.SolverParameters object at " << &self << ">";
-                return str.str();
-            })
-        .def("__str__",
-            [](const inputs_Solve_PDE &self) {
-                ostringstream str;
-                str << "<cosmotherm.SolverParameters object at " << &self << ">: ";
-                str << "{'solver' = '" << self.solver << "', ";
-                str << "'path' = '" << self.path << "', ";
-                str << "'addname' = '" << self.addname << "', ";
-                str << "'write_outputs' = " << self.write_outputs << ", ";
-                str << "'xmin' = " << self.xmin << ", ";
-                str << "'xmax' = " << self.xmax << ", ";
-                str << "'npts' = " << self.npts << ", ";
-                str << "'zs' = " << self.zs << ", ";
-                str << "'ze' = " << self.ze << ", ";
-                str << "'zlate' = " << self.zlate << ", ";
-                str << "'do_temperature_shift' = " << self.RP.do_temperature_shift << ", ";
-                str << "'eps_thresh' = " << self.RP.eps_thresh << ", ";
-                str << "'eps_dis' = " << self.RP.eps_dis << ", ";
-                str << "'do_fine_start' = " << self.RP.do_fine_start << ", ";
-                str << "'overshoot' = " << self.RP.overshoot << "}";
-                return str.str();
-            });
+        .def("__repr__", &py_parameters_repr)
+        .def("__str__", &py_parameters_str);
 
     //###############################################################
     // Cosmology parameters
@@ -254,52 +247,10 @@ void bind_input_classes(py::module_ &m)
             "Lyman-alpha background scaling; retained with native 21cm settings")
 
         .def(py::init([](const py::kwargs& kwargs) {
-            auto self = std::make_unique<py_CosmologyParameters>();
             // Defaults come from Cosmos_parameters() in Cosmos.h and the nested
             // RecPars constructor. Keep them shared with the C++ runfile path;
-            // only explicitly supplied Python keywords override them below.
-            //PARAMETERIZED CONSTRUCTION
-            for (auto item : kwargs)
-            {
-                string par = item.first.cast<string>();
-                if(par=="T0")
-                    self->T0 = item.second.cast<double>();
-                else if(par=="Omega_m")
-                    self->Omega_m = item.second.cast<double>();
-                else if(par=="Omega_b")
-                    self->Omega_b = item.second.cast<double>();
-                else if(par=="Omega_k")
-                    self->Omega_k = item.second.cast<double>();
-                else if(par=="Omega_L")
-                    self->Omega_L = item.second.cast<double>();
-                else if(par=="h100")
-                    self->h100 = item.second.cast<double>();
-                else if(par=="Yp")
-                    self->Yp = item.second.cast<double>();
-                else if(par=="N_eff")
-                    self->Nnu = item.second.cast<double>();
-                else if(par=="Fb")
-                    self->Fb = item.second.cast<double>();
-                else if(par=="sigma_b")
-                    self->sigma_b = item.second.cast<double>();
-                else if(par=="model_21cm")
-                    self->P21cm.model_21cm = item.second.cast<bool>();
-                else if(par=="f_star_21cm")
-                    self->P21cm.f_star = item.second.cast<double>();
-                else if(par=="N_ion_21cm")
-                    self->P21cm.N_ion = item.second.cast<double>();
-                else if(par=="f_esc_21cm")
-                    self->P21cm.f_esc = item.second.cast<double>();
-                else if(par=="f_X_21cm")
-                    self->P21cm.f_X = item.second.cast<double>();
-                else if(par=="f_alpha_21cm")
-                    self->P21cm.f_alpha = item.second.cast<double>();
-                else if(par=="reion_model")
-                    self->Rec.reion_model = item.second.cast<int>();
-                else
-                     throw invalid_argument("CosmologyParameters() got an unexpected keyword argument '"+par+"'");
-            }
-            return self.release();
+            // only explicitly supplied Python keywords override them.
+            return py_parameters_from_kwargs(py_CosmologyParameters(), kwargs);
             }))
             
         .def(py::init(
@@ -307,36 +258,8 @@ void bind_input_classes(py::module_ &m)
                 return new py_CosmologyParameters(self);
             }))
 
-        .def("__repr__",
-            [](const py_CosmologyParameters &self) {
-                ostringstream str;
-                str << "<cosmotherm.CosmologyParameters object at " << &self << ">";
-                return str.str();
-            })
-
-        .def("__str__",
-            [](const py_CosmologyParameters &self) {
-                ostringstream str;
-                str << "<cosmotherm.CosmologyParameters object at " << &self << ">: ";
-                str << "{'T0' = " << self.T0 << ", ";
-                str << "'Omega_m' = " << self.Omega_m << ", ";
-                str << "'Omega_b' = " << self.Omega_b << ", ";
-                str << "'Omega_L' = " << self.Omega_L << ", ";
-                str << "'Omega_k' = " << self.Omega_k << ", ";
-                str << "'h100' = " << self.h100 << ", ";
-                str << "'Yp' = " << self.Yp << ", ";
-                str << "'N_eff' = " << self.Nnu << ", ";
-                str << "'Fb' = " << self.Fb << ", ";
-                str << "'sigma_b' = " << self.sigma_b << ", ";
-                str << "'model_21cm' = " << self.P21cm.model_21cm << ", ";
-                str << "'f_star_21cm' = " << self.P21cm.f_star << ", ";
-                str << "'N_ion_21cm' = " << self.P21cm.N_ion << ", ";
-                str << "'f_esc_21cm' = " << self.P21cm.f_esc << ", ";
-                str << "'f_X_21cm' = " << self.P21cm.f_X << ", ";
-                str << "'f_alpha_21cm' = " << self.P21cm.f_alpha << ", ";
-                str << "'reion_model' = " << self.Rec.reion_model << "}";
-                return str.str();
-            });
+        .def("__repr__", &py_parameters_repr)
+        .def("__str__", &py_parameters_str);
 
     //###############################################################
     // Heating parameters
@@ -539,167 +462,9 @@ void bind_input_classes(py::module_ &m)
             "photon-conversion: shift G2")
 
         .def(py::init([](const py::kwargs& kwargs) {
-            auto self = std::make_unique<initial_def_PDE_vars>();
             // Defaults come from initial_def_PDE_vars() in define_PDE.h.
-            // Only explicitly supplied Python keywords override them below.
-
-            //PARAMETERIZED CONSTRUCTION
-            for (auto item : kwargs)
-            {
-                string par = item.first.cast<string>();
-                
-                if(par=="heating_mode")
-                    self->heating_mode = item.second.cast<int>();
-
-                else if(par=="include_Hubble")
-                    self->include_Hubble = item.second.cast<int>();
-                else if(par=="emission_mode")
-                    self->emission_mode = item.second.cast<int>();
-                else if(par=="exclude_CMB")
-                    self->exclude_CMB = item.second.cast<int>();
-                else if(par=="include_Lyc_absorption")
-                    self->include_Lyc_absorption = item.second.cast<int>();
-                else if(par=="evolve_Xe")
-                    self->evolve_Xe = item.second.cast<int>();
-                else if(par=="include_collisions")
-                    self->include_collisions = item.second.cast<int>();
-                else if(par=="branching_ratios")
-                    self->branching_ratios = item.second.cast<string>();
-                else if(par=="solve_Idc_integral")
-                    self->solve_Idc_integral = item.second.cast<int>();
-
-                else if(par=="include_photon_injection_decay")
-                    self->include_photon_injection_decay = item.second.cast<bool>();
-                else if(par=="HFdens")
-                    self->HFdens = item.second.cast<int>();
-                else if(par=="pi_energy_norm")
-                    self->pi_energy_norm = item.second.cast<int>();
-
-                else if(par=="include_Atomic_Source_term")
-                    self->include_Atomic_Source_term = item.second.cast<int>();
-                else if(par=="nptsx")
-                    self->nptsx = item.second.cast<int>();
-                else if(par=="nShells")
-                    self->nShells = item.second.cast<int>();
-                else if(par=="bb_trans")
-                    self->bb_trans = item.second.cast<int>();
-                else if(par=="fb_trans")
-                    self->fb_trans = item.second.cast<int>();
-                else if(par=="include_HeII")
-                    self->include_HeII = item.second.cast<int>();
-
-                else if(par=="f_ann")
-                    self->f_ann = item.second.cast<double>();
-
-                else if(par=="f_X")
-                    self->f_X = item.second.cast<double>();
-                else if(par=="z_X")
-                    self->z_X = item.second.cast<double>();
-                else if(par=="include_hubble_change")
-                    self->include_hubble_change = item.second.cast<int>();
-                else if(par=="Drho_rho")
-                    self->Drho_rho = item.second.cast<double>();
-
-                else if(par=="f_h")
-                    self->f_h = item.second.cast<double>();
-                else if(par=="z_h")
-                    self->z_h = item.second.cast<double>();
-                else if(par=="variable")
-                    self->variable_h = item.second.cast<string>();
-
-                else if(par=="A0")
-                    self->A0 = item.second.cast<double>();
-                else if(par=="k0")
-                    self->k0 = item.second.cast<double>();
-                else if(par=="nS")
-                    self->nS = item.second.cast<double>();
-                else if(par=="nrun")
-                    self->nrun = item.second.cast<double>();
-                else if(par=="treatment")
-                    self->treatment = item.second.cast<string>();
-
-                else if(par=="heating_file_name")
-                    self->heating_file_name = item.second.cast<string>();
-
-                else if(par=="mu_in")
-                    self->mu_in = item.second.cast<double>();
-
-                else if(par=="xinj")
-                    self->xinj = item.second.cast<double>();
-                else if(par=="DN_N")
-                    self->DN_N = item.second.cast<double>();
-
-                // --- Photon injection from decay (PIpars) ---
-                else if(par=="f_dec")
-                    self->PIpars.f_dec = item.second.cast<double>();
-                else if(par=="DN_N_dec")
-                    self->PIpars.DN_N = item.second.cast<double>();
-                else if(par=="Drho_rho_dec")
-                    self->PIpars.Drho_rho = item.second.cast<double>();
-                else if(par=="x_dec")
-                    self->PIpars.x_dec = item.second.cast<double>();
-                else if(par=="Gamma_dec")
-                    self->PIpars.Gamma_dec = item.second.cast<double>();
-                else if(par=="sig_dec")
-                    self->PIpars.sig_dec = item.second.cast<double>();
-                else if(par=="stimulated")
-                    self->PIpars.stim = item.second.cast<bool>();
-                // --- Soft photon emission (SEpars) ---
-                else if(par=="soft_model")
-                    self->SEpars.model = item.second.cast<string>();
-                else if(par=="soft_emission_model")
-                    self->SEpars.emission_model = item.second.cast<string>();
-                else if(par=="soft_fdm")
-                    self->SEpars.fdm = item.second.cast<double>();
-                else if(par=="soft_Drho_rho")
-                    self->SEpars.Drho_rho = item.second.cast<double>();
-                else if(par=="soft_xinj")
-                    self->SEpars.xinj = item.second.cast<double>();
-                else if(par=="soft_Gamma_inj")
-                    self->SEpars.Gamma_inj = item.second.cast<double>();
-                else if(par=="soft_eps_soft")
-                    self->SEpars.eps_soft = item.second.cast<double>();
-                else if(par=="soft_gamma")
-                    self->SEpars.gamma = item.second.cast<double>();
-                else if(par=="soft_ion_exc_heat")
-                    self->SEpars.ion_exc_heat = item.second.cast<bool>();
-                else if(par=="soft_power")
-                    self->SEpars.power = item.second.cast<double>();
-                else if(par=="soft_zinj")
-                    self->SEpars.zinj = item.second.cast<double>();
-                // --- Cosmic strings (CSpars) ---
-                else if(par=="cs_Gmu")
-                    self->CSpars.Gmu = item.second.cast<double>();
-                else if(par=="cs_cur")
-                    self->CSpars.cur = item.second.cast<double>();
-                else if(par=="cs_alpha")
-                    self->CSpars.alpha = item.second.cast<double>();
-                else if(par=="cs_gamma_grav")
-                    self->CSpars.gamma_grav = item.second.cast<double>();
-                else if(par=="cs_gamma_gamma")
-                    self->CSpars.gamma_gamma = item.second.cast<double>();
-                else if(par=="cs_add_matter_CS")
-                    self->CSpars.add_matter_CS = item.second.cast<bool>();
-                else if(par=="cs_ion_exc_heat")
-                    self->CSpars.ion_exc_heat = item.second.cast<bool>();
-                // --- Photon conversion (PCpars and PCpars_m) ---
-                else if(par=="conversion_case")
-                    self->PCpars.con_case = self->PCpars_m.con_case = item.second.cast<string>();
-                else if(par=="conversion_m_X")
-                    self->PCpars.m_X = self->PCpars_m.m_X = item.second.cast<double>();
-                else if(par=="conversion_eps_X")
-                    self->PCpars.eps_X = self->PCpars_m.eps_X = item.second.cast<double>();
-                else if(par=="conversion_gamma_X")
-                    self->PCpars.gamma_X = self->PCpars_m.gamma_X = item.second.cast<double>();
-                else if(par=="conversion_zcon_crit")
-                    self->PCpars_m.zcon_crit = item.second.cast<double>();
-                else if(par=="conversion_shift_G2")
-                    self->PCpars_m.shift_G2 = item.second.cast<bool>();
-
-                else
-                     throw invalid_argument("HeatingParameters() got an unexpected keyword argument '"+par+"'");
-            }
-            return self.release();
+            // Only explicitly supplied Python keywords override them.
+            return py_parameters_from_kwargs(initial_def_PDE_vars(), kwargs);
             }))
 
         .def(py::init(
@@ -707,95 +472,8 @@ void bind_input_classes(py::module_ &m)
                 return new initial_def_PDE_vars(self);
             }))
 
-        .def("__repr__",
-            [](const initial_def_PDE_vars &self) {
-                ostringstream str;
-                str << "<cosmotherm.HeatingParameters object at " << &self << ">";
-                return str.str();
-            })
-        
-        .def("__str__",
-            [](const initial_def_PDE_vars &self) {
-                ostringstream str;
-                str << "<cosmotherm.HeatingParameters object at " << &self << ">: ";
-                str << "{'heating_mode' = " << self.heating_mode << "; ";
-                str << "Common parameters: ";
-                str << "'include_Hubble' = " << self.include_Hubble << ", ";
-                str << "'emission_mode' = " << self.emission_mode << ", ";
-                str << "'exclude_CMB' = " << self.exclude_CMB << ", ";
-                str << "'include_Lyc_absorption' = " << self.include_Lyc_absorption << ", ";
-                str << "'evolve_Xe' = " << self.evolve_Xe << ", ";
-                str << "'include_collisions' = " << self.include_collisions << ", ";
-                str << "'branching_ratios' = '" << self.branching_ratios << "', ";
-                str << "'include_photon_injection_decay' = " << self.include_photon_injection_decay << ", ";
-                str << "'HFdens' = " << self.HFdens << ", ";
-                str << "'pi_energy_norm' = " << self.pi_energy_norm << ", ";
-                str << "'solve_Idc_integral' = " << self.solve_Idc_integral << "; ";
-                str << "Atomic source parameters: ";
-                str << "'include_Atomic_Source_term' = " << self.include_Atomic_Source_term << ", ";
-                str << "'nptsx' = " << self.nptsx << ", ";
-                str << "'nShells' = " << self.nShells << ", ";
-                str << "'bb_trans' = " << self.bb_trans << ", ";
-                str << "'fb_trans' = " << self.fb_trans << ", ";
-                str << "'include_HeII' = " << self.include_HeII << "; ";
-                str << "Mode #1 parameters: ";
-                str << "'f_ann' = " << self.f_ann << "; ";
-                str << "Mode #2 parameters: ";
-                str << "'f_X' = " << self.f_X << ", ";
-                str << "'z_X' = " << self.z_X << ", ";
-                str << "'include_hubble_change' = " << self.include_hubble_change << ", ";
-                str << "'Drho_rho' = " << self.Drho_rho << "; ";
-                str << "Mode #3 parameters: ";
-                str << "'f_h' = " << self.f_h << ", ";
-                str << "'z_h' = " << self.z_h << ", ";
-                str << "'variable' = '" << self.variable_h << "'; ";
-                str << "Mode #4: ";
-                str << "'A0' = " << self.A0 << ", ";
-                str << "'k0' = " << self.k0 << ", ";
-                str << "'nS' = " << self.nS << ", ";
-                str << "'nrun' = " << self.nrun << ", ";
-                str << "'treatment' = '" << self.treatment << "'; ";
-                str << "Mode #5 parameters: ";
-                str << "'heating_file_name' = '" << self.heating_file_name << "'; ";
-                str << "Mode #6 parameters: ";
-                str << "'mu_in' = " << self.mu_in << "; ";
-                str << "Mode #7 parameters: ";
-                str << "'xinj' = " << self.xinj << ", ";
-                str << "'DN_N' = " << self.DN_N << "; ";
-                str << "'f_dec' = " << self.PIpars.f_dec << "; ";
-                str << "'DN_N_dec' = " << self.PIpars.DN_N << "; ";
-                str << "'Drho_rho_dec' = " << self.PIpars.Drho_rho << "; ";
-                str << "'x_dec' = " << self.PIpars.x_dec << "; ";
-                str << "'Gamma_dec' = " << self.PIpars.Gamma_dec << "; ";
-                str << "'sig_dec' = " << self.PIpars.sig_dec << "; ";
-                str << "'stimulated' = " << self.PIpars.stim << "; ";
-                str << "'soft_model' = " << self.SEpars.model << "; ";
-                str << "'soft_emission_model' = " << self.SEpars.emission_model << "; ";
-                str << "'soft_fdm' = " << self.SEpars.fdm << "; ";
-                str << "'soft_Drho_rho' = " << self.SEpars.Drho_rho << "; ";
-                str << "'soft_xinj' = " << self.SEpars.xinj << "; ";
-                str << "'soft_Gamma_inj' = " << self.SEpars.Gamma_inj << "; ";
-                str << "'soft_eps_soft' = " << self.SEpars.eps_soft << "; ";
-                str << "'soft_gamma' = " << self.SEpars.gamma << "; ";
-                str << "'soft_ion_exc_heat' = " << self.SEpars.ion_exc_heat << "; ";
-                str << "'soft_power' = " << self.SEpars.power << "; ";
-                str << "'soft_zinj' = " << self.SEpars.zinj << "; ";
-                str << "'cs_Gmu' = " << self.CSpars.Gmu << "; ";
-                str << "'cs_cur' = " << self.CSpars.cur << "; ";
-                str << "'cs_alpha' = " << self.CSpars.alpha << "; ";
-                str << "'cs_gamma_grav' = " << self.CSpars.gamma_grav << "; ";
-                str << "'cs_gamma_gamma' = " << self.CSpars.gamma_gamma << "; ";
-                str << "'cs_add_matter_CS' = " << self.CSpars.add_matter_CS << "; ";
-                str << "'cs_ion_exc_heat' = " << self.CSpars.ion_exc_heat << "; ";
-                str << "'conversion_case' = " << self.PCpars.con_case << "; ";
-                str << "'conversion_m_X' = " << self.PCpars.m_X << "; ";
-                str << "'conversion_eps_X' = " << self.PCpars.eps_X << "; ";
-                str << "'conversion_gamma_X' = " << self.PCpars.gamma_X << "; ";
-                str << "'conversion_zcon_crit' = " << self.PCpars_m.zcon_crit << "; ";
-                str << "'conversion_shift_G2' = " << self.PCpars_m.shift_G2 << "; ";
-                str << "}";
-                return str.str();
-            });
+        .def("__repr__", &py_parameters_repr)
+        .def("__str__", &py_parameters_str);
 
 }
 

@@ -61,25 +61,7 @@ struct py_Solution
           Drho_rho_d(results.Drho_rho_d), Jd(results.Jd) {}
 };
 
-// Read the properties already declared in bindings_input.h. This avoids maintaining
-// a second list of parameter names for archives; the flat nested-physics properties
-// are included too. Values are plain bool/int/float/string, suitable for JSON.
-py::dict py_parameter_values(const py::object& parameters)
-{
-    py::dict values;
-    auto property=py::module_::import("builtins").attr("property");
-    for(auto item : py::type::of(parameters).attr("__dict__").attr("items")())
-    {
-        auto entry=py::reinterpret_borrow<py::tuple>(item);
-        if(py::isinstance(entry[1], property))
-        {
-            string name=entry[0].cast<string>();
-            values[entry[0]]=parameters.attr(name.c_str());
-        }
-    }
-    return values;
-}
-
+// py_parameter_values is defined in CT_python_bindings_input.h.
 py::dict py_run_configuration(const inputs_Solve_PDE& solver,
                               const py_CosmologyParameters& cosmology,
                               const initial_def_PDE_vars& heating)

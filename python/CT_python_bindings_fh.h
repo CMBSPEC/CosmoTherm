@@ -425,84 +425,11 @@ void bind_fh(py::module_& m)
         .def_readwrite("kpts", &FH_info::kpts)
         .def_readwrite("custom_outputs", &FH_info::custom_outputs)
         .def(py::init([](const py::kwargs& kwargs) {
-            auto p=std::make_unique<FH_info>();
             // Native defaults remain unchanged; explicitly choose ode_def='yn_system'.
-            for(auto item : kwargs)
-            {
-                string name=item.first.cast<string>();
-                if(name=="ode_def") p->ode_def=item.second.cast<string>();
-                else if(name=="heating_mode") p->heating_mode=item.second.cast<string>();
-                else if(name=="source_mode") p->source_mode=item.second.cast<string>();
-                else if(name=="yn_max") p->yn_max=item.second.cast<int>();
-                else if(name=="initial_distortion") p->initial_distortion=item.second.cast<bool>();
-                else if(name=="xc_treatment") p->xc_treatment=item.second.cast<string>();
-                else if(name=="M_treatment") p->M_treatment=item.second.cast<string>();
-                else if(name=="normalize_Dlnrho") p->normalize_Dlnrho=item.second.cast<bool>();
-                else if(name=="Drho_rho") p->Drho_rho=item.second.cast<double>();
-                else if(name=="z_heat") p->z_heat=item.second.cast<double>();
-                else if(name=="conversion_m_X") p->m_dp=item.second.cast<double>();
-                else if(name=="conversion_eps_X") p->eps_dp=item.second.cast<double>();
-                else if(name=="conversion_gamma_X") p->gamma_dp=item.second.cast<double>();
-                else if(name=="conversion_zcon") p->zcon=item.second.cast<double>();
-                else if(name=="conversion_Drho_rho_d") p->Drho_rho_d=item.second.cast<double>();
-                else if(name=="conversion_Xe_evol") p->Xe_evol=item.second.cast<bool>();
-                else if(name=="model") p->model=item.second.cast<string>();
-                else if(name=="beta") p->beta=item.second.cast<double>();
-                else if(name=="zstart") p->zstart=item.second.cast<double>();
-                else if(name=="relative_width_heat") p->relative_width_heat=item.second.cast<double>();
-                else if(name=="fdm") p->fdm=item.second.cast<double>();
-                else if(name=="Gamma_X") p->Gamma_X=item.second.cast<double>();
-                else if(name=="zs") p->zs=item.second.cast<double>();
-                else if(name=="ze") p->ze=item.second.cast<double>();
-                else if(name=="zpts") p->zpts=item.second.cast<int>();
-                else if(name=="state_file") p->state_file=item.second.cast<int>();
-                else if(name=="spectrum_file") p->spectrum_file=item.second.cast<int>();
-                else if(name=="power_spectrum_file") p->power_spectrum_file=item.second.cast<int>();
-                else if(name=="perturbed_heating") p->perturbed_heating=item.second.cast<bool>();
-                else if(name=="perturbed_therm_em") p->perturbed_therm_em=item.second.cast<bool>();
-                else if(name=="perturbed_therm_sc") p->perturbed_therm_sc=item.second.cast<bool>();
-                else if(name=="Potential_driving") p->Potential_driving=item.second.cast<bool>();
-                else if(name=="Doppler_driving") p->Doppler_driving=item.second.cast<bool>();
-                else if(name=="calc_corrs") p->calc_corrs=item.second.cast<bool>();
-                else if(name=="kinematic_corrs") p->kinematic_corrs=item.second.cast<bool>();
-                else if(name=="PS_tight_coupling") p->PS_tight_coupling=item.second.cast<bool>();
-                else if(name=="include_pol") p->include_pol=item.second.cast<bool>();
-                else if(name=="include_DXe") p->include_DXe=item.second.cast<bool>();
-                else if(name=="ell_max_neutrino") p->ell_max_neutrino=item.second.cast<int>();
-                else if(name=="ell_max_theta") p->ell_max_theta=item.second.cast<int>();
-                else if(name=="ell_max_FH") p->ell_max_FH=item.second.cast<int>();
-                else if(name=="p_max_moments") p->p_max_moments=item.second.cast<int>();
-                else if(name=="pert_mode") p->pert_mode=item.second.cast<string>();
-                else if(name=="delta_e_model") p->delta_e_model=item.second.cast<string>();
-                else if(name=="stat_model") p->stat_model=item.second.cast<string>();
-                else if(name=="moment_model") p->moment_model=item.second.cast<string>();
-                else if(name=="ksing") p->ksing=item.second.cast<double>();
-                else if(name=="zeta_r") p->zeta_r=item.second.cast<double>();
-                else if(name=="Deta_r") p->Deta_r=item.second.cast<double>();
-                else if(name=="Deta_r_rs") p->Deta_r_rs=item.second.cast<double>();
-                else if(name=="tau_r") p->tau_r=item.second.cast<double>();
-                else if(name=="sigma_r") p->sigma_r=item.second.cast<double>();
-                else if(name=="gamma") p->gamma=item.second.cast<double>();
-                else if(name=="r") p->r=item.second.cast<double>();
-                else if(name=="nT") p->nT=item.second.cast<double>();
-                else if(name=="PS_model") p->PS_model=item.second.cast<string>();
-                else if(name=="A0") p->A0=item.second.cast<double>();
-                else if(name=="k0") p->k0=item.second.cast<double>();
-                else if(name=="nS") p->nS=item.second.cast<double>();
-                else if(name=="nrun") p->nrun=item.second.cast<double>();
-                else if(name=="kp") p->kp=item.second.cast<double>();
-                else if(name=="Ap") p->Ap=item.second.cast<double>();
-                else if(name=="np") p->np=item.second.cast<double>();
-                else if(name=="kc") p->kc=item.second.cast<double>();
-                else if(name=="fNL") p->fNL=item.second.cast<double>();
-                else if(name=="kmin") p->kmin=item.second.cast<double>();
-                else if(name=="kmax") p->kmax=item.second.cast<double>();
-                else if(name=="kpts") p->kpts=item.second.cast<int>();
-                else if(name=="custom_outputs") p->custom_outputs=item.second.cast<vector<string>>();
-                else throw invalid_argument("Unknown FH parameter: "+name);
-            }
-            return p;
-        }));
+            return py_parameters_from_kwargs(FH_info(), kwargs);
+        }))
+        .def("__repr__", &py_parameters_repr)
+        .def("__str__", &py_parameters_str);
     m.def("solve_frequency_hierarchy_power_spectrum", &py_solve_frequency_hierarchy_power_spectrum,
           py::arg("fh_parameters"), py::arg("cosmology_parameters"), py::arg("verbosity")=-1,
           "Run native scalar Freq_hierarchy_power_spectrum and return ell and native D_ell columns. power_spectrum_file independently controls its native table.");
