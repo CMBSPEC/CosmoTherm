@@ -24,8 +24,13 @@ runmode = default
 Use the exact names below, including capitalisation, hyphens and underscores.
 A run mode supplied on the command line takes precedence over the runfile value.
 Python exposes `default` through `ct.solve_thermalization_problem(...)`, and the
-background `yn_system` subset of `Freq_hierarchy_sing` through
-`ct.solve_frequency_hierarchy(...)`. Other drivers listed below are not yet exposed.
+`yn_system` / `yn_T_aniso_system` subset of `Freq_hierarchy_sing` through
+`ct.solve_frequency_hierarchy(...)`. Scalar `Freq_hierarchy_power_spectrum` for
+`yn_T_aniso_system` is exposed through `ct.solve_frequency_hierarchy_power_spectrum(...)`.
+It returns the native angular table under `result["power_spectra"]`; the values
+are `ell*(ell+1)*C_ell/(2*pi)` with native microkelvin-squared scaling.
+Its primordial integration uses `A0`, `k0`, `nS`, `nrun`, not the alternative
+`curvature PS model M` shapes. Other drivers listed below are not yet exposed.
 
 ### Thermalization
 
@@ -333,7 +338,8 @@ The first Python FH interface supports `Freq_hierarchy_sing` with `yn_system`,
 `no_source` / `Inject_T_shift` / `Dp_p_conversion`, and no/Gaussian/decay heating. Use `FHParameters`,
 `read_parameter_file` and `solve_frequency_hierarchy`; see the
 [FH example](../pyhton%20notebooks/frequency_hierarchy.ipynb). Other FH workflows remain unexposed.
-`state_file` and `spectrum_file` select returned tables rather than disk files.
+Python always returns the available tables. `state_file`, `spectrum_file` and
+`power_spectrum_file` independently select the native disk files.
 
 ### Evolution system
 
@@ -506,7 +512,8 @@ FH: requested outputs = theta_0 scattering:mu_2 observer:r1_0
 ```
 
 This writes full state output plus the selected custom-state columns and native
-redshift diagnostics. `state_file=0` disables all state output, including custom output. Unqualified names refer to raw state columns.
+redshift diagnostics. `state_file=0` disables those state files but does not remove
+state tables from Python results. Unqualified names refer to raw state columns.
 Prefixes are `scattering:` and `observer:`; converted components are `theta`,
 `y`, `mu`, and `r1` through the basis's available residual modes. Use `_bg` for
 backgrounds or `_<ell>` for multipoles, e.g. `observer:y_bg`.
@@ -514,6 +521,10 @@ The same strings work in Python's `fh.custom_outputs` and remain the column name
 in the returned/saved custom table. The custom table contains the requested columns alongside the full-state tables.
 Python includes original theta in converted columns; native text multipole theta
 keeps only the conversion contribution, consistent with the existing basis files.
+`FH: spectrum_file` controls native frequency-spectrum files. The separate
+`FH: power_spectrum_file` switch controls the angular `power_spectra` file.
+Neither switch removes its table from Python results. For compatibility, a
+runfile which omits `power_spectrum_file` inherits the value of `spectrum_file`.
 
 Grace's temporary spectrum and image files go under `temp/Sol` and `temp/JPEG`
 in the chosen output directory. `Grace: plot type = DIx` shows the distortion;

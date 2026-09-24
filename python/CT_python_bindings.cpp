@@ -67,12 +67,12 @@ PYBIND11_MODULE(_core, m) {
           bool found;
           parser_read(file, "runmode", mode, found, 0);
           // Pass the same contents by reference; their strings are freed on return.
-          if(mode=="Freq_hierarchy_sing") return py_read_fh_parameter_file(file);
+          if(mode=="Freq_hierarchy_sing" || mode=="Freq_hierarchy_power_spectrum") return py_read_fh_parameter_file(file);
           if(mode!="default") throw invalid_argument("Unsupported Python runmode: "+mode);
           return py_read_parameter_file(file);
           },
           py::arg("filename"),
-          "Read parameters according to runmode: solver/cosmology/heating for default, FH/cosmology for supported Freq_hierarchy_sing runs."
+          "Read parameters according to runmode: solver/cosmology/heating for default, FH/cosmology for Freq_hierarchy_sing and Freq_hierarchy_power_spectrum."
         );
 
     m.def("solve_thermalization_problem",[](inputs_Solve_PDE& SolverPars, 

@@ -270,9 +270,9 @@ checkpoints remain outside this first implementation.
   (delta, delta-initial, power-law), plus `Dp_p_conversion` using native
   mass/redshift and mixing/gamma/energy-change inputs. Other systems
   and sources are rejected explicitly. See [the FH example](../pyhton%20notebooks/frequency_hierarchy.ipynb).
-  The wrapper collector uses native solver callbacks and returns dictionaries of
-  named arrays, matching requested native tables. `state_file` selects histories
-  and basis tables; `spectrum_file` selects final spectra only. No files are written.
+  The wrapper collector uses native solver callbacks and always returns dictionaries
+  of named state and spectrum arrays. `state_file` and `spectrum_file` independently
+  control the corresponding native text files, as they do for command-line runs.
   Tables are grouped consistently under `result["state"]` and `result["spectra"]`;
   e.g. `result["state"]["computation-basis"]`. Raw/custom state tables use `full`/`custom`.
   Dark-photon source initialization also writes derived gamma back to the run
@@ -295,19 +295,28 @@ checkpoints remain outside this first implementation.
 - [x] Single-run anisotropy inputs exposed on `FHParameters`: perturbation switches,
   multipole limits, initial mode, electron-fluctuation/moment settings, `ksing`,
   `r` and `nT`. The reader accepts native single-run systems. Solving supports `yn_system`
-  and `yn_T_aniso_system` (the obsolete `yn_aniso_system` is rejected). With `state_file=1`, `custom_outputs`
+  and `yn_T_aniso_system` (the obsolete `yn_aniso_system` is rejected). `custom_outputs`
   accepts raw names and `scattering:` / `observer:` qualified columns, converting
-  requested blocks during collection. `state_file=0` disables all state output.
-  Native custom output accepts the same names; `state_file=1` requests full state
-  and basis histories. Multipole basis keys end in `_0`, `_1`, etc.; Python theta includes
-  the original temperature component, unlike native converted multipole text columns. With `spectrum_file=1`, final anisotropy spectra are returned for the background
-  and multipoles 0–2 in all three native bases, independently of state output.
+  requested blocks during collection. Python always returns full state, basis and
+  final spectrum tables. `state_file` independently writes native full/custom state
+  and basis histories; `spectrum_file` independently writes native frequency spectra.
+  Multipole basis keys end in `_0`, `_1`, etc.; Python theta includes the original
+  temperature component, unlike native converted multipole text columns. Final
+  anisotropy spectra cover the background and multipoles 0–2 in all three native bases.
   Multipole spectrum keys append `_0`, `_1`, `_2`; background keys are unchanged.
   Additional redshift diagnostics are not exposed yet.
-  Acoustic-source and batch/power-spectrum input expansion remains deferred.
+  PS/scan inputs are exposed: `PS_model`, `A0`, `k0`, `nS`, `nrun`,
+  `kp`, `Ap`, `np`, `kc`, `fNL`, `kmin`, `kmax`, `kpts` (plus existing `r`, `nT`).
+  FH defaults now match native LCDM_PS/M1_PS defaults instead of uninitialized values.
+  These settings are read and archived. The scalar angular-PS driver is exposed
+  as `solve_frequency_hierarchy_power_spectrum` for `yn_T_aniso_system`, returning
+  a flat `power_spectra` table with native D_ell columns and NPZ support. It preserves
+  native integration limits and grids. Tensor PS and other scan drivers remain deferred.
+  Ordinary single-mode runs do not use these parameters to compute angular spectra.
+  Acoustic-source input expansion remains deferred.
 - [x] FH NPZ save/load through `ct.save_results` / `ct.load_results`: retain the
   same nested dictionaries, configuration and final redshift; store shared
-  columns once. Save all tables selected by the native FH output switches.
+  columns once. Save all returned tables independently of the native file switches.
 
 Choose driver order by research need. Add a compact example with each new workflow.
 
@@ -337,3 +346,12 @@ plotting-library redesign; shared intensity-conversion helper; solver checkpoint
 anisotropy/GW/PCA and other specialised drivers; native batch scans
 and safe parallel execution. Revisit these by research need, not as prerequisites
 for using the current interface.
+
+### Angular PS validation status
+
+- Build and existing FH regression checks passed, including power-spectrum runfile dispatch.
+- Scalar native driver always returns its table; `state_file` and the separate
+  `power_spectrum_file` switch independently control its native state and angular
+  power-spectrum files. Old runfiles inherit `spectrum_file` when the new key is absent.
+- Fixed its dense-ell interpolation loop reading past the sampled multipole vector; free its source splines and line-of-sight mediators after use.
+- A full scalar integration with `yn_max=0`, Gaussian heating and the native integration grids passed: ell 2–4000, all 15 auto/cross-spectrum columns finite, and exact NPZ save/load agreement. This checks execution and persistence; physics convergence and an independent reference comparison remain to be checked.

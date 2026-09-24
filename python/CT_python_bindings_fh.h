@@ -19,8 +19,8 @@ py::dict py_fh_table(const vector<string>& header, const vector<vector<double>>&
     return table;
 }
 
-// Native observers write files in their destructors. This observer only collects
-// full or selected state histories; spectrum_file needs only the last state.
+// Native observers write files in their destructors. This separate observer
+// always collects the histories returned to Python, independently of file output.
 class py_FH_history : public FH_Observer
 {
 public:
@@ -126,40 +126,55 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
     FH_solver solver(create_ode_def(&pars, &cosm, pars.FH.ksing));
     solver.set_verbosity(verbosity);
     auto header=solver.get_state_header();
-    if(input.state_file)
     for(const auto& name : input.custom_outputs)
         if(name.find(':')==string::npos && std::find(header.begin()+1, header.end(), name)==header.end())
             throw invalid_argument("Unknown FH requested output: "+name);
     vector<size_t> raw_columns={0};
     vector<string> saved_header={header[0]};
-    // Full-state storage is opt-in. Qualified requests are evaluated at each
-    // sample, so their input coefficient blocks need no retained history.
-    if(input.state_file)
-        for(size_t j=1; j<header.size(); ++j)
-        { raw_columns.push_back(j); saved_header.push_back(header[j]); }
+    for(size_t j=1; j<header.size(); ++j)
+    { raw_columns.push_back(j); saved_header.push_back(header[j]); }
     vector<string> output_names;
     for(const auto& name : input.custom_outputs)
-        if(input.state_file && name.find(':')!=string::npos)
+        if(name.find(':')!=string::npos)
         { output_names.push_back(name); saved_header.push_back(name); }
-    std::unique_ptr<py_FH_history> history;
+    py_FH_history history(solver, raw_columns, output_names);
+
+    // File observers are independent of the Python collector. Their destructors
+    // write the requested native tables, as in the command-line single-mode run.
+    vector<std::unique_ptr<FH_Observer>> file_observers;
+    string path, label;
+    if(input.state_file || input.spectrum_file)
+    {
+        path=create_path(&pars);
+        label=set_file_label(&pars);
+    }
     if(input.state_file)
-        history=std::make_unique<py_FH_history>(solver, raw_columns, output_names);
+    {
+        file_observers.push_back(std::make_unique<FH_full_state_observer>(
+            &solver, path + "full_state" + pars.addname + label));
+        file_observers.push_back(std::make_unique<FH_custom_state_observer>(
+            &solver, path, label, pars.addname, pars.FH.custom_outputs));
+    }
+    if(input.spectrum_file)
+        file_observers.push_back(std::make_unique<FH_full_spectrum_observer>(
+            &solver, path + "full_spectrum" + pars.addname + label, pars.FH.M_treatment));
+
     solver.solve_system(pars.FH.zs, pars.FH.ze, pars.FH.zpts);
+    // Write requested native files now, while the solver is still alive.
+    file_observers.clear();
     py::dict result;
     py::dict configuration;
     configuration["fh"]=py_parameter_values(py::cast(pars.FH));
     configuration["cosmology"]=py_parameter_values(py::cast(py_CosmologyParameters(pars.cosm_pars, pars.P21cm)));
     result["run_configuration"]=configuration;
     result["final_z"]=solver.get_state()[0];
-    if(history)
     {
         py::dict states;
-        auto& rows=history->rows;
+        auto& rows=history.rows;
         // Match full_state: its first column is scale factor, not redshift.
         for(auto& row : rows) row[0]=1.0/(1.0+row[0]);
         saved_header[0]="a=1/(1+z)";
         py::dict state=py_fh_table(saved_header, rows);
-        if(input.state_file)
         {
             py::dict full;
             full["a=1/(1+z)"]=state["a=1/(1+z)"];
@@ -220,7 +235,6 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
         // yn_system has no native custom_redshift_info columns.
         result["state"]=states;
     }
-    if(input.spectrum_file)
     {
         vector<double> final_state=solver.get_state();
         unordered_map<string, int> indices=solver.get_index_map();
@@ -249,6 +263,52 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
         }
         result["spectra"]=spectra;
     }
+    return result;
+}
+
+// Scalar angular power spectra: reuse the native driver and its CLI limits.
+py::dict py_solve_frequency_hierarchy_power_spectrum(const FH_info& input,
+                                                     const py_CosmologyParameters& cosmology,
+                                                     int verbosity)
+{
+    if(input.ode_def!="yn_T_aniso_system")
+        throw invalid_argument("The Python power-spectrum driver currently supports yn_T_aniso_system.");
+    if(cosmology.Rec.reion_model<0 || cosmology.Rec.reion_model>5 || cosmology.P21cm.model_21cm)
+        throw invalid_argument("FH supports reionization models 0-5 and no global 21cm output.");
+    Parameters_from_initfile pars;
+    pars.runmode="Freq_hierarchy_power_spectrum";
+    pars.verbosity=verbosity;
+    pars.FH=input;
+    // Same overrides as the executable's Freq_hierarchy_power_spectrum branch.
+    pars.FH.kmin=1e-5; pars.FH.kmax=0.5;
+    pars.FH.zs=1e7; pars.FH.ze=1e-2;
+    // ksing is not used by this driver; validate the common evolution settings.
+    FH_info checked=pars.FH;
+    checked.ksing=pars.FH.kmin;
+    py_check_fh(checked);
+    if(!std::isfinite(input.A0) || input.A0<0 || !std::isfinite(input.k0) || input.k0<=0 ||
+       !std::isfinite(input.nS) || !std::isfinite(input.nrun))
+        throw invalid_argument("Power spectra require finite A0 >= 0, k0 > 0, nS and nrun.");
+    if(pars.FH.source_mode=="Inject_T_shift") pars.FH.zcon=pars.FH.z_heat;
+    if(pars.FH.normalize_Dlnrho && pars.FH.Drho_rho==0) pars.FH.Drho_rho=1e-5;
+    pars.cosm_pars=cosmology;
+    pars.P21cm=cosmology.P21cm;
+    pars.P21cm.reion=(cosmology.Rec.reion_model==3 || cosmology.Rec.reion_model==4);
+    set_21cm_parameters(pars.P21cm);
+    Cosmos cosm;
+    set_startup_data(pars, cosm);
+    spline_cache::get_instance().initialise(cosm);
+    // Do not redirect threaded native cout through pybind11's Python stream buffer.
+    FH_table table=FH_power_spectrum_macro_JC(&pars, &cosm);
+    py::dict configuration;
+    configuration["fh"]=py_parameter_values(py::cast(pars.FH));
+    configuration["cosmology"]=py_parameter_values(py::cast(py_CosmologyParameters(pars.cosm_pars, pars.P21cm)));
+    configuration["runmode"]=pars.runmode;
+    configuration["power_spectrum_quantity"]="ell*(ell+1)*C_ell/(2*pi), in microK^2 using native TCMB(0)^2 scaling";
+    py::dict result;
+    result["run_configuration"]=configuration;
+    result["final_z"]=pars.FH.ze;
+    result["power_spectra"]=py_fh_table(table.header, table.rows);
     return result;
 }
 
@@ -289,7 +349,7 @@ py::dict py_read_fh_parameter_file(file_content& file)
 
 void bind_fh(py::module_& m)
 {
-    py::class_<FH_info>(m, "FHParameters", "Native FH inputs; solving supports yn_system and yn_T_aniso_system. Output switches select returned tables, not files.")
+    py::class_<FH_info>(m, "FHParameters", "Native FH inputs; solving supports yn_system and yn_T_aniso_system. Output switches control native files; Python results are always returned.")
         .def_readwrite("ode_def", &FH_info::ode_def)
         .def_readwrite("heating_mode", &FH_info::heating_mode)
         .def_readwrite("source_mode", &FH_info::source_mode)
@@ -317,6 +377,7 @@ void bind_fh(py::module_& m)
         .def_readwrite("zpts", &FH_info::zpts)
         .def_readwrite("state_file", &FH_info::state_file)
         .def_readwrite("spectrum_file", &FH_info::spectrum_file)
+        .def_readwrite("power_spectrum_file", &FH_info::power_spectrum_file)
         // Perturbation switches (native FH runfile inputs).
         .def_readwrite("perturbed_heating", &FH_info::perturbed_heating)
         .def_readwrite("perturbed_therm_em", &FH_info::perturbed_therm_em)
@@ -348,6 +409,20 @@ void bind_fh(py::module_& m)
         .def_readwrite("gamma", &FH_info::gamma)
         .def_readwrite("r", &FH_info::r)
         .def_readwrite("nT", &FH_info::nT)
+        // Native power-spectrum and scan inputs; drivers are exposed separately.
+        .def_readwrite("PS_model", &FH_info::PS_model)
+        .def_readwrite("A0", &FH_info::A0)
+        .def_readwrite("k0", &FH_info::k0)
+        .def_readwrite("nS", &FH_info::nS)
+        .def_readwrite("nrun", &FH_info::nrun)
+        .def_readwrite("kp", &FH_info::kp)
+        .def_readwrite("Ap", &FH_info::Ap)
+        .def_readwrite("np", &FH_info::np)
+        .def_readwrite("kc", &FH_info::kc)
+        .def_readwrite("fNL", &FH_info::fNL)
+        .def_readwrite("kmin", &FH_info::kmin)
+        .def_readwrite("kmax", &FH_info::kmax)
+        .def_readwrite("kpts", &FH_info::kpts)
         .def_readwrite("custom_outputs", &FH_info::custom_outputs)
         .def(py::init([](const py::kwargs& kwargs) {
             auto p=std::make_unique<FH_info>();
@@ -382,6 +457,7 @@ void bind_fh(py::module_& m)
                 else if(name=="zpts") p->zpts=item.second.cast<int>();
                 else if(name=="state_file") p->state_file=item.second.cast<int>();
                 else if(name=="spectrum_file") p->spectrum_file=item.second.cast<int>();
+                else if(name=="power_spectrum_file") p->power_spectrum_file=item.second.cast<int>();
                 else if(name=="perturbed_heating") p->perturbed_heating=item.second.cast<bool>();
                 else if(name=="perturbed_therm_em") p->perturbed_therm_em=item.second.cast<bool>();
                 else if(name=="perturbed_therm_sc") p->perturbed_therm_sc=item.second.cast<bool>();
@@ -409,15 +485,31 @@ void bind_fh(py::module_& m)
                 else if(name=="gamma") p->gamma=item.second.cast<double>();
                 else if(name=="r") p->r=item.second.cast<double>();
                 else if(name=="nT") p->nT=item.second.cast<double>();
+                else if(name=="PS_model") p->PS_model=item.second.cast<string>();
+                else if(name=="A0") p->A0=item.second.cast<double>();
+                else if(name=="k0") p->k0=item.second.cast<double>();
+                else if(name=="nS") p->nS=item.second.cast<double>();
+                else if(name=="nrun") p->nrun=item.second.cast<double>();
+                else if(name=="kp") p->kp=item.second.cast<double>();
+                else if(name=="Ap") p->Ap=item.second.cast<double>();
+                else if(name=="np") p->np=item.second.cast<double>();
+                else if(name=="kc") p->kc=item.second.cast<double>();
+                else if(name=="fNL") p->fNL=item.second.cast<double>();
+                else if(name=="kmin") p->kmin=item.second.cast<double>();
+                else if(name=="kmax") p->kmax=item.second.cast<double>();
+                else if(name=="kpts") p->kpts=item.second.cast<int>();
                 else if(name=="custom_outputs") p->custom_outputs=item.second.cast<vector<string>>();
                 else throw invalid_argument("Unknown FH parameter: "+name);
             }
             return p;
         }));
+    m.def("solve_frequency_hierarchy_power_spectrum", &py_solve_frequency_hierarchy_power_spectrum,
+          py::arg("fh_parameters"), py::arg("cosmology_parameters"), py::arg("verbosity")=-1,
+          "Run native scalar Freq_hierarchy_power_spectrum and return ell and native D_ell columns. power_spectrum_file independently controls its native table.");
     m.def("solve_frequency_hierarchy", [](const FH_info& fh, const py_CosmologyParameters& cosmology, int verbosity) {
         py::scoped_ostream_redirect stream(cout, py::module_::import("sys").attr("stdout"));
         return py_solve_frequency_hierarchy(fh, cosmology, verbosity);
     },
           py::arg("fh_parameters"), py::arg("cosmology_parameters"), py::arg("verbosity")=-1,
-          "Solve a native yn hierarchy; return requested FH tables in memory. No files are written.");
+          "Solve a native yn hierarchy and always return state and spectrum tables. FH output switches independently control native files.");
 }

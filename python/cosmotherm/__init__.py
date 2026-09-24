@@ -10,6 +10,7 @@ from ._core import (
     save_solution,
     solve_thermalization_problem,
     solve_frequency_hierarchy,
+    solve_frequency_hierarchy_power_spectrum,
 )
 
 # Public functions implemented in Python; the solver/getters above come from C++.
@@ -27,4 +28,5 @@ __all__ = [
     "save_solution",
     "solve_thermalization_problem",
     "solve_frequency_hierarchy",
+    "solve_frequency_hierarchy_power_spectrum",
 ]

@@ -45,9 +45,9 @@ _SPECTRAL = {"x", "Dnx", "get_x", "get_Dnx", "get_DIx", "get_DI_N", "get_DI_G",
 def save_results(result, filename, *, write_outputs=None, spectra=None):
     """Save a thermalization solution or FH result to NPZ and return its path.
 
-    FH saves all returned tables, configuration and final redshift, selected at
-    solve time by state_file/spectrum_file. Loading returns the same dictionary
-    structure. write_outputs and spectra apply only to thermalization results.
+    FH saves all returned tables, configuration and final redshift. Its native
+    state_file/spectrum_file switches affect text files, not this archive or the
+    returned dictionary. write_outputs and spectra apply only to thermalization results.
     Thermalization defaults are write_outputs=2 and spectra="final".
 
     Levels 1/2/3 follow available native spectrum/thermal/energy outputs;
@@ -60,7 +60,7 @@ def save_results(result, filename, *, write_outputs=None, spectra=None):
     """
     if isinstance(result, dict) and "fh" in result.get("run_configuration", {}):
         if write_outputs is not None or spectra is not None:
-            raise ValueError("FH saves its returned tables; select state_file/spectrum_file when solving.")
+            raise ValueError("FH archives always save all returned tables; write_outputs and spectra are thermalization options.")
         return _save_fh_results(result, filename)
     write_outputs = 2 if write_outputs is None else write_outputs
     spectra = "final" if spectra is None else spectra
@@ -110,11 +110,13 @@ def _save_fh_results(result, filename):
     # NPZ stores flat arrays. The small JSON table map preserves the nested names
     # and column order. Shared full/computation/custom columns are stored once.
     data, tables, array_names = {}, {}, {}
-    for group in ("state", "spectra"):
+    for group in ("state", "spectra", "power_spectra"):
         if group not in result:
             continue
         tables[group] = {}
-        for label, columns in result[group].items():
+        # Angular PS is one flat table; other groups contain one table per basis.
+        group_tables = {"angular": result[group]} if group == "power_spectra" else result[group]
+        for label, columns in group_tables.items():
             tables[group][label] = {}
             for name, values in columns.items():
                 identity = id(values)
@@ -147,7 +149,10 @@ def _load_fh_results(archive, metadata):
             table = {name: data[key] for name, key in columns.items()}
             if any(values.ndim != 1 for values in table.values()) or len({len(v) for v in table.values()}) > 1:
                 raise ValueError("Saved FH table columns must be vectors of equal length.")
-            result[group][label] = table
+            if group == "power_spectra":
+                result[group] = table
+            else:
+                result[group][label] = table
     return result
 
 
