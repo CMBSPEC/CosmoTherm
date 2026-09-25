@@ -56,6 +56,9 @@ PYBIND11_MODULE(_core, m) {
     m.doc() = "Python wrapper written in Pybind11 for the cosmological thermalization code CosmoTherm.";
 
     bind_input_classes(m);
+    // Classes must be registered before functions that return them, otherwise
+    // help() shows the C++ type name (py_Solution) instead of CTSolution.
+    bind_output_classes(m);
     bind_fh(m);
     py_add_copy_and_pickle<inputs_Solve_PDE>(m, "SolverParameters");
     py_add_copy_and_pickle<py_CosmologyParameters>(m, "CosmologyParameters");
@@ -72,7 +75,16 @@ PYBIND11_MODULE(_core, m) {
           parser_read(file, "runmode", mode, found, 0);
           // Pass the same contents by reference; their strings are freed on return.
           if(mode=="Freq_hierarchy_sing" || mode=="Freq_hierarchy_power_spectrum") return py_read_fh_parameter_file(file);
-          if(mode!="default") throw invalid_argument("Unsupported Python runmode: "+mode);
+          if(mode!="default")
+          {
+              string message="read_parameter_file supports runmode default, Freq_hierarchy_sing and "
+                             "Freq_hierarchy_power_spectrum; this file has runmode "+mode+".";
+              // A -batch runmode repeats one run over a list of values of one parameter.
+              if(mode.size()>6 && mode.compare(mode.size()-6, 6, "-batch")==0)
+                  message+=" A -batch run scans one parameter: set runmode = "+mode.substr(0, mode.size()-6)
+                           +" in a copy of the file, read that, and loop over the values in Python.";
+              throw invalid_argument(message);
+          }
           return py_read_parameter_file(file);
           },
           py::arg("filename"),
@@ -89,12 +101,13 @@ PYBIND11_MODULE(_core, m) {
           auto results=py::module_::import("cosmotherm.results");
           // Check the save settings first, so a long run is not lost to a bad file name.
           results.attr("_check_save_request")(save_to, spectra, overwrite);
-          py::object solution;
+          py_Solution solution;
           {
               py::scoped_ostream_redirect stream(cout,py::module_::import("sys").attr("stdout"));
-              solution=py::cast(py_solve_thermalization_problem(SolverPars, CosmoPars, HeatingPars, verbosity));
+              solution=py_solve_thermalization_problem(SolverPars, CosmoPars, HeatingPars, verbosity);
           }
-          results.attr("_save_after_solve")(solution, save_to, spectra);
+          // Save a copy, so the function can still return a CTSolution (shown in help()).
+          if(!save_to.is_none()) results.attr("_save_after_solve")(py::cast(solution), save_to, spectra);
           return solution;
           },
           py::arg("solver_parameters"),
@@ -108,7 +121,6 @@ PYBIND11_MODULE(_core, m) {
           "save_to writes the result to an NPZ file as soon as the run ends (see save_results for spectra); an existing file is only replaced with overwrite=True, and this is checked before solving."
         );
 
-    bind_output_classes(m);
     // Register the named functions defined in CT_python_bindings_output.h.
     // m.def supplies their Python names; it does not define their C++ bodies.
     // Leading '_' marks internal helpers by convention (not access control).
