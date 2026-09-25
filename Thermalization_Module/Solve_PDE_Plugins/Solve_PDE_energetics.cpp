@@ -245,7 +245,8 @@ double Solve_global_energetics_large(double zs, double ze,
     D.Drho_rho_CMB=Drho_rho_CMB;                      // f_X will be determined to fit this
     D.cosm=&cosm;
     D.startup=&startup;
-    D.show=1;
+    // Per-iteration messages follow the same verbosity as the other messages here.
+    D.show=(verbosity>=0);
     D.DEF.init(D.zs, D.ze, *D.cosm, *D.startup, Drho_rho_CMB, D.show);
 
     // this is Drho/rho_CMB without hubble changes
