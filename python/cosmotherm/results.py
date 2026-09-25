@@ -23,6 +23,7 @@ from pathlib import Path
 import numpy as np
 
 from . import _core
+from .fh import FHSolution
 
 _THERMAL_FIELDS = ("z", "x", "Dnx", "Tg", "Te", "Xe", "nu", "DI")
 
@@ -34,6 +35,9 @@ def save_results(result, filename):
     write_outputs settings control C++ text files only. FH archive behaviour is
     unchanged and preserves all returned FH tables.
     """
+    if isinstance(result, FHSolution):
+        # Save the solver's own tables; FHSolution only adds get_ methods.
+        return _save_fh_results(result._tables, filename)
     if isinstance(result, dict) and "fh" in result.get("run_configuration", {}):
         return _save_fh_results(result, filename)
     data = _core._result_arrays(result)
@@ -106,11 +110,13 @@ def _load_fh_results(archive, metadata):
 
 
 def load_results(filename):
-    """Load without pickle: CTSolution for thermalization, a dictionary for FH."""
+    """Load without pickle: CTSolution, FHSolution, or a dictionary for FH power spectra."""
     with np.load(filename, allow_pickle=False) as archive:
         metadata = json.loads(str(archive["metadata"].item()))
         if metadata.get("format") == "cosmotherm-fh-results" and metadata.get("format_version") == 1:
-            return _load_fh_results(archive, metadata)
+            result = _load_fh_results(archive, metadata)
+            # Power-spectrum results have no state tables and stay dictionaries.
+            return FHSolution(result) if "state" in result else result
         if metadata.get("format") != "cosmotherm-results" or metadata.get("format_version") != 2:
             raise ValueError("Unsupported CosmoTherm result archive format.")
         data = {name: archive[name] for name in archive.files if name != "metadata"}

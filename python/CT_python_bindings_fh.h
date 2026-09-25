@@ -171,6 +171,9 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
     {
         py::dict states;
         auto& rows=history.rows;
+        // Keep the exact redshifts; 1/a-1 would add rounding errors.
+        py::array_t<double> redshifts(rows.size());
+        for(size_t i=0; i<rows.size(); ++i) redshifts.mutable_at(i)=rows[i][0];
         // Match full_state: its first column is scale factor, not redshift.
         for(auto& row : rows) row[0]=1.0/(1.0+row[0]);
         saved_header[0]="a=1/(1+z)";
@@ -178,6 +181,7 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
         {
             py::dict full;
             full["a=1/(1+z)"]=state["a=1/(1+z)"];
+            full["z"]=redshifts;
             for(size_t j=1; j<header.size(); ++j) full[py::str(header[j])]=state[py::str(header[j])];
             states["full"]=full;
             vector<string> blocks={"_bg"};
@@ -225,9 +229,7 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
         if(!input.custom_outputs.empty())
         {
             py::dict custom;
-            py::array_t<double> z(rows.size());
-            for(size_t i=0; i<rows.size(); ++i) z.mutable_at(i)=1.0/rows[i][0]-1.0;
-            custom["z"]=z;
+            custom["z"]=redshifts;
             for(const auto& name : input.custom_outputs) custom[py::str(name)]=state[py::str(name)];
             custom["a=1/(1+z)"]=state["a=1/(1+z)"];
             states["custom"]=custom;

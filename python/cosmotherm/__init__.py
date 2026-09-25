@@ -9,11 +9,11 @@ from ._core import (
     read_parameter_file,
     save_solution,
     solve_thermalization_problem,
-    solve_frequency_hierarchy,
     solve_frequency_hierarchy_power_spectrum,
 )
 
 # Public functions implemented in Python; the solver/getters above come from C++.
+from .fh import FHSolution, solve_frequency_hierarchy
 from .results import load_results, save_results
 
 __all__ = [
@@ -21,6 +21,7 @@ __all__ = [
     "save_results",
     "CosmologyParameters",
     "CTSolution",
+    "FHSolution",
     "HeatingParameters",
     "FHParameters",
     "SolverParameters",
