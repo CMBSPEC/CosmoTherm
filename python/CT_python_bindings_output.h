@@ -415,6 +415,15 @@ void bind_output_classes(py::module_& m)
              py::arg("Drho_rho_d")=0.0, py::arg("Jd")=0.0, py::arg("z_spectra")=vector<double>(),
              "Build a result from arrays, e.g. for tests. Dnx has shape (len(z_spectra), len(x)); "
              "z_spectra defaults to z.")
+        // Results never change after creation, so a copy can share nothing and
+        // pickling (e.g. returning results from multiprocessing workers) stores
+        // the same named arrays that save_results writes.
+        .def("__copy__", [](const py_Solution& self) { return py_Solution(self); })
+        .def("__deepcopy__", [](const py_Solution& self, const py::dict&) { return py_Solution(self); },
+             py::arg("memo"))
+        .def(py::pickle(
+            [](const py::object& self) { return py_result_arrays(self); },
+            [](const py::dict& state) { return py_restore_result(state); }))
         .def_readonly("Drho_rho_d", &py_Solution::Drho_rho_d,
                       "Final fractional energy in the distortion")
         .def_readonly("Jd", &py_Solution::Jd,

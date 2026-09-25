@@ -75,7 +75,7 @@ py::dict py_parameter_values(const py::object& parameters)
 // defaults and set each keyword through its attribute, exactly as obj.name = value
 // would: same type conversion, same side effects (e.g. synchronized C++ copies).
 template<class T>
-T py_parameters_from_kwargs(const T& defaults, const py::kwargs& kwargs)
+T py_parameters_from_kwargs(const T& defaults, const py::dict& kwargs)
 {
     py::object self=py::cast(defaults);
     py::object type=py::type::of(self);
@@ -89,6 +89,23 @@ T py_parameters_from_kwargs(const T& defaults, const py::kwargs& kwargs)
         self.attr(name.c_str())=item.second;
     }
     return self.cast<T>();
+}
+
+// Copying and pickling for a parameter class already registered under 'name'.
+// copy.copy/deepcopy use the C++ copy, so every field is kept, including native
+// settings that have no Python attribute. Pickling (e.g. for multiprocessing)
+// stores the attribute values; native settings without an attribute return to
+// their defaults. Those only control extra native output (special_outputs, Grace
+// plots) or FH modes Python does not run, so a solve is unchanged.
+template<class T>
+void py_add_copy_and_pickle(py::module_& m, const char* name)
+{
+    auto cls=py::reinterpret_borrow<py::class_<T>>(m.attr(name));
+    cls.def("__copy__", [](const T& self) { return T(self); })
+       .def("__deepcopy__", [](const T& self, const py::dict&) { return T(self); }, py::arg("memo"))
+       .def(py::pickle(
+            [](const py::object& self) { return py_parameter_values(self); },
+            [](const py::dict& state) { return py_parameters_from_kwargs(T(), state); }));
 }
 
 string py_parameters_repr(const py::object& self)
