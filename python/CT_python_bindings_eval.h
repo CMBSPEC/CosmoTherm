@@ -42,7 +42,10 @@ namespace py = pybind11;
 struct py_Solution
 {
     vector<double> z, x;
-    // Stored flat, row by row: Dnx[i*x.size()+j] belongs to z[i] and x[j].
+    // Redshifts of the Dnx rows. After a solve this equals z; a saved file may
+    // keep fewer spectra (e.g. only the final one) while keeping the full z history.
+    vector<double> z_spectra;
+    // Stored flat, row by row: Dnx[i*x.size()+j] belongs to z_spectra[i] and x[j].
     // One continuous block lets Python view it as a (z, x) array without copying.
     vector<double> Dnx;
     vector<double> Tg, Te, Xe;
@@ -62,6 +65,7 @@ struct py_Solution
           dTb_21cm(std::move(results.Sol21cm.dTba)),
           Drho_rho_d(results.Drho_rho_d), Jd(results.Jd)
     {
+        z_spectra=z;
         const auto& rows=results.history.Dnx;
         if(rows.size()!=z.size())
             throw runtime_error("Native Dnx history does not have one row per redshift.");

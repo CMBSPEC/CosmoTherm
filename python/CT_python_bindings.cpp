@@ -78,15 +78,30 @@ PYBIND11_MODULE(_core, m) {
     m.def("solve_thermalization_problem",[](inputs_Solve_PDE& SolverPars, 
                                          py_CosmologyParameters& CosmoPars,
                                          const initial_def_PDE_vars& HeatingPars,
-                                         int verbosity) {
-          py::scoped_ostream_redirect stream(cout,py::module_::import("sys").attr("stdout"));
-          return py_solve_thermalization_problem(SolverPars, CosmoPars, HeatingPars, verbosity);
+                                         int verbosity,
+                                         const py::object& save_to,
+                                         const py::object& spectra,
+                                         bool overwrite) {
+          auto results=py::module_::import("cosmotherm.results");
+          // Check the save settings first, so a long run is not lost to a bad file name.
+          results.attr("_check_save_request")(save_to, spectra, overwrite);
+          py::object solution;
+          {
+              py::scoped_ostream_redirect stream(cout,py::module_::import("sys").attr("stdout"));
+              solution=py::cast(py_solve_thermalization_problem(SolverPars, CosmoPars, HeatingPars, verbosity));
+          }
+          results.attr("_save_after_solve")(solution, save_to, spectra);
+          return solution;
           },
           py::arg("solver_parameters"),
           py::arg("cosmology_parameters"),
           py::arg("heating_parameters"),
           py::arg("verbosity") = 0,
-          "Evaluate thermalization history. The small Python result is independent of file output. SolverParameters.write_outputs controls native files only: <0 disables main output, 0 writes the parameter report, 1 saves initial/final spectra, and higher levels add histories."
+          py::arg("save_to") = py::none(),
+          py::arg("spectra") = "all",
+          py::arg("overwrite") = false,
+          "Evaluate thermalization history and return a CTSolution. The small Python result is independent of file output. SolverParameters.write_outputs controls native files only: <0 disables main output, 0 writes the parameter report, 1 saves initial/final spectra, and higher levels add histories. "
+          "save_to writes the result to an NPZ file as soon as the run ends (see save_results for spectra); an existing file is only replaced with overwrite=True, and this is checked before solving."
         );
 
     bind_output_classes(m);

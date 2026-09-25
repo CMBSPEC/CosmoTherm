@@ -18,6 +18,7 @@ not a selection of the native C++ diagnostic tables or file-output levels.
 
 from importlib.metadata import version
 import json
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -28,23 +29,96 @@ from .fh import FHSolution
 _THERMAL_FIELDS = ("z", "x", "Dnx", "Tg", "Te", "Xe", "nu", "DI")
 
 
-def save_results(result, filename):
+def _npz_path(filename):
+    """The file name actually written: '.npz' is added when missing."""
+    path = Path(filename)
+    return path if path.suffix == ".npz" else Path(str(path) + ".npz")
+
+
+def _check_writable(filename, overwrite):
+    """Fail early (e.g. before a long solve) instead of after the work is done."""
+    path = _npz_path(filename)
+    if path.exists() and not overwrite:
+        raise FileExistsError(f"{path} already exists; pass overwrite=True to replace it.")
+    if not path.parent.exists():
+        raise FileNotFoundError(f"Folder {path.parent} does not exist.")
+    return path
+
+
+def _spectrum_rows(z_spectra, spectra):
+    """Which stored spectra to save: all, the final one, or the steps nearest to given redshifts."""
+    if isinstance(spectra, str):
+        if spectra == "all":
+            return np.arange(len(z_spectra))
+        if spectra == "final":
+            # The solver stores steps from high to low redshift; the last one is final.
+            return np.array([len(z_spectra) - 1])
+        raise ValueError('spectra must be "all", "final" or a list of redshifts.')
+    requested = np.atleast_1d(np.asarray(spectra, dtype=float))
+    low, high = z_spectra.min(), z_spectra.max()
+    if requested.ndim != 1 or not requested.size or np.any(requested < low) or np.any(requested > high):
+        raise ValueError(f"spectra redshifts must lie within the stored range [{low:g}, {high:g}].")
+    # Nearest stored step in ln(1+z); saved spectra are always real solver output.
+    nearest = np.abs(np.log1p(z_spectra)[None, :] - np.log1p(requested)[:, None]).argmin(axis=1)
+    return np.unique(nearest)
+
+
+def _check_save_request(save_to, spectra, overwrite):
+    """Checks made before a solve, so a long run is not lost to a bad save setting."""
+    if save_to is None:
+        return
+    _check_writable(save_to, overwrite)
+    if isinstance(spectra, str):
+        if spectra not in ("all", "final"):
+            raise ValueError('spectra must be "all", "final" or a list of redshifts.')
+        return
+    requested = np.asarray(spectra, dtype=float)
+    if requested.ndim > 1 or not requested.size or not np.all(np.isfinite(requested)):
+        raise ValueError("spectra redshifts must be a nonempty list of finite numbers.")
+
+
+def _save_after_solve(result, save_to, spectra):
+    """Save a finished run. A failure warns instead of raising, so the result is still returned."""
+    if save_to is None:
+        return
+    try:
+        save_results(result, save_to, spectra=spectra)
+    except Exception as error:
+        warnings.warn(f"The run finished but could not be saved to {save_to}: {error} "
+                      "The result is returned unsaved; call save_results to try again.")
+
+
+def save_results(result, filename, spectra="all", overwrite=True):
     """Save a thermalization solution or FH result to NPZ and return its path.
 
-    Thermalization archives contain the complete small Python result. Native
-    write_outputs settings control C++ text files only. FH archive behaviour is
-    unchanged and preserves all returned FH tables.
+    spectra (thermalization only) chooses which spectra Dnx go into the file:
+      "all"    every stored step (default);
+      "final"  only the final spectrum;
+      [z, ...] the stored steps nearest to these redshifts.
+    Histories (Tg, Te, Xe) and the final nu/DI are always saved in full.
+    overwrite=False refuses to replace an existing file.
+
+    Native write_outputs settings control C++ text files only. FH archives
+    preserve all returned FH tables.
     """
+    _check_writable(filename, overwrite)
+    if isinstance(result, FHSolution) or isinstance(result, dict):
+        if not (isinstance(spectra, str) and spectra == "all"):
+            raise ValueError("spectra= applies to thermalization results only.")
     if isinstance(result, FHSolution):
         # Save the solver's own tables; FHSolution only adds get_ methods.
         return _save_fh_results(result._tables, filename)
     if isinstance(result, dict) and "fh" in result.get("run_configuration", {}):
         return _save_fh_results(result, filename)
-    data = _core._result_arrays(result)
+    data = dict(_core._result_arrays(result))
+    rows = _spectrum_rows(data["z_spectra"], spectra)
+    data["z_spectra"] = data["z_spectra"][rows]
+    data["Dnx"] = data["Dnx"][rows]
     metadata = {
-        "format": "cosmotherm-results", "format_version": 2,
+        "format": "cosmotherm-results", "format_version": 3,
         "package_version": version("cosmotherm"), "native_version": str(_core._native_version),
-        "fields": list(_THERMAL_FIELDS) + ["Drho_rho_d", "Jd", "signal_21cm"],
+        "fields": list(_THERMAL_FIELDS) + ["z_spectra", "Drho_rho_d", "Jd", "signal_21cm"],
+        "spectra": spectra if isinstance(spectra, str) else [float(z) for z in np.atleast_1d(spectra)],
         "units": {"temperatures": "K", "nu": "GHz", "DI": "Jy/sr", "21cm_dTb": "mK"},
         "Dnx_reference": "Tg",
         "run_configuration": json.loads(data.pop("run_configuration_json")),
@@ -52,9 +126,7 @@ def save_results(result, filename):
     }
     # Store metadata as text alongside numeric arrays; no Python object is pickled.
     data["metadata"] = json.dumps(metadata)
-    path = Path(filename)
-    if path.suffix != ".npz":
-        path = Path(str(path) + ".npz")
+    path = _npz_path(filename)
     np.savez_compressed(path, **data)
     return path
 
@@ -85,9 +157,7 @@ def _save_fh_results(result, filename):
         "tables": tables,
     }
     data["metadata"] = json.dumps(metadata)
-    path = Path(filename)
-    if path.suffix != ".npz":
-        path = Path(str(path) + ".npz")
+    path = _npz_path(filename)
     np.savez_compressed(path, **data)
     return path
 
@@ -117,7 +187,8 @@ def load_results(filename):
             result = _load_fh_results(archive, metadata)
             # Power-spectrum results have no state tables and stay dictionaries.
             return FHSolution(result) if "state" in result else result
-        if metadata.get("format") != "cosmotherm-results" or metadata.get("format_version") != 2:
+        # Version 2 files have no z_spectra: they kept a spectrum for every z.
+        if metadata.get("format") != "cosmotherm-results" or metadata.get("format_version") not in (2, 3):
             raise ValueError("Unsupported CosmoTherm result archive format.")
         data = {name: archive[name] for name in archive.files if name != "metadata"}
     for name in _THERMAL_FIELDS:
@@ -129,7 +200,8 @@ def load_results(filename):
     for name in ("Tg", "Te", "Xe"):
         if data[name].shape != z.shape:
             raise ValueError(f"Saved history {name} does not match z.")
-    if data["x"].ndim != 1 or data["Dnx"].shape != (len(z), len(data["x"])):
+    z_spectra = data.get("z_spectra", z)
+    if data["x"].ndim != 1 or data["Dnx"].shape != (len(z_spectra), len(data["x"])):
         raise ValueError("Saved spectrum dimensions do not match its grids.")
     if data["nu"].ndim != 1 or data["DI"].shape != data["nu"].shape:
         raise ValueError("Saved final nu and DI must be vectors with the same shape.")

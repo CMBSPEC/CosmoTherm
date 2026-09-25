@@ -28,8 +28,10 @@ void py_check_solution(const py_Solution& s)
 {
     if(s.z.empty() || s.x.empty())
         throw invalid_argument("A result needs at least one redshift and one frequency.");
-    if(s.Dnx.size()!=s.z.size()*s.x.size())
-        throw invalid_argument("Dnx must have one row per redshift and one column per frequency.");
+    if(s.z_spectra.empty())
+        throw invalid_argument("A result needs at least one spectrum.");
+    if(s.Dnx.size()!=s.z_spectra.size()*s.x.size())
+        throw invalid_argument("Dnx must have one row per spectrum redshift and one column per frequency.");
     for(const auto* values : {&s.Tg, &s.Te, &s.Xe})
         if(values->size()!=s.z.size())
             throw invalid_argument("Tg, Te and Xe must have one value per redshift.");
@@ -57,7 +59,7 @@ py::array py_view(const vector<double>& values, py::handle owner)
 py::array py_Dnx_view(const py::object& self)
 {
     const auto& s=self.cast<const py_Solution&>();
-    return py_view(s.Dnx, {(py::ssize_t)s.z.size(), (py::ssize_t)s.x.size()}, self);
+    return py_view(s.Dnx, {(py::ssize_t)s.z_spectra.size(), (py::ssize_t)s.x.size()}, self);
 }
 
 // Independent, changeable copy for the user (like CAMB and CLASS return).
@@ -141,8 +143,8 @@ py::array_t<double> py_interp_2d_Dnx(const vector<double> zgrid,
                                      const py::array_t<double> zinterp,
                                      const py::array_t<double> xinterp)
 {
-    if(zgrid.size()<2 || xgrid.size()<2)
-        throw invalid_argument("Spectral interpolation requires at least two redshifts and two frequencies.");
+    if(xgrid.size()<2)
+        throw invalid_argument("Spectral interpolation requires at least two frequencies.");
     auto check_axis=[](const vector<double>& grid, const py::array_t<double>& query, const string& name) {
         vector<double> sorted=grid;
         sort(sorted.begin(), sorted.end());
@@ -159,6 +161,25 @@ py::array_t<double> py_interp_2d_Dnx(const vector<double> zgrid,
                 throw invalid_argument("Spectral interpolation "+name+" must be finite and within the stored range "
                                        +py_range_text(sorted.front(), sorted.back())+".");
     };
+    if(zgrid.size()<2)
+    {
+        // Only one spectrum is stored (e.g. a file saved with spectra="final"):
+        // it can be interpolated in x, but only at its own redshift.
+        auto numpy=py::module_::import("numpy");
+        if(!numpy.attr("all")(numpy.attr("equal")(zinterp, zgrid[0])).cast<bool>())
+        {
+            ostringstream text;
+            text << "Only one spectrum is stored (z=" << zgrid[0]
+                 << "), so it cannot be interpolated in z; leave z out to use it.";
+            throw invalid_argument(text.str());
+        }
+        check_axis(xgrid, xinterp, "x");
+        auto order=numpy.attr("argsort")(xgrid);
+        auto row=numpy.attr("take")(numpy.attr("asarray")(Dnx)[py::int_(0)], order);
+        auto spline=py::module_::import("scipy.interpolate").attr("CubicSpline")(
+            numpy.attr("take")(xgrid, order), row);
+        return numpy.attr("tile")(spline(xinterp), py::make_tuple(zinterp.size(), 1));
+    }
     check_axis(zgrid, zinterp, "z");
     check_axis(xgrid, xinterp, "x");
     auto numpy=py::module_::import("numpy");
@@ -177,6 +198,7 @@ py::array_t<double> py_interp_2d_Dnx(const vector<double> zgrid,
     return spline(queries[py::int_(0)], queries[py::int_(1)], py::arg("grid")=false);
 }
 
+// Reference temperature Tg/(1+z) on the history grid z.
 vector<double> py_reference_temperatures(const py_Solution& self)
 {
     if(self.Tg.size()!=self.z.size())
@@ -191,6 +213,30 @@ vector<double> py_reference_temperatures(const py_Solution& self)
         temperatures.push_back(self.Tg[i]/(1.0+self.z[i]));
     }
     return temperatures;
+}
+
+// History values (e.g. Tg) at the spectrum redshifts z_spectra: taken directly
+// where z_spectra is a stored step (always true for solved or saved results),
+// otherwise interpolated (possible for a result built by hand).
+vector<double> py_history_at_spectra(const py_Solution& s, const vector<double>& values)
+{
+    if(s.z_spectra==s.z) return values;
+    vector<double> selected;
+    for(double redshift : s.z_spectra)
+    {
+        auto step=std::find(s.z.begin(), s.z.end(), redshift);
+        if(step==s.z.end())
+            return py_interp_1d(s.z, values, py::array_t<double>(s.z_spectra.size(), s.z_spectra.data()))
+                .cast<vector<double>>();
+        selected.push_back(values[step-s.z.begin()]);
+    }
+    return selected;
+}
+
+// Reference temperature Tg/(1+z) at the spectrum redshifts z_spectra.
+vector<double> py_reference_temperatures_at_spectra(const py_Solution& s)
+{
+    return py_history_at_spectra(s, py_reference_temperatures(s));
 }
 
 py::array_t<double> py_calc_DIx(const py::array_t<double>& x,
@@ -222,6 +268,7 @@ py::dict py_result_arrays(const py::object& self)
     py::dict data;
     data["z"]=py_view(s.z, self);
     data["x"]=py_view(s.x, self);
+    data["z_spectra"]=py_view(s.z_spectra, self);
     data["Dnx"]=py_Dnx_view(self);
     data["Tg"]=py_view(s.Tg, self);
     data["Te"]=py_view(s.Te, self);
@@ -241,11 +288,14 @@ py_Solution py_make_solution(vector<double> z, vector<double> x,
                              const py::array_t<double, py::array::c_style | py::array::forcecast>& Dnx,
                              vector<double> Tg, vector<double> Te, vector<double> Xe,
                              vector<double> nu, vector<double> DI,
-                             double Drho_rho_d, double Jd)
+                             double Drho_rho_d, double Jd, vector<double> z_spectra)
 {
-    if(Dnx.ndim()!=2 || Dnx.shape(0)!=(py::ssize_t)z.size() || Dnx.shape(1)!=(py::ssize_t)x.size())
-        throw invalid_argument("Dnx must be a 2D array of shape (len(z), len(x)).");
+    // Without z_spectra, Dnx has one row per history redshift.
+    if(z_spectra.empty()) z_spectra=z;
+    if(Dnx.ndim()!=2 || Dnx.shape(0)!=(py::ssize_t)z_spectra.size() || Dnx.shape(1)!=(py::ssize_t)x.size())
+        throw invalid_argument("Dnx must be a 2D array of shape (len(z_spectra), len(x)); z_spectra defaults to z.");
     py_Solution result;
+    result.z_spectra=std::move(z_spectra);
     result.z=std::move(z);
     result.x=std::move(x);
     result.Dnx.assign(Dnx.data(), Dnx.data()+Dnx.size());
@@ -270,7 +320,9 @@ py_Solution py_restore_result(const py::dict& data)
         data["Dnx"].cast<py::array_t<double, py::array::c_style | py::array::forcecast>>(),
         vector_of("Tg"), vector_of("Te"), vector_of("Xe"),
         vector_of("nu"), vector_of("DI"),
-        data["Drho_rho_d"].cast<double>(), data["Jd"].cast<double>());
+        data["Drho_rho_d"].cast<double>(), data["Jd"].cast<double>(),
+        // Files saved before z_spectra existed kept every spectrum.
+        data.contains("z_spectra") ? vector_of("z_spectra") : vector<double>());
     result.z_21cm=vector_of("21cm_z");
     result.dTb_21cm=vector_of("21cm_dTb");
     result.run_configuration_json=data["run_configuration_json"].cast<string>();
@@ -287,12 +339,16 @@ void py_save_solution(const py_Solution& solution, const string oname,
 
     vector<int> selected;
     if(ids.size()>0) selected.assign(ids.data(), ids.data()+ids.size());
+    const int nspectra=(int)solution.z_spectra.size();
     for(int& index : selected)
     {
-        if(index<-(int)solution.z.size() || index>=(int)solution.z.size())
-            throw out_of_range("One or more indices are outside the stored redshift grid.");
-        if(index<0) index+=(int)solution.z.size();
+        if(index<-nspectra || index>=nspectra)
+            throw out_of_range("One or more indices are outside the stored spectra.");
+        if(index<0) index+=nspectra;
     }
+    const auto Tg=py_history_at_spectra(solution, solution.Tg);
+    const auto Te=py_history_at_spectra(solution, solution.Te);
+    const auto Xe=py_history_at_spectra(solution, solution.Xe);
 
     cout << "Writing solution into : " << oname << endl;
     ofstream output(oname, ios::out | ios::trunc);
@@ -302,12 +358,12 @@ void py_save_solution(const py_Solution& solution, const string oname,
     const size_t nx=solution.x.size();
     for(int index : selected)
         for(size_t j=0; j<nx; ++j)
-            output << setw(16) << solution.z[index]
+            output << setw(16) << solution.z_spectra[index]
                    << setw(16) << solution.x[j]
                    << setw(16) << solution.Dnx[index*nx+j]
-                   << setw(16) << solution.Tg[index]
-                   << setw(16) << solution.Te[index]
-                   << setw(16) << solution.Xe[index] << '\n';
+                   << setw(16) << Tg[index]
+                   << setw(16) << Te[index]
+                   << setw(16) << Xe[index] << '\n';
     if(!output) throw runtime_error("Failed to write solution file: "+oname);
 }
 
@@ -323,10 +379,10 @@ py::object py_get_history(const py_Solution& s, const vector<double>& values, co
 py::object py_get_Dnx(const py::object& self, const py::object& z, const py::object& x)
 {
     const auto& s=self.cast<const py_Solution&>();
-    if(z.is_none() && x.is_none()) return py_copy(s.Dnx).attr("reshape")(s.z.size(), s.x.size());
-    auto zq=z.is_none() ? py_Query{py_copy(s.z), false} : py_query(z, "z");
+    if(z.is_none() && x.is_none()) return py_copy(s.Dnx).attr("reshape")(s.z_spectra.size(), s.x.size());
+    auto zq=z.is_none() ? py_Query{py_copy(s.z_spectra), false} : py_query(z, "z");
     auto xq=x.is_none() ? py_Query{py_copy(s.x), false} : py_query(x, "x");
-    return py_drop_single_axes(py_interp_2d_Dnx(s.z, s.x, py_Dnx_view(self), zq.values, xq.values),
+    return py_drop_single_axes(py_interp_2d_Dnx(s.z_spectra, s.x, py_Dnx_view(self), zq.values, xq.values),
                                zq.single, xq.single);
 }
 
@@ -335,11 +391,12 @@ py::object py_get_DIx(const py::object& self, const py::object& z, const py::obj
 {
     const auto& s=self.cast<const py_Solution&>();
     auto numpy=py::module_::import("numpy");
-    auto zq=z.is_none() ? py_Query{py_copy(s.z), false} : py_query(z, "z");
+    auto zq=z.is_none() ? py_Query{py_copy(s.z_spectra), false} : py_query(z, "z");
     auto xq=x.is_none() ? py_Query{py_copy(s.x), false} : py_query(x, "x");
     py::array Dnx=(z.is_none() && x.is_none()) ? py_Dnx_view(self)
-        : py::array(py_interp_2d_Dnx(s.z, s.x, py_Dnx_view(self), zq.values, xq.values));
-    py::array temperatures=z.is_none() ? py::array(numpy.attr("array")(py_reference_temperatures(s)))
+        : py::array(py_interp_2d_Dnx(s.z_spectra, s.x, py_Dnx_view(self), zq.values, xq.values));
+    // Temperatures come from the full history, even when fewer spectra are stored.
+    py::array temperatures=z.is_none() ? py::array(numpy.attr("array")(py_reference_temperatures_at_spectra(s)))
         : py::array(py_interp_1d(s.z, py_reference_temperatures(s), zq.values));
     return py_drop_single_axes(py_calc_DIx(xq.values, Dnx, temperatures), zq.single, xq.single);
 }
@@ -355,8 +412,9 @@ void bind_output_classes(py::module_& m)
              py::arg("z"), py::arg("x"), py::arg("Dnx"),
              py::arg("Tg"), py::arg("Te"), py::arg("Xe"),
              py::arg("nu")=vector<double>(), py::arg("DI")=vector<double>(),
-             py::arg("Drho_rho_d")=0.0, py::arg("Jd")=0.0,
-             "Build a result from arrays, e.g. for tests. Dnx has shape (len(z), len(x)).")
+             py::arg("Drho_rho_d")=0.0, py::arg("Jd")=0.0, py::arg("z_spectra")=vector<double>(),
+             "Build a result from arrays, e.g. for tests. Dnx has shape (len(z_spectra), len(x)); "
+             "z_spectra defaults to z.")
         .def_readonly("Drho_rho_d", &py_Solution::Drho_rho_d,
                       "Final fractional energy in the distortion")
         .def_readonly("Jd", &py_Solution::Jd,
@@ -366,11 +424,16 @@ void bind_output_classes(py::module_& m)
         }, "Settings passed to the solver after startup")
         .def("__repr__", [](const py_Solution& self) {
             ostringstream text;
-            text << "<cosmotherm.CTSolution: " << self.z.size() << " redshifts, "
-                 << self.x.size() << " frequencies>";
+            text << "<cosmotherm.CTSolution: " << self.z.size() << " redshifts, ";
+            // A saved file may keep fewer spectra than history steps.
+            if(self.z_spectra!=self.z)
+                text << self.z_spectra.size() << (self.z_spectra.size()==1 ? " stored spectrum, " : " stored spectra, ");
+            text << self.x.size() << " frequencies>";
             return text.str();
         })
-        .def("get_z", [](const py_Solution& s) { return py_copy(s.z); }, "Redshift grid")
+        .def("get_z", [](const py_Solution& s) { return py_copy(s.z); }, "Redshift grid of the histories (Tg, Te, Xe)")
+        .def("get_z_spectra", [](const py_Solution& s) { return py_copy(s.z_spectra); },
+             "Redshifts of the stored spectra (rows of get_Dnx()); equals get_z() unless a file kept fewer")
         .def("get_x", [](const py_Solution& s) { return py_copy(s.x); }, "Dimensionless frequency grid")
         .def("get_Dnx", &py_get_Dnx, py::arg("z")=py::none(), py::arg("x")=py::none(),
              "Spectral distortion, shape (len(z), len(x))")

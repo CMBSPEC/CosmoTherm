@@ -196,9 +196,17 @@ class FHSolution:
         return spline(np.log1p(query)), single
 
 
-def solve_frequency_hierarchy(fh_parameters, cosmology_parameters, verbosity=-1):
+def solve_frequency_hierarchy(fh_parameters, cosmology_parameters, verbosity=-1,
+                              save_to=None, overwrite=False):
     """Solve a native yn hierarchy and return an FHSolution.
 
+    save_to writes the result to an NPZ file as soon as the run ends; an existing
+    file is only replaced with overwrite=True, and this is checked before solving.
     FH output switches (state_file, spectrum_file) independently control native files.
     """
-    return FHSolution(_core.solve_frequency_hierarchy(fh_parameters, cosmology_parameters, verbosity))
+    # Imported here because results.py itself imports this module.
+    from . import results
+    results._check_save_request(save_to, "all", overwrite)
+    solution = FHSolution(_core.solve_frequency_hierarchy(fh_parameters, cosmology_parameters, verbosity))
+    results._save_after_solve(solution, save_to, "all")
+    return solution
