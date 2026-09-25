@@ -14,10 +14,13 @@ from ._core import (
 
 # Public functions implemented in Python; the solver/getters above come from C++.
 from .fh import FHSolution, solve_frequency_hierarchy
+from .output_files import read_run, read_table
 from .results import load_results, save_results
 
 __all__ = [
     "load_results",
+    "read_run",
+    "read_table",
     "save_results",
     "CosmologyParameters",
     "CTSolution",
