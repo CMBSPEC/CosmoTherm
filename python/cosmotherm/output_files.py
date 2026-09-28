@@ -3,6 +3,7 @@
     run = ct.read_run("path/for/output", "FH")                         # a single FH run
     run = ct.read_run("path/for/output", "FH", batch="kv", index=3)    # run 3 of a batch
     run = ct.read_run("path/for/output", "default")                    # thermalization
+    run = ct.read_run("path/for/output", "default", heating="decay")   # when several runs share the folder
     run = ct.read_run("path/for/output", "Greens", index=0)            # Greens runmode, k = 0
     list(run)                    # the table names
     run["observer_2"]["mu"]      # a pandas DataFrame, columns named from the header
@@ -290,7 +291,7 @@ def _read_fh_run(root, run_type, batch, index, addname, ode_def):
     return Run(files, f"{run_type}, {run}, {place}")
 
 
-def _read_thermal_run(root, run_type, batch, index, addname):
+def _read_thermal_run(root, run_type, batch, index, addname, heating):
     if run_type == "Greens":
         if index is None or batch is not None:
             raise ValueError("For a Greens run give index= (the number k of the heating redshift, from 0).")
@@ -304,9 +305,14 @@ def _read_thermal_run(root, run_type, batch, index, addname):
     else:
         parent, options, run = root, [addname], "single run"
 
-    # The solver folder and the heating label are read off the key file.
+    # The solver folder is read off the key file. Without heating=, discover its
+    # label too; with heating=, match the native suffix exactly.
     for A in options:
-        candidates = sorted(parent.glob(THERMAL_KEY.format(solver="*", E=".*" + A))) if parent.is_dir() else []
+        if heating is None:
+            candidates = sorted(parent.glob(THERMAL_KEY.format(solver="*", E=".*" + A))) if parent.is_dir() else []
+        else:
+            filename = THERMAL_KEY.format(solver="", E="." + heating + A).lstrip("/")
+            candidates = sorted(p / filename for p in parent.iterdir() if p.is_dir() and (p / filename).is_file()) if parent.is_dir() else []
         if len(candidates) == 1:
             break
     else:
@@ -314,7 +320,11 @@ def _read_thermal_run(root, run_type, batch, index, addname):
     if len(candidates) != 1:
         found = ", ".join(str(p.relative_to(parent)) for p in candidates) or "none"
         hint = _batch_hint(root) if batch is None and run_type == "default" else ""
-        raise FileNotFoundError(f"Need exactly one {THERMAL_KEY.format(solver='<solver>', E='.<heating>' + A)} "
+        if len(candidates) > 1:
+            raise ValueError(f"Several thermalization runs match in {parent}: {found}. "
+                             "Pass heating= with the filename label, e.g. heating='decay'.")
+        label = heating if heating is not None else "<heating>"
+        raise FileNotFoundError(f"Need {THERMAL_KEY.format(solver='<solver>', E='.' + label + A)} "
                                 f"in {parent}; found: {found}.{hint}")
     key = candidates[0]
     solver = key.parent.name
@@ -328,7 +338,7 @@ def _read_thermal_run(root, run_type, batch, index, addname):
     return Run(files, f"{run_type}, {run}, {parent / solver}")
 
 
-def read_run(folder, run_type, batch=None, index=None, addname=".dat", ode_def=None):
+def read_run(folder, run_type, batch=None, index=None, addname=".dat", ode_def=None, heating=None):
     """The tables of one run, from the runfile's "path for output".
 
     run_type: "FH", "power_spectrum", "default" (thermalization) or "Greens".
@@ -338,10 +348,17 @@ def read_run(folder, run_type, batch=None, index=None, addname=".dat", ode_def=N
     addname: the runfile's "addition to filename at end" (default ".dat").
     ode_def: FH only, the system folder, e.g. "yn_T_aniso_system"; needed only
         if the output path holds more than one.
+    heating: thermalization only, the native filename label without its leading
+        dot, e.g. "decay", "delta-z" or "decay.photon_inj". Needed when several
+        heating modes share the same output folder and addname.
     """
     root = Path(folder).expanduser()
     if run_type in FH_FILES:
+        if heating is not None:
+            raise ValueError("heating= applies to thermalization runs only.")
         return _read_fh_run(root, run_type, batch, index, addname, ode_def)
     if run_type in ("default", "Greens"):
-        return _read_thermal_run(root, run_type, batch, index, addname)
+        if heating is not None and (not isinstance(heating, str) or not heating or heating.startswith(".")):
+            raise ValueError("heating= must be a native filename label without its leading dot, e.g. 'decay'.")
+        return _read_thermal_run(root, run_type, batch, index, addname, heating)
     raise ValueError(f"run_type must be one of {list(FH_FILES) + ['default', 'Greens']}, not {run_type!r}.")
