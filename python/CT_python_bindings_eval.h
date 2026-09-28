@@ -49,6 +49,9 @@ struct py_Solution
     // One continuous block lets Python view it as a (z, x) array without copying.
     vector<double> Dnx;
     vector<double> Tg, Te, Xe;
+    // Also in the original interface: Tz = T0*(1+z); Drho = Te/Tg - 1 (named as in
+    // the C++ history, not an energy density); ionization fractions per H or He.
+    vector<double> Tz, Drho, XHI, XHII, XHeI, XHeII, XHeIII;
     // Final native observable: physical frequency [GHz] and CMB-relative intensity [Jy/sr].
     vector<double> nu, DI;
     vector<double> z_21cm, dTb_21cm;
@@ -60,6 +63,10 @@ struct py_Solution
         : z(std::move(results.history.z)), x(std::move(results.history.x)),
           Tg(std::move(results.history.Tg)),
           Te(std::move(results.history.Te)), Xe(std::move(results.history.Xe)),
+          Tz(std::move(results.history.Tz)), Drho(std::move(results.history.Drho)),
+          XHI(std::move(results.history.XHI)), XHII(std::move(results.history.XHII)),
+          XHeI(std::move(results.history.XHeI)), XHeII(std::move(results.history.XHeII)),
+          XHeIII(std::move(results.history.XHeIII)),
           nu(std::move(results.nu)), DI(std::move(results.DI)),
           z_21cm(std::move(results.Sol21cm.za)),
           dTb_21cm(std::move(results.Sol21cm.dTba)),

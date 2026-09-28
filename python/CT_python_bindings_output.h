@@ -35,6 +35,10 @@ void py_check_solution(const py_Solution& s)
     for(const auto* values : {&s.Tg, &s.Te, &s.Xe})
         if(values->size()!=s.z.size())
             throw invalid_argument("Tg, Te and Xe must have one value per redshift.");
+    // Optional histories: empty in results built by hand or saved before they existed.
+    for(const auto* values : {&s.Tz, &s.Drho, &s.XHI, &s.XHII, &s.XHeI, &s.XHeII, &s.XHeIII})
+        if(!values->empty() && values->size()!=s.z.size())
+            throw invalid_argument("Tz, Drho and the ionization fractions must have one value per redshift.");
     if(s.nu.size()!=s.DI.size())
         throw invalid_argument("nu and DI must have the same length.");
     if(s.z_21cm.size()!=s.dTb_21cm.size())
@@ -273,6 +277,13 @@ py::dict py_result_arrays(const py::object& self)
     data["Tg"]=py_view(s.Tg, self);
     data["Te"]=py_view(s.Te, self);
     data["Xe"]=py_view(s.Xe, self);
+    data["Tz"]=py_view(s.Tz, self);
+    data["Drho"]=py_view(s.Drho, self);
+    data["XHI"]=py_view(s.XHI, self);
+    data["XHII"]=py_view(s.XHII, self);
+    data["XHeI"]=py_view(s.XHeI, self);
+    data["XHeII"]=py_view(s.XHeII, self);
+    data["XHeIII"]=py_view(s.XHeIII, self);
     data["nu"]=py_view(s.nu, self);
     data["DI"]=py_view(s.DI, self);
     data["Drho_rho_d"]=s.Drho_rho_d;
@@ -323,6 +334,17 @@ py_Solution py_restore_result(const py::dict& data)
         data["Drho_rho_d"].cast<double>(), data["Jd"].cast<double>(),
         // Files saved before z_spectra existed kept every spectrum.
         data.contains("z_spectra") ? vector_of("z_spectra") : vector<double>());
+    // Files saved before these histories were kept do not have them.
+    auto optional=[&](const char* name) {
+        return data.contains(name) ? vector_of(name) : vector<double>();
+    };
+    result.Tz=optional("Tz");
+    result.Drho=optional("Drho");
+    result.XHI=optional("XHI");
+    result.XHII=optional("XHII");
+    result.XHeI=optional("XHeI");
+    result.XHeII=optional("XHeII");
+    result.XHeIII=optional("XHeIII");
     result.z_21cm=vector_of("21cm_z");
     result.dTb_21cm=vector_of("21cm_dTb");
     result.run_configuration_json=data["run_configuration_json"].cast<string>();
@@ -330,6 +352,8 @@ py_Solution py_restore_result(const py::dict& data)
     return result;
 }
 
+// Plain text export from the original interface. Not available from Python at the
+// moment: see the note at save_solution in CT_python_bindings.cpp.
 void py_save_solution(const py_Solution& solution, const string oname,
                       const py::array_t<int, py::array::c_style | py::array::forcecast> ids)
 {
@@ -370,6 +394,8 @@ void py_save_solution(const py_Solution& solution, const string oname,
 // Tg, Te or Xe: the stored history when z is omitted, otherwise interpolated.
 py::object py_get_history(const py_Solution& s, const vector<double>& values, const py::object& z)
 {
+    if(values.empty())
+        throw invalid_argument("This history is not stored in this result (e.g. a file saved before it was kept).");
     if(z.is_none()) return py_copy(values);
     auto query=py_query(z, "z");
     return py_drop_single_axes(py_interp_1d(s.z, values, query.values), query.single);
@@ -452,6 +478,21 @@ void bind_output_classes(py::module_& m)
              py::arg("z")=py::none(), "Electron temperature [K]")
         .def("get_Xe", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.Xe, z); },
              py::arg("z")=py::none(), "Free-electron fraction Ne/NH")
+        .def("get_Tz", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.Tz, z); },
+             py::arg("z")=py::none(), "CMB temperature T0*(1+z) [K]")
+        .def("get_Drho", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.Drho, z); },
+             py::arg("z")=py::none(),
+             "Te/Tg - 1. Named as in the original interface and the C++ history; not an energy density")
+        .def("get_XHI", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.XHI, z); },
+             py::arg("z")=py::none(), "Neutral hydrogen fraction NHI/NH")
+        .def("get_XHII", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.XHII, z); },
+             py::arg("z")=py::none(), "Ionized hydrogen fraction NHII/NH")
+        .def("get_XHeI", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.XHeI, z); },
+             py::arg("z")=py::none(), "Neutral helium fraction NHeI/NH")
+        .def("get_XHeII", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.XHeII, z); },
+             py::arg("z")=py::none(), "Singly ionized helium fraction NHeII/NH")
+        .def("get_XHeIII", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.XHeIII, z); },
+             py::arg("z")=py::none(), "Doubly ionized helium fraction NHeIII/NH")
         .def("get_DIx", &py_get_DIx, py::arg("z")=py::none(), py::arg("x")=py::none(),
              "Intensity relative to the stored Tg blackbody [Jy/sr], shape (len(z), len(x))")
         .def("get_nu", [](const py_Solution& s) { return py_copy(s.nu); },

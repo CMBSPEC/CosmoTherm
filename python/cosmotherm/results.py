@@ -117,7 +117,8 @@ def save_results(result, filename, spectra="all", overwrite=True):
     metadata = {
         "format": "cosmotherm-results", "format_version": 3,
         "package_version": version("cosmotherm"), "native_version": str(_core._native_version),
-        "fields": list(_THERMAL_FIELDS) + ["z_spectra", "Drho_rho_d", "Jd", "signal_21cm"],
+        "fields": list(_THERMAL_FIELDS) + ["Tz", "Drho", "XHI", "XHII", "XHeI", "XHeII", "XHeIII",
+                                           "z_spectra", "Drho_rho_d", "Jd", "signal_21cm"],
         "spectra": spectra if isinstance(spectra, str) else [float(z) for z in np.atleast_1d(spectra)],
         "units": {"temperatures": "K", "nu": "GHz", "DI": "Jy/sr", "21cm_dTb": "mK"},
         "Dnx_reference": "Tg",
@@ -199,6 +200,10 @@ def load_results(filename):
         raise ValueError("Saved redshift history must be a nonempty vector.")
     for name in ("Tg", "Te", "Xe"):
         if data[name].shape != z.shape:
+            raise ValueError(f"Saved history {name} does not match z.")
+    # Optional: absent (or empty) in files saved before these histories were kept.
+    for name in ("Tz", "Drho", "XHI", "XHII", "XHeI", "XHeII", "XHeIII"):
+        if name in data and data[name].size and data[name].shape != z.shape:
             raise ValueError(f"Saved history {name} does not match z.")
     z_spectra = data.get("z_spectra", z)
     if data["x"].ndim != 1 or data["Dnx"].shape != (len(z_spectra), len(data["x"])):

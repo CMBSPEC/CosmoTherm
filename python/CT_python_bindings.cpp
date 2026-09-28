@@ -130,12 +130,18 @@ PYBIND11_MODULE(_core, m) {
     // A string attribute for archive metadata, not a callable function.
     m.attr("_native_version") = CosmoThermVersion;
 
-    m.def("save_solution", 
-          &py_save_solution,
-          py::arg("thermalization_solution"),
-          py::arg("filename"),
-          py::arg("ids") = -1,
-          "Export a text table (8 significant digits). ids=-1 saves the final step; pass all indices to save every stored step. No matching CTSolution loader is provided."
-        );
+    // save_solution (plain text export from the original interface) is switched off:
+    // the C++ output files (write_outputs, read with read_run) and NPZ archives
+    // (save_results/load_results) cover what it did. Its code, py_save_solution in
+    // CT_python_bindings_output.h, is kept. To switch it back on, uncomment these
+    // lines and add save_solution to the imports and __all__ in cosmotherm/__init__.py.
+    //
+    // m.def("save_solution",
+    //       &py_save_solution,
+    //       py::arg("thermalization_solution"),
+    //       py::arg("filename"),
+    //       py::arg("ids") = -1,
+    //       "Export a text table (8 significant digits). ids=-1 saves the final step; pass all indices to save every stored step. No matching CTSolution loader is provided."
+    //     );
 
 }

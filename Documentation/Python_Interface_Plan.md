@@ -157,8 +157,9 @@ loaded.get_Dnx()
 - The archive includes numeric arrays, scalar summaries, units, package/native
   versions and the captured run configuration. It is not a solver checkpoint.
 - FH saving and loading retain the existing full returned dictionaries and format.
-- The `save_solution` text exporter remains available and writes the same minimal
-  thermalization fields.
+- The `save_solution` text exporter (from the original interface) is switched off:
+  the C++ output files, read with `read_run`, and the NPZ archives cover it. Its
+  code is kept; see the note in `python/CT_python_bindings.cpp` to switch it back on.
 
 Other unsupported drivers, old-text readers, automatic saving and solver
 checkpoints remain outside this implementation.

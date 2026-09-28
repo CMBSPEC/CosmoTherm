@@ -7,7 +7,6 @@ from ._core import (
     FHParameters,
     SolverParameters,
     read_parameter_file,
-    save_solution,
     solve_thermalization_problem,
     solve_frequency_hierarchy_power_spectrum,
 )
@@ -29,7 +28,6 @@ __all__ = [
     "FHParameters",
     "SolverParameters",
     "read_parameter_file",
-    "save_solution",
     "solve_thermalization_problem",
     "solve_frequency_hierarchy",
     "solve_frequency_hierarchy_power_spectrum",
