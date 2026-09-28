@@ -116,9 +116,15 @@ string py_parameters_repr(const py::object& self)
     return str.str();
 }
 
+// print(): every parameter, one per line, as CAMB prints CAMBparams.
+// A single value is read directly, e.g. heating.f_h.
 string py_parameters_str(const py::object& self)
 {
-    return py_parameters_repr(self)+": "+py::repr(py_parameter_values(self)).cast<string>();
+    ostringstream str;
+    str << "class: <" << py::type::of(self).attr("__name__").cast<string>() << ">";
+    for(auto item : py_parameter_values(self))
+        str << "\n " << py::str(item.first).cast<string>() << " = " << py::str(item.second).cast<string>();
+    return str.str();
 }
 
 void bind_input_classes(py::module_ &m)
