@@ -17,6 +17,7 @@ not a selection of the native C++ diagnostic tables or file-output levels.
 """
 
 from importlib.metadata import version
+import inspect
 import json
 import warnings
 from pathlib import Path
@@ -37,19 +38,28 @@ def _add_output_list(cls):
     """
     rows = []
     for name in sorted(n for n in dir(cls) if n.startswith("get_")):
-        # pybind11 descriptions read "get_Te(self: ..., z: object = None) -> object\n\nText"
-        signature, _, text = getattr(cls, name).__doc__.partition("\n\n")
-        params = signature[signature.index("(") + 1:signature.rindex(")")].split(", ")[1:]
-        args = ", ".join(p.split(":")[0] + ("=" + p.split(" = ")[1] if " = " in p else "") for p in params)
+        method = getattr(cls, name)
+        if inspect.isfunction(method):
+            # Written in Python (FHSolution): signature without self, first paragraph of the description.
+            params = list(inspect.signature(method).parameters.values())[1:]
+            args = ", ".join(str(p) for p in params)
+            text = " ".join(inspect.getdoc(method).split("\n\n")[0].split())
+        else:
+            # pybind11 descriptions read "get_Te(self: ..., z: object = None) -> object\n\nText"
+            signature, _, text = method.__doc__.partition("\n\n")
+            params = signature[signature.index("(") + 1:signature.rindex(")")].split(", ")[1:]
+            args = ", ".join(p.split(":")[0] + ("=" + p.split(" = ")[1] if " = " in p else "") for p in params)
         rows.append((f"{name}({args})", text.strip()))
     for name, value in vars(cls).items():
         if isinstance(value, property) and not name.startswith("_"):
             rows.append((name, (value.__doc__ or "").strip()))
     width = max(len(label) for label, _ in rows)
-    cls.__doc__ += "\n\nOutputs:\n" + "\n".join(f"  {label:<{width}}  {text}" for label, text in rows)
+    cls.__doc__ = inspect.cleandoc(cls.__doc__) + "\n\nOutputs:\n" + "\n".join(
+        f"  {label:<{width}}  {text}" for label, text in rows)
 
 
 _add_output_list(_core.CTSolution)
+_add_output_list(FHSolution)
 
 
 def _npz_path(filename):

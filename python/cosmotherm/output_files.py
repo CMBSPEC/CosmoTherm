@@ -58,8 +58,12 @@ FH_FILES = {
 BASES = ["computation", "scattering", "observer"]
 ELLS = ["bg", "0", "1", "2"]
 
-# The label is read off this file, which every FH and power-spectrum run writes.
-FH_LABEL_FROM = "custom_state{A}{L}.dat"
+# The label is read off the first of these files that exists. custom_state is
+# written only when custom outputs are requested (and by every power-spectrum run),
+# the others with state_file or spectrum_file.
+FH_LABEL_FROM = ["custom_state{A}{L}.dat",
+                 "full_state{A}{L}_computation-basis_bg.dat",
+                 "full_spectrum{A}{L}_computation-basis_bg.dat"]
 
 # --- Thermalization: run types "default" and "Greens" ---
 # Files go to <solver>/ (e.g. PDE-non-linear/) inside the path for output, and
@@ -266,18 +270,17 @@ def _read_fh_run(root, run_type, batch, index, addname, ode_def):
     options = [addname] if batch is None else _batch_addnames(batch, index, addname)
 
     # The label (e.g. "_ymax15_lmax50_adiabatic") is the one part not given.
-    for A in options:
-        start, end = FH_LABEL_FROM.split("{L}")
-        start = start.format(A=A)
-        candidates = [p.name for p in place.glob(f"{start}*{end}")] if place.is_dir() else []
-        if len(candidates) == 1:
-            break
-    else:
-        A = options[0]
-        start = FH_LABEL_FROM.split("{L}")[0].format(A=A)
-        raise FileNotFoundError(f"No run with addname {A!r} in {place} (looked for {start}...{end}); "
-                                f"found {len(candidates)} matching files.")
-    L = candidates[0][len(start):len(candidates[0]) - len(end)]
+    def find_label():
+        for A in options:
+            for template in FH_LABEL_FROM:
+                start, end = template.split("{L}")
+                start = start.format(A=A)
+                candidates = [p.name for p in place.glob(f"{start}*{end}")] if place.is_dir() else []
+                if len(candidates) == 1:
+                    return A, candidates[0][len(start):len(candidates[0]) - len(end)]
+        looked = ", ".join(t.replace("{A}", options[0]).replace("{L}", "...") for t in FH_LABEL_FROM)
+        raise FileNotFoundError(f"No run with addname {options[0]!r} in {place} (looked for one of: {looked}).")
+    A, L = find_label()
 
     files = {}
     for table, template in FH_FILES[run_type].items():
