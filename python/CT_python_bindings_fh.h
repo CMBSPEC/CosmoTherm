@@ -47,6 +47,24 @@ public:
     }
 };
 
+// Python's FHParameters: the native FH settings plus the output folder and file
+// ending, which the native code keeps outside FH_info (runfile "path for output"
+// and "addition to filename at end"), as SolverParameters has them for thermalization.
+struct py_FHParameters : FH_info
+{
+    string path="./outputs/", addname=".dat";   // native defaults (global_variables.cpp)
+    py_FHParameters() = default;
+    py_FHParameters(const FH_info& fh, const string& path, const string& addname)
+        : FH_info(fh), path(path), addname(addname) {}
+};
+
+// Output folder for native files, as for thermalization: never empty, ends with '/'.
+string py_fh_path(const py_FHParameters& p)
+{
+    if(p.path.empty()) throw invalid_argument("Output path must not be empty.");
+    return p.path.back()=='/' ? p.path : p.path+"/";
+}
+
 void py_check_fh(const FH_info& p)
 {
     if(p.ode_def=="yn_aniso_system")
@@ -99,7 +117,7 @@ void py_check_fh(const FH_info& p)
     }
 }
 
-py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyParameters& cosmology, int verbosity)
+py::dict py_solve_frequency_hierarchy(const py_FHParameters& input, const py_CosmologyParameters& cosmology, int verbosity)
 {
     py_check_fh(input);
     if(cosmology.Rec.reion_model<0 || cosmology.Rec.reion_model>5 || cosmology.P21cm.model_21cm)
@@ -108,6 +126,8 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
     pars.runmode="Freq_hierarchy_sing";
     pars.verbosity=verbosity;
     pars.FH=input;
+    pars.path=py_fh_path(input);
+    pars.addname=input.addname;
     // One public redshift, matching the runfile's FH: z_heat. The native source
     // factory stores this same setting in zcon rather than the heating z_heat.
     if(pars.FH.source_mode=="Inject_T_shift") pars.FH.zcon=pars.FH.z_heat;
@@ -164,7 +184,7 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
     file_observers.clear();
     py::dict result;
     py::dict configuration;
-    configuration["fh"]=py_parameter_values(py::cast(pars.FH));
+    configuration["fh"]=py_parameter_values(py::cast(py_FHParameters(pars.FH, pars.path, pars.addname)));
     configuration["cosmology"]=py_parameter_values(py::cast(py_CosmologyParameters(pars.cosm_pars, pars.P21cm)));
     result["run_configuration"]=configuration;
     result["final_z"]=solver.get_state()[0];
@@ -269,7 +289,7 @@ py::dict py_solve_frequency_hierarchy(const FH_info& input, const py_CosmologyPa
 }
 
 // Scalar angular power spectra: reuse the native driver and its CLI limits.
-py::dict py_solve_frequency_hierarchy_power_spectrum(const FH_info& input,
+py::dict py_solve_frequency_hierarchy_power_spectrum(const py_FHParameters& input,
                                                      const py_CosmologyParameters& cosmology,
                                                      int verbosity)
 {
@@ -281,6 +301,8 @@ py::dict py_solve_frequency_hierarchy_power_spectrum(const FH_info& input,
     pars.runmode="Freq_hierarchy_power_spectrum";
     pars.verbosity=verbosity;
     pars.FH=input;
+    pars.path=py_fh_path(input);
+    pars.addname=input.addname;
     // Same overrides as the executable's Freq_hierarchy_power_spectrum branch.
     pars.FH.kmin=1e-5; pars.FH.kmax=0.5;
     pars.FH.zs=1e7; pars.FH.ze=1e-2;
@@ -303,7 +325,7 @@ py::dict py_solve_frequency_hierarchy_power_spectrum(const FH_info& input,
     // Do not redirect threaded native cout through pybind11's Python stream buffer.
     FH_table table=FH_power_spectrum_macro_JC(&pars, &cosm);
     py::dict configuration;
-    configuration["fh"]=py_parameter_values(py::cast(pars.FH));
+    configuration["fh"]=py_parameter_values(py::cast(py_FHParameters(pars.FH, pars.path, pars.addname)));
     configuration["cosmology"]=py_parameter_values(py::cast(py_CosmologyParameters(pars.cosm_pars, pars.P21cm)));
     configuration["runmode"]=pars.runmode;
     configuration["power_spectrum_quantity"]="ell*(ell+1)*C_ell/(2*pi), in microK^2 using native TCMB(0)^2 scaling";
@@ -344,14 +366,17 @@ py::dict py_read_fh_parameter_file(file_content& file)
     if(pars.FH.source_mode=="Inject_T_shift") pars.FH.z_heat=pars.FH.zcon;
     if(ode=="yn_system") py_check_fh(pars.FH);
     py::dict result;
-    result["fh_parameters"]=pars.FH;
+    result["fh_parameters"]=py_FHParameters(pars.FH, pars.path, pars.addname);
     result["cosmology_parameters"]=py_CosmologyParameters(pars.cosm_pars, pars.P21cm);
     return result;
 }
 
 void bind_fh(py::module_& m)
 {
-    py::class_<FH_info>(m, "FHParameters", "Native FH inputs; solving supports yn_system and yn_T_aniso_system. Output switches control native files; Python results are always returned.")
+    py::class_<py_FHParameters>(m, "FHParameters", "Native FH inputs; solving supports yn_system and yn_T_aniso_system. Output switches control native files; Python results are always returned.")
+        // --- Output files (runfile "path for output" and "addition to filename at end") ---
+        .def_readwrite("path", &py_FHParameters::path, "Output directory; native files go to <path>/FH/<ode_def>/ when state_file, spectrum_file or power_spectrum_file is on")
+        .def_readwrite("addname", &py_FHParameters::addname, "Suffix for native output filenames")
         .def_readwrite("ode_def", &FH_info::ode_def)
         .def_readwrite("heating_mode", &FH_info::heating_mode)
         .def_readwrite("source_mode", &FH_info::source_mode)
@@ -428,14 +453,14 @@ void bind_fh(py::module_& m)
         .def_readwrite("custom_outputs", &FH_info::custom_outputs)
         .def(py::init([](const py::kwargs& kwargs) {
             // Native defaults remain unchanged; explicitly choose ode_def='yn_system'.
-            return py_parameters_from_kwargs(FH_info(), kwargs);
+            return py_parameters_from_kwargs(py_FHParameters(), kwargs);
         }))
         .def("__repr__", &py_parameters_repr)
         .def("__str__", &py_parameters_str);
     m.def("solve_frequency_hierarchy_power_spectrum", &py_solve_frequency_hierarchy_power_spectrum,
           py::arg("fh_parameters"), py::arg("cosmology_parameters"), py::arg("verbosity")=-1,
           "Run native scalar Freq_hierarchy_power_spectrum and return ell and native D_ell columns. power_spectrum_file independently controls its native table.");
-    m.def("solve_frequency_hierarchy", [](const FH_info& fh, const py_CosmologyParameters& cosmology, int verbosity) {
+    m.def("solve_frequency_hierarchy", [](const py_FHParameters& fh, const py_CosmologyParameters& cosmology, int verbosity) {
         py::scoped_ostream_redirect stream(cout, py::module_::import("sys").attr("stdout"));
         return py_solve_frequency_hierarchy(fh, cosmology, verbosity);
     },

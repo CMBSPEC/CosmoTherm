@@ -63,7 +63,7 @@ PYBIND11_MODULE(_core, m) {
     py_add_copy_and_pickle<inputs_Solve_PDE>(m, "SolverParameters");
     py_add_copy_and_pickle<py_CosmologyParameters>(m, "CosmologyParameters");
     py_add_copy_and_pickle<initial_def_PDE_vars>(m, "HeatingParameters");
-    py_add_copy_and_pickle<FH_info>(m, "FHParameters");
+    py_add_copy_and_pickle<py_FHParameters>(m, "FHParameters");
 
     m.def("read_parameter_file",[](string filename) {
           py::scoped_ostream_redirect stream(cout,py::module_::import("sys").attr("stdout"));
