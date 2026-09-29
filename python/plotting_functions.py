@@ -102,7 +102,7 @@ def plot_DIx(sols,
     lines = []
     for (i,(sol,z),c,ls,lw,la) in zip(range(nsols),sols,colors,linestyles,linewidths,labels):
         x = sol.get_x()
-        DIx = sol.get_DIx(z)
+        DIx = sol.get_DI(z)
         line, = ax.plot(x,DIx,color=c,linestyle=ls,linewidth=lw,label=str(la),zorder=i)
         lines.append(line)
         
@@ -156,7 +156,7 @@ def animate_DIx(sols,
     sols_DIx = []
     for sol in sols:
         sols_x.append(sol.get_x())
-        sols_DIx.append(sol.get_DIx(z=zvals[::-1])[::-1])
+        sols_DIx.append(sol.get_DI(z=zvals[::-1])[::-1])
 
     fig, ax, lines = plot_DIx(np.vstack((sols.T,[zstart]*len(sols))).T,
                               colors,linestyles,linewidths,labels,**kwargs)

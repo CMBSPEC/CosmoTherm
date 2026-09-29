@@ -52,8 +52,9 @@ struct py_Solution
     // Also in the original interface: Tz = T0*(1+z); Drho = Te/Tg - 1 (named as in
     // the C++ history, not an energy density); ionization fractions per H or He.
     vector<double> Tz, Drho, XHI, XHII, XHeI, XHeII, XHeIII;
-    // Final native observable: physical frequency [GHz] and CMB-relative intensity [Jy/sr].
-    vector<double> nu, DI;
+    // Final number-conserving intensity [Jy/sr], relative to the blackbody
+    // with the same photon number.
+    vector<double> DI_N;
     vector<double> z_21cm, dTb_21cm;
     // JSON freezes parameter values at solve time; caller objects may change later.
     string run_configuration_json="null";
@@ -67,7 +68,6 @@ struct py_Solution
           XHI(std::move(results.history.XHI)), XHII(std::move(results.history.XHII)),
           XHeI(std::move(results.history.XHeI)), XHeII(std::move(results.history.XHeII)),
           XHeIII(std::move(results.history.XHeIII)),
-          nu(std::move(results.nu)), DI(std::move(results.DI)),
           z_21cm(std::move(results.Sol21cm.za)),
           dTb_21cm(std::move(results.Sol21cm.dTba)),
           Drho_rho_d(results.Drho_rho_d), Jd(results.Jd)
@@ -82,6 +82,17 @@ struct py_Solution
             if(row.size()!=x.size())
                 throw runtime_error("Native Dnx row does not match the frequency grid.");
             Dnx.insert(Dnx.end(), row.begin(), row.end());
+        }
+        // As the DI_N column of the C++ Dn_final file: the final Dn_x minus the
+        // temperature shift to T_N, npl[x/(1+DT_T_N)] - npl[x].
+        const auto& shifts=results.history.DTg_Tg_N;
+        if(!shifts.empty())
+        {
+            double T=Tg.back()/(1.0+z.back());
+            double fac=2.0*const_h/const_cl/const_cl/pow(const_h_kb/T, 3)*1.0e+23;
+            const auto& final_row=rows.back();
+            for(size_t i=0; i<x.size(); ++i)
+                DI_N.push_back(fac*pow(x[i], 3)*(final_row[i]-temperature_shift_pre(x[i], shifts.back())));
         }
     }
 };

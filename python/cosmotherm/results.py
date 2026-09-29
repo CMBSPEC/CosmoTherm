@@ -26,7 +26,30 @@ import numpy as np
 from . import _core
 from .fh import FHSolution
 
-_THERMAL_FIELDS = ("z", "x", "Dnx", "Tg", "Te", "Xe", "nu", "DI")
+_THERMAL_FIELDS = ("z", "x", "Dnx", "Tg", "Te", "Xe")
+
+
+def _add_output_list(cls):
+    """Append the list of outputs to the class description, for print(result.__doc__).
+
+    help(result) also shows Python internals (__copy__, __init__, ...). The list is
+    built from the method and property descriptions, so it cannot go out of date.
+    """
+    rows = []
+    for name in sorted(n for n in dir(cls) if n.startswith("get_")):
+        # pybind11 descriptions read "get_Te(self: ..., z: object = None) -> object\n\nText"
+        signature, _, text = getattr(cls, name).__doc__.partition("\n\n")
+        params = signature[signature.index("(") + 1:signature.rindex(")")].split(", ")[1:]
+        args = ", ".join(p.split(":")[0] + ("=" + p.split(" = ")[1] if " = " in p else "") for p in params)
+        rows.append((f"{name}({args})", text.strip()))
+    for name, value in vars(cls).items():
+        if isinstance(value, property) and not name.startswith("_"):
+            rows.append((name, (value.__doc__ or "").strip()))
+    width = max(len(label) for label, _ in rows)
+    cls.__doc__ += "\n\nOutputs:\n" + "\n".join(f"  {label:<{width}}  {text}" for label, text in rows)
+
+
+_add_output_list(_core.CTSolution)
 
 
 def _npz_path(filename):
@@ -95,7 +118,7 @@ def save_results(result, filename, spectra="all", overwrite=True):
       "all"    every stored step (default);
       "final"  only the final spectrum;
       [z, ...] the stored steps nearest to these redshifts.
-    Histories (Tg, Te, Xe) and the final nu/DI are always saved in full.
+    Histories (Tg, Te, Xe, ...) are always saved in full.
     overwrite=False refuses to replace an existing file.
 
     Native write_outputs settings control C++ text files only. FH archives
@@ -115,12 +138,12 @@ def save_results(result, filename, spectra="all", overwrite=True):
     data["z_spectra"] = data["z_spectra"][rows]
     data["Dnx"] = data["Dnx"][rows]
     metadata = {
-        "format": "cosmotherm-results", "format_version": 3,
+        "format": "cosmotherm-results", "format_version": 4,
         "package_version": version("cosmotherm"), "native_version": str(_core._native_version),
-        "fields": list(_THERMAL_FIELDS) + ["Tz", "Drho", "XHI", "XHII", "XHeI", "XHeII", "XHeIII",
+        "fields": list(_THERMAL_FIELDS) + ["Tz", "Drho", "XHI", "XHII", "XHeI", "XHeII", "XHeIII", "DI_N",
                                            "z_spectra", "Drho_rho_d", "Jd", "signal_21cm"],
         "spectra": spectra if isinstance(spectra, str) else [float(z) for z in np.atleast_1d(spectra)],
-        "units": {"temperatures": "K", "nu": "GHz", "DI": "Jy/sr", "21cm_dTb": "mK"},
+        "units": {"temperatures": "K", "DI_N": "Jy/sr", "21cm_dTb": "mK"},
         "Dnx_reference": "Tg",
         "run_configuration": json.loads(data.pop("run_configuration_json")),
         "coverage": "Complete public Python result; native diagnostic tables and external file contents are absent.",
@@ -189,7 +212,8 @@ def load_results(filename):
             # Power-spectrum results have no state tables and stay dictionaries.
             return FHSolution(result) if "state" in result else result
         # Version 2 files have no z_spectra: they kept a spectrum for every z.
-        if metadata.get("format") != "cosmotherm-results" or metadata.get("format_version") not in (2, 3):
+        # Versions 2-3 hold a final CMB-relative DI, now ignored, and no DI_N.
+        if metadata.get("format") != "cosmotherm-results" or metadata.get("format_version") not in (2, 3, 4):
             raise ValueError("Unsupported CosmoTherm result archive format.")
         data = {name: archive[name] for name in archive.files if name != "metadata"}
     for name in _THERMAL_FIELDS:
@@ -205,11 +229,11 @@ def load_results(filename):
     for name in ("Tz", "Drho", "XHI", "XHII", "XHeI", "XHeII", "XHeIII"):
         if name in data and data[name].size and data[name].shape != z.shape:
             raise ValueError(f"Saved history {name} does not match z.")
+    if "DI_N" in data and data["DI_N"].size and data["DI_N"].shape != data["x"].shape:
+        raise ValueError("Saved DI_N does not match x.")
     z_spectra = data.get("z_spectra", z)
     if data["x"].ndim != 1 or data["Dnx"].shape != (len(z_spectra), len(data["x"])):
         raise ValueError("Saved spectrum dimensions do not match its grids.")
-    if data["nu"].ndim != 1 or data["DI"].shape != data["nu"].shape:
-        raise ValueError("Saved final nu and DI must be vectors with the same shape.")
     if "21cm_z" not in data or "21cm_dTb" not in data or data["21cm_z"].shape != data["21cm_dTb"].shape:
         raise ValueError("Saved 21cm z and dTb histories must have the same shape.")
     data = {name: value.item() if value.ndim == 0 else value for name, value in data.items()}

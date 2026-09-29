@@ -39,8 +39,8 @@ void py_check_solution(const py_Solution& s)
     for(const auto* values : {&s.Tz, &s.Drho, &s.XHI, &s.XHII, &s.XHeI, &s.XHeII, &s.XHeIII})
         if(!values->empty() && values->size()!=s.z.size())
             throw invalid_argument("Tz, Drho and the ionization fractions must have one value per redshift.");
-    if(s.nu.size()!=s.DI.size())
-        throw invalid_argument("nu and DI must have the same length.");
+    if(!s.DI_N.empty() && s.DI_N.size()!=s.x.size())
+        throw invalid_argument("DI_N must have one value per frequency.");
     if(s.z_21cm.size()!=s.dTb_21cm.size())
         throw invalid_argument("21cm z and dTb must have the same length.");
 }
@@ -284,8 +284,7 @@ py::dict py_result_arrays(const py::object& self)
     data["XHeI"]=py_view(s.XHeI, self);
     data["XHeII"]=py_view(s.XHeII, self);
     data["XHeIII"]=py_view(s.XHeIII, self);
-    data["nu"]=py_view(s.nu, self);
-    data["DI"]=py_view(s.DI, self);
+    data["DI_N"]=py_view(s.DI_N, self);
     data["Drho_rho_d"]=s.Drho_rho_d;
     data["Jd"]=s.Jd;
     data["run_configuration_json"]=s.run_configuration_json;
@@ -298,7 +297,7 @@ py::dict py_result_arrays(const py::object& self)
 py_Solution py_make_solution(vector<double> z, vector<double> x,
                              const py::array_t<double, py::array::c_style | py::array::forcecast>& Dnx,
                              vector<double> Tg, vector<double> Te, vector<double> Xe,
-                             vector<double> nu, vector<double> DI,
+                             vector<double> DI_N,
                              double Drho_rho_d, double Jd, vector<double> z_spectra)
 {
     // Without z_spectra, Dnx has one row per history redshift.
@@ -313,8 +312,7 @@ py_Solution py_make_solution(vector<double> z, vector<double> x,
     result.Tg=std::move(Tg);
     result.Te=std::move(Te);
     result.Xe=std::move(Xe);
-    result.nu=std::move(nu);
-    result.DI=std::move(DI);
+    result.DI_N=std::move(DI_N);
     result.Drho_rho_d=Drho_rho_d;
     result.Jd=Jd;
     py_check_solution(result);
@@ -330,7 +328,7 @@ py_Solution py_restore_result(const py::dict& data)
         vector_of("z"), vector_of("x"),
         data["Dnx"].cast<py::array_t<double, py::array::c_style | py::array::forcecast>>(),
         vector_of("Tg"), vector_of("Te"), vector_of("Xe"),
-        vector_of("nu"), vector_of("DI"),
+        data.contains("DI_N") ? vector_of("DI_N") : vector<double>(),
         data["Drho_rho_d"].cast<double>(), data["Jd"].cast<double>(),
         // Files saved before z_spectra existed kept every spectrum.
         data.contains("z_spectra") ? vector_of("z_spectra") : vector<double>());
@@ -413,7 +411,7 @@ py::object py_get_Dnx(const py::object& self, const py::object& z, const py::obj
 }
 
 // Intensity relative to the stored Tg blackbody; same z/x rules as py_get_Dnx.
-py::object py_get_DIx(const py::object& self, const py::object& z, const py::object& x)
+py::object py_get_DI(const py::object& self, const py::object& z, const py::object& x)
 {
     const auto& s=self.cast<const py_Solution&>();
     auto numpy=py::module_::import("numpy");
@@ -437,7 +435,7 @@ void bind_output_classes(py::module_& m)
         .def(py::init(&py_make_solution), py::kw_only(),
              py::arg("z"), py::arg("x"), py::arg("Dnx"),
              py::arg("Tg"), py::arg("Te"), py::arg("Xe"),
-             py::arg("nu")=vector<double>(), py::arg("DI")=vector<double>(),
+             py::arg("DI_N")=vector<double>(),
              py::arg("Drho_rho_d")=0.0, py::arg("Jd")=0.0, py::arg("z_spectra")=vector<double>(),
              "Build a result from arrays, e.g. for tests. Dnx has shape (len(z_spectra), len(x)); "
              "z_spectra defaults to z.")
@@ -493,12 +491,13 @@ void bind_output_classes(py::module_& m)
              py::arg("z")=py::none(), "Singly ionized helium fraction NHeII/NH")
         .def("get_XHeIII", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.XHeIII, z); },
              py::arg("z")=py::none(), "Doubly ionized helium fraction NHeIII/NH")
-        .def("get_DIx", &py_get_DIx, py::arg("z")=py::none(), py::arg("x")=py::none(),
+        .def("get_DI", &py_get_DI, py::arg("z")=py::none(), py::arg("x")=py::none(),
              "Intensity relative to the stored Tg blackbody [Jy/sr], shape (len(z), len(x))")
-        .def("get_nu", [](const py_Solution& s) { return py_copy(s.nu); },
-             "Final physical frequency grid [GHz]")
-        .def("get_DI", [](const py_Solution& s) { return py_copy(s.DI); },
-             "Final CMB-relative intensity [Jy/sr] on get_nu()")
+        .def("get_DI_N", [](const py_Solution& s) {
+                 if(s.DI_N.empty())
+                     throw invalid_argument("DI_N is not stored in this result (e.g. a file saved before it was kept).");
+                 return py_copy(s.DI_N); },
+             "Final number-conserving intensity [Jy/sr], relative to the blackbody with the same photon number (temperature shift removed); on get_x()")
         .def("get_21cm", &py_21cm_result,
              "Optional 21-cm result with z and dTb; arrays are empty when disabled");
 }
