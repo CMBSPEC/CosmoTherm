@@ -27,7 +27,7 @@ is deferred until the interface is finished.
 - Getter/export fixes, input grid checks and checked output-directory creation.
 - 1D interpolation: log-log for positive histories; linear values against log(z)
   for histories containing zeros/negative values. Raw getters return stored samples.
-- `get_DIx()` uses native physical constants and stored `Tg/(1+z)`, replacing `270e6`.
+- `get_DI()` (formerly `get_DIx()`) uses native physical constants and stored `Tg/(1+z)`, replacing `270e6`.
 - Native decay normalization accepts `f_dec` or `DN_N` without requiring `Drho_rho`.
 - Reionization models 0–5: bindings and native setup implemented; compiled successfully.
 
@@ -130,14 +130,15 @@ The public thermalization result contains only:
 
 - `z`, `x`, `Dnx`
 - `Tg`, `Te`, `Xe`
-- final `nu`, `DI`, and the derived `get_DIx()` convenience method
+- the derived `get_DI()` (relative to Tg, any z) and the final number-conserving `DI_N`
 - `Drho_rho_d`, `Jd`
 - `run_configuration`
 - optional `signal_21cm` with `z` and `dTb`
 
 Quantities such as `Tz`, `Drho`, effective temperatures and G/mu/y decompositions
-are derived by users from the fundamental result. The important final CMB-relative
-`DI` and the reference-blackbody `get_DIx()` conversion remain directly available.
+are derived by users from the fundamental result. The full signal `get_DI()` (relative
+to Tg) and the final number-conserving `get_DI_N()` are directly available; the
+CMB-relative spectrum is only in the C++ `Dn_final` file (`DI_CMB`).
 Heating rates, individual species, photoionization terms and other native
 diagnostics remain in the C++ file outputs. `SolverParameters.write_outputs`
 therefore controls files only and does not change the returned Python object.
