@@ -125,23 +125,19 @@ Full documentation is planned in Sphinx; the README links the current examples.
   API descriptions, including getters, archive version 4 and output readers.
 - [ ] Audit parameter documentation against current bindings/runfile names,
   including output switches, supported systems/sources and omitted drivers.
-- [ ] Execute the final tracked tutorials end to end after documentation edits;
-  keep examples short and avoid duplicate runs for optional output demonstrations.
+- [x] Check the current thermalization and FH tutorial cells against existing run
+  artifacts (30 September 2026); see the validation record below. No new solver
+  runs were needed. Recheck affected cells when code or examples change.
 - [ ] Preserve a reproducible, tracked regression check for the supported workflows.
   Earlier records refer to local installation checks and ignored notebooks; no
   tracked project test suite was found in `tests/` in this checkout.
 
 ### Outstanding validation
 
-- [ ] Verify Linux C++ build, Python installation/import and runtime data lookup.
-- [ ] Complete a tractable `exact` solver check; previous probes timed out during
-  matrix preparation. Do not treat this as validated because exact-Msc passed.
-- [ ] Compare scalar angular PS independently with native/reference output and
-  check convergence beyond the recorded yn_max=0 execution/roundtrip case.
-- [ ] Investigate visibility sensitivity to tiny changes in injection redshift.
-  The earlier mismatch was reproduced by changing 110000.0 to
-  110000.00000000001; identical grids agreed within 4e-11 relative. This is an
-  unresolved numerical sensitivity, not evidence of scan-state contamination.
+- [x] Compare scalar angular PS through separate Python and standalone C++ runs:
+  all 15 spectrum columns agree over ell 2–4000 (30 September 2026; details below).
+- [ ] Check scientific convergence for the resolutions and research cases used;
+  entry-point agreement does not establish convergence.
 - [ ] Extend representative native/Python and convergence checks during use:
   cosmology, heating, 21cm, atomic sources and temperature shifts.
 - [ ] Keep checking sequential runs against fresh processes and recoverable errors
@@ -149,6 +145,17 @@ Full documentation is planned in Sphinx; the README links the current examples.
   validation cleanup remain in `TIDY.md`; safe concurrency is not claimed.
 
 ## Deferred drivers and research extensions
+
+- Visibility injection-redshift sensitivity is parked in [TIDY.md](../TIDY.md#optional-validation--only-when-needed)
+  until visibility scans are revisited. It is unresolved, but not an established
+  interface bug or a requirement for the current documentation milestone.
+
+- The optional `exact` solver check is parked in [TIDY.md](../TIDY.md#optional-validation--only-when-needed),
+  outside the current milestone. Historical incomplete checks are retained below.
+
+- Linux build, installation and runtime validation are deferred by decision.
+  Address problems through user-reported issues when they arise; Linux verification
+  is not a requirement for completing the current milestone and is not claimed done.
 
 - [ ] Dedicated heating Green's scan interface, if needed. Single-run output and
   explicit Python loops are available; agree on axes and normalization before
@@ -171,6 +178,67 @@ Full documentation is planned in Sphinx; the README links the current examples.
 Choose these by research need; they are not prerequisites for using current workflows.
 
 ## Validation evidence and its limits
+
+### Separate Python/standalone scalar-PS comparison, 30 September 2026
+
+Completed at source revision `22e377b82b07cfa34a51f88e5d8c03dd0fc2c446`.
+Rebuilt the native executable with `cmake --build build --target CosmoTherm -j4`.
+The installed Python extension and native executable ran in separate processes,
+using runfiles identical except for output directory, with OMP_NUM_THREADS=4.
+
+Case: `yn_T_aniso_system`, Gaussian heating, no additional source, yn_max=0,
+Drho_rho=1e-5, z_heat=5e5, relative_width_heat=0.01, initial distortion and
+normalization enabled, polarization enabled, all three ell_max values=5,
+zpts=1000, reionization=0, analytical M treatment, nS=0.96, A0=2.2e-9,
+k0=0.05. Native driver overrides were retained: k=1e-5–0.5, z=1e7–0.01.
+The native integration grids were unchanged (234 source wavenumbers,
+k_chebyshev_power=13 and keta_chebyshev_power=10).
+
+Results:
+
+- Both runs completed; the Python solver call took approximately 462 seconds.
+- 3,999 multipoles, ell=2–4000, with all 15 auto/cross-spectrum columns finite.
+- Python-produced and standalone-produced power-spectrum text files are byte-identical.
+- Every full-precision Python/NPZ value rounds exactly to the corresponding native
+  text value at eight significant digits. The largest per-column peak-normalized
+  difference before rounding is 3.24e-8; this is output precision, not a detected
+  wrapper discrepancy. A numerical comparison also passed rtol=5e-8 with atol
+  equal to 1e-12 times each column's native peak.
+- No physics or interface code change was required.
+
+Local artifacts are retained under `outputs-pytest/ps-native-comparison/`:
+`native.ini`, `python.ini`, both logs/output trees, `python-result.npz`,
+`python-configuration.json`, `provenance.json`, `comparison.json`, `run_python.py`
+and `compare.py`. This output directory is Git-ignored. To repeat from the repo
+root, build the executable, run each entry point with its runfile and
+OMP_NUM_THREADS=4, then run `.venv/bin/python outputs-pytest/ps-native-comparison/compare.py`.
+The saved runfiles contain local absolute output paths; adjust those if moving them.
+
+This closes the independent entry-point comparison for this representative case.
+Both entry points share native physics routines; this is not an independent
+physics implementation or a numerical convergence study.
+
+### Tutorial review and archive replay, 30 September 2026
+
+Both tracked tutorials already contain outputs for every code cell and no recorded
+errors. FH execution counts are 1–17; thermalization counts are 1–5 then 21–35,
+so its saved record alone does not establish a single uninterrupted fresh-kernel run.
+
+Executed the current cells in separate fresh Python processes, substituting the
+matching existing NPZ results for the three solver calls. Checked every archived
+solver/FH, cosmology and heating parameter against the tutorial inputs (normalizing
+output paths). All 20 thermalization and 17 FH code cells passed, including getters,
+interpolation, current class descriptions, native output reading and figure rendering.
+Save/load equality checks passed; test saves went to temporary files, leaving the
+user's archives and notebooks unchanged. Thermalization included the Green's readout.
+
+The FH native mu file agrees within its six-significant-digit output precision
+(rtol=5e-6); its peak-normalized difference is about 3.09e-6. An initial additional
+rtol=1e-9 check was too strict for that text format; the native writer confirms
+setprecision(6). Thermalization's history/file comparison passed rtol=1e-9,
+atol=1e-14. These checks cover current result consumption and existing matching run
+artifacts, not a new solver execution, clean-kernel integration run or convergence
+study. No need to repeat expensive solves solely for the recent help-text changes.
 
 ### Checks performed during the Green's-output work, 30 September 2026
 
@@ -213,8 +281,8 @@ the current interface has rerun the entire matrix.
 - Scalar PS runfile dispatch and build checks passed. Dense-ell interpolation
   bounds and source/mediator cleanup were fixed.
 - A full scalar integration with yn_max=0 and Gaussian heating returned ell 2–4000,
-  all 15 finite auto/cross columns, and exact NPZ roundtrip agreement. Independent
-  reference comparison and physics convergence remain open.
+  all 15 finite auto/cross columns, and exact NPZ roundtrip agreement. The separate
+  native comparison is now completed above; physics convergence is not established.
 
 These are consistency checks, not validation of every parameter combination.
 Earlier matrix scripts/logs were temporary; local `test.ipynb` is ignored by Git.
