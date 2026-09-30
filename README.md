@@ -134,10 +134,6 @@ Check the installed API:
 python -c "import cosmotherm as ct; print(ct.SolverParameters().solver)"
 ```
 
-For a short installation check that initializes the solver and reads its data,
-run `python python/tests/check_installed_package.py`. It performs a short evolution in
-a temporary working directory; it is not a scientific accuracy test.
-
 Compiler discovery follows the C++ build's GCC search unless you explicitly set
 `CXX` or `CMAKE_CXX_COMPILER`. For a custom compiler, use
 `CXX=/path/to/compiler uv pip install .` or
@@ -172,17 +168,23 @@ relative to your working directory. Standalone public distribution is deferred.
 
 ## Documentation
 
-- [Contributor guide](Documentation/Contributor_Guide.md): how parameters reach the
-  solver, how to add a source term, and how to compile new files.
-- [Architecture](Documentation/ARCHITECTURE.md): module responsibilities,
-  dependencies and entry points.
-- [Runfile guide](runfiles/Runfile_Guide.md): maintaining reference and example
-  runfiles and organising research calculations.
-- [Writing and maintaining documentation](Documentation/Documentation_Guide.md):
-  comment style, where to put explanations, and how to build and check the website locally.
+Start with the current tutorials:
 
-The website's **Files** and **Classes** sections contain the generated C++ API
-reference. This README is also the website's home page.
+- [Thermalization tutorial](pyhton%20notebooks/thermalization_tutorial.ipynb): run a
+  calculation, inspect results, save/load NPZ files and read native outputs.
+- [Frequency-hierarchy tutorial](pyhton%20notebooks/frequency_hierarchy_tutorial.ipynb):
+  configure supported FH runs and work with their results.
+- [Heating response](pyhton%20notebooks/heating_response.ipynb): an explicit scan
+  with visibility normalization conventions.
+- [Runfile guide](runfiles/Runfile_Guide.md): parameter-file explanations and
+  guidance for research calculations.
+
+Full documentation will be developed with Sphinx, using the current tutorials
+and API descriptions. The former general documentation notebook has been retired
+in favour of these tutorials.
+
+The existing Doxygen configuration generates the C++ API reference; this README
+is its home page.
 
 ## Authors
 

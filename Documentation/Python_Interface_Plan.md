@@ -107,8 +107,9 @@ Tracked working examples:
   hierarchy workflows and results.
 - [Heating response](../pyhton%20notebooks/heating_response.ipynb): explicit scan and
   visibility normalization conventions.
-- [Earlier documentation notebook](../pyhton%20notebooks/cosmotherm%20-%20documentation.ipynb):
-  retained material to reconcile with the current API, not the sole current reference.
+
+The former general documentation notebook was removed in favour of these tutorials.
+Full documentation is planned in Sphinx; the README links the current examples.
 
 ## Remaining work for the current milestone
 
@@ -118,8 +119,10 @@ Tracked working examples:
   stored grids, interpolation and scalar/array shapes, followed by class-specific
   spectrum behavior and an example. FH help includes bases, background selection
   and unavailable-multipole errors. Both retain generated output listings.
-- [ ] Reconcile the older documentation notebook and README API guidance with the
-  tracked tutorials, current getters, archive version 4 and output readers.
+- [x] Retire the older documentation notebook and update README tutorial links;
+  remove references to the absent installation-check script and missing guides.
+- [ ] Develop the full documentation in Sphinx using the current tutorials and
+  API descriptions, including getters, archive version 4 and output readers.
 - [ ] Audit parameter documentation against current bindings/runfile names,
   including output switches, supported systems/sources and omitted drivers.
 - [ ] Execute the final tracked tutorials end to end after documentation edits;
