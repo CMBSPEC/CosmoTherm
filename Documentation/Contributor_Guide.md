@@ -1,7 +1,7 @@
 # Contributor guide
 
-This guide follows the current Makefile build. It shows where to connect a new
-feature to the input parser, the solver and the build. See the
+This guide follows the current CMake build (also invoked through the root
+`Makefile`). It shows where to connect a new feature to the input parser, the solver and the build. See the
 [architecture](ARCHITECTURE.md) for module responsibilities and the
 [documentation guide](Documentation_Guide.md) for comment style.
 
@@ -235,37 +235,36 @@ check the intended energy/photon normalization, and check convergence around the
 source's active interval. A successful compilation alone does not verify a new
 physical source.
 
-## Adding a file to the Makefile build
+## Adding a file to the CMake build
 
-The root `Makefile` forwards the build to `Makefile.in`. New `.cpp` files are
-not discovered automatically. First determine whether the file will compile on
-its own or be included by another `.cpp`.
+The root `Makefile` forwards to CMake. `CMakeLists.txt` lists the compiled
+sources; `Makefile.in` and `Makefile.old` are historical references. New `.cpp`
+files are not discovered automatically. First determine whether the file will
+compile on its own or be included by another `.cpp`.
 
 ### A separately compiled `.cpp`
 
 1. Put declarations in a header and definitions in the new `.cpp`. Include the
    header from callers.
-2. Add the corresponding `.o` path to the appropriate list in `Makefile.in`:
+2. Add the `.cpp` path to the appropriate list in `CMakeLists.txt`:
 
    | List | Files |
    |---|---|
-   | `OBJSDEV` | General tools. |
-   | `OBJSPDE` | Thermalization solver. |
-   | `OBJSANISO` | Anisotropy modules. |
-   | `OBJSSOURCE` | Atomic sources. |
-   | `OBJSFREQ` | Frequency hierarchy. |
-   | `OBJSMEAS` | Measurements and likelihoods. |
+   | `TOOLS_SOURCES` | General tools. |
+   | `CSPACK_SOURCES` | Compton-scattering package. |
+   | `THERMALIZATION_SOURCES` | Thermalization solver. |
+   | `ANISOTROPY_SOURCES` | Anisotropy modules. |
+   | `ATOMIC_SOURCE_SOURCES` | Atomic sources. |
+   | `FREQUENCY_HIERARCHY_SOURCES` | Frequency hierarchy. |
+   | `MEASUREMENTS_SOURCES` | Measurements and likelihoods. |
 
-   For example, a new `frequency_hierarchy_module/My_source.cpp` needs
-   `./frequency_hierarchy_module/My_source.o` in `OBJSFREQ`. The existing
-   `.cpp.o` rule compiles it; the object lists feed `libCosmoTherm.a`, which is
-   linked into the executable.
-   Headers (`.h` or `.hpp`) are included from the C++ files; the current
-   `Makefile.in` does not list them as dependencies. No header entry is needed
-   to follow this build's existing convention.
-3. If adding a directory, add it to `INC_PATH` when needed for header lookup, and
-   extend the cleanup rules in the root `Makefile` to cover its objects. If adding
-   an object list for a new module, include that list in `OBJS` as well.
+   For example, add `frequency_hierarchy_module/My_source.cpp` to
+   `FREQUENCY_HIERARCHY_SOURCES`. These lists feed `cosmotherm_lib`, linked by
+   the executable and Python extension. Header dependencies are tracked by the
+   build; they do not need separate object-list entries.
+3. If adding a directory, add it to `COSMOTHERM_INCLUDE_DIRS` when needed for
+   header lookup. If adding a source list for a new module, include that list in
+   `add_library(cosmotherm_lib ...)` as well.
 
 ### A `.cpp` included by another `.cpp`
 
@@ -273,15 +272,17 @@ Several existing modules split one compilation unit across files. For example,
 `define_PDE.cpp` includes `define_PDE_Plugins/define_PDE_heating.cpp`, and
 `freq_hierarchy.cpp` includes `freq_hierarchy_PS_macros.cpp`.
 
-If extending that arrangement, include the new file from its parent and add it
-to the parent's dependency rule in `Makefile.in`. **Do not also add its `.o` to
-an object list:** its definitions are already compiled through the parent.
-For a new independent component, prefer a header and a separately compiled `.cpp`.
+Include the new fragment from its parent; the build tracks it as a dependency.
+Inclusion order matters when a fragment uses definitions from an earlier one.
+**Do not also add it to a CMake source list:** its definitions are already compiled
+through the parent. For a new independent component, prefer a header and a
+separately compiled `.cpp`.
 
-Run `make` from the repository root after updating the build. After changing
-headers without complete dependencies, or removing/renaming compiled files, use
-`make tidy` followed by `make` for a full rebuild; this also removes stale library
-members. Check that the new source is compiled and that a calculation reaches it.
+Run `make` or `cmake --build build` after updating the build. Changes to headers
+and included fragments trigger recompilation of their users. Use `make tidy`
+when changing compilers or moving the source tree, as described in the
+[installation instructions](../README.md). Check that the new source is compiled
+and that a calculation reaches it.
 
 Document the public declarations in the header and add implementation comments
 where necessary. For a new module, also add its role and dependencies to the
