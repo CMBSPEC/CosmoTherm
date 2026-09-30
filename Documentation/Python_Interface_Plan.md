@@ -1,52 +1,191 @@
 # Python interface work plan
 
-Updated 16 September 2026. This file describes current work; earlier audits are in
-Git history. Reuse native C++ objects, defaults, runfile parsing and setup. Keep the
-Python API simple and preserve current native runfile names. Prefer intuitive named
-data over indirect mappings when the memory cost is small. Make the smallest change
-needed for the agreed task; do not add unrequested generalizations. Keep interface-only
-changes in the wrapper. Extend the purpose-built native `Solution_History` to retain
-already computed quantities, as explicitly agreed. Other native changes need a
-concrete necessity, such as a bug fix. Public distribution
-is deferred until the interface is finished.
+Updated 30 September 2026 after checking the current bindings, Python package,
+tracked tutorials and previous validation records. This update is a source/status
+review, not a new numerical validation campaign.
 
-## Implemented
+## Scope and completion status
 
-- Local CMake/scikit-build-core installation, package imports and runtime data access.
-- Default thermalization workflow, heating modes 0–10 and decay photon injection.
-  Flat heating properties expose the nested native physics settings.
-- Native runfile conversion and startup; setup works on copies of Python inputs.
-  `solver.zlate` supplies both native late-time switches, matching the single runfile key.
-  Exposed inputs follow the supported native runfile reader; internal-only string beta
-  and conversion redshift/width/verbosity have no separate Python properties.
-- Python uses native output levels unchanged: <0 main output off, 0 parameter report,
-  positive levels add spectra/histories. Python defaults to -1.
-  The comparison notebook uses separate Python/C++ suffixes.
-- Missing `Fb`, `sigma_b`, `eps_dis` properties, keywords and printed summaries.
-- Removal of the unused partial `PhotonInjectionParameters` binding.
-- Getter/export fixes, input grid checks and checked output-directory creation.
-- 1D interpolation: log-log for positive histories; linear values against log(z)
-  for histories containing zeros/negative values. Raw getters return stored samples.
-- `get_DI()` (formerly `get_DIx()`) uses native physical constants and stored `Tg/(1+z)`, replacing `270e6`.
-- Native decay normalization accepts `f_dec` or `DN_N` without requiring `Drho_rho`.
-- Reionization models 0–5: bindings and native setup implemented; compiled successfully.
+The current local Python workflows are implemented: thermalization, supported FH
+background/anisotropy systems, scalar angular power spectra, NPZ persistence and
+native output reading. Remaining work consists of documentation and validation. Additional native drivers are deferred by research need;
+they do not all have to be bound before the current milestone can close.
 
-## Current interface: completed checks
+Reuse native C++ defaults, parsing and setup. Keep interface changes in the wrapper
+unless a native correctness or resource-management fix is necessary. Public
+packaging, publication and safe concurrent execution remain separate work.
 
-- [x] Save cosmology, heating and solver configuration with NPZ results.
-  `run_configuration` contains public settings passed to the solver after startup,
-  selected native controls, verbosity and working directory. Caller edits cannot
-  change the captured snapshot. External file contents are not embedded.
-- [x] Execute save/load examples: final spectrum + full small histories, optional
-  full spectra, plotting and reconstruction of parameter objects.
-  See section 5 of [the documentation notebook](../pyhton%20notebooks/cosmotherm%20-%20documentation.ipynb).
-- [x] Audit current native single-run inputs: 98 properties, all constructor
-  keywords, assignment/copy checks. Input documentation is deferred pending the
-  supplied runfile documentation.
-- [x] Run all six reionization models to low redshift; check repeated runs and
-  compare model 3 with a separate native executable run.
+## Implemented functionality
 
-### Validation recorded on 16 September 2026
+| Area | Current coverage |
+|---|---|
+| Local build | CMake/scikit-build-core, pybind11, macOS installation/import and source-tree runtime data |
+| Runfile dispatch | `default`, `Freq_hierarchy_sing`, `Freq_hierarchy_power_spectrum`; unsupported drivers are rejected |
+| Parameters | Constructor keywords, assignment, copy/pickle and captured run configuration; native setup uses copies |
+| Thermalization | Heating modes 0–10, decay photon injection, native startup and normalization |
+| Cosmology | Reionization 0–5, source parameters and optional global 21cm `z`/`dTb` |
+| FH single runs | `yn_system` and `yn_T_aniso_system`; no/Gaussian/decay heating; `no_source`, `Inject_T_shift`, `Dp_p_conversion` |
+| Scalar angular PS | `solve_frequency_hierarchy_power_spectrum`, native D_ell table and NPZ persistence |
+| Results | `CTSolution` and `FHSolution` getters, interpolation, independent array copies and configuration snapshots |
+| Persistence | `save_results`, `load_results`, and `save_to` on thermalization/FH single solves |
+| Native files | Lazy `read_run` mappings and `read_table`, named columns, numeric header metadata and parameter-report text |
+| Special heating Green's output | `SolverParameters.special_outputs="Greens"`, `run["Greens"]`, integrated into the existing thermalization tutorial run |
+
+The earlier audit covered 98 single-run input properties at that time; that number
+is historical, not the current API count. `Fb`, `sigma_b`, `eps_dis` and the newly
+exposed `special_outputs` are present. The unused partial photon-injection class
+was removed. `solver.zlate` supplies both native late-time switches.
+
+Native output levels retain their meaning: <0 disables main outputs, 0 writes the
+parameter report, positive levels add spectra/histories. Python defaults to -1.
+`special_outputs` is disabled by the wrapper when main output is off. Its binding
+also accepts the native `Greens-nu` label, but that does not provide a photon-scan
+workflow or a named `Greens-nu` entry in `read_run`.
+
+## Current result and archive contract
+
+### Thermalization
+
+`CTSolution` exposes grids and spectra through `get_z`, `get_z_spectra`, `get_x`,
+`get_Dnx`, `get_DI` and final `get_DI_N`. Histories include `Tg`, `Te`, `Xe`, `Tz`,
+`Drho` (= Te/Tg - 1), `XHI`, `XHII`, `XHeI`, `XHeII` and `XHeIII` through getters.
+`Drho_rho_d`, `Jd` and `run_configuration` are properties. `get_21cm()` returns
+optional `z` and `dTb` arrays. Detailed heating rates, effective temperatures,
+decompositions and other diagnostics remain available from native files.
+
+`get_DI` uses native constants and Tg/(1+z); `get_DI_N` removes the final
+number-conserving temperature shift. These are different spectral references.
+The CMB-relative spectrum is available in the native `DI_CMB` column.
+Native file switches do not select the returned Python histories.
+
+Thermalization NPZ format is now **version 4**; the loader accepts versions 2–4.
+`save_results(..., spectra="all")` saves every stored spectrum by default;
+`"final"` or a redshift list selects stored spectral rows while preserving full
+histories. Redshift lists select nearest stored steps, not interpolated spectra.
+Loading returns `CTSolution`. Archives retain configuration, units and versions,
+but are not solver checkpoints and do not embed external input files.
+
+`save_to` saves after a successful thermalization or FH single solve; its default
+`overwrite=False` checks the destination before running. Direct `save_results`
+currently defaults to `overwrite=True`. The scalar PS driver returns a dictionary
+and is saved explicitly with `save_results`.
+
+### Frequency hierarchy
+
+`solve_frequency_hierarchy` returns `FHSolution`, wrapping the native named tables.
+Use `get_coefficients`, `get_names`, `get_state`, `get_state_names`, `get_z`,
+`get_a`, `get_x` and `get_DI`; ordinary users need not address internal table keys.
+Coefficient/state histories interpolate in redshift. Spectra are final-redshift
+outputs and interpolate in frequency. Bases are computation/scattering/observer;
+`ell=None` denotes the background. Final anisotropy spectra cover multipoles 0–2;
+state histories can contain more multipoles. Requesting an unavailable multipole
+raises `ValueError` listing the available values for that basis and table type.
+This is the chosen interface; no separate `get_ells` helper is planned.
+
+FH NPZ format remains version 1, retaining all returned tables and configuration.
+Single-run loads return `FHSolution`; angular-PS loads retain their dictionary
+representation. Shared columns are stored once. `state_file`, `spectrum_file` and
+`power_spectrum_file` control native files independently of returned tables.
+
+Dark-photon setup records derived strength in configuration. Native cosmology
+caches are refreshed between solves; numerical M-template and scalar-PS resources
+have cleanup fixes. These changes do not constitute a thread-safety guarantee.
+
+### Native output readers and examples
+
+`read_run` supports thermalization (`default`), heating scan members (`Greens`,
+with `index`), FH and power-spectrum output folders, including supported batch
+filename conventions. Reading existing batch files does not execute batch drivers.
+A default run with `special_outputs="Greens"` is still read as `"default"`.
+`read_table` reads individual numeric files; header values go into DataFrame attrs.
+
+Tracked working examples:
+
+- [Thermalization tutorial](../pyhton%20notebooks/thermalization_tutorial.ipynb): run,
+  save/load, getters, native tables and a short Green's readout from the same run.
+- [FH tutorial](../pyhton%20notebooks/frequency_hierarchy_tutorial.ipynb): supported
+  hierarchy workflows and results.
+- [Heating response](../pyhton%20notebooks/heating_response.ipynb): explicit scan and
+  visibility normalization conventions.
+- [Earlier documentation notebook](../pyhton%20notebooks/cosmotherm%20-%20documentation.ipynb):
+  retained material to reconcile with the current API, not the sole current reference.
+
+## Remaining work for the current milestone
+
+### Documentation
+
+- [ ] Move the common FH getter rules from the module docstring into the class
+  description so `help(f)` explains bases, background selection and array shapes.
+  Both result classes already have automatically generated output listings;
+  `CTSolution` already explains copies and scalar/array arguments.
+- [ ] Reconcile the older documentation notebook and README API guidance with the
+  tracked tutorials, current getters, archive version 4 and output readers.
+- [ ] Audit parameter documentation against current bindings/runfile names,
+  including output switches, supported systems/sources and omitted drivers.
+- [ ] Execute the final tracked tutorials end to end after documentation edits;
+  keep examples short and avoid duplicate runs for optional output demonstrations.
+- [ ] Preserve a reproducible, tracked regression check for the supported workflows.
+  Earlier records refer to local installation checks and ignored notebooks; no
+  tracked project test suite was found in `tests/` in this checkout.
+
+### Outstanding validation
+
+- [ ] Verify Linux C++ build, Python installation/import and runtime data lookup.
+- [ ] Complete a tractable `exact` solver check; previous probes timed out during
+  matrix preparation. Do not treat this as validated because exact-Msc passed.
+- [ ] Compare scalar angular PS independently with native/reference output and
+  check convergence beyond the recorded yn_max=0 execution/roundtrip case.
+- [ ] Investigate visibility sensitivity to tiny changes in injection redshift.
+  The earlier mismatch was reproduced by changing 110000.0 to
+  110000.00000000001; identical grids agreed within 4e-11 relative. This is an
+  unresolved numerical sensitivity, not evidence of scan-state contamination.
+- [ ] Extend representative native/Python and convergence checks during use:
+  cosmology, heating, 21cm, atomic sources and temperature shifts.
+- [ ] Keep checking sequential runs against fresh processes and recoverable errors
+  for malformed inputs/missing runtime data. Native `exit()` paths and common
+  validation cleanup remain in `TIDY.md`; safe concurrency is not claimed.
+
+## Deferred drivers and research extensions
+
+- [ ] Dedicated heating Green's scan interface, if needed. Single-run output and
+  explicit Python loops are available; agree on axes and normalization before
+  adding another abstraction. Native Green's spectra are not divided by injected
+  energy fraction. This is a scope decision, not a sign-off blocker for current code.
+- [ ] Photon-injection `Greens-nu` / `Greens-nu-z` scans and result shapes.
+- [ ] Dedicated native visibility driver, if needed beyond the explicit notebook.
+  The notebook uses ordinary `Jd` by default and `Drho_rho_d / heating.f_h` for
+  the native visibility convention. Its six-column scan NPZ uses `np.load`, not
+  the single-run `load_results` format.
+- [ ] Additional FH systems, acoustic heating, transfer/database workflows, tensor
+  power spectra and native batch/loop drivers. Supported scalar anisotropies and
+  scalar angular PS are already implemented and must not remain on this missing list.
+  Acoustic heating needs the native database/setup inputs and resource cleanup;
+  the earlier audit found no `Transfer_Database` in this checkout.
+- [ ] Other specialised Anisotropy_Module/GW/PCA drivers and corresponding examples.
+- [ ] Public wheels/PyPI, release CI, relocatable data, hosted documentation,
+  plotting redesign, solver checkpoints and safe parallel execution.
+
+Choose these by research need; they are not prerequisites for using current workflows.
+
+## Validation evidence and its limits
+
+### Checks performed during the Green's-output work, 30 September 2026
+
+- Rebuilt and installed the local package with `special_outputs` exposed.
+- Constructor, copy and pickle checks preserve the new setting.
+- A short delta-injection run (z=1e5 to 9e4, z_h=9.5e4, npts=2000) produced a
+  Green's file with 1,543 rows and 12 named columns; header metadata was readable.
+- The reader check compared x, DI and DI_N against the matching rows of Dn_final
+  with rtol=1e-12. This verifies reading and consistency, not convergence.
+- The tutorial was simplified to enable the output on its existing run; the full
+  long tutorial was not rerun as part of the roadmap review.
+
+### Earlier recorded checks, 16 September 2026
+
+The following results are retained from the earlier plan. Some checks exercised
+older API/archive versions; they are historical evidence, not certification that
+the current interface has rerun the entire matrix.
+
 
 | Check | Result / scope |
 |---|---|
@@ -62,11 +201,20 @@ is deferred until the interface is finished.
 | Global 21cm | Notebook model 3, z=100→5, returns 583 finite signal samples |
 | Notebook execution | Local `test.ipynb` code cells and tracked documentation section 5 executed with installed package; figures rendered using Agg |
 
-These are consistency and regression checks, not a scientific convergence study
-or validation of every parameter combination. Temporary matrix scripts/logs were
-kept outside the repository; durable regressions reuse the existing installation
-check. No new test files. The local `test.ipynb` is ignored by Git; the tracked
-notebook contains the reusable save/load example.
+
+### Earlier recorded FH and scalar-PS checks
+
+- Short native comparisons passed for Gaussian, no-heating, normalized decay and
+  numerical M treatment, including Gaussian state/basis/custom/spectrum tables.
+- Changed-cosmology A-B-A and local installation checks were recorded as passing.
+- Scalar PS runfile dispatch and build checks passed. Dense-ell interpolation
+  bounds and source/mediator cleanup were fixed.
+- A full scalar integration with yn_max=0 and Gaussian heating returned ell 2–4000,
+  all 15 finite auto/cross columns, and exact NPZ roundtrip agreement. Independent
+  reference comparison and physics convergence remain open.
+
+These are consistency checks, not validation of every parameter combination.
+Earlier matrix scripts/logs were temporary; local `test.ipynb` is ignored by Git.
 
 ### Reionization reference
 
@@ -97,191 +245,3 @@ Models 3–4 use `Tools/Global_21cm_modelling/Data/dFcoll_dz.dat`. Its precomput
 cosmology assumptions are not updated automatically when Python cosmology changes.
 The main electron fraction is available through `CTSolution`; detailed native
 background and species histories remain file diagnostics.
-
-### Global 21cm signal
-
-- [x] Expose `model_21cm` as a property, constructor keyword and printed setting.
-- [x] Preserve the native runfile switch and check incompatible models 1/2 before
-  the native reader can terminate the process.
-- [x] Return only the important 21cm observable through `results.signal_21cm` or
-  `results.get_21cm()`: its own `z` grid and `dTb` in mK. Native `TR`, `TM` and
-  `TS` remain available to the C++ output machinery but are not duplicated in Python.
-- [x] Retain results independently of file output. Arrays use the native z<1000 grid
-  and are empty when disabled or there are no eligible steps. No interpolation added.
-- [x] Reuse native `Global_21cm_modelling` and `21cm_z` outputs at positive output levels;
-  the global-signal text file contains only z<200. Initialize its spectrum-output flag.
-- [x] Add a simple example at the end of `test.ipynb` (executed in the current validation).
-- [x] Compile and short z=35→34 smoke check: finite arrays agree with native output
-  from the same solve, no files when output is off, empty arrays
-  when disabled, preserved runfile switch, and rejection of incompatible models.
-  This is not an independent command-line physics comparison.
-- [ ] Broader redshift, cosmology, heating and solver comparisons during subsequent use.
-
-The native routines use the collapse-fraction and HH/eH/pH collision tables from
-`Tools/Global_21cm_modelling/Data`. Their existing physical approximations are unchanged.
-
-## Thermalization output design
-
-The Python result is deliberately independent of native `Results_Data` and
-`Solution_History`. Native structures may retain detailed histories for C++ file
-output without automatically making them public Python attributes.
-
-The public thermalization result contains only:
-
-- `z`, `x`, `Dnx`
-- `Tg`, `Te`, `Xe`
-- the derived `get_DI()` (relative to Tg, any z) and the final number-conserving `DI_N`
-- `Drho_rho_d`, `Jd`
-- `run_configuration`
-- optional `signal_21cm` with `z` and `dTb`
-
-Quantities such as `Tz`, `Drho`, effective temperatures and G/mu/y decompositions
-are derived by users from the fundamental result. The full signal `get_DI()` (relative
-to Tg) and the final number-conserving `get_DI_N()` are directly available; the
-CMB-relative spectrum is only in the C++ `Dn_final` file (`DI_CMB`).
-Heating rates, individual species, photoionization terms and other native
-diagnostics remain in the C++ file outputs. `SolverParameters.write_outputs`
-therefore controls files only and does not change the returned Python object.
-
-### NPZ saving and loading
-
-```python
-path = ct.save_results(result, "run.npz")
-loaded = ct.load_results(path)
-loaded.get_Te()
-loaded.get_Dnx()
-```
-
-- Thermalization NPZ format version 2 saves the complete small Python result; it
-  has no native output-level or final-spectrum selection.
-- `load_results` returns `CTSolution`, the same type as a live result.
-- The archive includes numeric arrays, scalar summaries, units, package/native
-  versions and the captured run configuration. It is not a solver checkpoint.
-- FH saving and loading retain the existing full returned dictionaries and format.
-- The `save_solution` text exporter (from the original interface) is switched off:
-  the C++ output files, read with `read_run`, and the NPZ archives cover it. Its
-  code is kept; see the note in `python/CT_python_bindings.cpp` to switch it back on.
-
-Other unsupported drivers, old-text readers, automatic saving and solver
-checkpoints remain outside this implementation.
-
-## Remaining feature work
-
-- [x] Finish the current-runfile parameter audit.
-- [x] Update installation/usage documentation and execute result-reload examples;
-  preserve existing notebook credits. Reionization/native comparisons remain in local `test.ipynb`.
-- [ ] Ask Jens: should heating Green's functions (`Greens`) be a notebook loop using
-  the existing Python solver, or a dedicated interface workflow? Confirm the desired
-  normalization. A two-redshift comparison matched native spectra within 1.5e-11
-  relative to each spectrum's peak; save/load also passed. Native spectra are not
-  divided by the injected energy fraction. Defer implementation until discussed.
-- [ ] Photon-injection Green's functions (`Greens-nu`, `Greens-nu-z`): define frequency/
-  redshift axes and result shapes separately from heating Green's functions.
-- [ ] Thermalization visibility: expose the native workflow and define returned quantities.
-  Use ordinary results directly: `Jd` for visibility and derive intensity from `Dnx`.
-  Only the distortion energy needs dividing for the alternative native visibility
-  convention: `Drho_rho_d / heating.f_h`. Green's-function spectral normalization
-  is a separate choice. The redundant `heating_response` helper was removed.
-  See [the explicit scan example](../pyhton%20notebooks/heating_response.ipynb) for settings,
-  spectral references and questions for Jens; no new native driver binding.
-  The notebook saves only the six native delta-z visibility columns for the whole
-  scan in one NumPy NPZ file, plus final redshift and normalization metadata.
-  Default `Jd` is unchanged; `visibility_mode=True` selects the native file's
-  denominator explicitly. Read with `np.load`; this is not the single-run
-  `ct.save_results` format. No spectra, histories or per-run configurations retained.
-  The short native/Python scan mismatch was reproduced by changing z_h from
-  110000.0 to the native grid's 110000.00000000001. With identical redshifts the
-  results agree within 4e-11 relative. This identifies input-rounding sensitivity,
-  not evidence of scan-state contamination; its numerical origin/convergence
-  remains to be investigated before scientific use.
-- [x] First FH slice: `FHParameters`, `read_parameter_file`, and
-  `solve_frequency_hierarchy` for native `Freq_hierarchy_sing` / `yn_system`.
-  Supports no/Gaussian/decay heating and `no_source` / `Inject_T_shift`
-  (delta, delta-initial, power-law), plus `Dp_p_conversion` using native
-  mass/redshift and mixing/gamma/energy-change inputs. Other systems
-  and sources are rejected explicitly. See [the FH example](../pyhton%20notebooks/frequency_hierarchy.ipynb).
-  The wrapper collector uses native solver callbacks and always returns dictionaries
-  of named state and spectrum arrays. `state_file` and `spectrum_file` independently
-  control the corresponding native text files, as they do for command-line runs.
-  Tables are grouped consistently under `result["state"]` and `result["spectra"]`;
-  e.g. `result["state"]["computation-basis"]`. Raw/custom state tables use `full`/`custom`.
-  Dark-photon source initialization also writes derived gamma back to the run
-  settings, so `run_configuration` records the strength used for epsilon inputs.
-  Acoustic-source inspection: background heating requires `isotropic` mode;
-  native setup loads `Transfer_Database/Heating_rate_Database_ell_0<tag>_<PS-model>.dat`
-  (with `_TC` before `.dat` for the approximation). This checkout has no `Transfer_Database`.
-  A binding will need the native power-spectrum/database settings and cleanup
-  of the allocated heater and power-spectrum objects between notebook runs.
-  Native conversions/builders are reused; computation-basis columns alias raw
-  state columns. `yn_system` has no custom-redshift diagnostic table.
-  The native cosmology cache is refreshed for each call. FH data paths now use
-  `THERMALIZEPATH`; the numerical M-template spline is freed with its builder.
-  These native changes affect resource handling, not the evolution equations.
-  Short native comparisons passed for Gaussian, no-heating, normalized decay and
-  numerical M treatment; all Gaussian state/basis/custom/spectrum tables checked.
-  A changed-cosmology A-B-A check and the existing installation check passed.
-- [ ] Remaining FH: additional systems/sources, anisotropies, transfer functions,
-  power spectra and batch drivers.
-- [x] Single-run anisotropy inputs exposed on `FHParameters`: perturbation switches,
-  multipole limits, initial mode, electron-fluctuation/moment settings, `ksing`,
-  `r` and `nT`. The reader accepts native single-run systems. Solving supports `yn_system`
-  and `yn_T_aniso_system` (the obsolete `yn_aniso_system` is rejected). `custom_outputs`
-  accepts raw names and `scattering:` / `observer:` qualified columns, converting
-  requested blocks during collection. Python always returns full state, basis and
-  final spectrum tables. `state_file` independently writes native full/custom state
-  and basis histories; `spectrum_file` independently writes native frequency spectra.
-  Multipole basis keys end in `_0`, `_1`, etc.; Python theta includes the original
-  temperature component, unlike native converted multipole text columns. Final
-  anisotropy spectra cover the background and multipoles 0–2 in all three native bases.
-  Multipole spectrum keys append `_0`, `_1`, `_2`; background keys are unchanged.
-  Additional redshift diagnostics are not exposed yet.
-  PS/scan inputs are exposed: `PS_model`, `A0`, `k0`, `nS`, `nrun`,
-  `kp`, `Ap`, `np`, `kc`, `fNL`, `kmin`, `kmax`, `kpts` (plus existing `r`, `nT`).
-  FH defaults now match native LCDM_PS/M1_PS defaults instead of uninitialized values.
-  These settings are read and archived. The scalar angular-PS driver is exposed
-  as `solve_frequency_hierarchy_power_spectrum` for `yn_T_aniso_system`, returning
-  a flat `power_spectra` table with native D_ell columns and NPZ support. It preserves
-  native integration limits and grids. Tensor PS and other scan drivers remain deferred.
-  Ordinary single-mode runs do not use these parameters to compute angular spectra.
-  Acoustic-source input expansion remains deferred.
-- [x] FH NPZ save/load through `ct.save_results` / `ct.load_results`: retain the
-  same nested dictionaries, configuration and final redshift; store shared
-  columns once. Save all returned tables independently of the native file switches.
-
-Choose driver order by research need. Add a compact example with each new workflow.
-
-## Broader checks and maintenance — during use
-
-- [x] Rebuilt wrapper and passed the existing installation check after spectral
-  interpolation fixes: unordered/repeated queries, zero-redshift spectral samples,
-  duplicate grids and invalid queries. Existing 1D restrictions also checked.
-- [x] Large-energetics diagnostic now follows `write_outputs > 3`. Checked absence
-  at -1 and 0, presence at 4, and identical final spectra between levels 0 and 4.
-- Representative native/Python comparisons across heating modes, solvers, atomic
-  sources, reionization and temperature shifts; convergence checks where needed.
-- Repeated runs versus fresh processes, global/cache state and concurrency limits.
-  No thread-safety claim.
-- Spectral interpolation sorts stored axes with their data, preserves query order
-  and repeated queries, and rejects duplicate grids/nonfinite data/out-of-range queries.
-  1D log-redshift interpolation still requires positive redshifts and at least two
-  distinct samples; zero-redshift and single-sample histories remain available raw.
-- Native `exit()` paths, malformed/missing inputs, runtime data errors and shared
-  validation. Common C++ follow-ups are recorded in `TIDY.md`.
-- Linux local installation and runtime data lookup.
-
-## Deferred or optional
-
-Public wheels/PyPI, release CI, relocatable runtime data and hosted documentation;
-plotting-library redesign; shared intensity-conversion helper; solver checkpoints;
-anisotropy/GW/PCA and other specialised drivers; native batch scans
-and safe parallel execution. Revisit these by research need, not as prerequisites
-for using the current interface.
-
-### Angular PS validation status
-
-- Build and existing FH regression checks passed, including power-spectrum runfile dispatch.
-- Scalar native driver always returns its table; `state_file` and the separate
-  `power_spectrum_file` switch independently control its native state and angular
-  power-spectrum files. Old runfiles inherit `spectrum_file` when the new key is absent.
-- Fixed its dense-ell interpolation loop reading past the sampled multipole vector; free its source splines and line-of-sight mediators after use.
-- A full scalar integration with `yn_max=0`, Gaussian heating and the native integration grids passed: ell 2–4000, all 15 auto/cross-spectrum columns finite, and exact NPZ save/load agreement. This checks execution and persistence; physics convergence and an independent reference comparison remain to be checked.
