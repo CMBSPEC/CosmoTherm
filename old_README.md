@@ -117,7 +117,7 @@ object files are not reused with the previous settings.
 
 ## Documentation
 
-- [Contributor guide](Documentation/Contributor_Guide.md): how parameters reach the
+- [Developers guide](Documentation/Developers_Guide.md): how parameters reach the
   solver, how to add a source term, and how to compile new files.
 - [Architecture](Documentation/ARCHITECTURE.md): module responsibilities,
   dependencies and entry points.
