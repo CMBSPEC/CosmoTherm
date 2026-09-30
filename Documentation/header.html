@@ -26,6 +26,13 @@ $mathjax
 $darkmode
 <link href="$relpath^$stylesheet" rel="stylesheet" type="text/css" />
 $extrastylesheet
+<!-- Hide empty folder entries; their Markdown guides remain available as pages. -->
+<style type="text/css">
+.directory tr:has(> td.entry > .iconfolder):not(:has(> td.entry > .arrow)),
+#nav-tree li:has(> .item > .label > a[class^="dir_"]):not(:has(> .item > a > .arrow)) {
+    display: none !important;
+}
+</style>
 <!-- doxygen-awesome dark-mode toggle -->
 <script type="text/javascript" src="$relpath^doxygen-awesome-darkmode-toggle.js"></script>
 <script type="text/javascript">
