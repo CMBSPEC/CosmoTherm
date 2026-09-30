@@ -38,45 +38,28 @@ physics module. No other upward includes are identified here.
 `Definitions/`, `Simple_routines/`, and `Integration/`
 form a base layer that
 nearly every other sub-library depends on for constants, math helpers, and numerical
-integration; these common dependencies are omitted from the diagram for readability.
+integration; the table below focuses on dependencies beyond this base layer.
 On top of that base layer, `Cosmology/` and `Global_21cm_modelling/` depend on *each other* (a
 two-way coupling), so those two are not independently separable despite being
 different folders.
 
-```mermaid
-graph LR
-    subgraph Base["base layer (used by nearly everything below)"]
-        Definitions
-        Simple_routines
-        Integration
-    end
-
-    CSpack --> ODE_PDE_Solver
-    CSpack --> Compton_Kernel
-    Hydrogenic --> Line_profiles
-    Cosmology --> Hydrogenic
-    Cosmology <--> Global_21cm_modelling
-    Xe_PCA --> Cosmology
-    Xe_PCA --> ODE_PDE_Solver
-```
-
-| Sub-library | Owns | Depends on (beyond the base layer) | Historical contributors |
-|---|---|---|---|
-| `Definitions/` | Root of the dependency graph: raw numeric building blocks used everywhere else — mathematical constants (π, √2, ...) and physical constants (particle masses, decay rates, fundamental constants), as plain values, not classes | — (root of the graph) | Jens Chluba, Sara Evangelista, Bryce Cyr |
-| `Simple_routines/` | General-purpose helper code used throughout the rest of the codebase, not tied to any specific physics: numerical interpolation, reading input files, and a **parser** for simple `key = value` config files — a parser is code that reads a structured text file (here, CosmoTherm's `.ini` parameter files) and turns it into values the rest of the program can look up | `Integration/` | Jens Chluba, Tom Kite, Sara Evangelista, Boris Bolliet |
-| `Integration/` | Numerical integration (computing definite integrals that don't have closed-form solutions) — wraps **GSL** (the GNU Scientific Library, a standard external C numerics library), plus two alternative integration schemes (Patterson, Chebyshev) with different speed/accuracy tradeoffs | — | Jens Chluba, Tom Kite |
-| `ODE_PDE_Solver/` | The reusable numerical-solver toolkit: matrices, solution containers, stepper-control information, and numerical ODE/PDE stepping routines. The thermalization-specific equations and solver orchestration live in `Thermalization_Module/Solve_PDE.cpp` and `define_PDE.cpp` (see below) | — | Jens Chluba, Tom Kite, Andrea Ravenni |
-| `Compton_Kernel/` | The basic physics of Compton scattering — how photons and free electrons exchange energy and redirect photons in frequency when they collide. Foundational; `CSpack/` (below) builds more elaborate calculations on top of it | — | Jens Chluba (sole contributor) |
-| `CSpack/` | A more elaborate Compton-scattering package built on `Compton_Kernel/`: computes how scattering redistributes the CMB photon spectrum in frequency and angle, using "moments" (representing the scattering kernel by a few summary numbers rather than its full shape, a standard technique to make the calculation tractable) | `ODE_PDE_Solver/`, `Compton_Kernel/` | Jens Chluba (sole contributor) |
-| `Bremsstrahlung/` | Bremsstrahlung is radiation emitted when charged particles are deflected by other charged particles — a significant photon-production process in the hot early-universe plasma. Computes that emission, including the "Gaunt factor," a quantum-mechanical correction to the classical formula | — | Jens Chluba (sole contributor) |
-| `Hydrogenic/` | Models hydrogen's atomic physics as it recombines (electrons binding to nuclei) in the early universe: atomic energy levels, and the rates at which photons are absorbed/emitted during that process | `Line_profiles/` | Jens Chluba, Sara Evangelista, Tom Kite |
-| `Line_profiles/` | A spectral line is the specific frequency at which an atom absorbs/emits a photon; a "line profile" is the actual shape of that absorption/emission vs. frequency (real lines aren't infinitely narrow). Computes those shapes, plus related two-photon and Raman-scattering processes and "oscillator strengths" (a quantum-mechanical measure of how strongly a transition absorbs/emits light) | — | Jens Chluba (sole contributor) |
-| `Cosmology/` | The background cosmological model — the expanding universe's basic properties (expansion rate over time, density of matter/radiation/dark energy) that everything else in the code evolves against (main class: `Cosmos`). Also **vendors** a full Recfast++ recombination code tree, which computes how free electrons recombine with protons/helium nuclei as the universe cools — a key input the rest of the code needs. "Vendoring" means Recfast++'s source is copied wholesale into this repo rather than installed as a separate library, so upstream bug fixes don't arrive here automatically | `Hydrogenic/`, `Global_21cm_modelling/` (mutual) | Jens Chluba, Tom Kite, Sara Evangelista |
-| `Global_21cm_modelling/` | "21cm" is the radio wavelength emitted/absorbed by neutral hydrogen; its sky-averaged ("global") strength over cosmic time is a way to probe the universe before the first stars formed. Models that signal, built on `Cosmology/`'s expansion/recombination history | `Cosmology/` (mutual); also `Thermalization_Module/define_PDE.h` — the one upward exception in `Tools/` | Jens Chluba, Sandeep Acharya |
-| `Xe_PCA/` | "Xe" is the free-electron fraction — how ionized the universe's gas is at a given time, set by recombination. PCA (Principal Component Analysis) compactly represents possible *variations* in that quantity using a handful of standard "basis" shapes rather than tracking every possible detailed variation, backed by a ~1.75MB precomputed data table | `Cosmology/`, `ODE_PDE_Solver/` | Jens Chluba (sole contributor) |
+| Sub-library | Owns | Depends on (beyond the base layer) |
+|---|---|---|
+| `Definitions/` | Root of the dependency graph: raw numeric building blocks used everywhere else — mathematical constants (π, √2, ...) and physical constants (particle masses, decay rates, fundamental constants), as plain values, not classes | — (root of the graph) |
+| `Simple_routines/` | General-purpose helper code used throughout the rest of the codebase, not tied to any specific physics: numerical interpolation, reading input files, and a **parser** for simple `key = value` config files — a parser is code that reads a structured text file (here, CosmoTherm's `.ini` parameter files) and turns it into values the rest of the program can look up | `Integration/` |
+| `Integration/` | Numerical integration (computing definite integrals that don't have closed-form solutions) — wraps **GSL** (the GNU Scientific Library, a standard external C numerics library), plus two alternative integration schemes (Patterson, Chebyshev) with different speed/accuracy tradeoffs | — |
+| `ODE_PDE_Solver/` | The reusable numerical-solver toolkit: matrices, solution containers, stepper-control information, and numerical ODE/PDE stepping routines. The thermalization-specific equations and solver orchestration live in `Thermalization_Module/Solve_PDE.cpp` and `define_PDE.cpp` (see below) | — |
+| `Compton_Kernel/` | The basic physics of Compton scattering — how photons and free electrons exchange energy and redirect photons in frequency when they collide. Foundational; `CSpack/` (below) builds more elaborate calculations on top of it | — |
+| `CSpack/` | A more elaborate Compton-scattering package built on `Compton_Kernel/`: computes how scattering redistributes the CMB photon spectrum in frequency and angle, using "moments" (representing the scattering kernel by a few summary numbers rather than its full shape, a standard technique to make the calculation tractable) | `ODE_PDE_Solver/`, `Compton_Kernel/` |
+| `Bremsstrahlung/` | Bremsstrahlung is radiation emitted when charged particles are deflected by other charged particles — a significant photon-production process in the hot early-universe plasma. Computes that emission, including the "Gaunt factor," a quantum-mechanical correction to the classical formula | — |
+| `Hydrogenic/` | Models hydrogen's atomic physics as it recombines (electrons binding to nuclei) in the early universe: atomic energy levels, and the rates at which photons are absorbed/emitted during that process | `Line_profiles/` |
+| `Line_profiles/` | A spectral line is the specific frequency at which an atom absorbs/emits a photon; a "line profile" is the actual shape of that absorption/emission vs. frequency (real lines aren't infinitely narrow). Computes those shapes, plus related two-photon and Raman-scattering processes and "oscillator strengths" (a quantum-mechanical measure of how strongly a transition absorbs/emits light) | — |
+| `Cosmology/` | The background cosmological model — the expanding universe's basic properties (expansion rate over time, density of matter/radiation/dark energy) that everything else in the code evolves against (main class: `Cosmos`). Also **vendors** a full Recfast++ recombination code tree, which computes how free electrons recombine with protons/helium nuclei as the universe cools — a key input the rest of the code needs. "Vendoring" means Recfast++'s source is copied wholesale into this repo rather than installed as a separate library, so upstream bug fixes don't arrive here automatically | `Hydrogenic/`, `Global_21cm_modelling/` (mutual) |
+| `Global_21cm_modelling/` | "21cm" is the radio wavelength emitted/absorbed by neutral hydrogen; its sky-averaged ("global") strength over cosmic time is a way to probe the universe before the first stars formed. Models that signal, built on `Cosmology/`'s expansion/recombination history | `Cosmology/` (mutual); also `Thermalization_Module/define_PDE.h` — the one upward exception in `Tools/` |
+| `Xe_PCA/` | "Xe" is the free-electron fraction — how ionized the universe's gas is at a given time, set by recombination. PCA (Principal Component Analysis) compactly represents possible *variations* in that quantity using a handful of standard "basis" shapes rather than tracking every possible detailed variation, backed by a ~1.75MB precomputed data table | `Cosmology/`, `ODE_PDE_Solver/` |
 
 For further documentation of the hydrogenic atom used in `Tools/Hydrogenic/`,
-see Jens Chluba's [Hydrogenic-demo repository](https://github.com/CMBSPEC/Hydrogenic-demo).
+see the [Hydrogenic-demo repository](https://github.com/CMBSPEC/Hydrogenic-demo).
 
 ## Thermalization_Module — physics core
 
@@ -122,34 +105,6 @@ rest of the program may still build if nothing references the omitted symbols.
 `Solve_PDE_Xi.cpp` is currently disabled this way (its `#include` line is commented
 out), and `Solve_PDE_Ly-c.cpp` is unused, referenced nowhere at all.
 
-```mermaid
-graph TD
-    CosmoThermCpp["CosmoTherm.cpp (entry point)"]
-    CTPlugins["CosmoTherm_Plugins/"]
-
-    subgraph TM["Thermalization_Module (hub + plugins compile as one file)"]
-        SolvePDE["Solve_PDE (driver)"]
-        SolvePDEPlugins["Solve_PDE_Plugins/ — 8 files, #include'd"]
-        definePDE["define_PDE (RHS)"]
-        definePDEPlugins["define_PDE_Plugins/ — 12 files, #include'd"]
-        ThermTools["Thermalization_Tools/ (separate mini-library)"]
-    end
-
-    AtomicSource["Atomic_Source_Module"]
-    Measurements["Measurements"]
-    Global21cm["Tools/Global_21cm_modelling"]
-
-    CosmoThermCpp --> SolvePDE
-    CTPlugins --> SolvePDE
-    SolvePDE --> SolvePDEPlugins
-    SolvePDE --> definePDE
-    definePDE --> definePDEPlugins
-    definePDE --> ThermTools
-    definePDE --> AtomicSource
-    definePDE --> Measurements
-    definePDE <--> Global21cm
-```
-
 | Piece | Owns | Notes |
 |---|---|---|
 | `Solve_PDE.cpp/h` | The entry point for thermalization runs, `Solve_Thermalization_Problem(...)`. Also owns the result container exposed to the Python bindings, and the structs controlling how the solver steps (grid, redshift range, tolerances) | Hub file; includes the active files from `Solve_PDE_Plugins/` |
@@ -159,9 +114,6 @@ graph TD
 | `Solve_PDE_Plugins/` | Fragments of the solver's behavior, one concern per file: grid/state initialization, plotting output (Grace-format), energetics bookkeeping, step-size/order control, result writers, misc setup | 8 files; `Solve_PDE_Xi.cpp` disabled, `Solve_PDE_Ly-c.cpp` dead code |
 | `Thermalization_Tools/` | A small library of physics calculations `define_PDE.cpp` calls on: computing the electron temperature from energy-balance integrals, closed-form/analytic approximations to the spectral distortion (used as a cross-check against the full numerical solve), low-level spectral shape functions, and Green's-function heating kernels | Genuinely separate mini-library — own headers, own `.o`s. `compute_Te.cpp` still `#include`s `define_PDE.h`, but every use of its types is commented out — a dead leftover, not a real reverse dependency |
 | `define_PDE_Plugins/` | Individual physics source terms feeding into the PDE, one per physical mechanism: photon injection/decay from decaying particles, cosmic strings, photon↔dark-photon conversion, Lyman continuum, generic heating, particle collisions, Compton-scattering (CSpack) coupling, global energy bookkeeping | 12 files, feed into `PDE_CODE_def` |
-
-Historical contributors (most active first): Jens Chluba, Sara Evangelista, Bryce Cyr,
-Tom Kite, Sandeep Acharya, Jiten Dhandha, Boris Bolliet, Andrea Ravenni.
 
 ## Atomic_Source_Module — atomic recombination-line source terms
 
@@ -189,15 +141,6 @@ exploring this module's physics in isolation, not a pipeline stage. The main
 `CosmoTherm` build only ever compiles the four physics files below directly into the
 `CosmoTherm` binary; `Source_term` is a separate, parallel build target.
 
-```mermaid
-graph LR
-    definePDE["Thermalization_Module/define_PDE.cpp"]
-    ASM["Atomic_Source_Module physics (4 files)"]
-    SourceTerm["Source_term — standalone dev tool, separate build, no consumers"]
-
-    definePDE --> ASM
-```
-
 | Piece | Owns | Notes |
 |---|---|---|
 | `Atomic_Source_term.cpp/h` | The module's entry point: given the current plasma state, computes the net rate at which atomic processes (recombination-line transitions, continuum, free-free, double Compton) add or remove photons at each frequency | Called by `Thermalization_Module/ define_PDE_Atomic_Source_term.cpp` |
@@ -205,8 +148,6 @@ graph LR
 | `Collisional_cross_sections.cpp/h` | Standard atomic-physics rate formulas for electron-impact collisional excitation/de-excitation and ionization between levels | Also used directly by two `Thermalization_Module` plugins: `define_PDE_collisions.cpp` and the disabled `Solve_PDE_Xi.cpp` |
 | `LA_solver.cpp/h` | A sparse linear-algebra solver (built for matrices that are mostly zeros) that actually solves the rate-equation matrix above for the atomic level populations | — |
 | `main_Source_term.cpp` + `Grace_functions*.cpp` | The standalone `Source_term` tool described above | Own `Makefile`/`Makefile.in`, separate from the main CosmoTherm build |
-
-Historical contributors: Jens Chluba, Sara Evangelista, Tom Kite.
 
 ## Measurements — comparing simulated spectra to real observations
 
@@ -224,24 +165,11 @@ than a full likelihood — and this one is called from
 the folder is real data, not code: measured spectra and precomputed limit tables from
 the actual FIRAS, ARCADE 2, PIXIE-proposal, and Dowell experiments.
 
-```mermaid
-graph LR
-    CosmoThermCpp["CosmoTherm.cpp"]
-    definePDE["Thermalization_Module/define_PDE.cpp"]
-    Likelihoods["Measurement_Likelihoods (FIRAS/PIXIE/ARCADE/Dowell/EDGES)"]
-    Constraints["Distortion_constraints"]
-
-    CosmoThermCpp --> Likelihoods
-    definePDE --> Constraints
-```
-
 | Piece | Owns | Notes |
 |---|---|---|
 | `Measurement_Likelihoods.cpp/hpp` | Base likelihood-scoring class plus one subclass per experiment (`FIRAS_Data`, `PIXIE_Data`, `ARCADE_Data`, `LLFSS_Data` = Dowell, `EDGES_Data`) | Called by `CosmoTherm.cpp` directly |
 | `Distortion_constraints.cpp/hpp` | Visibility-based energy-release bound as a function of redshift | Called by `Thermalization_Module/define_PDE.cpp` |
 | Data files (`FIRAS`/`ARCADE`/`PIXIE`/`Dowell` `.dat`, `Distortion_constraints/` subfolder) | Real measured spectra + uncertainties, and precomputed limit tables — not code | — |
-
-Historical contributors: Jens Chluba (sole contributor).
 
 ## CosmoTherm_Plugins — program startup and run-mode orchestration
 
@@ -264,17 +192,6 @@ Depends on 7 of `Tools/`'s 12 sub-libraries (`Definitions`, `Simple_routines`,
 Beyond `Tools/`, it depends on `Thermalization_Module` via `Solve_PDE.h`, included both
 directly in `CosmoTherm.cpp` and separately in `global_variables.h`.
 
-```mermaid
-graph LR
-    CosmoThermCpp["CosmoTherm.cpp (hub file, entry point)"]
-    Plugins["CosmoTherm_Plugins/ — 7 files, #include'd"]
-    Thermalization["Thermalization_Module (Solve_PDE.h)"]
-
-    CosmoThermCpp --> Plugins
-    CosmoThermCpp -->|"own #include"| Thermalization
-    Plugins -->|"separate #include"| Thermalization
-```
-
 | Piece | Owns | Notes |
 |---|---|---|
 | `initial_setup.cpp/h` | Reads the `.ini` parameter file and sets up the cosmology object and initial PDE state before the solve starts; also inline setup for heating modes 0–8 | Largest file in the module |
@@ -285,9 +202,6 @@ graph LR
 | `Cosmic_String_functions.cpp` | Setup for the cosmic-string heating scenario (`heating_mode==9`) | Complements `define_PDE_cosmic_strings.cpp` (per-step physics) |
 | `Photon_conversion_functions.cpp` | Setup for the photon↔dark-photon conversion scenario (`heating_mode==10`) | Complements `define_PDE_photon_conversion.cpp` (per-step physics) |
 | `Dissipation_Sources/` | Precomputed source tables, varying by primordial power-spectrum parameters | Data, not code — consumed by `frequency_hierarchy_module`, not this module |
-
-Historical contributors (most active first): Jens Chluba, Sara Evangelista, Tom Kite,
-Andrea Ravenni, Bryce Cyr, Boris Bolliet.
 
 ## Anisotropy_Module — CMB perturbation-theory transfer functions
 
@@ -302,16 +216,6 @@ Independent of `Thermalization_Module` in both directions. Depends on 5 of `Tool
 12 sub-libraries (`Definitions`, `Simple_routines`, `Integration`, `ODE_PDE_Solver`,
 `Cosmology`).
 
-```mermaid
-graph LR
-    CosmoThermCpp["CosmoTherm.cpp"]
-    FH["frequency_hierarchy_module"]
-    Aniso["Anisotropy_Module"]
-
-    CosmoThermCpp --> Aniso
-    FH --> Aniso
-```
-
 | Piece | Owns | Notes |
 |---|---|---|
 | `Anisotropies.hpp/cpp` | Core perturbation engine: `Anisotropies_approx` (fast analytic approximation — the one called from `frequency_hierarchy_module`), `Anisotropies` (full numerical ODE solver), plus controller/output classes | Largest file in the module |
@@ -320,8 +224,6 @@ graph LR
 | `GW_Module/` | Gravitational-wave transfer function evolution through radiation/matter transitions | Independent physics track, shares only base cosmology/solver infrastructure |
 | `T2_Module/` | Second-order temperature-perturbation heating-rate approximation, using precomputed/cached splines | Depends on `Anisotropies.hpp` directly |
 | `k-windows/` | Converts scalar power spectra into y/µ/T "distortion window functions" | — |
-
-Historical contributors (most active first): Tom Kite, Jens Chluba, Andrea Ravenni.
 
 ## frequency_hierarchy_module — spectral-distortion anisotropies
 
@@ -351,8 +253,8 @@ Which physics system actually runs is picked by one parameter, `FH: ode_def`, re
 | `aniso_system_tensor` | `ODE_defs_aniso.hpp` | The same idea for pure *tensor* (gravitational-wave) modes: T/E/B polarization multipoles sourced by the tensor metric perturbation `h`. Separate class in the same file. |
 | `aniso_system_deltae` | `ODE_defs_aniso_deltae.hpp` | `aniso_system` extended with free-electron-fraction (δXₑ) fluctuations, expanded in moments up to `pmax` (`moment_model` = "X" or "δX") |
 | `yn_system` | `ODE_defs_yn.hpp` | The y₀...yₙ spectral basis, isotropic (monopole) only. Evolves the basis via a Kompaneets matrix plus a thermalization matrix (Compton + double-Compton/bremsstrahlung), driven by a pluggable `Heating_function` and `Source_function`. |
-| `yn_aniso_system` | `ODE_defs_yn_aniso.hpp` | Spectral basis *and* full anisotropy combined — its parameter struct inherits from both `yn_system_pars` and `aniso_system_pars`. Kite/Chluba 2022; kept as a fallback. |
-| `yn_T_aniso_system` | `ODE_defs_yn_T_aniso.hpp` | Based on `yn_aniso_system` (Chluba 2026), the current production version. Adds kinematic/temperature corrections — a boost–Kompaneets commutator matrix (`MBK = MB·MK − MK·MB`) and kinematic-boost terms — and evolves the temperature correction on a separate track, to (per its own header) "more consistently capture the evolution towards equilibrium... in the presence of partial thermalization". Also carries two output-basis converters (observer vs. scattering basis). |
+| `yn_aniso_system` | `ODE_defs_yn_aniso.hpp` | Spectral basis *and* full anisotropy combined — its parameter struct inherits from both `yn_system_pars` and `aniso_system_pars`. The 2022 version, kept as a fallback. |
+| `yn_T_aniso_system` | `ODE_defs_yn_T_aniso.hpp` | The current production version (2026), based on `yn_aniso_system`. Adds kinematic/temperature corrections — a boost–Kompaneets commutator matrix (`MBK = MB·MK − MK·MB`) and kinematic-boost terms — and evolves the temperature correction on a separate track, to (per its own header) "more consistently capture the evolution towards equilibrium... in the presence of partial thermalization". Also carries two output-basis converters (observer vs. scattering basis). |
 
 `ODE_defs.hpp` itself isn't a selectable system — it's shared Boltzmann-hierarchy
 plumbing (Liouville free-streaming terms, Thomson-scattering terms, and their tensor-mode
@@ -364,16 +266,6 @@ Depends on 5 of `Tools/`'s 12 sub-libraries (`Definitions`, `Simple_routines`,
 `CosmoTherm.cpp` directly, includes `Anisotropy_Module`'s `Anisotropies.hpp` (for
 `Anisotropies_approx::heat_approx()`, used as a heating-function strategy in
 `Source_functions.hpp`), and shares `CosmoTherm_Plugins/global_variables.h`.
-
-```mermaid
-graph LR
-    CosmoThermCpp["CosmoTherm.cpp"]
-    FH["freq_hierarchy.cpp (hub)"]
-    Aniso["Anisotropy_Module"]
-
-    CosmoThermCpp --> FH
-    FH --> Aniso
-```
 
 | Piece | Owns | Notes |
 |---|---|---|
@@ -389,5 +281,3 @@ graph LR
 | `PS-old-setups.cpp` | Power-spectrum setup routine | Dead code — referenced nowhere in the repo |
 | `FH_Tools/` | Bessel-function, matrix, and spline utilities specific to this module | Code, not data |
 | `Jbb-data/`, `Ne-models/`, `PCA-database/`, `Photon-conversion-data/`, `matrices-v2.0/` | Precomputed tables: blackbody data, ionization-history models, PCA bases, dark-photon-conversion coefficients, and per-`y`-order matrices (`Y0`...`Y15`, matching `yn_system`'s allowed `n_max` values) | Data, not code |
-
-Historical contributors (most active first): Jens Chluba, Tom Kite, Sara Evangelista.
