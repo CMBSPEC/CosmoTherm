@@ -428,10 +428,17 @@ py::object py_get_DI(const py::object& self, const py::object& z, const py::obje
 void bind_output_classes(py::module_& m)
 {
     py::class_<py_Solution>(m, "CTSolution",
-        "Small Python thermalization result, independent of native C++ diagnostics. "
-        "Arrays come from the get_ methods, as in CAMB and CLASS; each call returns a new copy. "
-        "Where z or x is optional, leaving it out means the stored grid; a single number "
-        "instead of an array drops that axis from the answer.")
+        "Result of solve_thermalization_problem.\n\n"
+        "Arrays come from the get_ methods; each call returns a new copy.\n"
+        "Where z or x is optional, leaving it out returns the stored grid;\n"
+        "supplying values interpolates within the stored range. A single number\n"
+        "instead of an array drops that axis from the answer.\n\n"
+        "Histories interpolate in z. get_Dnx and get_DI interpolate in z and x\n"
+        "when those axes have enough stored samples. get_z_spectra gives the\n"
+        "spectral redshifts, which can differ from the history grid get_z.\n"
+        "get_DI_N returns only the final spectrum on get_x(), without interpolation.\n\n"
+        "Example: result.get_Te() returns the electron temperature on the stored\n"
+        "grid; add z=... to interpolate.")
         .def(py::init(&py_make_solution), py::kw_only(),
              py::arg("z"), py::arg("x"), py::arg("Dnx"),
              py::arg("Tg"), py::arg("Te"), py::arg("Xe"),

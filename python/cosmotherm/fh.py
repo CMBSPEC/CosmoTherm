@@ -4,15 +4,6 @@ The C++ solver returns plain tables (dictionaries of NumPy columns). FHSolution
 wraps them with get_ methods, following CTSolution, so users never need the
 internal table names. save_results/load_results store the same tables, so the
 file format does not change.
-
-Rules shared by all get_ methods:
-  - each call returns a new NumPy array (a copy you can change);
-  - basis is "computation" (default), "scattering" or "observer";
-  - ell=None is the background, ell=0, 1, 2, ... are the multipoles;
-  - leaving out z (or x) gives the stored grid; a value interpolates;
-  - a single number instead of an array drops that axis from the answer.
-Coefficients are stored at every redshift step, so they interpolate in z.
-Spectra are stored only at the final redshift, so they interpolate in x.
 """
 
 import copy
@@ -59,8 +50,20 @@ def _check_range(query, grid, name):
 class FHSolution:
     """Result of solve_frequency_hierarchy.
 
-    f.get_coefficients("y", basis="observer", ell=0) returns the observer-basis y
-    of multipole 0 at every stored redshift; add z=... to interpolate.
+    Arrays come from the get_ methods; each call returns a new copy.
+    Where z or x is optional, leaving it out returns the stored grid;
+    supplying values interpolates within the stored range. A single number
+    instead of an array drops that axis from the answer.
+
+    Coefficient and state histories interpolate in z. Spectra are stored only
+    at the final redshift and interpolate in x.
+    basis is "computation" (default), "scattering" or "observer".
+    ell=None selects the background; ell=0, 1, 2, ... selects a multipole.
+    Unavailable multipoles raise an error listing the available values for
+    that basis and table type.
+
+    Example: f.get_coefficients("y", basis="observer", ell=0) returns the
+    observer-basis y of multipole 0 on the stored grid; add z=... to interpolate.
     """
 
     def __init__(self, tables):

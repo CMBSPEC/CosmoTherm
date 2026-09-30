@@ -114,10 +114,10 @@ Tracked working examples:
 
 ### Documentation
 
-- [ ] Move the common FH getter rules from the module docstring into the class
-  description so `help(f)` explains bases, background selection and array shapes.
-  Both result classes already have automatically generated output listings;
-  `CTSolution` already explains copies and scalar/array arguments.
+- [x] Align `CTSolution` and `FHSolution` class help: shared wording for copies,
+  stored grids, interpolation and scalar/array shapes, followed by class-specific
+  spectrum behavior and an example. FH help includes bases, background selection
+  and unavailable-multipole errors. Both retain generated output listings.
 - [ ] Reconcile the older documentation notebook and README API guidance with the
   tracked tutorials, current getters, archive version 4 and output readers.
 - [ ] Audit parameter documentation against current bindings/runfile names,
