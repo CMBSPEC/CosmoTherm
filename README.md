@@ -10,6 +10,8 @@ Calculations are configured through `.ini` parameter files. The selected run mod
 determines which module runs; the parameter file supplies its physical and numerical
 settings.
 
+Nite that some parts of the code are old, have not been used for a long time and may no longer work as intended; the documentation does not yet cover the entire codebase.
+
 ## Installation
 
 ### Requirements
