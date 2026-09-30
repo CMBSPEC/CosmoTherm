@@ -33,7 +33,7 @@ Both the command-line executable (`CosmoTherm.cpp`) and the Python extension
 (`python/CT_python_bindings.cpp`) call this library.
 
 See the [README](../README.md) for build instructions and the
-[contributor guide](Contributor_Guide.md) for adding source files.
+[developers guide](Developers_Guide.md) for adding source files.
 
 ## Tools/ — shared base library
 
@@ -103,7 +103,7 @@ and `Measurements`, and is itself consumed by `CosmoTherm.cpp` and
 `frequency_hierarchy_module` at all.
 
 For instructions on adding a plugin or separately compiled source, see the
-[contributor guide](Contributor_Guide.md).
+[developers guide](Developers_Guide.md).
 
 `Solve_PDE_Plugins/` contains eight files, six of which are included by
 `Solve_PDE.cpp` (Grace plotting is conditional). `Solve_PDE_Xi.cpp` has a

@@ -1,4 +1,4 @@
-# Contributor guide
+# Developers guide
 
 This guide follows the current CMake build (also invoked through the root
 `Makefile`). It shows where to connect a new feature to the input parser, the solver and the build. See the
