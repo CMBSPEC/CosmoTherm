@@ -95,7 +95,7 @@ T py_parameters_from_kwargs(const T& defaults, const py::dict& kwargs)
 // copy.copy/deepcopy use the C++ copy, so every field is kept, including native
 // settings that have no Python attribute. Pickling (e.g. for multiprocessing)
 // stores the attribute values; native settings without an attribute return to
-// their defaults. Those only control extra native output (special_outputs, Grace
+// their defaults. Those only control extra native output (Grace
 // plots) or FH modes Python does not run, so a solve is unchanged.
 template<class T>
 void py_add_copy_and_pickle(py::module_& m, const char* name)
@@ -139,6 +139,7 @@ void bind_input_classes(py::module_ &m)
         // --- Output files ---
         .def_readwrite("path", &inputs_Solve_PDE::path, "Output directory, used when the solver output level is positive")
         .def_readwrite("addname", &inputs_Solve_PDE::addname, "Suffix for native output filenames")
+        .def_readwrite("special_outputs", &inputs_Solve_PDE::special_outputs, "Extra native output: 'none', 'Greens' or 'Greens-nu'")
         .def_readwrite("write_outputs", &inputs_Solve_PDE::write_outputs, "Native output level: <0 main outputs off, 0 parameter report only, 1 initial/final spectra, 2 also temperature history, 3 also energy/ionization history, >3 additional files")
 
         // --- Frequency and redshift grids ---
