@@ -215,7 +215,8 @@ The code also accepts the special mode `6`; values outside 0–6 are rejected.
 | `FH: ode_def` | System evolved |
 |---|---|
 | `aniso_system` | Standard anisotropy Boltzmann-like hierarchy. |
-| `aniso_system_deltae` | Extended anisotropy system including the energy-density perturbation (`delta_e`). |
+| `aniso_system_tensor` | Tensor (gravitational-wave) anisotropy hierarchy, including temperature and polarization. |
+| `aniso_system_deltae` | Extended anisotropy system including free-electron-fraction fluctuations, expanded in moments. |
 | `yn_system` | Background distortion evolution using the yn/y/mu basis. |
 | `yn_aniso_system` | Coupled temperature-anisotropy and spectral-distortion hierarchies. |
 | `yn_T_aniso_system` | Improved FH treatment of `yn_aniso_system`. |
@@ -225,20 +226,25 @@ The code also accepts the special mode `6`; values outside 0–6 are rejected.
 | `FH: heating_mode` | Mechanism |
 |---|---|
 | `no_heating` | No additional heating at background or perturbation level; standard adiabatic cooling. |
-| `Gaussian_heating` | Gaussian in redshift, normalized to `FH: Drho_rho`, with width `FH: relative_width_heat * FH: z_heat`. No explicit perturbed-heating coupling is implemented here. |
-| `Decay_heating` | Exponential decay in cosmic time of a dark-matter-like component. `FH: fdm` is the decaying dark-matter fraction and `FH: Gamma_X` is the inverse lifetime. With perturbed heating enabled, its perturbation follows the CDM overdensity. |
-| `Approx_acoustic_heating` | Approximate acoustic-damping heating computed from an anisotropy approximation. |
+| `Gaussian_heating` | Gaussian in redshift, normalized to `FH: Drho_rho`, with width `FH: relative_width_heat * FH: z_heat`. Its perturbed contribution is the background rate multiplied by the metric potential `psi` (a timing correction). |
+| `Decay_heating` | Exponential decay in cosmic time of a dark-matter-like component. `FH: fdm` is the decaying dark-matter fraction and `FH: Gamma_X` is the inverse lifetime. Its perturbed contribution is the background rate multiplied by `delta_cdm + psi`, combining the CDM overdensity and timing correction. |
 
-| `FH: source_mode` | Photon source |
+| `FH: source_mode` | Spectral source |
 |---|---|
 | `no_source` | No extra photons at background or perturbation level. |
 | `Dp_p_conversion` | Conversion into dark photons removes energy from the CMB. Reads the `photon-conversion:` parameters. |
 | `Inject_T_shift` | Injection of an average temperature change; reads the `FH: T injection` settings. |
+| `Acoustic_heating` | Acoustic-dissipation source implemented by `Anisotropic_dissipation`, using `Heater_mixing` and transfer data from `Transfer_Database/`. |
+
+For `Acoustic_heating`, `FH: dissipation mode` selects `isotropic` or
+`anisotropic`; the combined `isotropic+anisotropic` mode is currently rejected
+by the source implementation.
 
 ### Thermalization and resolution
 
 `FH: xc treatment` selects the critical-frequency treatment: DC only (`xc_dc`),
-BR only (`xc_br`), both (`xc_dc+xc_br`), the corrected treatment of Evangelista
+relativistically corrected DC (`xc_dc_rel`), BR only (`xc_br`), both
+(`xc_dc+xc_br`), the corrected treatment of Evangelista
 et al. 2024 (`xc_corr`), or no DC/BR emission (`no_emission`).
 `FH: M treatment` uses an analytical mu shape or a tabulated, splined shape.
 
