@@ -173,6 +173,20 @@ def _header_values(lines):
 def read_table(path, names=None):
     """Read one C++ output file into a pandas DataFrame.
 
+    Parameters
+    ----------
+    path : str or pathlib.Path
+        Path to a whitespace-separated C++ output table.
+    names : sequence of str, optional
+        Explicit column names for files without a usable column header.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Numeric table with file and header information in ``attrs``.
+
+    Notes
+    -----
     Column names come from the header, or from names= for files without one
     (then columns of words inside the rows are dropped). Numbers stated in the
     header go into df.attrs, with the header text under "header". If the names
@@ -208,9 +222,9 @@ def read_table(path, names=None):
 class Run(Mapping):
     """The tables of one run, read when opened.
 
-    Works like a dictionary: list(run) gives the table names, run["name"] reads
-    that table (text for the parameter report). run.files gives the file behind
-    each name.
+    Returned by ``read_run``. Works like a dictionary: ``list(run)`` gives the
+    table names and ``run["name"]`` reads a pandas DataFrame (or text for the
+    parameter report). ``run.files`` maps each table name to its file path.
     """
 
     def __init__(self, files, description):
@@ -342,18 +356,34 @@ def _read_thermal_run(root, run_type, batch, index, addname, heating):
 
 
 def read_run(folder, run_type, batch=None, index=None, addname=".dat", ode_def=None, heating=None):
-    """The tables of one run, from the runfile's "path for output".
+    """Read the C++ output files from a calculation.
 
-    run_type: "FH", "power_spectrum", "default" (thermalization) or "Greens".
-    batch, index: for a batch run, the parameter name and run number, e.g.
-        batch="kv", index=3 (as in the Info_file_<name> file of the batch).
-        For a Greens run, only index= : the number k of the heating redshift.
-    addname: the runfile's "addition to filename at end" (default ".dat").
-    ode_def: FH only, the system folder, e.g. "yn_T_aniso_system"; needed only
-        if the output path holds more than one.
-    heating: thermalization only, the native filename label without its leading
-        dot, e.g. "decay", "delta-z" or "decay.photon_inj". Needed when several
+    Parameters
+    ----------
+    folder : str or pathlib.Path
+        The runfile's ``path for output`` directory.
+    run_type : str
+        ``"FH"``, ``"power_spectrum"``, ``"default"`` (thermalization) or ``"Greens"``.
+    batch : str, optional
+        Scanned parameter name for a batch run, e.g. ``"kv"``.
+    index : int, optional
+        Batch run number, as in the batch's Info file. For a Greens run, the
+        heating-redshift index without a ``batch`` argument.
+    addname : str, optional
+        The runfile's ``addition to filename at end`` (default ``".dat"``).
+    ode_def : str, optional
+        FH system folder, e.g. ``"yn_T_aniso_system"``; needed when the output
+        folder holds more than one system.
+    heating : str, optional
+        Thermalization filename label without its leading dot, e.g. ``"decay"``,
+        ``"delta-z"`` or ``"decay.photon_inj"``. Needed when several
         heating modes share the same output folder and addname.
+
+    Returns
+    -------
+    cosmotherm.output_files.Run
+        Mapping from names to tables, read when accessed. C++ output files must
+        already exist; this function does not run a solver.
     """
     root = Path(folder).expanduser()
     if run_type in FH_FILES:

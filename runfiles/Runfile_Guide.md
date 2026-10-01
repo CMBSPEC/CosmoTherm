@@ -38,8 +38,12 @@ Python exposes `default` through `ct.solve_thermalization_problem(...)`, and the
 `yn_system` / `yn_T_aniso_system` subset of `Freq_hierarchy_sing` through
 `ct.solve_frequency_hierarchy(...)`. Scalar `Freq_hierarchy_power_spectrum` for
 `yn_T_aniso_system` is exposed through `ct.solve_frequency_hierarchy_power_spectrum(...)`.
-It returns the native angular table under `result["power_spectra"]`; the values
-are `ell*(ell+1)*C_ell/(2*pi)` with native microkelvin-squared scaling.
+It returns an `FHPowerSpectrumSolution`: `get_ell()` gives the multipoles,
+`get_names()` lists the spectra, and `get_power_spectrum(name)` gives their
+`ell*(ell+1)*C_ell/(2*pi)` values in microkelvin squared.
+Use `save_to="power_spectrum.npz"` to save at the end of the calculation, or
+`ct.save_results(result, "power_spectrum.npz")` afterwards.
+`ct.load_results(...)` returns the same kind of object.
 Its primordial integration uses `A0`, `k0`, `nS`, `nrun`, not the alternative
 `curvature PS model M` shapes. Other drivers listed below are not yet exposed.
 
@@ -345,12 +349,14 @@ The code also accepts the special mode `6`; values outside 0–6 are rejected.
 
 ## Frequency-hierarchy settings
 
-The first Python FH interface supports `Freq_hierarchy_sing` with `yn_system`,
+The Python FH interface supports `Freq_hierarchy_sing` with `yn_system` or
+`yn_T_aniso_system`,
 `no_source` / `Inject_T_shift` / `Dp_p_conversion`, and no/Gaussian/decay heating. Use `FHParameters`,
 `read_parameter_file` and `solve_frequency_hierarchy`; see the
 FH example in `python notebooks/frequency_hierarchy_tutorial.ipynb` in your local
-clone. Other FH workflows remain unexposed.
-Python always returns the available tables. `state_file`, `spectrum_file` and
+folder. Scalar angular power spectra use `solve_frequency_hierarchy_power_spectrum`
+with `yn_T_aniso_system`, as shown in the same tutorial. Other FH workflows
+remain unexposed. Python returns result objects with the available arrays. `state_file`, `spectrum_file` and
 `power_spectrum_file` independently select the native disk files.
 
 ### Evolution system

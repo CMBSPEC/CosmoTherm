@@ -10,4 +10,5 @@ notebooks below:
   run a calculation, inspect results, save and load NPZ files, and read native
   outputs.
 * ``frequency_hierarchy_tutorial.ipynb``:
-  configure supported frequency-hierarchy runs and work with their results.
+  run background, anisotropy and angular power-spectrum calculations, inspect
+  their result objects, and save and load NPZ files.

@@ -58,17 +58,17 @@ number-conserving temperature shift. These are different spectral references.
 The CMB-relative spectrum is available in the native `DI_CMB` column.
 Native file switches do not select the returned Python histories.
 
-Thermalization NPZ format is now **version 4**; the loader accepts versions 2–4.
+Thermalization NPZ format is **version 4**; the loader accepts only this format version.
 `save_results(..., spectra="all")` saves every stored spectrum by default;
 `"final"` or a redshift list selects stored spectral rows while preserving full
 histories. Redshift lists select nearest stored steps, not interpolated spectra.
 Loading returns `CTSolution`. Archives retain configuration, units and versions,
 but are not solver checkpoints and do not embed external input files.
 
-`save_to` saves after a successful thermalization or FH single solve; its default
+`save_to` saves after a successful thermalization, FH single or scalar power-spectrum solve; its default
 `overwrite=False` checks the destination before running. Direct `save_results`
-currently defaults to `overwrite=True`. The scalar PS driver returns a dictionary
-and is saved explicitly with `save_results`.
+currently defaults to `overwrite=True`. The scalar PS driver returns an
+`FHPowerSpectrumSolution`, also accepted by `save_results`.
 
 ### Frequency hierarchy
 
@@ -83,8 +83,9 @@ raises `ValueError` listing the available values for that basis and table type.
 This is the chosen interface; no separate `get_ells` helper is planned.
 
 FH NPZ format remains version 1, retaining all returned tables and configuration.
-Single-run loads return `FHSolution`; angular-PS loads retain their dictionary
-representation. Shared columns are stored once. `state_file`, `spectrum_file` and
+Single-run loads return `FHSolution`; angular-PS loads return
+`FHPowerSpectrumSolution`. Use `get_ell()`,
+`get_names()` and `get_power_spectrum(name)` to read its arrays. Shared columns are stored once. `state_file`, `spectrum_file` and
 `power_spectrum_file` control native files independently of returned tables.
 
 Dark-photon setup records derived strength in configuration. Native cosmology
@@ -101,11 +102,11 @@ A default run with `special_outputs="Greens"` is still read as `"default"`.
 
 Tracked working examples:
 
-- [Thermalization tutorial](../pyhton%20notebooks/thermalization_tutorial.ipynb): run,
+- [Thermalization tutorial](../python%20notebooks/thermalization_tutorial.ipynb): run,
   save/load, getters, native tables and a short Green's readout from the same run.
-- [FH tutorial](../pyhton%20notebooks/frequency_hierarchy_tutorial.ipynb): supported
+- [FH tutorial](../python%20notebooks/frequency_hierarchy_tutorial.ipynb): supported
   hierarchy workflows and results.
-- [Heating response](../pyhton%20notebooks/heating_response.ipynb): explicit scan and
+- [Heating response](../python%20notebooks/heating_response.ipynb): explicit scan and
   visibility normalization conventions.
 
 The former general documentation notebook was removed in favour of these tutorials.

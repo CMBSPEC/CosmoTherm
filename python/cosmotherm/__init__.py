@@ -1,4 +1,4 @@
-"""CosmoTherm's thermalization solver and parameter interface."""
+"""CosmoTherm thermalization, frequency-hierarchy solvers and result handling."""
 
 from ._core import (
     CosmologyParameters,

@@ -133,7 +133,14 @@ void bind_input_classes(py::module_ &m)
     // Solver parameters
     //###############################################################
 
-    py::class_<inputs_Solve_PDE>(m, "SolverParameters", "Class to store solver parameters")
+    py::class_<inputs_Solve_PDE>(m, "SolverParameters", R"doc(
+Numerical settings for the thermalization solver.
+
+Create with keyword arguments, for example ``SolverParameters(zs=5e5)``.
+Omitted attributes retain their defaults; attributes can also be changed after
+creation. ``write_outputs=-1`` is the Python default and disables main C++ file
+output. It does not disable the returned Python result.
+)doc")
         .def_readwrite("solver", &inputs_Solve_PDE::solver, "Solver type: 'exact', 'exact-Msc', 'PDE', 'PDE-non-linear'")
 
         // --- Output files ---
@@ -217,7 +224,14 @@ void bind_input_classes(py::module_ &m)
     // Cosmology parameters
     //###############################################################
 
-    py::class_<py_CosmologyParameters>(m, "CosmologyParameters", "Class to store cosmology parameters")
+    py::class_<py_CosmologyParameters>(m, "CosmologyParameters", R"doc(
+Cosmology, recombination and global 21cm source settings.
+
+Create with keyword arguments, for example ``CosmologyParameters(T0=2.7255)``.
+Omitted attributes retain their defaults. The same object type is accepted by
+the thermalization and frequency-hierarchy solvers, although the latter supports
+only reionization models 0--5 and no global 21cm output.
+)doc")
         .def_readwrite("T0", &Cosmos_parameters::T0, "Present day CMB temperature in K")
         .def_readwrite("Omega_m", &Cosmos_parameters::Omega_m, "Total matter density")
         .def_readwrite("Omega_b", &Cosmos_parameters::Omega_b, "Baryon density")
@@ -289,7 +303,14 @@ void bind_input_classes(py::module_ &m)
     // Heating parameters
     //###############################################################
 
-    py::class_<initial_def_PDE_vars>(m, "HeatingParameters", "Class to store heating parameters")
+    py::class_<initial_def_PDE_vars>(m, "HeatingParameters", R"doc(
+Heating, photon injection and atomic-source settings for thermalization.
+
+Create with keyword arguments, for example ``HeatingParameters(heating_mode=3)``.
+Omitted attributes retain their defaults. ``heating_mode`` selects the mechanism;
+only settings relevant to that mechanism are used. Frequency-hierarchy heating
+is configured through ``FHParameters`` instead.
+)doc")
         //HEATING MODE
         .def_readwrite("heating_mode", &initial_def_PDE_vars::heating_mode, "Heating modes or mechanisms (0 to 10)")
 

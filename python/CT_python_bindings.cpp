@@ -88,7 +88,28 @@ PYBIND11_MODULE(_core, m) {
           return py_read_parameter_file(file);
           },
           py::arg("filename"),
-          "Read parameters according to runmode: solver/cosmology/heating for default, FH/cosmology for Freq_hierarchy_sing and Freq_hierarchy_power_spectrum."
+          R"doc(
+Read a runfile into Python parameter objects.
+
+Parameters
+----------
+filename : str
+    Path to an .ini file, relative to the current working directory or absolute.
+
+Returns
+-------
+dict
+    For ``runmode = default`` (also used when omitted), keys are
+    ``solver_parameters``, ``cosmology_parameters`` and ``heating_parameters``.
+    For ``Freq_hierarchy_sing`` or ``Freq_hierarchy_power_spectrum``, keys are
+    ``fh_parameters`` and ``cosmology_parameters``. Pass this dictionary to the
+    corresponding solver using ``**parameters``.
+
+Notes
+-----
+Batch modes are not accepted. Read a file configured for one supported run and
+loop over the parameter values in Python. Reading does not run a calculation.
+)doc"
         );
 
     m.def("solve_thermalization_problem",[](inputs_Solve_PDE& SolverPars, 
@@ -117,8 +138,41 @@ PYBIND11_MODULE(_core, m) {
           py::arg("save_to") = py::none(),
           py::arg("spectra") = "all",
           py::arg("overwrite") = false,
-          "Evaluate thermalization history and return a CTSolution. The small Python result is independent of file output. SolverParameters.write_outputs controls native files only: <0 disables main output, 0 writes the parameter report, 1 saves initial/final spectra, and higher levels add histories. "
-          "save_to writes the result to an NPZ file as soon as the run ends (see save_results for spectra); an existing file is only replaced with overwrite=True, and this is checked before solving."
+          R"doc(
+Solve a thermalization problem and return a CTSolution.
+
+Parameters
+----------
+solver_parameters : SolverParameters
+    Numerical settings and C++ output-file controls.
+cosmology_parameters : CosmologyParameters
+    Cosmology and recombination settings.
+heating_parameters : HeatingParameters
+    Heating and photon-source settings.
+verbosity : int, optional
+    C++ progress-output level.
+save_to : str or pathlib.Path, optional
+    Save an NPZ archive when the run finishes. The parent folder must exist.
+spectra : str or array-like, optional
+    Spectra to save: ``"all"``, ``"final"``, or the stored steps nearest the
+    supplied redshifts. Defaults to ``"all"``; other selections require
+    ``save_to``. Histories are saved in full. See ``save_results``.
+overwrite : bool, optional
+    Allow replacing an existing archive. Defaults to False.
+    True requires ``save_to``. The destination is checked before solving.
+
+Returns
+-------
+CTSolution
+    Histories, spectra, distortion energy and the settings used by the solver.
+    The returned result is unaffected by the archive's spectrum selection.
+
+Notes
+-----
+``solver_parameters.write_outputs`` controls C++ files independently of the
+Python result: negative disables main output, 0 writes the parameter report,
+1 saves initial/final spectra, and higher levels add histories.
+)doc"
         );
 
     // Register the named functions defined in CT_python_bindings_output.h.

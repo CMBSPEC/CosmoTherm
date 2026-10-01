@@ -50,10 +50,11 @@ def _check_range(query, grid, name):
 class FHSolution:
     """Result of solve_frequency_hierarchy.
 
-    Arrays come from the get_ methods; each call returns a new copy.
-    Where z or x is optional, leaving it out returns the stored grid;
-    supplying values interpolates within the stored range. A single number
-    instead of an array drops that axis from the answer.
+    Arrays come from the ``get_`` methods; each call returns a new copy.
+    Leave optional z or x out to return values at the stored points.
+    Supply redshifts or frequencies to interpolate within the stored range.
+    A single number returns the result at one point; a list keeps the
+    corresponding array dimension.
 
     Coefficient and state histories interpolate in z. Spectra are stored only
     at the final redshift and interpolate in x.
@@ -198,13 +199,40 @@ class FHSolution:
         return spline(np.log1p(query)), single
 
 
-def solve_frequency_hierarchy(fh_parameters, cosmology_parameters, verbosity=-1,
-                              save_to=None, overwrite=False):
-    """Solve a native yn hierarchy and return an FHSolution.
+def solve_frequency_hierarchy(fh_parameters: _core.FHParameters,
+                              cosmology_parameters: _core.CosmologyParameters,
+                              verbosity: int = -1, save_to=None,
+                              overwrite: bool = False) -> FHSolution:
+    """Solve a frequency-hierarchy problem and return an FHSolution.
 
-    save_to writes the result to an NPZ file as soon as the run ends; an existing
-    file is only replaced with overwrite=True, and this is checked before solving.
-    FH output switches (state_file, spectrum_file) independently control native files.
+    Parameters
+    ----------
+    fh_parameters : FHParameters
+        Evolution, heating and photon-source settings.
+    cosmology_parameters : CosmologyParameters
+        Cosmology and recombination settings.
+    verbosity : int, optional
+        C++ progress-output level.
+    save_to : str or pathlib.Path, optional
+        Save an NPZ archive when the run finishes. The parent folder must exist.
+    overwrite : bool, optional
+        Allow replacing an existing archive. Defaults to False.
+        True requires ``save_to``. The destination is checked before solving.
+
+    Returns
+    -------
+    FHSolution
+        Coefficient and state histories, final spectra and the run settings.
+
+    Notes
+    -----
+    ``ode_def="yn_system"`` evolves the background; ``"yn_T_aniso_system"``
+    evolves anisotropies at the wavenumber ``ksing``. Supported sources are
+    ``no_source``, ``Inject_T_shift`` and ``Dp_p_conversion``; heating is
+    ``no_heating``, ``Gaussian_heating`` or ``Decay_heating``.
+    Reionization models 0--5 are supported, without global 21cm output.
+
+    ``state_file`` and ``spectrum_file`` independently control C++ files.
     """
     # Imported here because results.py itself imports this module.
     from . import results
@@ -215,25 +243,37 @@ def solve_frequency_hierarchy(fh_parameters, cosmology_parameters, verbosity=-1,
 
 
 class FHPowerSpectrumSolution:
+    """Angular power spectra returned by solve_frequency_hierarchy_power_spectrum.
+
+    Use ``get_names()`` to list the spectra, ``get_ell()`` for their multipoles,
+    and ``get_power_spectrum(name)`` for a spectrum. Arrays are returned as copies.
+    Values are D_ell = ell*(ell+1)*C_ell/(2*pi), in microK squared using the
+    C++ present-day CMB temperature scaling.
+    """
 
     def __init__(self, tables):
         self._tables = tables
 
     @property
     def final_z(self):
+        """Redshift at which the solver stopped."""
         return self._tables["final_z"]
 
     @property
     def run_configuration(self):
+        """Settings used by the solver, including its overrides."""
         return copy.deepcopy(self._tables["run_configuration"])
 
     def get_ell(self):
+        """Return the stored angular multipoles."""
         return self._tables["power_spectra"]["ell"].copy()
 
     def get_names(self):
+        """Return the available spectrum names in C++ column order."""
         return [name for name in self._tables["power_spectra"] if name != "ell"]
 
     def get_power_spectrum(self, name):
+        """Return the named D_ell spectrum on the stored multipoles, in microK squared."""
         if name not in self.get_names():
             raise ValueError(f"Unknown spectrum {name!r}. Available spectra: {self.get_names()}")
         return self._tables["power_spectra"][name].copy()
@@ -248,6 +288,39 @@ def solve_frequency_hierarchy_power_spectrum(
         cosmology_parameters: _core.CosmologyParameters,
         verbosity: int = -1, save_to=None,
         overwrite: bool = False) -> FHPowerSpectrumSolution:
+    """Compute scalar angular power spectra and return an FHPowerSpectrumSolution.
+
+    Parameters
+    ----------
+    fh_parameters : FHParameters
+        Evolution, heating and photon-source settings, and primordial
+        power-spectrum parameters.
+    cosmology_parameters : CosmologyParameters
+        Cosmology and recombination settings.
+    verbosity : int, optional
+        C++ progress-output level.
+    save_to : str or pathlib.Path, optional
+        Save an NPZ archive when the run finishes. The parent folder must exist.
+    overwrite : bool, optional
+        Allow replacing an existing archive. Defaults to False.
+        True requires ``save_to``. The destination is checked before solving.
+
+    Returns
+    -------
+    FHPowerSpectrumSolution
+        Angular power spectra, final redshift and the run settings.
+
+    Notes
+    -----
+    Only ``ode_def="yn_T_aniso_system"`` is supported. As in the C++ executable,
+    the calculation uses wavenumbers from 1e-5 to 0.5 inverse Mpc and overrides
+    ``zs=1e7`` and ``ze=1e-2``. Reionization models 0--5 are supported, without
+    global 21cm output.
+
+    ``power_spectrum_file`` controls the C++ output table independently.
+    The primordial spectrum uses ``A0``, ``k0``, ``nS`` and ``nrun``. The driver
+    constructs its own wavenumber grid within the fixed limits above.
+    """
     from . import results
     results._check_save_request(save_to, overwrite=overwrite)
     solution = FHPowerSpectrumSolution(

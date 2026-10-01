@@ -393,56 +393,56 @@ conditions.
         // --- Output files (runfile "path for output" and "addition to filename at end") ---
         .def_readwrite("path", &py_FHParameters::path, "Output directory; native files go to <path>/FH/<ode_def>/ when state_file, spectrum_file or power_spectrum_file is on")
         .def_readwrite("addname", &py_FHParameters::addname, "Suffix for native output filenames")
-        .def_readwrite("ode_def", &FH_info::ode_def)
-        .def_readwrite("heating_mode", &FH_info::heating_mode)
-        .def_readwrite("source_mode", &FH_info::source_mode)
-        .def_readwrite("yn_max", &FH_info::yn_max)
-        .def_readwrite("initial_distortion", &FH_info::initial_distortion)
-        .def_readwrite("xc_treatment", &FH_info::xc_treatment)
-        .def_readwrite("M_treatment", &FH_info::M_treatment)
-        .def_readwrite("normalize_Dlnrho", &FH_info::normalize_Dlnrho)
-        .def_readwrite("Drho_rho", &FH_info::Drho_rho)
-        .def_readwrite("z_heat", &FH_info::z_heat)
-        .def_readwrite("conversion_m_X", &FH_info::m_dp)
-        .def_readwrite("conversion_eps_X", &FH_info::eps_dp)
-        .def_readwrite("conversion_gamma_X", &FH_info::gamma_dp)
-        .def_readwrite("conversion_zcon", &FH_info::zcon)
-        .def_readwrite("conversion_Drho_rho_d", &FH_info::Drho_rho_d)
-        .def_readwrite("conversion_Xe_evol", &FH_info::Xe_evol)
+        .def_readwrite("ode_def", &FH_info::ode_def, "Evolution system: yn_system for the background or yn_T_aniso_system for anisotropies. Choose explicitly for Python runs.")
+        .def_readwrite("heating_mode", &FH_info::heating_mode, "Heating model: no_heating, Gaussian_heating or Decay_heating.")
+        .def_readwrite("source_mode", &FH_info::source_mode, "Photon source: no_source, Inject_T_shift or Dp_p_conversion.")
+        .def_readwrite("yn_max", &FH_info::yn_max, "Highest yn basis order. Requires a bundled matrix for 0, 1, 3, 5, 7, 9, 11, 13 or 15.")
+        .def_readwrite("initial_distortion", &FH_info::initial_distortion, "Initialize a distortion at the starting redshift; required for the delta-initial temperature source.")
+        .def_readwrite("xc_treatment", &FH_info::xc_treatment, "Critical-frequency treatment: xc_dc, xc_dc_rel, xc_br, xc_dc+xc_br, xc_corr or no_emission.")
+        .def_readwrite("M_treatment", &FH_info::M_treatment, "Mu-shape treatment: analytical or numerical.")
+        .def_readwrite("normalize_Dlnrho", &FH_info::normalize_Dlnrho, "Enable C++ energy-injection normalization. A zero Drho_rho is replaced by 1e-5 during Python solver setup.")
+        .def_readwrite("Drho_rho", &FH_info::Drho_rho, "Fractional injected energy used by Gaussian heating and temperature-injection settings.")
+        .def_readwrite("z_heat", &FH_info::z_heat, "Heating or temperature-injection redshift.")
+        .def_readwrite("conversion_m_X", &FH_info::m_dp, "Dark-photon mass in eV; used for Dp_p_conversion.")
+        .def_readwrite("conversion_eps_X", &FH_info::eps_dp, "Dark-photon mixing parameter; used for Dp_p_conversion.")
+        .def_readwrite("conversion_gamma_X", &FH_info::gamma_dp, "Conversion-strength parameter gamma_X; used for Dp_p_conversion.")
+        .def_readwrite("conversion_zcon", &FH_info::zcon, "Conversion redshift; an alternative to specifying the dark-photon mass.")
+        .def_readwrite("conversion_Drho_rho_d", &FH_info::Drho_rho_d, "Fractional distortion-energy setting for Dp_p_conversion.")
+        .def_readwrite("conversion_Xe_evol", &FH_info::Xe_evol, "Include the ionization history in the photon-conversion treatment.")
         .def_readwrite("model", &FH_info::model, "FH: T injection model (delta, delta-initial, power-law)")
         .def_readwrite("beta", &FH_info::beta, "FH: T injection beta")
         .def_readwrite("zstart", &FH_info::zstart, "FH: T injection zstart; distinct from solver start zs")
-        .def_readwrite("relative_width_heat", &FH_info::relative_width_heat)
-        .def_readwrite("fdm", &FH_info::fdm)
-        .def_readwrite("Gamma_X", &FH_info::Gamma_X)
-        .def_readwrite("zs", &FH_info::zs)
-        .def_readwrite("ze", &FH_info::ze)
-        .def_readwrite("zpts", &FH_info::zpts)
-        .def_readwrite("state_file", &FH_info::state_file)
-        .def_readwrite("spectrum_file", &FH_info::spectrum_file)
-        .def_readwrite("power_spectrum_file", &FH_info::power_spectrum_file)
+        .def_readwrite("relative_width_heat", &FH_info::relative_width_heat, "Width relative to the injection redshift for Gaussian heating and localized photon sources.")
+        .def_readwrite("fdm", &FH_info::fdm, "Decaying dark-matter fraction for Decay_heating.")
+        .def_readwrite("Gamma_X", &FH_info::Gamma_X, "Inverse lifetime in inverse seconds for Decay_heating.")
+        .def_readwrite("zs", &FH_info::zs, "Starting redshift. Must be greater than ze; overridden to 1e7 by the power-spectrum driver.")
+        .def_readwrite("ze", &FH_info::ze, "Ending redshift, greater than zero; overridden to 1e-2 by the power-spectrum driver.")
+        .def_readwrite("zpts", &FH_info::zpts, "Number of requested redshift steps, at least two.")
+        .def_readwrite("state_file", &FH_info::state_file, "C++ state-history output switch; Python histories are returned independently.")
+        .def_readwrite("spectrum_file", &FH_info::spectrum_file, "C++ final-spectrum output switch; Python spectra are returned independently.")
+        .def_readwrite("power_spectrum_file", &FH_info::power_spectrum_file, "C++ angular power-spectrum output switch; the Python table is returned independently.")
         // Perturbation switches (native FH runfile inputs).
-        .def_readwrite("perturbed_heating", &FH_info::perturbed_heating)
-        .def_readwrite("perturbed_therm_em", &FH_info::perturbed_therm_em)
-        .def_readwrite("perturbed_therm_sc", &FH_info::perturbed_therm_sc)
-        .def_readwrite("Potential_driving", &FH_info::Potential_driving)
-        .def_readwrite("Doppler_driving", &FH_info::Doppler_driving)
-        .def_readwrite("calc_corrs", &FH_info::calc_corrs)
-        .def_readwrite("kinematic_corrs", &FH_info::kinematic_corrs)
-        .def_readwrite("PS_tight_coupling", &FH_info::PS_tight_coupling)
-        .def_readwrite("include_pol", &FH_info::include_pol)
+        .def_readwrite("perturbed_heating", &FH_info::perturbed_heating, "Include perturbations of the heating source.")
+        .def_readwrite("perturbed_therm_em", &FH_info::perturbed_therm_em, "Include perturbed thermal emission.")
+        .def_readwrite("perturbed_therm_sc", &FH_info::perturbed_therm_sc, "Include perturbed thermal scattering.")
+        .def_readwrite("Potential_driving", &FH_info::Potential_driving, "Include gravitational-potential driving terms.")
+        .def_readwrite("Doppler_driving", &FH_info::Doppler_driving, "Include Doppler driving terms.")
+        .def_readwrite("calc_corrs", &FH_info::calc_corrs, "Include the FH correction terms selected by the C++ evolution system.")
+        .def_readwrite("kinematic_corrs", &FH_info::kinematic_corrs, "Include kinematic correction terms.")
+        .def_readwrite("PS_tight_coupling", &FH_info::PS_tight_coupling, "Use the C++ tight-coupling treatment for power spectra.")
+        .def_readwrite("include_pol", &FH_info::include_pol, "Include polarization in anisotropy evolution.")
         // Hierarchy resolution (native FH runfile inputs).
-        .def_readwrite("ell_max_neutrino", &FH_info::ell_max_neutrino)
-        .def_readwrite("ell_max_theta", &FH_info::ell_max_theta)
-        .def_readwrite("ell_max_FH", &FH_info::ell_max_FH)
+        .def_readwrite("ell_max_neutrino", &FH_info::ell_max_neutrino, "Maximum neutrino multipole; the C++ solver raises values below four to four.")
+        .def_readwrite("ell_max_theta", &FH_info::ell_max_theta, "Maximum temperature multipole; the C++ solver raises values below four to four.")
+        .def_readwrite("ell_max_FH", &FH_info::ell_max_FH, "Maximum distortion multipole; the C++ solver raises values below four to four.")
         // Single-mode wavenumber.
-        .def_readwrite("ksing", &FH_info::ksing)
+        .def_readwrite("ksing", &FH_info::ksing, "Single-mode wavenumber in inverse Mpc; must be positive for anisotropy evolution.")
         // Scalar primordial spectrum for the power-spectrum calculation.
-        .def_readwrite("A0", &FH_info::A0)
-        .def_readwrite("k0", &FH_info::k0)
-        .def_readwrite("nS", &FH_info::nS)
-        .def_readwrite("nrun", &FH_info::nrun)
-        .def_readwrite("custom_outputs", &FH_info::custom_outputs)
+        .def_readwrite("A0", &FH_info::A0, "Scalar curvature power amplitude at the pivot k0.")
+        .def_readwrite("k0", &FH_info::k0, "Scalar power-spectrum pivot wavenumber in inverse Mpc.")
+        .def_readwrite("nS", &FH_info::nS, "Scalar spectral index.")
+        .def_readwrite("nrun", &FH_info::nrun, "Running of the scalar spectral index.")
+        .def_readwrite("custom_outputs", &FH_info::custom_outputs, "List of extra FH output names using the C++ requested-output syntax; see the parameter guide.")
         .def(py::init([](const py::kwargs& kwargs) {
             // Native defaults remain unchanged; explicitly choose ode_def='yn_system'.
             return py_parameters_from_kwargs(py_FHParameters(), kwargs);
@@ -451,7 +451,40 @@ conditions.
         .def("__str__", &py_parameters_str);
     m.def("solve_frequency_hierarchy_power_spectrum", &py_solve_frequency_hierarchy_power_spectrum,
           py::arg("fh_parameters"), py::arg("cosmology_parameters"), py::arg("verbosity")=-1,
-          "Run native scalar Freq_hierarchy_power_spectrum and return ell and native D_ell columns. power_spectrum_file independently controls its native table.");
+          R"doc(
+Compute scalar angular power spectra and return a dictionary of results.
+
+Parameters
+----------
+fh_parameters : FHParameters
+    Evolution, heating and photon-source settings, and primordial power-spectrum
+    parameters.
+cosmology_parameters : CosmologyParameters
+    Cosmology and recombination settings.
+verbosity : int, optional
+    C++ progress-output level.
+
+Returns
+-------
+dict
+    ``power_spectra`` maps C++ column names to NumPy arrays, including ``ell``.
+    Spectra are D_ell = ell*(ell+1)*C_ell/(2*pi), in microK squared using the
+    C++ present-day CMB temperature scaling. ``final_z`` gives the ending
+    redshift and ``run_configuration`` records settings after the overrides.
+
+Notes
+-----
+Only ``ode_def="yn_T_aniso_system"`` is supported. As in the C++ executable,
+the calculation uses wavenumbers from 1e-5 to 0.5 inverse Mpc and overrides
+``zs=1e7`` and ``ze=1e-2``. Reionization models 0--5 are supported, without
+global 21cm output.
+
+``power_spectrum_file`` controls the C++ output table independently.
+Save the returned dictionary with ``save_results``; this function has no
+``save_to`` argument. Its primordial spectrum uses ``A0``, ``k0``, ``nS`` and
+``nrun``. The driver constructs its own wavenumber grid within the fixed limits
+above.
+)doc");
     m.def("solve_frequency_hierarchy", [](const py_FHParameters& fh, const py_CosmologyParameters& cosmology, int verbosity) {
         py::scoped_ostream_redirect stream(cout, py::module_::import("sys").attr("stdout"));
         return py_solve_frequency_hierarchy(fh, cosmology, verbosity);

@@ -97,7 +97,7 @@ def _spectrum_rows(z_spectra, spectra):
 
 
 def _check_save_request(save_to, spectra="all", overwrite=False):
-    """Checks made before a solve, so a long run is not lost to a bad save setting."""
+    """Validate save settings before solving."""
     if save_to is None:
         if not isinstance(spectra, str) or spectra != "all":
             raise ValueError("spectra only applies when save_to is provided.")
@@ -127,17 +127,34 @@ def _save_after_solve(result, save_to, spectra):
 
 
 def save_results(result, filename, spectra="all", overwrite=True):
-    """Save a thermalization solution or FH result to NPZ and return its path.
+    """Save a completed Python result as a compressed NPZ archive.
 
-    spectra (thermalization only) chooses which spectra Dnx go into the file:
-      "all"    every stored step (default);
-      "final"  only the final spectrum;
-      [z, ...] the stored steps nearest to these redshifts.
-    Histories (Tg, Te, Xe, ...) are always saved in full.
-    overwrite=False refuses to replace an existing file.
+    Parameters
+    ----------
+    result : CTSolution, FHSolution or FHPowerSpectrumSolution
+        A thermalization result, frequency-hierarchy result or power-spectrum
+        result returned by a CosmoTherm solver.
+    filename : str or pathlib.Path
+        Destination file. The suffix is changed to ``.npz`` if needed.
+        The parent folder must exist.
+    spectra : str or array-like, optional
+        For thermalization: ``"all"`` keeps every stored spectrum, ``"final"``
+        keeps only the final spectrum, and a sequence of redshifts selects the
+        nearest stored steps. Histories are always saved in full. FH results
+        require ``"all"`` and preserve all returned tables.
+    overwrite : bool, optional
+        Whether to replace an existing archive. Defaults to True here, unlike
+        the solver functions' ``save_to`` option, which defaults to False.
 
-    Native write_outputs settings control C++ text files only. FH archives
-    preserve all returned FH tables.
+    Returns
+    -------
+    pathlib.Path
+        Path to the saved archive.
+
+    Notes
+    -----
+    C++ file-output settings do not control this archive. The archive stores the
+    public Python result, not all C++ diagnostic files or external input files.
     """
     if not isinstance(result, (_core.CTSolution, FHSolution, FHPowerSpectrumSolution)):
         raise TypeError("result must be a CTSolution, FHSolution or FHPowerSpectrumSolution.")
@@ -219,7 +236,24 @@ def _load_fh_results(archive, metadata):
 
 
 def load_results(filename):
-    """Load without pickle: CTSolution, FHSolution, or a dictionary for FH power spectra."""
+    """Load a result saved by ``save_results`` or a solver's ``save_to`` option.
+
+    Parameters
+    ----------
+    filename : str or pathlib.Path
+        Path to a CosmoTherm NPZ archive.
+
+    Returns
+    -------
+    CTSolution, FHSolution or FHPowerSpectrumSolution
+        The saved result type. No new calculation is run.
+        Only spectra retained when saving are available.
+
+    Notes
+    -----
+    Archives are loaded without pickle. An arbitrary NPZ table is not a
+    CosmoTherm result archive.
+    """
     with np.load(filename, allow_pickle=False) as archive:
         metadata = json.loads(str(archive["metadata"].item()))
         if metadata.get("format") == "cosmotherm-fh-results" and metadata.get("format_version") == 1:

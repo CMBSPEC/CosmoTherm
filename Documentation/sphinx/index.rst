@@ -16,6 +16,12 @@ a frequency-dependent Boltzmann hierarchy, atomic source terms and global
    runfiles
 
 .. toctree::
+   :maxdepth: 2
+   :caption: Python API
+
+   api/index
+
+.. toctree::
    :maxdepth: 1
    :caption: Contributing
 

@@ -424,14 +424,11 @@ void bind_output_classes(py::module_& m)
 {
     py::class_<py_Solution>(m, "CTSolution",
         "Result of solve_thermalization_problem.\n\n"
-        "Arrays come from the get_ methods; each call returns a new copy.\n"
-        "Where z or x is optional, leaving it out returns the stored grid;\n"
-        "supplying values interpolates within the stored range. A single number\n"
-        "instead of an array drops that axis from the answer.\n\n"
-        "Histories interpolate in z. get_Dnx and get_DI interpolate in z and x\n"
-        "when those axes have enough stored samples. get_z_spectra gives the\n"
-        "spectral redshifts, which can differ from the history grid get_z.\n"
-        "get_DI_N returns only the final spectrum on get_x(), without interpolation.\n\n"
+        "Arrays come from the ``get_`` methods; each call returns a new copy.\n"
+        "Leave optional z or x out to return values at the stored points.\n"
+        "Supply redshifts or frequencies to interpolate within the stored range.\n"
+        "A single number returns the result at one point; a list keeps the\n"
+        "corresponding array dimension.\n\n"
         "Example: result.get_Te() returns the electron temperature on the stored\n"
         "grid; add z=... to interpolate.")
         .def(py::init(&py_make_solution), py::kw_only(),
@@ -468,38 +465,41 @@ void bind_output_classes(py::module_& m)
         })
         .def("get_z", [](const py_Solution& s) { return py_copy(s.z); }, "Redshift grid of the histories (Tg, Te, Xe)")
         .def("get_z_spectra", [](const py_Solution& s) { return py_copy(s.z_spectra); },
-             "Redshifts of the stored spectra (rows of get_Dnx()); equals get_z() unless a file kept fewer")
+             "Redshifts of the stored spectra (rows of get_Dnx()); may differ from the history grid get_z(), for example when an archive keeps fewer spectra.")
         .def("get_x", [](const py_Solution& s) { return py_copy(s.x); }, "Dimensionless frequency grid")
         .def("get_Dnx", &py_get_Dnx, py::arg("z")=py::none(), py::arg("x")=py::none(),
-             "Spectral distortion, shape (len(z), len(x))")
+             "Spectral distortion, shape (len(z), len(x)). On get_z_spectra() and get_x() by default; "
+             "interpolates at supplied z and x when those axes have enough stored samples.")
         .def("get_Tg", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.Tg, z); },
-             py::arg("z")=py::none(), "Reference blackbody temperature [K]")
+             py::arg("z")=py::none(), "Reference blackbody temperature [K]. On get_z(), or interpolated at z.")
         .def("get_Te", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.Te, z); },
-             py::arg("z")=py::none(), "Electron temperature [K]")
+             py::arg("z")=py::none(), "Electron temperature [K]. On get_z(), or interpolated at z.")
         .def("get_Xe", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.Xe, z); },
-             py::arg("z")=py::none(), "Free-electron fraction Ne/NH")
+             py::arg("z")=py::none(), "Free-electron fraction Ne/NH. On get_z(), or interpolated at z.")
         .def("get_Tz", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.Tz, z); },
-             py::arg("z")=py::none(), "CMB temperature T0*(1+z) [K]")
+             py::arg("z")=py::none(), "CMB temperature T0*(1+z) [K]. On get_z(), or interpolated at z.")
         .def("get_Drho", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.Drho, z); },
              py::arg("z")=py::none(),
-             "Te/Tg - 1. Named as in the original interface and the C++ history; not an energy density")
+             "Te/Tg - 1. Named as in the original interface and the C++ history; not an energy density. On get_z(), or interpolated at z.")
         .def("get_XHI", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.XHI, z); },
-             py::arg("z")=py::none(), "Neutral hydrogen fraction NHI/NH")
+             py::arg("z")=py::none(), "Neutral hydrogen fraction NHI/NH. On get_z(), or interpolated at z.")
         .def("get_XHII", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.XHII, z); },
-             py::arg("z")=py::none(), "Ionized hydrogen fraction NHII/NH")
+             py::arg("z")=py::none(), "Ionized hydrogen fraction NHII/NH. On get_z(), or interpolated at z.")
         .def("get_XHeI", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.XHeI, z); },
-             py::arg("z")=py::none(), "Neutral helium fraction NHeI/NH")
+             py::arg("z")=py::none(), "Neutral helium fraction NHeI/NH. On get_z(), or interpolated at z.")
         .def("get_XHeII", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.XHeII, z); },
-             py::arg("z")=py::none(), "Singly ionized helium fraction NHeII/NH")
+             py::arg("z")=py::none(), "Singly ionized helium fraction NHeII/NH. On get_z(), or interpolated at z.")
         .def("get_XHeIII", [](const py_Solution& s, const py::object& z) { return py_get_history(s, s.XHeIII, z); },
-             py::arg("z")=py::none(), "Doubly ionized helium fraction NHeIII/NH")
+             py::arg("z")=py::none(), "Doubly ionized helium fraction NHeIII/NH. On get_z(), or interpolated at z.")
         .def("get_DI", &py_get_DI, py::arg("z")=py::none(), py::arg("x")=py::none(),
-             "Intensity relative to the stored Tg blackbody [Jy/sr], shape (len(z), len(x))")
+             "Intensity relative to the stored Tg blackbody [Jy/sr], shape (len(z), len(x)). "
+             "On get_z_spectra() and get_x() by default; interpolates at supplied z and x "
+             "when those axes have enough stored samples.")
         .def("get_DI_N", [](const py_Solution& s) {
                  if(s.DI_N.empty())
                      throw invalid_argument("DI_N is not stored in this result.");
                  return py_copy(s.DI_N); },
-             "Final number-conserving intensity [Jy/sr], relative to the blackbody with the same photon number (temperature shift removed); on get_x()")
+             "Final number-conserving intensity [Jy/sr], relative to the blackbody with the same photon number (temperature shift removed). On get_x(), without interpolation.")
         .def("get_21cm", &py_21cm_result,
              "Optional 21-cm result with z and dTb; arrays are empty when disabled");
 }
