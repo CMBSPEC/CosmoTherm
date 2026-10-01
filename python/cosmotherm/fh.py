@@ -213,3 +213,46 @@ def solve_frequency_hierarchy(fh_parameters, cosmology_parameters, verbosity=-1,
     solution = FHSolution(_core.solve_frequency_hierarchy(fh_parameters, cosmology_parameters, verbosity))
     results._save_after_solve(solution, save_to, "all")
     return solution
+
+
+class FHPowerSpectrumSolution:
+
+    def __init__(self, tables):
+        self._tables = tables
+
+    @property
+    def final_z(self):
+        return self._tables["final_z"]
+
+    @property
+    def run_configuration(self):
+        return copy.deepcopy(self._tables["run_configuration"])
+
+    def get_ell(self):
+        return self._tables["power_spectra"]["ell"].copy()
+
+    def get_names(self):
+        return [name for name in self._tables["power_spectra"] if name != "ell"]
+
+    def get_power_spectrum(self, name):
+        if name not in self.get_names():
+            raise ValueError(f"Unknown spectrum {name!r}. Available spectra: {self.get_names()}")
+        return self._tables["power_spectra"][name].copy()
+
+    def __repr__(self):
+        return (f"<cosmotherm.FHPowerSpectrumSolution: {len(self.get_ell())} multipoles, "
+                f"{len(self.get_names())} spectra>")
+
+
+def solve_frequency_hierarchy_power_spectrum(
+        fh_parameters: _core.FHParameters,
+        cosmology_parameters: _core.CosmologyParameters,
+        verbosity: int = -1, save_to=None,
+        overwrite: bool = False) -> FHPowerSpectrumSolution:
+    from . import results
+    results._check_save_request(save_to, overwrite=overwrite)
+    solution = FHPowerSpectrumSolution(
+        _core.solve_frequency_hierarchy_power_spectrum(
+            fh_parameters, cosmology_parameters, verbosity))
+    results._save_after_solve(solution, save_to, "all")
+    return solution

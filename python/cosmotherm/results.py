@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 from . import _core
-from .fh import FHSolution
+from .fh import FHSolution, FHPowerSpectrumSolution
 
 _THERMAL_FIELDS = ("z", "x", "Dnx", "Tg", "Te", "Xe")
 
@@ -140,10 +140,10 @@ def save_results(result, filename, spectra="all", overwrite=True):
     preserve all returned FH tables.
     """
     _check_writable(filename, overwrite)
-    if isinstance(result, FHSolution) or isinstance(result, dict):
+    if isinstance(result, (FHSolution, FHPowerSpectrumSolution)) or isinstance(result, dict):
         if not (isinstance(spectra, str) and spectra == "all"):
             raise ValueError("spectra= applies to thermalization results only.")
-    if isinstance(result, FHSolution):
+    if isinstance(result, (FHSolution, FHPowerSpectrumSolution)):
         # Save the solver's own tables; FHSolution only adds get_ methods.
         return _save_fh_results(result._tables, filename)
     if isinstance(result, dict) and "fh" in result.get("run_configuration", {}):
@@ -224,8 +224,7 @@ def load_results(filename):
         metadata = json.loads(str(archive["metadata"].item()))
         if metadata.get("format") == "cosmotherm-fh-results" and metadata.get("format_version") == 1:
             result = _load_fh_results(archive, metadata)
-            # Power-spectrum results have no state tables and stay dictionaries.
-            return FHSolution(result) if "state" in result else result
+            return FHSolution(result) if "state" in result else FHPowerSpectrumSolution(result)
         # Version 2 files have no z_spectra: they kept a spectrum for every z.
         # Versions 2-3 hold a final CMB-relative DI, now ignored, and no DI_N.
         if metadata.get("format") != "cosmotherm-results" or metadata.get("format_version") not in (2, 3, 4):
