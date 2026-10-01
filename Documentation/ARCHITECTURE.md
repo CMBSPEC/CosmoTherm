@@ -144,11 +144,9 @@ diagnostic files for
 manual inspection, with optional live plotting via `Grace_functions*.cpp` (same
 xmgrace-based plotting tool seen in `Thermalization_Module`'s `Solve_PDE_Grace.cpp`).
 This is a standalone developer driver for exploring the module's physics,
-separate from the main thermalization workflow. The current
-CMake build compiles the four physics files below into
-`cosmotherm_lib`. It does not define a `Source_term` target; the legacy standalone
-build still refers to an old `Development/` layout and should not be treated as
-a supported build command without updating those paths.
+separate from the main thermalization workflow. The atomic-source routines are
+compiled into `cosmotherm_lib`. The standalone `Source_term` driver has separate
+Makefiles and is not included in the CMake build.
 
 | Piece | Owns | Notes |
 |---|---|---|
@@ -191,11 +189,10 @@ run-mode config structs, shared utilities, and scenario-specific support for
 anisotropy, cooling/absorption regimes, cosmic strings, and photon conversion (see
 table).
 
-`heating_mode` (0–10) selects the thermalization scenario, including no extra
-heating, initial distortions and photon sources. Scenario setup here must agree
-with the initialization and source terms in
-`Thermalization_Module/define_PDE_Plugins/`, kept in sync by hand across the two
-modules. Only cosmic strings (9) and photon conversion (10) get a dedicated file here —
+The runfile's `Heating mode` setting is stored as `heating_mode` (0–10).
+`initial_setup.cpp` reads the parameters for the selected mode; the corresponding
+physics is implemented in `Thermalization_Module`.
+Only cosmic strings (9) and photon conversion (10) get a dedicated file here —
 the rest sit inline in `initial_setup.cpp`.
 
 Depends on 7 of `Tools/`'s 12 components (`Definitions`, `Simple_routines`,
@@ -218,23 +215,22 @@ therefore couple to the frequency-hierarchy code as well.
 
 ## Anisotropy_Module — CMB perturbation-theory transfer functions
 
-Computes linear cosmological perturbations and transfer functions for CMB
-anisotropies, gravitational waves and distortion heating. `CosmoTherm.cpp`
-dispatches the `Aniso_*`/`GW_*`/`T2_*` run modes to the full `Anisotropies` solver,
-its `Anisotropies_approx` approximation, and the specialized submodules below.
-The current FH source implementation does not call `Anisotropies_approx`;
-`Source_functions.hpp` still includes `Anisotropies.hpp`, but its acoustic source
-uses `Heater_mixing` instead.
-
-The module uses `Tools/` for constants, numerical routines, integration, ODE
-solving and cosmology. It also includes `CosmoTherm_Plugins/global_variables.h`
-for shared run settings. That header includes the thermalization settings, so
-these modules are not independent at the header level even though their evolution
-solvers are separate.
+Computes linear cosmological perturbation theory (the photon/baryon/CDM/neutrino
+Boltzmann hierarchy, sourced by a primordial power spectrum) to get y/µ/T "anisotropy
+transfer functions" — the spectral-distortion analog of standard CMB transfer
+functions. `Anisotropies_approx` (a fast approximation) is called from
+`CosmoTherm.cpp`; the current FH acoustic source uses `Heater_mixing` instead.
+The rest of the module — the full `Anisotropies` Boltzmann-hierarchy solver,
+`GW_Module`, `T2_Module`, `k-windows` — is reached via `CosmoTherm.cpp`'s own
+`Aniso_*`/`GW_*`/`T2_*` runmodes. Its evolution solver is separate from
+`Thermalization_Module`, but `Anisotropies.hpp` includes `global_variables.h`,
+which includes `Solve_PDE.h`, so there is a shared-header dependency.
+Depends on 5 of `Tools/`'s 12 components (`Definitions`, `Simple_routines`,
+`Integration`, `ODE_PDE_Solver`, `Cosmology`).
 
 | Piece | Owns | Notes |
 |---|---|---|
-| `Anisotropies.hpp/cpp` | Core perturbation engine: `Anisotropies_approx` (fast approximation used by the command-line driver), `Anisotropies` (full numerical ODE solver), plus controller/output classes | Largest file in the module |
+| `Anisotropies.hpp/cpp` | Core perturbation engine: `Anisotropies_approx` (fast analytic approximation called from `CosmoTherm.cpp`), `Anisotropies` (full numerical ODE solver), plus controller/output classes | Largest file in the module |
 | `Anisotropies_initial_conditions.cpp` | Adiabatic initial conditions for the perturbation ODE system | — |
 | `evalode_perturbed_Rec.cpp/h` | Perturbed-recombination right-hand-side functions, feeding ionization-history perturbations into the Boltzmann solver | Feeds recombination perturbations into the anisotropy calculation |
 | `GW_Module/` | Gravitational-wave transfer function evolution through radiation/matter transitions | Separate evolution code sharing cosmology, numerical routines and run settings |
@@ -249,10 +245,10 @@ Solves for spectral distortions as a function of *both* wavenumber `k` and photo
 frequency — a frequency-dependent Boltzmann hierarchy. To make that numerically
 tractable, the frequency dependence at each `k`/multipole/redshift is decomposed into a
 finite analytical basis (θ, μ, y₀, y₁, ..., yₙ): θ is the temperature shift, μ the
-μ-type distortion, and the yₙ a hierarchy of y-type distortion moments. The highest retained y-index is `n_max` (runfile key `FH: yn_max`), so the basis
-contains `n_max + 1` y-components in addition to θ and μ. The bundled matrix
-orders are `0`, `1`, `3`, `5`, `7`, `9`, `11`, `13`, and `15`; an order requires
-matching tables in `matrices-v2.0/`. The basis coefficients are the quantities actually
+μ-type distortion, and the yₙ a hierarchy of y-type distortion moments. The highest
+y-index kept is the truncation order `n_max`, selectable per run — `0`, `1`, then odd values
+only up to `15` (even orders ≥ 2 are numerically unstable, which is why precomputed
+tables exist only for the odd ones). The basis coefficients are the quantities actually
 evolved, and are converted back to a spectral intensity `DI(x)` for output
 (`spectral_shapes.cpp`). The same basis is used
 for two different purposes: the isotropic (monopole, `k`-independent) case, mainly as a
@@ -265,12 +261,12 @@ Which physics system actually runs is picked by one parameter, `FH: ode_def`, re
 
 | `ode_def` value | File | What it is |
 |---|---|---|
-| `aniso_system` | `ODE_defs_aniso.hpp` | Standard scalar Boltzmann hierarchy: photon temperature multipoles θ_ℓ (+ polarization θ^P), a neutrino hierarchy, DM and baryon density+velocity, and the metric potential φ — no spectral (y) basis. The frequency-hierarchy implementation of the scalar anisotropy equations. |
+| `aniso_system` | `ODE_defs_aniso.hpp` | Standard scalar Boltzmann hierarchy: photon temperature multipoles θ_ℓ (+ polarization θ^P), a neutrino hierarchy, DM and baryon density+velocity, and the metric potential φ — no spectral (y) basis. The piece that made `Anisotropy_Module`'s own equivalent redundant. |
 | `aniso_system_tensor` | `ODE_defs_aniso.hpp` | The same idea for pure *tensor* (gravitational-wave) modes: T/E/B polarization multipoles sourced by the tensor metric perturbation `h`. Separate class in the same file. |
 | `aniso_system_deltae` | `ODE_defs_aniso_deltae.hpp` | `aniso_system` extended with free-electron-fraction (δXₑ) fluctuations, expanded in moments up to `pmax` (`moment_model` = "X" or "δX") |
 | `yn_system` | `ODE_defs_yn.hpp` | The y₀...yₙ spectral basis, isotropic (monopole) only. Evolves the basis via a Kompaneets matrix plus a thermalization matrix (Compton + double-Compton/bremsstrahlung), driven by a pluggable `Heating_function` and `Source_function`. |
-| `yn_aniso_system` | `ODE_defs_yn_aniso.hpp` | Spectral basis *and* full anisotropy combined — its parameter struct inherits from both `yn_system_pars` and `aniso_system_pars`. Earlier coupled spectral/anisotropy formulation, still selectable by the native driver. |
-| `yn_T_aniso_system` | `ODE_defs_yn_T_aniso.hpp` | The improved coupled spectral/anisotropy formulation, extending `yn_aniso_system`. Adds kinematic/temperature corrections — a boost–Kompaneets commutator matrix (`MBK = MB·MK − MK·MB`) and kinematic-boost terms — and evolves the temperature correction on a separate track, to (per its own header) "more consistently capture the evolution towards equilibrium... in the presence of partial thermalization". Also carries two output-basis converters (observer vs. scattering basis). |
+| `yn_aniso_system` | `ODE_defs_yn_aniso.hpp` | Spectral basis *and* full anisotropy combined — its parameter struct inherits from both `yn_system_pars` and `aniso_system_pars`. The 2022 version, kept as a fallback. |
+| `yn_T_aniso_system` | `ODE_defs_yn_T_aniso.hpp` | The current production version (2026), based on `yn_aniso_system`. Adds kinematic/temperature corrections — a boost–Kompaneets commutator matrix (`MBK = MB·MK − MK·MB`) and kinematic-boost terms — and evolves the temperature correction on a separate track, to (per its own header) "more consistently capture the evolution towards equilibrium... in the presence of partial thermalization". Also carries two output-basis converters (observer vs. scattering basis). |
 
 `ODE_defs.hpp` itself isn't a selectable system — it's shared Boltzmann-hierarchy
 plumbing (Liouville free-streaming terms, Thomson-scattering terms, and their tensor-mode
@@ -279,14 +275,10 @@ build on.
 
 Depends on 5 of `Tools/`'s 12 components (`Definitions`, `Simple_routines`,
 `Integration`, `ODE_PDE_Solver`, `Cosmology`). Beyond `Tools/`, it's called by
-`CosmoTherm.cpp` directly, shares `CosmoTherm_Plugins/global_variables.h`, and retains an include of
-`Anisotropy_Module/Anisotropies.hpp` in `Source_functions.hpp`. Acoustic sourcing
-is implemented by `Anisotropic_dissipation` using `Heater_mixing`.
-
-`FH_solver` advances the chosen `FH_ODE_def` and notifies attached `FH_Observer`
-objects at the start, sampled steps and end of the run. Observers handle state
-outputs, spectra and transfer data. The `FH_*_macro` drivers configure those
-objects for single runs, batches, databases and angular power spectra.
+`CosmoTherm.cpp` directly, includes `Anisotropy_Module`'s `Anisotropies.hpp` in
+`Source_functions.hpp`, and shares `CosmoTherm_Plugins/global_variables.h`.
+The acoustic source uses `Anisotropic_dissipation` and `Heater_mixing`, rather
+than `Anisotropies_approx::heat_approx()`.
 
 | Piece | Owns | Notes |
 |---|---|---|
