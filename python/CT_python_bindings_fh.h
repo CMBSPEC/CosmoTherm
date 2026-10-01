@@ -373,7 +373,23 @@ py::dict py_read_fh_parameter_file(file_content& file)
 
 void bind_fh(py::module_& m)
 {
-    py::class_<py_FHParameters>(m, "FHParameters", "Native FH inputs; solving supports yn_system and yn_T_aniso_system. Output switches control native files; Python results are always returned.")
+    py::class_<py_FHParameters>(m, "FHParameters", R"doc(
+Parameters for frequency-hierarchy calculations.
+
+Create with keyword arguments, for example ``FHParameters(ode_def="yn_system")``.
+Omitted attributes retain the C++ defaults. Choose ``ode_def`` explicitly:
+
+``solve_frequency_hierarchy`` supports ``yn_system`` for background evolution
+and ``yn_T_aniso_system`` for anisotropies at one wavenumber.
+``solve_frequency_hierarchy_power_spectrum`` supports only ``yn_T_aniso_system``
+for scalar angular power spectra.
+
+Output switches control C++ files independently of the returned Python result.
+Heating and source settings apply to the selected mechanism. Anisotropy
+settings apply to ``yn_T_aniso_system``; ``A0``, ``k0``, ``nS`` and ``nrun``
+are used by the power-spectrum calculation. Anisotropies use adiabatic initial
+conditions.
+)doc")
         // --- Output files (runfile "path for output" and "addition to filename at end") ---
         .def_readwrite("path", &py_FHParameters::path, "Output directory; native files go to <path>/FH/<ode_def>/ when state_file, spectrum_file or power_spectrum_file is on")
         .def_readwrite("addname", &py_FHParameters::addname, "Suffix for native output filenames")
@@ -415,41 +431,17 @@ void bind_fh(py::module_& m)
         .def_readwrite("kinematic_corrs", &FH_info::kinematic_corrs)
         .def_readwrite("PS_tight_coupling", &FH_info::PS_tight_coupling)
         .def_readwrite("include_pol", &FH_info::include_pol)
-        .def_readwrite("include_DXe", &FH_info::include_DXe)
         // Hierarchy resolution (native FH runfile inputs).
         .def_readwrite("ell_max_neutrino", &FH_info::ell_max_neutrino)
         .def_readwrite("ell_max_theta", &FH_info::ell_max_theta)
         .def_readwrite("ell_max_FH", &FH_info::ell_max_FH)
-        .def_readwrite("p_max_moments", &FH_info::p_max_moments)
-        // Perturbation and electron-fluctuation models (native FH runfile inputs).
-        .def_readwrite("pert_mode", &FH_info::pert_mode)
-        .def_readwrite("delta_e_model", &FH_info::delta_e_model)
-        .def_readwrite("stat_model", &FH_info::stat_model)
-        .def_readwrite("moment_model", &FH_info::moment_model)
-        // Single-mode and electron-fluctuation inputs (native FH runfile inputs).
+        // Single-mode wavenumber.
         .def_readwrite("ksing", &FH_info::ksing)
-        .def_readwrite("zeta_r", &FH_info::zeta_r)
-        .def_readwrite("Deta_r", &FH_info::Deta_r)
-        .def_readwrite("Deta_r_rs", &FH_info::Deta_r_rs)
-        .def_readwrite("tau_r", &FH_info::tau_r)
-        .def_readwrite("sigma_r", &FH_info::sigma_r)
-        .def_readwrite("gamma", &FH_info::gamma)
-        .def_readwrite("r", &FH_info::r)
-        .def_readwrite("nT", &FH_info::nT)
-        // Native power-spectrum and scan inputs; drivers are exposed separately.
-        .def_readwrite("PS_model", &FH_info::PS_model)
+        // Scalar primordial spectrum for the power-spectrum calculation.
         .def_readwrite("A0", &FH_info::A0)
         .def_readwrite("k0", &FH_info::k0)
         .def_readwrite("nS", &FH_info::nS)
         .def_readwrite("nrun", &FH_info::nrun)
-        .def_readwrite("kp", &FH_info::kp)
-        .def_readwrite("Ap", &FH_info::Ap)
-        .def_readwrite("np", &FH_info::np)
-        .def_readwrite("kc", &FH_info::kc)
-        .def_readwrite("fNL", &FH_info::fNL)
-        .def_readwrite("kmin", &FH_info::kmin)
-        .def_readwrite("kmax", &FH_info::kmax)
-        .def_readwrite("kpts", &FH_info::kpts)
         .def_readwrite("custom_outputs", &FH_info::custom_outputs)
         .def(py::init([](const py::kwargs& kwargs) {
             // Native defaults remain unchanged; explicitly choose ode_def='yn_system'.
