@@ -1,0 +1,76 @@
+# Install the Python interface
+
+## Requirements
+
+The Python interface needs Python 3.12 or newer and:
+
+- A C++17 compiler with OpenMP support. GNU C++ (`g++`) is recommended.
+  OpenMP is required; CMake stops with an explanatory error if it is unavailable.
+- CMake 3.15 or newer, Make and Git.
+- [GSL](https://www.gnu.org/software/gsl/) and its development headers.
+- [Boost](https://www.boost.org/) headers.
+
+Grace is not required for the Python interface; its live plots are off by default.
+
+On macOS with [Homebrew](https://brew.sh/), install the compiler and libraries with:
+
+```sh
+brew install cmake gcc gsl boost
+```
+
+Use Homebrew GCC on macOS: Apple's default compiler does not include OpenMP.
+CMake looks for versioned GNU compiler names such as `g++-15` automatically.
+
+On Debian or Ubuntu:
+
+```sh
+sudo apt update
+sudo apt install git build-essential cmake libgsl-dev libboost-dev
+```
+
+## Get the source
+
+For a new installation, clone the whole repository, including its data folders
+and the pybind11 submodule (needed only for the Python interface):
+
+```sh
+git clone --recurse-submodules https://github.com/CMBSPEC/CosmoTherm.git
+cd CosmoTherm
+```
+
+If you already cloned CosmoTherm without the submodules, run this from the main
+CosmoTherm folder instead:
+
+```sh
+git submodule update --init --recursive
+```
+
+This downloads any missing submodules and sets them to the versions required by
+your current CosmoTherm version. It does not update CosmoTherm itself. Run it
+again after updating CosmoTherm if the required submodule versions have changed.
+
+## Install the Python interface locally
+
+Use Python 3.12 or newer in a virtual environment, with the compiler, GSL,
+Boost and OpenMP prerequisites listed above. From the main CosmoTherm folder:
+
+```sh
+python -m pip install .
+```
+
+Installation compiles the C++ library and Python extension automatically; there is
+no separate `make` step. It does not replace the `CosmoTherm` C++ executable.
+The pybind11 submodule is pinned in Git and must be initialized before installing.
+
+To check that Python can load the installed package, run:
+
+```sh
+python -c "import cosmotherm"
+```
+
+If successful, this finishes without an error. It does not run a calculation.
+
+Keep the CosmoTherm folder where it is after installation, including its data
+folders. If you move it or change the C++ code,
+reinstall with `python -m pip install --force-reinstall --no-deps .`.
+Input-file paths still resolve relative to your working directory.

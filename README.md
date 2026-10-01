@@ -6,11 +6,16 @@ and plasma through cosmic history, including energy release and photon injection
 It also includes modules for distortion anisotropies, a frequency-dependent
 Boltzmann hierarchy, atomic source terms, and global 21cm modelling.
 
-Calculations are configured through `.ini` parameter files. The selected run mode
-determines which module runs; the parameter file supplies its physical and numerical
-settings.
+With the C++ executable, calculations are configured through `.ini`
+parameter files. The run mode selects the module, and the file supplies its
+physical and numerical settings. In Python, you can set the parameters directly
+or read them from an `.ini` file, then call the solver for the module you want to use.
 
 ## Installation
+
+If you are only interested in the Python interface, see the
+[Python installation guide](Documentation/sphinx/installation.md).
+
 
 ### Requirements
 
@@ -22,9 +27,11 @@ The C++ executable needs:
 - [GSL](https://www.gnu.org/software/gsl/) and its development headers.
 - [Boost](https://www.boost.org/) headers.
 
-Grace is optional and provides live plots. CMake enables support when it finds
-both the `grace_np` library and its headers; otherwise, the code builds without
-live plotting. Displaying plots also requires a working xmgrace installation.
+Grace provides optional live plot. CMake enables
+support when it finds both the `grace_np` library and its headers. Displaying
+these plots also requires a working xmgrace installation. Grace plots are off
+by default in Python; use Matplotlib to plot the returned results, as shown in
+the tutorials. You do not need to install Grace to use the Python interface.
 
 On macOS with [Homebrew](https://brew.sh/), install the compiler and libraries with:
 
@@ -44,17 +51,24 @@ sudo apt install git build-essential cmake libgsl-dev libboost-dev
 
 ### Get the source
 
+For a new C++ installation, clone the repository:
+
 ```sh
 git clone https://github.com/CMBSPEC/CosmoTherm.git
 cd CosmoTherm
 ```
 
-The Python bindings use a pybind11 submodule. It is not needed to build the C++
-executable. To obtain it when working on the bindings, run:
+**For Python only:** include the pybind11 submodule by adding
+`--recurse-submodules` to the clone command above. If you already cloned
+CosmoTherm, obtain the submodule by running this from the main CosmoTherm folder:
 
 ```sh
 git submodule update --init --recursive
 ```
+
+This downloads any missing submodules and sets them to the versions required by
+your current CosmoTherm version. It does not update CosmoTherm itself. Run it
+again after updating CosmoTherm if the required submodule versions have changed.
 
 ### Configure and compile
 
@@ -104,49 +118,6 @@ If you change compilers, run `make tidy` before configuring again. Do the same
 after moving or renaming the repository: data-file paths are fixed when the code
 is compiled and must be updated by rebuilding in the new location.
 
-### Install the Python interface locally
-
-Use Python 3.12 or newer in a virtual environment, with the same compiler, GSL,
-Boost and OpenMP prerequisites as the C++ build. From the repository root:
-
-```sh
-git submodule update --init --recursive
-uv pip install .
-```
-
-With pip instead of UV, use `python -m pip install .` in the activated environment.
-Installation compiles the C++ library and Python extension automatically; there is
-no separate `make` step. It does not replace the standalone `CosmoTherm` executable.
-The pybind11 submodule is pinned in Git and must be initialized before installing.
-
-Example notebooks live in `pyhton notebooks/`. Open them there and select the virtual
-environment where CosmoTherm is installed as the notebook kernel. Avoid using
-`python/` as the kernel working directory: its source package can hide the installed
-package containing the compiled extension.
-
-Matplotlib is installed with the package. Plotting helpers are available as
-`cosmotherm.plotting_functions`.
-The existing plotting helper uses LaTeX, and saving animations uses ffmpeg.
-
-Check the installed API:
-
-```sh
-python -c "import cosmotherm as ct; print(ct.SolverParameters().solver)"
-```
-
-Compiler discovery follows the C++ build's GCC search unless you explicitly set
-`CXX` or `CMAKE_CXX_COMPILER`. For a custom compiler, use
-`CXX=/path/to/compiler uv pip install .` or
-`uv pip install . -Ccmake.define.CMAKE_CXX_COMPILER=/path/to/compiler`.
-The compiler must support OpenMP. An explicit incompatible choice is reported as
-an error, rather than silently replaced.
-
-This is a local source installation: keep the checkout and its data directories
-at their build-time location. After moving the checkout or changing native code,
-reinstall with `uv pip install --reinstall-package cosmotherm .` or
-`python -m pip install --force-reinstall --no-deps .`. Input-file paths still resolve
-relative to your working directory. Standalone public distribution is deferred.
-
 ### Cleaning
 
 - `make clean` removes compiled files but keeps the saved CMake settings.
@@ -166,25 +137,23 @@ relative to your working directory. Standalone public distribution is deferred.
 - `make tidy` removes compiled objects, libraries and the executable. It is useful
   for a full rebuild and is not needed before every compilation.
 
-## Documentation
+## Runfiles and documentation
 
-Start with the current tutorials:
+Use the runfiles as starting points for calculations with the C++ executable:
 
-- [Thermalization tutorial](pyhton%20notebooks/thermalization_tutorial.ipynb): run a
-  calculation, inspect results, save/load NPZ files and read native outputs.
-- [Frequency-hierarchy tutorial](pyhton%20notebooks/frequency_hierarchy_tutorial.ipynb):
-  configure supported FH runs and work with their results.
-- [Heating response](pyhton%20notebooks/heating_response.ipynb): an explicit scan
-  with visibility normalization conventions.
-- [Runfile guide](runfiles/Runfile_Guide.md): parameter-file explanations and
-  guidance for research calculations.
+- [parameters-FH.ini](runfiles/parameters-FH.ini): frequency-hierarchy parameter scan
+  (`Freq_hierarchy_sing-batch`).
+- [parameters-FH-PS.ini](runfiles/parameters-FH-PS.ini): frequency-hierarchy angular
+  power spectra (`Freq_hierarchy_power_spectrum`).
+- [parameters-Greens.ini](runfiles/parameters-Greens.ini): currently configured for
+  a thermalization parameter scan (`default-batch`).
+- [Runfile guide](runfiles/Runfile_Guide.md): parameter explanations and guidance
+  for preparing your own runfiles.
 
-Full documentation will be developed with Sphinx, using the current tutorials
-and API descriptions. The former general documentation notebook has been retired
-in favour of these tutorials.
+Check the `runmode` and physical and numerical settings before running an example.
 
-The existing Doxygen configuration generates the C++ API reference; this README
-is its home page.
+The C++ API reference uses Doxygen, configured in `Documentation/Doxyfile`.
+Its current configuration contains machine-specific paths.
 
 ## Authors
 

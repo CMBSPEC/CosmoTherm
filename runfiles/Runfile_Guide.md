@@ -1,16 +1,27 @@
-# Runfile guide
+# Parameters and runfiles
 
-This guide explains the settings in `parameters-ref.ini`, how to maintain
-reference and example runfiles, and how to organise research configurations.
-The reference file keeps the assignments, option lists and short practical notes;
-longer explanations are collected here in the same section order.
+This guide explains CosmoTherm's physical and numerical settings. A **runfile**
+is an `.ini` text file containing settings for a calculation, used by the
+C++ executable.
+
+The reference runfile, `parameters-ref.ini`, keeps the assignments, option lists
+and short practical notes; longer explanations are collected here in the same
+section order.
+
+In Python, you can set these parameters directly or read them from a runfile with
+`ct.read_parameter_file(...)`. You do not need a runfile to use this guide:
+the parameter explanations also apply when you set values directly in Python.
+The guide covers the C++ code as well, so some modes and settings are
+not available through the Python interface.
 
 Python names are shown inline for the supported thermalization interface. Here,
 `solver`, `cosmology` and `heating` are instances of `ct.SolverParameters`,
 `ct.CosmologyParameters` and `ct.HeatingParameters` (`import cosmotherm as ct`).
-The attribute name for the parameters is also the keyword you can provide to the 
-constructor, for instance  `solver.zs` corresponds to `ct.SolverParameters(zs=...)`. 
-`ct.read_parameter_file(...)` read directly the runfile inputs and accept the native naming convention.
+The attribute name is also the keyword you can provide to the constructor;
+for instance, `solver.zs` corresponds to `ct.SolverParameters(zs=...)`.
+
+The later sections also explain how to maintain reference and example runfiles
+and organise research configurations.
 
 ## Choosing a run mode
 
@@ -337,7 +348,8 @@ The code also accepts the special mode `6`; values outside 0–6 are rejected.
 The first Python FH interface supports `Freq_hierarchy_sing` with `yn_system`,
 `no_source` / `Inject_T_shift` / `Dp_p_conversion`, and no/Gaussian/decay heating. Use `FHParameters`,
 `read_parameter_file` and `solve_frequency_hierarchy`; see the
-[FH example](../pyhton%20notebooks/frequency_hierarchy.ipynb). Other FH workflows remain unexposed.
+FH example in `python notebooks/frequency_hierarchy_tutorial.ipynb` in your local
+clone. Other FH workflows remain unexposed.
 Python always returns the available tables. `state_file`, `spectrum_file` and
 `power_spectrum_file` independently select the native disk files.
 

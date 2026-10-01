@@ -630,3 +630,7 @@ PIXIE-old/
 frequency_hierarchy_module/FH_Tools/FH_bessel_data/
 Transfer_Database/
 Transfer_Database-*/
+
+# Sphinx documentation build and isolated environment
+/Documentation/_build/
+/.venv-docs/
