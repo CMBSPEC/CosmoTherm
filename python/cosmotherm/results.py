@@ -96,18 +96,23 @@ def _spectrum_rows(z_spectra, spectra):
     return np.unique(nearest)
 
 
-def _check_save_request(save_to, spectra, overwrite):
+def _check_save_request(save_to, spectra="all", overwrite=False):
     """Checks made before a solve, so a long run is not lost to a bad save setting."""
     if save_to is None:
-        return
+        if not isinstance(spectra, str) or spectra != "all":
+            raise ValueError("spectra only applies when save_to is provided.")
+        if overwrite:
+            raise ValueError("overwrite only applies when save_to is provided.")
+        return "all"
     _check_writable(save_to, overwrite)
     if isinstance(spectra, str):
         if spectra not in ("all", "final"):
             raise ValueError('spectra must be "all", "final" or a list of redshifts.')
-        return
+        return spectra
     requested = np.asarray(spectra, dtype=float)
     if requested.ndim > 1 or not requested.size or not np.all(np.isfinite(requested)):
         raise ValueError("spectra redshifts must be a nonempty list of finite numbers.")
+    return spectra
 
 
 def _save_after_solve(result, save_to, spectra):

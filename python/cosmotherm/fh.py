@@ -209,7 +209,7 @@ def solve_frequency_hierarchy(fh_parameters, cosmology_parameters, verbosity=-1,
     """
     # Imported here because results.py itself imports this module.
     from . import results
-    results._check_save_request(save_to, "all", overwrite)
+    results._check_save_request(save_to, overwrite=overwrite)
     solution = FHSolution(_core.solve_frequency_hierarchy(fh_parameters, cosmology_parameters, verbosity))
     results._save_after_solve(solution, save_to, "all")
     return solution

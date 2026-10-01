@@ -100,14 +100,14 @@ PYBIND11_MODULE(_core, m) {
                                          bool overwrite) {
           auto results=py::module_::import("cosmotherm.results");
           // Check the save settings first, so a long run is not lost to a bad file name.
-          results.attr("_check_save_request")(save_to, spectra, overwrite);
+          auto saved_spectra=results.attr("_check_save_request")(save_to, spectra, overwrite);
           py_Solution solution;
           {
               py::scoped_ostream_redirect stream(cout,py::module_::import("sys").attr("stdout"));
               solution=py_solve_thermalization_problem(SolverPars, CosmoPars, HeatingPars, verbosity);
           }
           // Save a copy, so the function can still return a CTSolution (shown in help()).
-          if(!save_to.is_none()) results.attr("_save_after_solve")(py::cast(solution), save_to, spectra);
+          if(!save_to.is_none()) results.attr("_save_after_solve")(py::cast(solution), save_to, saved_spectra);
           return solution;
           },
           py::arg("solver_parameters"),
