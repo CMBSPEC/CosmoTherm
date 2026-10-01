@@ -72,8 +72,7 @@ class FHSolution:
         self._states = _index_tables(tables["state"])
         self._spectra = _index_tables(tables["spectra"])
         full = tables["state"]["full"]
-        # Files saved before the exact z column existed only have the scale factor.
-        self._z = full["z"] if "z" in full else 1.0 / full[_SCALE_FACTOR] - 1.0
+        self._z = full["z"]
         # Raw variables that get_coefficients already gives (computation basis),
         # mapped to that call, so each quantity has exactly one way to reach it.
         self._coefficient_calls = {}

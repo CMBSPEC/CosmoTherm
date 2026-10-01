@@ -139,15 +139,15 @@ def save_results(result, filename, spectra="all", overwrite=True):
     Native write_outputs settings control C++ text files only. FH archives
     preserve all returned FH tables.
     """
+    if not isinstance(result, (_core.CTSolution, FHSolution, FHPowerSpectrumSolution)):
+        raise TypeError("result must be a CTSolution, FHSolution or FHPowerSpectrumSolution.")
     _check_writable(filename, overwrite)
-    if isinstance(result, (FHSolution, FHPowerSpectrumSolution)) or isinstance(result, dict):
+    if isinstance(result, (FHSolution, FHPowerSpectrumSolution)):
         if not (isinstance(spectra, str) and spectra == "all"):
             raise ValueError("spectra= applies to thermalization results only.")
     if isinstance(result, (FHSolution, FHPowerSpectrumSolution)):
         # Save the solver's own tables; FHSolution only adds get_ methods.
         return _save_fh_results(result._tables, filename)
-    if isinstance(result, dict) and "fh" in result.get("run_configuration", {}):
-        return _save_fh_results(result, filename)
     data = dict(_core._result_arrays(result))
     rows = _spectrum_rows(data["z_spectra"], spectra)
     data["z_spectra"] = data["z_spectra"][rows]
@@ -225,12 +225,12 @@ def load_results(filename):
         if metadata.get("format") == "cosmotherm-fh-results" and metadata.get("format_version") == 1:
             result = _load_fh_results(archive, metadata)
             return FHSolution(result) if "state" in result else FHPowerSpectrumSolution(result)
-        # Version 2 files have no z_spectra: they kept a spectrum for every z.
-        # Versions 2-3 hold a final CMB-relative DI, now ignored, and no DI_N.
-        if metadata.get("format") != "cosmotherm-results" or metadata.get("format_version") not in (2, 3, 4):
+        if metadata.get("format") != "cosmotherm-results" or metadata.get("format_version") != 4:
             raise ValueError("Unsupported CosmoTherm result archive format.")
         data = {name: archive[name] for name in archive.files if name != "metadata"}
-    for name in _THERMAL_FIELDS:
+    for name in _THERMAL_FIELDS + ("z_spectra", "DI_N", "Tz", "Drho", "XHI", "XHII",
+                                  "XHeI", "XHeII", "XHeIII", "Drho_rho_d", "Jd",
+                                  "21cm_z", "21cm_dTb"):
         if name not in data:
             raise ValueError(f"Missing required result field: {name}")
     z = data["z"]
@@ -239,13 +239,13 @@ def load_results(filename):
     for name in ("Tg", "Te", "Xe"):
         if data[name].shape != z.shape:
             raise ValueError(f"Saved history {name} does not match z.")
-    # Optional: absent (or empty) in files saved before these histories were kept.
+    # Manually constructed results may contain empty optional histories.
     for name in ("Tz", "Drho", "XHI", "XHII", "XHeI", "XHeII", "XHeIII"):
-        if name in data and data[name].size and data[name].shape != z.shape:
+        if data[name].size and data[name].shape != z.shape:
             raise ValueError(f"Saved history {name} does not match z.")
-    if "DI_N" in data and data["DI_N"].size and data["DI_N"].shape != data["x"].shape:
+    if data["DI_N"].size and data["DI_N"].shape != data["x"].shape:
         raise ValueError("Saved DI_N does not match x.")
-    z_spectra = data.get("z_spectra", z)
+    z_spectra = data["z_spectra"]
     if data["x"].ndim != 1 or data["Dnx"].shape != (len(z_spectra), len(data["x"])):
         raise ValueError("Saved spectrum dimensions do not match its grids.")
     if "21cm_z" not in data or "21cm_dTb" not in data or data["21cm_z"].shape != data["21cm_dTb"].shape:

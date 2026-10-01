@@ -35,7 +35,7 @@ void py_check_solution(const py_Solution& s)
     for(const auto* values : {&s.Tg, &s.Te, &s.Xe})
         if(values->size()!=s.z.size())
             throw invalid_argument("Tg, Te and Xe must have one value per redshift.");
-    // Optional histories: empty in results built by hand or saved before they existed.
+    // Optional histories: may be empty in results built by hand.
     for(const auto* values : {&s.Tz, &s.Drho, &s.XHI, &s.XHII, &s.XHeI, &s.XHeII, &s.XHeIII})
         if(!values->empty() && values->size()!=s.z.size())
             throw invalid_argument("Tz, Drho and the ionization fractions must have one value per redshift.");
@@ -328,21 +328,16 @@ py_Solution py_restore_result(const py::dict& data)
         vector_of("z"), vector_of("x"),
         data["Dnx"].cast<py::array_t<double, py::array::c_style | py::array::forcecast>>(),
         vector_of("Tg"), vector_of("Te"), vector_of("Xe"),
-        data.contains("DI_N") ? vector_of("DI_N") : vector<double>(),
+        vector_of("DI_N"),
         data["Drho_rho_d"].cast<double>(), data["Jd"].cast<double>(),
-        // Files saved before z_spectra existed kept every spectrum.
-        data.contains("z_spectra") ? vector_of("z_spectra") : vector<double>());
-    // Files saved before these histories were kept do not have them.
-    auto optional=[&](const char* name) {
-        return data.contains(name) ? vector_of(name) : vector<double>();
-    };
-    result.Tz=optional("Tz");
-    result.Drho=optional("Drho");
-    result.XHI=optional("XHI");
-    result.XHII=optional("XHII");
-    result.XHeI=optional("XHeI");
-    result.XHeII=optional("XHeII");
-    result.XHeIII=optional("XHeIII");
+        vector_of("z_spectra"));
+    result.Tz=vector_of("Tz");
+    result.Drho=vector_of("Drho");
+    result.XHI=vector_of("XHI");
+    result.XHII=vector_of("XHII");
+    result.XHeI=vector_of("XHeI");
+    result.XHeII=vector_of("XHeII");
+    result.XHeIII=vector_of("XHeIII");
     result.z_21cm=vector_of("21cm_z");
     result.dTb_21cm=vector_of("21cm_dTb");
     result.run_configuration_json=data["run_configuration_json"].cast<string>();
@@ -393,7 +388,7 @@ void py_save_solution(const py_Solution& solution, const string oname,
 py::object py_get_history(const py_Solution& s, const vector<double>& values, const py::object& z)
 {
     if(values.empty())
-        throw invalid_argument("This history is not stored in this result (e.g. a file saved before it was kept).");
+        throw invalid_argument("This history is not stored in this result.");
     if(z.is_none()) return py_copy(values);
     auto query=py_query(z, "z");
     return py_drop_single_axes(py_interp_1d(s.z, values, query.values), query.single);
@@ -502,7 +497,7 @@ void bind_output_classes(py::module_& m)
              "Intensity relative to the stored Tg blackbody [Jy/sr], shape (len(z), len(x))")
         .def("get_DI_N", [](const py_Solution& s) {
                  if(s.DI_N.empty())
-                     throw invalid_argument("DI_N is not stored in this result (e.g. a file saved before it was kept).");
+                     throw invalid_argument("DI_N is not stored in this result.");
                  return py_copy(s.DI_N); },
              "Final number-conserving intensity [Jy/sr], relative to the blackbody with the same photon number (temperature shift removed); on get_x()")
         .def("get_21cm", &py_21cm_result,
