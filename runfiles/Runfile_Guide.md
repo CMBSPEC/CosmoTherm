@@ -25,10 +25,16 @@ and organise research configurations.
 
 The maintained runfiles serve different purposes:
 
-- `parameters-ref.ini` lists the settings and available options.
-- `parameters-FH-PS.ini` is a focused native angular power-spectrum example.
-- `parameters-testing-py.ini` retains the detailed thermalization configuration
-  used for Python testing. Read it with `ct.read_parameter_file(...)` or use it
+- `parameters-ref.ini` lists the settings and available options. It is configured
+  for a single thermalization run (`default`).
+- `parameters-FH.ini` scans five wavenumbers for Gaussian energy release with the
+  frequency hierarchy (`Freq_hierarchy_sing-batch`).
+- `parameters-FH-PS.ini` computes angular power spectra for the same Gaussian
+  energy release using `yn_T_aniso_system`.
+- `parameters-Greens.ini` scans 250 heating redshifts to calculate energy-injection
+  Green's functions (`default-batch`).
+- `parameters-testing-py.ini` is a focused Gaussian heating example used by the
+  Python notebooks. Read it with `ct.read_parameter_file(...)` or use it
   with the C++ executable; check its physical and numerical settings before running.
 
 ## Choosing a run mode

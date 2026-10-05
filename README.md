@@ -156,18 +156,56 @@ is compiled and must be updated by rebuilding in the new location.
 
 ## Runfiles and documentation
 
-Use the runfiles as starting points for calculations with the C++ executable:
+The runfiles provide a parameter reference and examples for different calculations:
 
-- [parameters-FH.ini](runfiles/parameters-FH.ini): frequency-hierarchy parameter scan
-  (`Freq_hierarchy_sing-batch`).
-- [parameters-FH-PS.ini](runfiles/parameters-FH-PS.ini): frequency-hierarchy angular
-  power spectra (`Freq_hierarchy_power_spectrum`).
-- [parameters-Greens.ini](runfiles/parameters-Greens.ini): currently configured for
-  a thermalization parameter scan (`default-batch`).
+- [parameters-ref.ini](runfiles/parameters-ref.ini): settings, available options
+  and short notes. It is configured for a single thermalization run (`default`).
+- [parameters-FH.ini](runfiles/parameters-FH.ini): Gaussian energy release with
+  the frequency hierarchy at five wavenumbers (`Freq_hierarchy_sing-batch`).
+- [parameters-FH-PS.ini](runfiles/parameters-FH-PS.ini): angular power spectra for
+  the same Gaussian energy release with `yn_T_aniso_system`
+  (`Freq_hierarchy_power_spectrum`).
+- [parameters-Greens.ini](runfiles/parameters-Greens.ini): energy-injection
+  Green's functions from a scan of 250 heating redshifts (`default-batch`).
+- [parameters-testing-py.ini](runfiles/parameters-testing-py.ini): focused
+  Gaussian heating example used by the Python notebooks; it also works with the
+  C++ executable.
 - [Runfile guide](runfiles/Runfile_Guide.md): parameter explanations and guidance
   for preparing your own runfiles.
 
-Check the `runmode` and physical and numerical settings before running an example.
+After compiling, run a chosen file from the main CosmoTherm folder. For example:
+
+```sh
+./CosmoTherm runfiles/parameters-ref.ini
+```
+
+This writes results to `outputs/`. Check the `runmode`, physical and numerical
+settings, and output path before running a file. Copy a runfile to adapt it for
+your calculation. The scan examples perform multiple calculations rather than
+a single run.
+
+To run the Gaussian heating example used by the Python notebooks with the C++
+executable:
+
+```sh
+./CosmoTherm runfiles/parameters-testing-py.ini
+```
+
+The saved results in `runfiles/reference-output/PDE-non-linear/` provide a
+numerical reference for this example. After compiling CosmoTherm or changing
+the code, run the same parameter file and compare the new results in
+`outputs-pytest/PDE-non-linear/` with the reference. Comparing the final spectrum
+and evolution histories helps identify changes in the calculation that a
+successful compilation alone would not reveal.
+
+Small numerical differences can arise between compilers and platforms, so the
+comparison should allow a tolerance rather than require identical numbers.
+Agreement with this reference checks reproducibility; it does not establish
+scientific accuracy or numerical convergence. Keep the input settings unchanged
+when making the comparison.
+
+Newly generated output is ignored by Git; the saved reference is kept separately
+under `runfiles/reference-output/`.
 
 For development, see the [developers guide](Documentation/Developers_Guide.md)
 and [architecture guide](Documentation/ARCHITECTURE.md). The
@@ -175,6 +213,10 @@ and [architecture guide](Documentation/ARCHITECTURE.md). The
 comment style and how to build the C++ API reference from the repository root
 with `doxygen Documentation/Doxyfile`. The Python guides and API reference use
 Sphinx; see [building the Python documentation](Documentation/sphinx/documentation.rst).
+
+## Licensing
+
+Licensing information will be added here.
 
 ## Authors
 

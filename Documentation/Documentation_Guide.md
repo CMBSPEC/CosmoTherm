@@ -140,7 +140,7 @@ already in `Documentation/`, the same link is `[Architecture](ARCHITECTURE.md)`.
 Writing only the filename in backticks does not reliably link to the page's
 contents. No additional Doxygen syntax is needed for these links.
 
-## Build the website locally
+## Build the documentation sites locally
 
 Install Doxygen and Graphviz. Graphviz provides `dot`, the program Doxygen calls
 automatically to draw dependency and class diagrams. 
@@ -157,6 +157,19 @@ doxygen Documentation/Doxyfile
 Open `Documentation/html/index.html` in your browser. Re-run the command after
 editing documentation, then refresh the page. The generated files are ignored by
 Git; edit the Markdown, source comments or configuration rather than the HTML.
+
+To also build the Python documentation, use your usual Python environment with
+CosmoTherm installed. Install the documentation dependencies listed in
+`Documentation/sphinx/requirements.txt`, then run from the repository root:
+
+```sh
+python -m sphinx -W --keep-going -b html Documentation/sphinx Documentation/_build/html
+```
+
+Open `Documentation/_build/html/index.html` for the Python site. These two build
+commands produce both documentation sites locally; they do not publish them.
+For more about updating the Python pages, see the
+[Python documentation guide](sphinx/documentation.rst).
 
 For ordinary documentation changes, edit the Markdown or source comments and
 rebuild. The files below are for maintaining the website itself; you normally
