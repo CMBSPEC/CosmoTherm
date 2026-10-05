@@ -18,6 +18,7 @@ plots*
 Documentation/html/
 Documentation/latex/
 Documentation/preview/
+Documentation/_build/
 runfiles_old/
 runfiles-*/
 runfiles/tmp*
