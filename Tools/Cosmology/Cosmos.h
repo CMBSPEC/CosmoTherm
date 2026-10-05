@@ -122,7 +122,7 @@ struct Cosmos_parameters
     Cosmos_parameters()
     {
         h100=0.71; T0=2.726; Yp=0.24, Nnu=3.046;
-        Omega_m=0.26, Omega_b=0.044, Omega_L=0.0; Omega_k=0.0;
+        Omega_m=0.30, Omega_b=0.0224/(h100*h100), Omega_L=0.0; Omega_k=0.0;
         Fb=1.0; sigma_b=0.0;
         Saha_recombination=0;
     }

@@ -76,9 +76,9 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
     ofileDI.precision(16);
     ofileDI << "# x | DIref | DI1 | ... | DIN [Jy/sr] " << endl;
     
-    for(int ix=0; ix<(int)resv[0][0].pyRes.x.size(); ix++)
+    for(int ix=0; ix<(int)resv[0][0].history.x.size(); ix++)
     {
-        ofileDI << resv[0][0].pyRes.x[ix] << " " << res0.DI[ix] << " ";
+        ofileDI << resv[0][0].history.x[ix] << " " << res0.DI[ix] << " ";
         
         for(int g=0; g<(int) Gmu.size(); g++)
             for(int i=0; i<(int) Ic.size(); i++)
@@ -100,10 +100,10 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
             ofileXe.precision(16);
             ofileXe << "# z | Xe | DXe_ref " << endl;
             
-            for(int iz=0; iz<(int)resv[g][i].pyRes.z.size(); iz++)
-                ofileXe << resv[g][i].pyRes.z [iz] << " "
-                        << resv[g][i].pyRes.Xe[iz] << " "
-                        << resv[g][i].pyRes.Xe[iz]-res0.pyRes.Xe[iz] << endl;
+            for(int iz=0; iz<(int)resv[g][i].history.z.size(); iz++)
+                ofileXe << resv[g][i].history.z [iz] << " "
+                        << resv[g][i].history.Xe[iz] << " "
+                        << resv[g][i].history.Xe[iz]-res0.history.Xe[iz] << endl;
 
             ofileXe.close();
         }
@@ -131,8 +131,8 @@ void run_Cosmic_string_database(Parameters_from_initfile &parameters)
         {
             ofileGmuIc << count++ << " " << Gmu[g] << " " << Ic[i] << " ";
             
-            vector<double> mui=XePCA.convert(resv[g][i].pyRes.z, resv[g][i].pyRes.Xe,
-                                             res0      .pyRes.z, res0      .pyRes.Xe);
+            vector<double> mui=XePCA.convert(resv[g][i].history.z, resv[g][i].history.Xe,
+                                             res0      .history.z, res0      .history.Xe);
             
             vector<double> lnL=XePCA.lnLike(mui);
             

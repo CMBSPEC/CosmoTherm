@@ -656,9 +656,10 @@ shared(i, j, requests, k_dense, all_ells, XY_ell_data, params, PSd, cosm)
 // Power spectrum setup routine with improvements
 //
 //======================================================================================================
-void FH_power_spectrum_macro_JC(Parameters_from_initfile* params, Cosmos* cosm)
+FH_table FH_power_spectrum_macro_JC(Parameters_from_initfile* params, Cosmos* cosm)
 {
-    string path=create_path(params);
+    string path;
+    if(params->FH.state_file || params->FH.power_spectrum_file) path=create_path(params);
     string label=set_file_label(params);
 
     //========================================================================//
@@ -740,7 +741,8 @@ void FH_power_spectrum_macro_JC(Parameters_from_initfile* params, Cosmos* cosm)
     // adding output of specific redshift info from one of the modes
     //========================================================================//
     vector<FH_Observer*> observers;
-    observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, params->FH.custom_outputs});
+    if(params->FH.state_file)
+        observers.push_back(new FH_custom_state_observer{solvers[0], path, label, params->addname, params->FH.custom_outputs});
 
     //========================================================================//
     cout << "Running solvers" << flush << "\033[25G";
@@ -855,10 +857,14 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
     cout << "Performing k integral" << flush;
 
     string fname{ path + "power_spectra" + label + params->addname};
-    ofstream ofile{ fname.c_str() };
-    if(!ofile) throw_error("FH_power_spectrum_macro", "Unable to open output file " + fname, 1);
-    ofile.precision(16);
-    ofile  << left << setw(14) << setprecision(8) << "#ell" << " ";
+    ofstream ofile;
+    if(params->FH.power_spectrum_file)
+    {
+        ofile.open(fname.c_str());
+        if(!ofile) throw_error("FH_power_spectrum_macro", "Unable to open output file " + fname, 1);
+        ofile << left << setw(14) << setprecision(8) << "#ell" << " ";
+    }
+    vector<string> table_header={"ell"};
 
     vector<vector<double>> XY_ell_results( (int)requests.size()*((int)requests.size()+1)/2 + 1);
     vector<double> XY_ell_data(*std::max_element(all_ells.begin(), all_ells.end())+1);
@@ -868,10 +874,11 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
         for (size_t j=i; j<requests.size(); ++j)
         {
             string col = PS_request_to_string(requests[i].first) + "_" + PS_request_to_string(requests[j].first);
-            ofile << left << setw(14) << setprecision(8) << col << " ";
+            table_header.push_back(col);
+            if(params->FH.power_spectrum_file) ofile << left << setw(14) << setprecision(8) << col << " ";
         }
     }
-    ofile << endl;
+    if(params->FH.power_spectrum_file) ofile << endl;
 
     for (int ell : all_ells)
         XY_ell_results[0].push_back(ell);
@@ -926,7 +933,7 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
     for(int ell=2; ell<=(int)all_ells.back(); ell++) dumv.push_back(ell);
     XY_ell_results[0]=dumv;
     
-    for(int i=0; i<(int)all_ells.back(); i++) dell.push_back((double)all_ells[i]);
+    for(int ell : all_ells) dell.push_back(double(ell));
     
     for(int ir=1; ir<(int)XY_ell_results.size(); ir++)
     {
@@ -944,17 +951,25 @@ shared(cout, requests, ir, lk_dense, all_ells, eta_min, eta_max, eta0, j00_splin
     //========================================================================//
     // final output of all signals
     //========================================================================//
-    XY_ell_results = transpose_matrix(XY_ell_results);
-    for (const vector<double>& row : XY_ell_results)
+    for(int ir=0; ir<nr; ++ir)
     {
-        for (const double& val : row)
-            ofile << left << setw(14) << setprecision(8) << val << " ";
-        ofile << endl;
+        delete j00_spline[ir]; delete j10_spline[ir];
+        delete j20_spline[ir]; delete j22_spline[ir];
     }
-
-    ofile.close();
-    
+    for(FH_LOS_mediator* mediator : LOS_mediator_objects) delete mediator;
+    XY_ell_results = transpose_matrix(XY_ell_results);
+    if(params->FH.power_spectrum_file)
+    {
+        for (const vector<double>& row : XY_ell_results)
+        {
+            for (const double& val : row)
+                ofile << left << setw(14) << setprecision(8) << val << " ";
+            ofile << endl;
+        }
+        ofile.close();
+    }
     cout << " --> Done!" << endl << endl;
+    return {std::move(table_header), std::move(XY_ell_results)};
 }
 
 //======================================================================================================
@@ -1549,4 +1564,3 @@ j00_spline, j10_spline, j20_spline, j22_spline, ir, jr, XY_ell_data)
     
     return;
 }
-

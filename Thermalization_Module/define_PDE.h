@@ -217,7 +217,7 @@ struct initial_def_PDE_vars
         include_Lyc_absorption=0;
         evolve_Xe=0;
         include_collisions=0;
-        solve_Idc_integral=0;
+        solve_Idc_integral=1;
         include_hubble_change=0;
         branching_ratios="CK4";
         zlate=-1.0;

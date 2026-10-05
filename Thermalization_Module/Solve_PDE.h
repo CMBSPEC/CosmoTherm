@@ -25,7 +25,7 @@
  * This header declares the single function the rest of CosmoTherm calls to run a
  * thermalization simulation, Solve_Thermalization_Problem(), together with the
  * structures used to configure a run (::inputs_Solve_PDE, ::Solver_Run_parameters)
- * and to hand its results back to the caller (::Results_Data, ::py_Results).
+ * and to hand its results back to the caller (::Results_Data, ::Solution_History).
  *
  * @par Where this sits in the code
  * `CosmoTherm.cpp` (the program entry point) and the pybind11 Python bindings both
@@ -85,7 +85,7 @@ struct Solver_Run_parameters
         eps_thresh=0.5;
         eps_dis=0.0;
         do_fine_start=0;
-        overshoot=1;
+        overshoot=0;
         solve_g_energetics=1;
         show_messages=0;
         glob_message_injection=0;
@@ -152,7 +152,7 @@ struct inputs_Solve_PDE
     string heating_file_name; ///< Path to a tabulated dQ/dz energy-injection history (used by tabulated heating modes).
 
     // file name setup
-    int write_outputs;      ///< Output verbosity: <=0 none; 1 final spectrum; 2 +temperatures; 3 +ionization/energy; >=4 all.
+    int write_outputs;      ///< Native output level: <0 main outputs off; 0 parameter report; 1 initial/final spectra; 2 +temperatures; 3 +ionization/energy; >=4 all.
     string path;            ///< Output directory.
     string addname;         ///< Output filename suffix.
 
@@ -182,15 +182,15 @@ struct inputs_Solve_PDE
     /// Constructor: fills every field with defaults for a plain adiabatic-cooling run.
     inputs_Solve_PDE()
     {
-        xmin=1.0e-5; xmax=100.0; npts=5000;
+        xmin=1.0e-5; xmax=150.0; npts=4000;
         zs=1.0e+7; ze=200.0, zlate=-1.0;
         heating_file_name="./dQdz.dat";
-        write_outputs=1;
+        write_outputs=2;
         path="./"; addname=".dat";
         special_outputs="none";
-        Grace_video=0; Grace_file_save=0; Grace_JPEG_save=0; // SE: Grace video is on by default, but can be turned off if not desired. Problematic for python interface
+        Grace_video=0; Grace_file_save=0; Grace_JPEG_save=0; // Grace plotting is off by default.
         Grace_print_sel="DIx";
-        solver="PDE";
+        solver="PDE-non-linear";
         setup="single";
     }
 
@@ -224,21 +224,23 @@ struct inputs_Solve_PDE
 //==================================================================================================
 //
 // JDMOD:
-// structures that returns any desired variables to the Python end of code
-// (may also be useful for accessing these results elsewhere) 
+// Evolution histories retained for native analysis and the Python interface.
 //
 //==================================================================================================
 /**
- * @brief Full solution history collected during a run, arranged for easy use
- *        from Python.
+ * @brief Evolution history retained by the native solver and used to construct
+ *        Python results. Stored in ::Results_Data as `history`.
  *
  * Where ::Results_Data holds single-number summaries of a finished run, this class
- * keeps the redshift-by-redshift arrays a user usually wants to plot: the distortion
- * spectrum, the various temperatures, and the ionization fractions. It is filled in
- * step by step by update_solution() as the solver advances, then made available
- * through the pybind11 bindings as numpy arrays.
+ * keeps the redshift-by-redshift arrays: the distortion spectrum, temperatures,
+ * ionization fractions and native diagnostics. update_solution() fills it step
+ * by step as the solver advances; the Python bindings construct their result
+ * arrays from this history.
+ *
+ * Scalar histories are sampled on @c z; spectral rows are indexed by redshift
+ * and contain one entry per frequency in the fixed @c x grid.
  */
-class py_Results{
+class Solution_History{
 
 public:
 
@@ -250,12 +252,12 @@ public:
 
     vector<double> x; ///< Dimensionless frequency grid (fixed; note len(x) != len(z)).
 
-    /// Spectral distortion Dnx = nx - npl(x, Tg), indexed [redshift][frequency].
-    vector<vector<double>> Dnx;
+    //Spectral distortion
+    vector<vector<double>> Dnx;      ///< Distortion nx-npl(x, Tg), indexed [redshift][frequency].
 
     //Temperature arrays -- radiation (both) and electron/mattter
-    vector<double> Tz;      ///< Reference/radiation temperature at each redshift.
-    vector<double> Tg;      ///< Photon temperature at each redshift.
+    vector<double> Tz;      ///< CMB temperature at each redshift.
+    vector<double> Tg;      ///< Reference blackbody temperature at each redshift.
     vector<double> Te;      ///< Electron temperature at each redshift.
     vector<double> Drho;  ///< Fractional electron-to-photon temperature offset, Te/Tg - 1.
 
@@ -267,7 +269,36 @@ public:
     vector<double> XHeII;   ///< Singly-ionized-helium (HeII) fraction at each redshift.
     vector<double> XHeIII;  ///< Doubly-ionized-helium (HeIII) fraction at each redshift.
 
-    /// Set the (fixed) frequency grid @p x.
+    // Native output histories, all sampled on z (no extra spectral arrays).
+    vector<double> Tg_N; ///< Photon-number effective temperature [K].
+    vector<double> Tg_rho; ///< Photon-energy effective temperature [K].
+    vector<double> DTg_Tg_N; ///< Accurate Tg_N/Tg - 1.
+    vector<double> DTg_Tg_rho; ///< Accurate Tg_rho/Tg - 1.
+    vector<double> ye; ///< Integrated electron Compton y.
+    vector<double> Dye; ///< Integrated excess electron Compton y.
+    vector<double> yg; ///< Integrated reference-photon Compton y.
+    vector<double> DG21_G21; ///< Fractional photon-number distortion relative to Tg.
+    vector<double> DG31_G31; ///< Fractional photon-energy distortion relative to Tg.
+    vector<double> DT_Tg_shift_tot; ///< Accumulated reference-temperature shift.
+    vector<double> DTg_Tz_rho_in; ///< Initial energy-temperature shift relative to Tz.
+    vector<double> DTg_Tz_N_in; ///< Initial number-temperature shift relative to Tz.
+    vector<double> drhodlnz_external; ///< Native Heating_rates column: (1+z)*drhodz_external.
+    vector<double> drhodlnz_Hubble; ///< Native Heating_rates column: (1+z)*drhodz_Hubble.
+    vector<double> drhodlnz_CS; ///< Native Heating_rates column: (1+z)*drhodz_CS.
+    vector<double> drhodlnz_em; ///< Native Heating_rates column: (1+z)*drhodz_em.
+    vector<double> drhodlnz_Lyc; ///< Native Heating_rates column: (1+z)*drhodz_Lyc.
+    vector<double> drhodlnz_reion; ///< Native Heating_rates column: (1+z)*drhodz_reion.
+    vector<double> drhodlnz_low; ///< Native Heating_rates column: (1+z)*drhodz_low.
+    vector<double> drhodlnz_high_heat; ///< Native Heating_rates column: (1+z)*drhodz_high_heat.
+    vector<double> Te_bg; ///< Background electron temperature [K].
+    vector<double> Xe_bg; ///< Background electron fraction Ne/NH.
+    vector<double> Te_Tg_bg; ///< Background electron/photon temperature ratio.
+    vector<double> Idc; ///< Native double-Compton emission integral.
+    vector<double> dXHI1s_dz_phot; ///< Net HI photoionization contribution per redshift; zero when disabled.
+    vector<double> dXHeI1s_dz_phot; ///< Net HeI photoionization contribution per redshift; zero when disabled.
+    vector<double> dXHeII1s_dz_phot; ///< Net HeII photoionization contribution per redshift; zero when disabled.
+
+    /// Set the fixed frequency grid for this history.
     void init_xarr(const vector<double> x)
     {
         this->x = x;
@@ -280,6 +311,33 @@ public:
         Dnx.push_back(V.Dnx);
         Tz.push_back(V.Tz); Tg.push_back(V.Tg); Te.push_back(V.Te);
         Drho.push_back(V.Drho);
+        Tg_N.push_back(V.Get_Tg_eff_N());
+        Tg_rho.push_back(V.Get_Tg_eff_rho());
+        DTg_Tg_N.push_back(V.Get_DTg_Tg_eff_N());
+        DTg_Tg_rho.push_back(V.Get_DTg_Tg_eff_rho());
+        ye.push_back(V.Get_ye());
+        Dye.push_back(V.Get_Dye());
+        yg.push_back(V.Get_yg());
+        DG21_G21.push_back(V.Get_DG21_G21());
+        DG31_G31.push_back(V.Get_DG31_G31());
+        DT_Tg_shift_tot.push_back(V.Get_DT_Tg_shift_tot());
+        DTg_Tz_rho_in.push_back(V.Get_DTg_Tz_rho_in());
+        DTg_Tz_N_in.push_back(V.Get_DTg_Tz_N_in());
+        drhodlnz_external.push_back((1.0+V.z)*V.drhodz_external);
+        drhodlnz_Hubble.push_back((1.0+V.z)*V.drhodz_Hubble);
+        drhodlnz_CS.push_back((1.0+V.z)*V.drhodz_CS);
+        drhodlnz_em.push_back((1.0+V.z)*V.drhodz_em);
+        drhodlnz_Lyc.push_back((1.0+V.z)*V.drhodz_Lyc);
+        drhodlnz_reion.push_back((1.0+V.z)*V.drhodz_reion);
+        drhodlnz_low.push_back((1.0+V.z)*V.drhodz_low);
+        drhodlnz_high_heat.push_back((1.0+V.z)*V.drhodz_high_heat);
+        Te_bg.push_back(V.cosm->Te(V.z));
+        Xe_bg.push_back(V.cosm->Xe(V.z));
+        Te_Tg_bg.push_back(V.cosm->Te_Tg(V.z));
+        Idc.push_back(V.Idc);
+        dXHI1s_dz_phot.push_back(V.inputs.initial.include_Lyc_absorption ? V.Get_dXHI1s_dz_phot() : 0.0);
+        dXHeI1s_dz_phot.push_back(V.inputs.initial.include_Lyc_absorption ? V.Get_dXHeI1s_dz_phot() : 0.0);
+        dXHeII1s_dz_phot.push_back(V.inputs.initial.include_Lyc_absorption ? V.Get_dXHeII1s_dz_phot() : 0.0);
         Xe.push_back(V.Xe); XHI.push_back(V.XHI); XHII.push_back(V.Xp); 
         XHeI.push_back(V.XHeI); XHeII.push_back(V.XHeII); XHeIII.push_back(V.XHeIII);
     }
@@ -290,6 +348,33 @@ public:
         z.clear(); x.clear(); Dnx.clear();
         Tz.clear(); Tg.clear(); Te.clear();
         Drho.clear();
+        Tg_N.clear();
+        Tg_rho.clear();
+        DTg_Tg_N.clear();
+        DTg_Tg_rho.clear();
+        ye.clear();
+        Dye.clear();
+        yg.clear();
+        DG21_G21.clear();
+        DG31_G31.clear();
+        DT_Tg_shift_tot.clear();
+        DTg_Tz_rho_in.clear();
+        DTg_Tz_N_in.clear();
+        drhodlnz_external.clear();
+        drhodlnz_Hubble.clear();
+        drhodlnz_CS.clear();
+        drhodlnz_em.clear();
+        drhodlnz_Lyc.clear();
+        drhodlnz_reion.clear();
+        drhodlnz_low.clear();
+        drhodlnz_high_heat.clear();
+        Te_bg.clear();
+        Xe_bg.clear();
+        Te_Tg_bg.clear();
+        Idc.clear();
+        dXHI1s_dz_phot.clear();
+        dXHeI1s_dz_phot.clear();
+        dXHeII1s_dz_phot.clear();
         Xe.clear(); XHI.clear(); XHII.clear();
         XHeI.clear(); XHeII.clear(); XHeIII.clear();
     }
@@ -319,8 +404,8 @@ struct Temperature_Data
  * One of these is returned per run. It stores the distortion "visibility" measures
  * (how much of an injected energy release survives as a distortion we could observe,
  * under several definitions), the final temperature ratios, the final spectrum, and
- * through the `pyRes` member, the complete redshift history for further
- * analysis in Python.
+ * through the `history` member, the complete redshift history for native
+ * analysis and construction of Python results.
  */
 struct Results_Data
 {
@@ -334,14 +419,14 @@ struct Results_Data
     double Jd;           ///< Distortion visibility from the final distortion energy density.
 
     // from photon injection greens function paper [JC 2015 http://arxiv.org/abs/1506.06582]
-    double JN;           ///< Visibility based on final photon number (Chluba 2015, arXiv:1506.06582).
-    double Jrho;         ///< Visibility based on final photon energy density.
-    double JrhoN;        ///< Visibility based on the final energy-minus-number difference.
-    double Tg_Tz;        ///< Final photon-to-reference temperature ratio.
+    double JN;           ///< Distortion visibility based on final photon number (Chluba 2015, arXiv:1506.06582).
+    double Jrho;         ///< Distortion visibility based on final photon energy density.
+    double JrhoN;        ///< Distortion visibility based on the final energy-minus-number difference.
+    double Tg_Tz;        ///< Final reference-blackbody-to-CMB temperature ratio, Tg/Tz.
     double Te_Tg;        ///< Final electron-to-photon temperature ratio.
 
-    // python solution for processing
-    py_Results pyRes;    ///< Full redshift-by-redshift solution history.
+    // Retained native evolution history, also used by the Python interface.
+    Solution_History history; ///< Full redshift-by-redshift solution history.
     Temperature_Data Sol21cm; ///< 21cm temperature history over redshift.
 
     // save spectrum and other info

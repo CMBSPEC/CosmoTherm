@@ -13,6 +13,7 @@
 #include<string>
 #include<sstream>
 #include<stdexcept>
+#include<memory>
 using namespace std;
 
 //Pybind11
@@ -33,20 +34,130 @@ namespace py = pybind11;
 // INPUT RELATED FUNCTIONS
 //====================================================================================================================
 
+// Native Cosmos_parameters contains reion_model, but its source settings live in
+// a separate Pars21cm object. Group both here so Python users can configure them
+// through one CosmologyParameters object without an extra solver argument.
+// This inherits the native cosmology fields and holds the native source object;
+// it does not duplicate their definitions. Each Python object retains its own settings.
+// Both parts are copied into the executable's configuration layout at solve time.
+struct py_CosmologyParameters : Cosmos_parameters
+{
+    Pars21cm P21cm;
+    py_CosmologyParameters() = default;
+    py_CosmologyParameters(const Cosmos_parameters &cosm, const Pars21cm &sources)
+        : Cosmos_parameters(cosm), P21cm(sources) {}
+};
+
+// Each parameter name is written once, in its class's attribute definitions
+// (.def_readwrite / .def_property). The helpers below read that list, so the
+// keyword constructor, the printout and saved run configurations cannot drift.
+
+// Read the properties already declared in bindings_input.h. This avoids maintaining
+// a second list of parameter names for archives; the flat nested-physics properties
+// are included too. Values are plain bool/int/float/string, suitable for JSON.
+py::dict py_parameter_values(const py::object& parameters)
+{
+    py::dict values;
+    auto property=py::module_::import("builtins").attr("property");
+    for(auto item : py::type::of(parameters).attr("__dict__").attr("items")())
+    {
+        auto entry=py::reinterpret_borrow<py::tuple>(item);
+        if(py::isinstance(entry[1], property))
+        {
+            string name=entry[0].cast<string>();
+            values[entry[0]]=parameters.attr(name.c_str());
+        }
+    }
+    return values;
+}
+
+// Keyword constructor shared by all parameter classes. Start from the given
+// defaults and set each keyword through its attribute, exactly as obj.name = value
+// would: same type conversion, same side effects (e.g. synchronized C++ copies).
+template<class T>
+T py_parameters_from_kwargs(const T& defaults, const py::dict& kwargs)
+{
+    py::object self=py::cast(defaults);
+    py::object type=py::type::of(self);
+    auto property=py::module_::import("builtins").attr("property");
+    for(auto item : kwargs)
+    {
+        string name=item.first.cast<string>();
+        if(!py::isinstance(type.attr("__dict__").attr("get")(name), property))
+            throw py::type_error(type.attr("__name__").cast<string>()
+                                 +"() got an unexpected keyword argument '"+name+"'");
+        self.attr(name.c_str())=item.second;
+    }
+    return self.cast<T>();
+}
+
+// Copying and pickling for a parameter class already registered under 'name'.
+// copy.copy/deepcopy use the C++ copy, so every field is kept, including native
+// settings that have no Python attribute. Pickling (e.g. for multiprocessing)
+// stores the attribute values; native settings without an attribute return to
+// their defaults. Those only control extra native output (Grace
+// plots) or FH modes Python does not run, so a solve is unchanged.
+template<class T>
+void py_add_copy_and_pickle(py::module_& m, const char* name)
+{
+    auto cls=py::reinterpret_borrow<py::class_<T>>(m.attr(name));
+    cls.def("__copy__", [](const T& self) { return T(self); })
+       .def("__deepcopy__", [](const T& self, const py::dict&) { return T(self); }, py::arg("memo"))
+       .def(py::pickle(
+            [](const py::object& self) { return py_parameter_values(self); },
+            [](const py::dict& state) { return py_parameters_from_kwargs(T(), state); }));
+}
+
+string py_parameters_repr(const py::object& self)
+{
+    ostringstream str;
+    str << "<cosmotherm." << py::type::of(self).attr("__name__").cast<string>()
+        << " object at " << self.ptr() << ">";
+    return str.str();
+}
+
+// print(): every parameter, one per line, as CAMB prints CAMBparams.
+// A single value is read directly, e.g. heating.f_h.
+string py_parameters_str(const py::object& self)
+{
+    ostringstream str;
+    str << "class: <" << py::type::of(self).attr("__name__").cast<string>() << ">";
+    for(auto item : py_parameter_values(self))
+        str << "\n " << py::str(item.first).cast<string>() << " = " << py::str(item.second).cast<string>();
+    return str.str();
+}
+
 void bind_input_classes(py::module_ &m)
 {
     //###############################################################
     // Solver parameters
     //###############################################################
 
-    py::class_<inputs_Solve_PDE>(m, "SolverParameters", "Class to store solver parameters")
+    py::class_<inputs_Solve_PDE>(m, "SolverParameters", R"doc(
+Numerical settings for the thermalization solver.
+
+Create with keyword arguments, for example ``SolverParameters(zs=5e5)``.
+Omitted attributes retain their defaults; attributes can also be changed after
+creation. ``write_outputs=-1`` is the Python default and disables main C++ file
+output. It does not disable the returned Python result.
+)doc")
         .def_readwrite("solver", &inputs_Solve_PDE::solver, "Solver type: 'exact', 'exact-Msc', 'PDE', 'PDE-non-linear'")
+
+        // --- Output files ---
+        .def_readwrite("path", &inputs_Solve_PDE::path, "Output directory, used when the solver output level is positive")
+        .def_readwrite("addname", &inputs_Solve_PDE::addname, "Suffix for native output filenames")
+        .def_readwrite("special_outputs", &inputs_Solve_PDE::special_outputs, "Extra native output: 'none', 'Greens' or 'Greens-nu'")
+        .def_readwrite("write_outputs", &inputs_Solve_PDE::write_outputs, "Native output level: <0 main outputs off, 0 parameter report only, 1 initial/final spectra, 2 also temperature history, 3 also energy/ionization history, >3 additional files")
+
+        // --- Frequency and redshift grids ---
         .def_readwrite("xmin", &inputs_Solve_PDE::xmin, "Lower frequency limit")    
         .def_readwrite("xmax", &inputs_Solve_PDE::xmax, "Upper frequency limit")
         .def_readwrite("npts", &inputs_Solve_PDE::npts, "Number of frequency points (recommended >2000)")
         .def_readwrite("zs", &inputs_Solve_PDE::zs, "Upper redshift limit") 
         .def_readwrite("ze", &inputs_Solve_PDE::ze, "Lower redshift limit") 
-        .def_readwrite("zlate", &inputs_Solve_PDE::zlate, "Redshift below which only sources are integrated")
+        .def_readwrite("zlate", &inputs_Solve_PDE::zlate, "Shared redshift for late source integration and electron-scattering treatment")
+
+        // --- Temperature-shift and integration controls ---
         .def_property("do_temperature_shift",
             [](inputs_Solve_PDE& self) -> const bool& 
             {
@@ -67,6 +178,10 @@ void bind_input_classes(py::module_ &m)
                 self.RP.eps_thresh = value;
             },
              "Threshold for shifting (if activated; usually eps=0.2-0.75 is good)")
+        .def_property("eps_dis",
+            [](const inputs_Solve_PDE &self) { return self.RP.eps_dis; },
+            [](inputs_Solve_PDE &self, double value) { self.RP.eps_dis = value; },
+            "Drho_rho_d threshold for stopping temperature shifting")
         .def_property("do_fine_start",
             [](inputs_Solve_PDE& self) -> const bool& 
             {
@@ -89,84 +204,34 @@ void bind_input_classes(py::module_ &m)
              "Switch to allow overshooting at each time-step (solves faster but can become less accurate)")
         
          .def(py::init([](const py::kwargs& kwargs) {
-            inputs_Solve_PDE* self = new inputs_Solve_PDE();
-            //DEFAULT VALUES
-            self->solver = "PDE"; //string
-            self->xmin = 1.0e-5; //double
-            self->xmax = 100.0; //double
-            self->npts = 5000; //int
-            self->zs = 1.0e+7; //double
-            self->ze = 200.0; //double
-            self->zlate = -1.0; //double
-            self->RP.do_temperature_shift = 0; //bool
-            self->RP.eps_thresh = 0.5; //double
-            self->RP.do_fine_start = 0; //bool
-            self->RP.overshoot = 1; //bool
-            //PARAMETERIZED CONSTRUCTION
-            for (auto item : kwargs)
-            {
-                string par = item.first.cast<string>();
-                if(par=="solver")
-                    self->solver = item.second.cast<string>();
-                else if(par=="xmin")
-                    self->xmin = item.second.cast<double>();
-                else if(par=="xmax")
-                    self->xmax = item.second.cast<double>();
-                else if(par=="npts")
-                    self->npts = item.second.cast<int>();
-                else if(par=="zs")
-                    self->zs = item.second.cast<double>();
-                else if(par=="ze")
-                    self->ze = item.second.cast<double>();
-                else if(par=="zlate")
-                    self->zlate = item.second.cast<double>();
-                else if(par=="do_temperature_shift")
-                    self->RP.do_temperature_shift = item.second.cast<int>();
-                else if(par=="eps_thresh")
-                    self->RP.eps_thresh = item.second.cast<double>();
-                else if(par=="do_fine_start")
-                    self->RP.do_fine_start = item.second.cast<int>();
-                else if(par=="overshoot")
-                    self->RP.overshoot = item.second.cast<int>();
-                else
-                     throw invalid_argument("SolverParameters() got an unexpected keyword argument '"+par+"'");
-            }
-            return self;
+            // Defaults come from inputs_Solve_PDE() and its nested
+            // Solver_Run_parameters constructor in Solve_PDE.h.
+            // Python defaults to no files; explicit keywords can enable output.
+            inputs_Solve_PDE defaults;
+            defaults.write_outputs = -1;
+            // Only explicitly supplied Python keywords override them.
+            return py_parameters_from_kwargs(defaults, kwargs);
             }))
 
         .def(py::init(
             [](const inputs_Solve_PDE &self) {
                 return new inputs_Solve_PDE(self);
             }))
-        .def("__repr__",
-            [](const inputs_Solve_PDE &self) {
-                ostringstream str;
-                str << "<cosmotherm.SolverParameters object at " << &self << ">";
-                return str.str();
-            })
-        .def("__str__",
-            [](const inputs_Solve_PDE &self) {
-                ostringstream str;
-                str << "<cosmotherm.SolverParameters object at " << &self << ">: ";
-                str << "{'solver' = '" << self.solver << "', ";
-                str << "'xmin' = " << self.xmin << ", ";
-                str << "'xmax' = " << self.xmax << ", ";
-                str << "'npts' = " << self.npts << ", ";
-                str << "'zs' = " << self.zs << ", ";
-                str << "'ze' = " << self.ze << ", ";
-                str << "'zlate' = " << self.zlate << ", ";
-                str << "'do_temperature_shift' = " << self.RP.do_temperature_shift << ", ";
-                str << "'eps_thresh' = " << self.RP.eps_thresh << ", ";
-                str << "'do_fine_start' = " << self.RP.do_fine_start << ", ";
-                str << "'overshoot' = " << self.RP.overshoot << "}";
-                return str.str();
-            });
+        .def("__repr__", &py_parameters_repr)
+        .def("__str__", &py_parameters_str);
 
     //###############################################################
     // Cosmology parameters
     //###############################################################
 
-    py::class_<Cosmos_parameters>(m, "CosmologyParameters", "Class to store cosmology parameters")
+    py::class_<py_CosmologyParameters>(m, "CosmologyParameters", R"doc(
+Cosmology, recombination and global 21cm source settings.
+
+Create with keyword arguments, for example ``CosmologyParameters(T0=2.7255)``.
+Omitted attributes retain their defaults. The same object type is accepted by
+the thermalization and frequency-hierarchy solvers, although the latter supports
+only reionization models 0--5 and no global 21cm output.
+)doc")
         .def_readwrite("T0", &Cosmos_parameters::T0, "Present day CMB temperature in K")
         .def_readwrite("Omega_m", &Cosmos_parameters::Omega_m, "Total matter density")
         .def_readwrite("Omega_b", &Cosmos_parameters::Omega_b, "Baryon density")
@@ -174,93 +239,80 @@ void bind_input_classes(py::module_ &m)
         .def_readwrite("Omega_L", &Cosmos_parameters::Omega_L, "Dark energy density")
         .def_readwrite("h100", &Cosmos_parameters::h100, "Hubble constant in units of 100 km/s/Mpc")
         .def_readwrite("Yp", &Cosmos_parameters::Yp, "Primordial helium mass fraction")
-        .def_readwrite("Nnu", &Cosmos_parameters::Nnu, "Effective number of relativistic species")
+        .def_readwrite("N_eff", &Cosmos_parameters::Nnu, "Effective number of relativistic species")
+
+        // --- Baryon density enhancement and variance ---
+        .def_readwrite("Fb", &Cosmos_parameters::Fb, "Baryon density enhancement")
+        .def_readwrite("sigma_b", &Cosmos_parameters::sigma_b, "Baryon density variance")
+
+        // --- Reionization ---
         .def_property("reion_model",
-            [](Cosmos_parameters& self) -> const int& 
+            [](py_CosmologyParameters& self) -> const int&
             {
                 return self.Rec.reion_model;
             },
-            [](Cosmos_parameters& self, const int& value)
+            [](py_CosmologyParameters& self, const int& value)
             {
                 self.Rec.reion_model = value;
             },
-             "Reionization model (0 to 2)")
+             "Reionization model: 0 none, 1 Poulin, 2 JC, 3 complete, 4 slow, 5 tanh")
+
+        .def_property("model_21cm",
+            [](const py_CosmologyParameters &self) { return self.P21cm.model_21cm; },
+            [](py_CosmologyParameters &self, bool value) { self.P21cm.model_21cm = value; },
+            "Compute the native global 21cm signal (incompatible with reionization models 1 and 2)")
+
+        // --- Source parameters for reionization models 3 and 4 ---
+        .def_property("f_star_21cm",
+            [](const py_CosmologyParameters &self) { return self.P21cm.f_star; },
+            [](py_CosmologyParameters &self, double value) { self.P21cm.f_star = value; },
+            "Star formation efficiency")
+        .def_property("N_ion_21cm",
+            [](const py_CosmologyParameters &self) { return self.P21cm.N_ion; },
+            [](py_CosmologyParameters &self, double value) { self.P21cm.N_ion = value; },
+            "Ionizing photons per baryon")
+        .def_property("f_esc_21cm",
+            [](const py_CosmologyParameters &self) { return self.P21cm.f_esc; },
+            [](py_CosmologyParameters &self, double value) { self.P21cm.f_esc = value; },
+            "Ionizing photon escape fraction")
+        .def_property("f_X_21cm",
+            [](const py_CosmologyParameters &self) { return self.P21cm.f_X; },
+            [](py_CosmologyParameters &self, double value) { self.P21cm.f_X = value; },
+            "X-ray emission scaling (distinct from HeatingParameters.f_X)")
+        .def_property("f_alpha_21cm",
+            [](const py_CosmologyParameters &self) { return self.P21cm.f_alpha; },
+            [](py_CosmologyParameters &self, double value) { self.P21cm.f_alpha = value; },
+            "Lyman-alpha background scaling; retained with native 21cm settings")
 
         .def(py::init([](const py::kwargs& kwargs) {
-            Cosmos_parameters* self = new Cosmos_parameters();
-            //DEFAULT VALUES
-            self->T0 = 2.726; //double
-            self->Omega_m = 0.31; //double
-            self->Omega_b = 0.044; //double
-            self->Omega_k = 0.0; //double
-            self->Omega_L = 0.0; //double
-            self->h100 = 0.71; //double
-            self->Yp = 0.24; //double
-            self->Nnu = 3.046; //double
-            self->Rec.reion_model = 0; //int
-            //PARAMETERIZED CONSTRUCTION
-            for (auto item : kwargs)
-            {
-                string par = item.first.cast<string>();
-                if(par=="T0")
-                    self->T0 = item.second.cast<double>();
-                else if(par=="Omega_m")
-                    self->Omega_m = item.second.cast<double>();
-                else if(par=="Omega_b")
-                    self->Omega_b = item.second.cast<double>();
-                else if(par=="Omega_k")
-                    self->Omega_k = item.second.cast<double>();
-                else if(par=="Omega_L")
-                    self->Omega_L = item.second.cast<double>();
-                else if(par=="h100")
-                    self->h100 = item.second.cast<double>();
-                else if(par=="Yp")
-                    self->Yp = item.second.cast<double>();
-                else if(par=="Nnu")
-                    self->Nnu = item.second.cast<double>();
-                else if(par=="reion_model")
-                    self->Rec.reion_model = item.second.cast<int>();
-                else
-                     throw invalid_argument("CosmologyParameters() got an unexpected keyword argument '"+par+"'");
-            }
-            return self;
+            // Defaults come from Cosmos_parameters() in Cosmos.h and the nested
+            // RecPars constructor. Keep them shared with the C++ runfile path;
+            // only explicitly supplied Python keywords override them.
+            return py_parameters_from_kwargs(py_CosmologyParameters(), kwargs);
             }))
             
         .def(py::init(
-            [](const Cosmos_parameters &self) {
-                return new Cosmos_parameters(self);
+            [](const py_CosmologyParameters &self) {
+                return new py_CosmologyParameters(self);
             }))
 
-        .def("__repr__",
-            [](const Cosmos_parameters &self) {
-                ostringstream str;
-                str << "<cosmotherm.CosmologyParameters object at " << &self << ">";
-                return str.str();
-            })
-
-        .def("__str__",
-            [](const Cosmos_parameters &self) {
-                ostringstream str;
-                str << "<cosmotherm.CosmologyParameters object at " << &self << ">: ";
-                str << "{'T0' = " << self.T0 << ", ";
-                str << "'Omega_m' = " << self.Omega_m << ", ";
-                str << "'Omega_b' = " << self.Omega_b << ", ";
-                str << "'Omega_L' = " << self.Omega_L << ", ";
-                str << "'Omega_k' = " << self.Omega_k << ", ";
-                str << "'h100' = " << self.h100 << ", ";
-                str << "'Yp' = " << self.Yp << ", ";
-                str << "'Nnu' = " << self.Nnu << ", ";
-                str << "'reion_model' = " << self.Rec.reion_model << "}";
-                return str.str();
-            });
+        .def("__repr__", &py_parameters_repr)
+        .def("__str__", &py_parameters_str);
 
     //###############################################################
     // Heating parameters
     //###############################################################
 
-    py::class_<initial_def_PDE_vars>(m, "HeatingParameters", "Class to store heating parameters")
+    py::class_<initial_def_PDE_vars>(m, "HeatingParameters", R"doc(
+Heating, photon injection and atomic-source settings for thermalization.
+
+Create with keyword arguments, for example ``HeatingParameters(heating_mode=3)``.
+Omitted attributes retain their defaults. ``heating_mode`` selects the mechanism;
+only settings relevant to that mechanism are used. Frequency-hierarchy heating
+is configured through ``FHParameters`` instead.
+)doc")
         //HEATING MODE
-        .def_readwrite("heating_mode", &initial_def_PDE_vars::heating_mode, "Heating modes or mechanisms (0 to 7)")
+        .def_readwrite("heating_mode", &initial_def_PDE_vars::heating_mode, "Heating modes or mechanisms (0 to 10)")
 
         //COMMON PARAMETERS
         .def_readwrite("include_Hubble", &initial_def_PDE_vars::include_Hubble, "Switch to turn Hubble cooling term on / off")
@@ -269,7 +321,13 @@ void bind_input_classes(py::module_ &m)
         .def_readwrite("include_Lyc_absorption", &initial_def_PDE_vars::include_Lyc_absorption, "Switch to include HI, HeI and HeII Lyc absorption")
         .def_readwrite("evolve_Xe", &initial_def_PDE_vars::evolve_Xe, "0: no; 1: evolve XHI & XHeII")
         .def_readwrite("include_collisions", &initial_def_PDE_vars::include_collisions, "Switch to include collisional processes from ground-state")
+        .def_readwrite("branching_ratios", &initial_def_PDE_vars::branching_ratios, "Branching ratios for heating (CK4 or full)")
         .def_readwrite("solve_Idc_integral", &initial_def_PDE_vars::solve_Idc_integral, "Switch to explicitly solve int x^4 n(1+n) dx for DC")
+
+        // Photon injection from decay
+        .def_readwrite("include_photon_injection_decay", &initial_def_PDE_vars::include_photon_injection_decay, "Enable photon injection from decay")
+        .def_readwrite("HFdens", &initial_def_PDE_vars::HFdens, "Photon-injection HFdens control; requires photon injection from decay")
+        .def_readwrite("pi_energy_norm", &initial_def_PDE_vars::pi_energy_norm, "Photon-injection energy normalization: 0 simple, 1 Jens estimate, 2 global energetics")
 
         //ATOMIC SOURCES PARAMETERS
         .def_readwrite("include_Atomic_Source_term", &initial_def_PDE_vars::include_Atomic_Source_term, "Switch to include atomic emission terms")
@@ -279,162 +337,179 @@ void bind_input_classes(py::module_ &m)
         .def_readwrite("fb_trans", &initial_def_PDE_vars::fb_trans, "Switch to include free-bound transitions")
         .def_readwrite("include_HeII", &initial_def_PDE_vars::include_HeII, "Switch to include helium II")
 
-        //Heating mode 1
+        // --- Particle annihilation (heating mode 1) ---
         .def_readwrite("f_ann", &initial_def_PDE_vars::f_ann, "Annihilation efficiency as in CS2012")
 
-        //Heating mode 2
+        // --- Particle decay heating (heating mode 2) ---
         .def_readwrite("f_X", &initial_def_PDE_vars::f_X, "Decay efficiency as in CS2012")
         .def_readwrite("z_X", &initial_def_PDE_vars::z_X, "Lifetime of particle by Gamma_X=1/t(z_X)")
         .def_readwrite("include_hubble_change", &initial_def_PDE_vars::include_hubble_change, "Switch to include effect on Hubble")
         .def_readwrite("Drho_rho", &initial_def_PDE_vars::Drho_rho, "Total Drho/rho [f_X ignored]")
 
-        //Heating mode 3
+        // --- Single energy release (heating mode 3) ---
         .def_readwrite("f_h", &initial_def_PDE_vars::f_h, "Total energy release efficiency")
         .def_readwrite("z_h", &initial_def_PDE_vars::z_h, "Heating redshift")     
         .def_readwrite("variable", &initial_def_PDE_vars::variable_h, "'time': delta in t; 'redshift': delta in z")
 
-        //Heating mode 4
+        // --- Dissipation of acoustic modes (heating mode 4) ---
         .def_readwrite("A0", &initial_def_PDE_vars::A0, "Amplitude of scalar perturbation")
         .def_readwrite("k0", &initial_def_PDE_vars::k0, "Pivot scale")     
         .def_readwrite("nS", &initial_def_PDE_vars::nS, "Spectral index")
         .def_readwrite("nrun", &initial_def_PDE_vars::nrun, "Running of spectral index")
         .def_readwrite("treatment", &initial_def_PDE_vars::treatment, "'CKS': CKS2012 approximation; 'Hu' : Hu et al. 1996")
 
-        //Heating mode 5
+        // --- Heating from a file (heating mode 5) ---
         .def_readwrite("heating_file_name", &initial_def_PDE_vars::heating_file_name, "File for external heating rate")
 
-        //Heating mode 6        
+        // --- Initial chemical potential (heating mode 6) ---
         .def_readwrite("mu_in", &initial_def_PDE_vars::mu_in, "Mu-parameter for constant initialization with mu")
 
-        //Heating mode 7
+        // --- Single photon injection (heating mode 7) ---
         .def_readwrite("xinj", &initial_def_PDE_vars::xinj, "Injection frequency x = h nu_inj/k Tz")
         .def_readwrite("DN_N", &initial_def_PDE_vars::DN_N, "Total DN/N")
 
+        // Flat Python properties for the nested C++ physics settings.
+        // Prefixes distinguish independent parameters with the same C++ name.
+        // Conversion settings shared by PCpars and PCpars_m must stay synchronized.
+        // Internal caches and derived values are not inputs. In particular, PCpars
+        // recomputes DN_N and Drho_rho in set_params(), despite their header label.
+
+        // --- Photon injection from decay (PIpars) ---
+        .def_property("f_dec",
+            [](const initial_def_PDE_vars &self) { return self.PIpars.f_dec; },
+            [](initial_def_PDE_vars &self, double value) { self.PIpars.f_dec = value; },
+            "photon injection: f_dec")
+        .def_property("DN_N_dec",
+            [](const initial_def_PDE_vars &self) { return self.PIpars.DN_N; },
+            [](initial_def_PDE_vars &self, double value) { self.PIpars.DN_N = value; },
+            "photon injection: DN_N_dec")
+        .def_property("Drho_rho_dec",
+            [](const initial_def_PDE_vars &self) { return self.PIpars.Drho_rho; },
+            [](initial_def_PDE_vars &self, double value) { self.PIpars.Drho_rho = value; },
+            "photon injection: Drho_rho_dec")
+        .def_property("x_dec",
+            [](const initial_def_PDE_vars &self) { return self.PIpars.x_dec; },
+            [](initial_def_PDE_vars &self, double value) { self.PIpars.x_dec = value; },
+            "photon injection: x_dec")
+        .def_property("Gamma_dec",
+            [](const initial_def_PDE_vars &self) { return self.PIpars.Gamma_dec; },
+            [](initial_def_PDE_vars &self, double value) { self.PIpars.Gamma_dec = value; },
+            "photon injection: Gamma_dec")
+        .def_property("sig_dec",
+            [](const initial_def_PDE_vars &self) { return self.PIpars.sig_dec; },
+            [](initial_def_PDE_vars &self, double value) { self.PIpars.sig_dec = value; },
+            "photon injection: sig_dec")
+        .def_property("stimulated",
+            [](const initial_def_PDE_vars &self) { return self.PIpars.stim; },
+            [](initial_def_PDE_vars &self, bool value) { self.PIpars.stim = value; },
+            "photon injection: stimulated")
+
+        // --- Soft photon emission (SEpars, heating mode 8) ---
+        .def_property("soft_model",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.model; },
+            [](initial_def_PDE_vars &self, string value) { self.SEpars.model = value; },
+            "soft emission: model")
+        .def_property("soft_emission_model",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.emission_model; },
+            [](initial_def_PDE_vars &self, string value) { self.SEpars.emission_model = value; },
+            "soft emission: emission model")
+        .def_property("soft_fdm",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.fdm; },
+            [](initial_def_PDE_vars &self, double value) { self.SEpars.fdm = value; },
+            "soft emission: fdm")
+        .def_property("soft_Drho_rho",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.Drho_rho; },
+            [](initial_def_PDE_vars &self, double value) { self.SEpars.Drho_rho = value; },
+            "soft emission: Drho_rho")
+        .def_property("soft_xinj",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.xinj; },
+            [](initial_def_PDE_vars &self, double value) { self.SEpars.xinj = value; },
+            "soft emission: cutoff frequency xinj0")
+        .def_property("soft_Gamma_inj",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.Gamma_inj; },
+            [](initial_def_PDE_vars &self, double value) { self.SEpars.Gamma_inj = value; },
+            "soft emission: Gamma_inj")
+        .def_property("soft_eps_soft",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.eps_soft; },
+            [](initial_def_PDE_vars &self, double value) { self.SEpars.eps_soft = value; },
+            "soft emission: eps_soft")
+        .def_property("soft_gamma",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.gamma; },
+            [](initial_def_PDE_vars &self, double value) { self.SEpars.gamma = value; },
+            "soft emission: gamma")
+        .def_property("soft_ion_exc_heat",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.ion_exc_heat; },
+            [](initial_def_PDE_vars &self, bool value) { self.SEpars.ion_exc_heat = value; },
+            "soft emission: ion-exc-heat")
+        .def_property("soft_power",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.power; },
+            [](initial_def_PDE_vars &self, double value) { self.SEpars.power = value; },
+            "soft emission: f(z) power-law index")
+        .def_property("soft_zinj",
+            [](const initial_def_PDE_vars &self) { return self.SEpars.zinj; },
+            [](initial_def_PDE_vars &self, double value) { self.SEpars.zinj = value; },
+            "soft emission: f(z) zinj")
+
+        // --- Cosmic strings (CSpars, heating mode 9) ---
+        .def_property("cs_Gmu",
+            [](const initial_def_PDE_vars &self) { return self.CSpars.Gmu; },
+            [](initial_def_PDE_vars &self, double value) { self.CSpars.Gmu = value; },
+            "cosmic-string: Gmu")
+        .def_property("cs_cur",
+            [](const initial_def_PDE_vars &self) { return self.CSpars.cur; },
+            [](initial_def_PDE_vars &self, double value) { self.CSpars.cur = value; },
+            "cosmic-string: cur")
+        .def_property("cs_alpha",
+            [](const initial_def_PDE_vars &self) { return self.CSpars.alpha; },
+            [](initial_def_PDE_vars &self, double value) { self.CSpars.alpha = value; },
+            "cosmic-string: alpha")
+        .def_property("cs_gamma_grav",
+            [](const initial_def_PDE_vars &self) { return self.CSpars.gamma_grav; },
+            [](initial_def_PDE_vars &self, double value) { self.CSpars.gamma_grav = value; },
+            "cosmic-string: gamma_grav")
+        .def_property("cs_gamma_gamma",
+            [](const initial_def_PDE_vars &self) { return self.CSpars.gamma_gamma; },
+            [](initial_def_PDE_vars &self, double value) { self.CSpars.gamma_gamma = value; },
+            "cosmic-string: gamma_gamma")
+        .def_property("cs_add_matter_CS",
+            [](const initial_def_PDE_vars &self) { return self.CSpars.add_matter_CS; },
+            [](initial_def_PDE_vars &self, bool value) { self.CSpars.add_matter_CS = value; },
+            "cosmic-string: add_matter_CS")
+        .def_property("cs_ion_exc_heat",
+            [](const initial_def_PDE_vars &self) { return self.CSpars.ion_exc_heat; },
+            [](initial_def_PDE_vars &self, bool value) { self.CSpars.ion_exc_heat = value; },
+            "cosmic-string: ion-exc-heat")
+
+        // --- Photon conversion (PCpars and PCpars_m, heating mode 10) ---
+        .def_property("conversion_case",
+            [](const initial_def_PDE_vars &self) { return self.PCpars.con_case; },
+            [](initial_def_PDE_vars &self, string value) { self.PCpars.con_case = self.PCpars_m.con_case = value; },
+            "photon-conversion: case")
+        .def_property("conversion_m_X",
+            [](const initial_def_PDE_vars &self) { return self.PCpars.m_X; },
+            [](initial_def_PDE_vars &self, double value) { self.PCpars.m_X = self.PCpars_m.m_X = value; },
+            "photon-conversion: m_X")
+        .def_property("conversion_eps_X",
+            [](const initial_def_PDE_vars &self) { return self.PCpars.eps_X; },
+            [](initial_def_PDE_vars &self, double value) { self.PCpars.eps_X = self.PCpars_m.eps_X = value; },
+            "photon-conversion: eps_X")
+        .def_property("conversion_gamma_X",
+            [](const initial_def_PDE_vars &self) { return self.PCpars.gamma_X; },
+            [](initial_def_PDE_vars &self, double value) { self.PCpars.gamma_X = self.PCpars_m.gamma_X = value; },
+            "photon-conversion: gamma_X")
+        .def_property("conversion_zcon_crit",
+            [](const initial_def_PDE_vars &self) { return self.PCpars_m.zcon_crit; },
+            [](initial_def_PDE_vars &self, double value) { self.PCpars_m.zcon_crit = value; },
+            "photon-conversion: zcon_crit")
+        .def_property("conversion_shift_G2",
+            [](const initial_def_PDE_vars &self) { return self.PCpars_m.shift_G2; },
+            [](initial_def_PDE_vars &self, bool value) { self.PCpars_m.shift_G2 = value; },
+            "photon-conversion: shift G2")
+
         .def(py::init([](const py::kwargs& kwargs) {
-            initial_def_PDE_vars* self = new initial_def_PDE_vars();
-            //DEFAULT VALUES
-            self->heating_mode = 0; //int
-
-            self->include_Hubble = 1; //bool
-            self->emission_mode = 0; //int
-            self->exclude_CMB = 0; //bool
-            self->include_Lyc_absorption = 0; //bool
-            self->evolve_Xe = 0; //bool
-            self->include_collisions = 0; //int
-            self->solve_Idc_integral = 0; //bool
-
-            self->include_Atomic_Source_term = 0; //bool
-            self->nptsx = 0; //int
-            self->nShells = 0; //int
-            self->bb_trans = 0; //bool
-            self->fb_trans = 0; //bool
-            self->include_HeII = 0; //bool
-
-            self->f_ann = 0.0; //double
-
-            self->f_X = 0.0; //double
-            self->z_X = 0.0; //double
-            self->include_hubble_change = 0; //bool
-            self->Drho_rho = 0.0; //double
-
-            self->f_h = 0.0; //double
-            self->z_h = 0.0; //double
-            self->variable_h = "redshift"; //string
-
-            self->A0 = 2.207e-9; //double
-            self->k0 = 0.05; //double
-            self->nS = 0.96; //double
-            self->nrun = 0.0; //double
-            self->treatment = "CKS"; //string
-
-            self->heating_file_name = "./dQdz.dat"; //string
-
-            self->mu_in = 0.0; //double
-
-            self->xinj = 0.0; //double
-            self->DN_N = 0.0; //double
-
-            //PARAMETERIZED CONSTRUCTION
-            for (auto item : kwargs)
-            {
-                string par = item.first.cast<string>();
-                
-                if(par=="heating_mode")
-                    self->heating_mode = item.second.cast<int>();
-
-                else if(par=="include_Hubble")
-                    self->include_Hubble = item.second.cast<int>();
-                else if(par=="emission_mode")
-                    self->emission_mode = item.second.cast<int>();
-                else if(par=="exclude_CMB")
-                    self->exclude_CMB = item.second.cast<int>();
-                else if(par=="include_Lyc_absorption")
-                    self->include_Lyc_absorption = item.second.cast<int>();
-                else if(par=="evolve_Xe")
-                    self->evolve_Xe = item.second.cast<int>();
-                else if(par=="include_collisions")
-                    self->include_collisions = item.second.cast<int>();
-                else if(par=="solve_Idc_integral")
-                    self->solve_Idc_integral = item.second.cast<int>();
-
-                else if(par=="include_Atomic_Source_term")
-                    self->include_Atomic_Source_term = item.second.cast<int>();
-                else if(par=="nptsx")
-                    self->nptsx = item.second.cast<int>();
-                else if(par=="nShells")
-                    self->nShells = item.second.cast<int>();
-                else if(par=="bb_trans")
-                    self->bb_trans = item.second.cast<int>();
-                else if(par=="fb_trans")
-                    self->fb_trans = item.second.cast<int>();
-                else if(par=="include_HeII")
-                    self->include_HeII = item.second.cast<int>();
-
-                else if(par=="f_ann")
-                    self->f_ann = item.second.cast<double>();
-
-                else if(par=="f_X")
-                    self->f_X = item.second.cast<double>();
-                else if(par=="z_X")
-                    self->z_X = item.second.cast<double>();
-                else if(par=="include_hubble_change")
-                    self->include_hubble_change = item.second.cast<int>();
-                else if(par=="Drho_rho")
-                    self->Drho_rho = item.second.cast<double>();
-
-                else if(par=="f_h")
-                    self->f_h = item.second.cast<double>();
-                else if(par=="z_h")
-                    self->z_h = item.second.cast<double>();
-                else if(par=="variable")
-                    self->variable_h = item.second.cast<string>();
-
-                else if(par=="A0")
-                    self->A0 = item.second.cast<double>();
-                else if(par=="k0")
-                    self->k0 = item.second.cast<double>();
-                else if(par=="nS")
-                    self->nS = item.second.cast<double>();
-                else if(par=="nrun")
-                    self->nrun = item.second.cast<double>();
-                else if(par=="treatment")
-                    self->treatment = item.second.cast<string>();
-
-                else if(par=="heating_file_name")
-                    self->heating_file_name = item.second.cast<string>();
-
-                else if(par=="mu_in")
-                    self->mu_in = item.second.cast<double>();
-
-                else if(par=="xinj")
-                    self->xinj = item.second.cast<double>();
-                else if(par=="DN_N")
-                    self->DN_N = item.second.cast<double>();
-
-                else
-                     throw invalid_argument("HeatingParameters() got an unexpected keyword argument '"+par+"'");
-            }
-            return self;
+            // Defaults come from initial_def_PDE_vars() in define_PDE.h.
+            // Only explicitly supplied Python keywords override them.
+            return py_parameters_from_kwargs(initial_def_PDE_vars(), kwargs);
             }))
 
         .def(py::init(
@@ -442,59 +517,8 @@ void bind_input_classes(py::module_ &m)
                 return new initial_def_PDE_vars(self);
             }))
 
-        .def("__repr__",
-            [](const initial_def_PDE_vars &self) {
-                ostringstream str;
-                str << "<cosmotherm.HeatingParameters object at " << &self << ">";
-                return str.str();
-            })
-        
-        .def("__str__",
-            [](const initial_def_PDE_vars &self) {
-                ostringstream str;
-                str << "<cosmotherm.HeatingParameters object at " << &self << ">: ";
-                str << "{'heating_mode' = " << self.heating_mode << "; ";
-                str << "Common parameters: ";
-                str << "'include_Hubble' = " << self.include_Hubble << ", ";
-                str << "'emission_mode' = " << self.emission_mode << ", ";
-                str << "'exclude_CMB' = " << self.exclude_CMB << ", ";
-                str << "'include_Lyc_absorption' = " << self.include_Lyc_absorption << ", ";
-                str << "'evolve_Xe' = " << self.evolve_Xe << ", ";
-                str << "'include_collisions' = " << self.include_collisions << ", ";
-                str << "'solve_Idc_integral' = " << self.solve_Idc_integral << "; ";
-                str << "Atomic source parameters: ";
-                str << "'include_Atomic_Source_term' = " << self.include_Atomic_Source_term << ", ";
-                str << "'nptsx' = " << self.nptsx << ", ";
-                str << "'nShells' = " << self.nShells << ", ";
-                str << "'bb_trans' = " << self.bb_trans << ", ";
-                str << "'fb_trans' = " << self.fb_trans << ", ";
-                str << "'include_HeII' = " << self.include_HeII << "; ";
-                str << "Mode #1 parameters: ";
-                str << "'f_ann' = " << self.f_ann << "; ";
-                str << "Mode #2 parameters: ";
-                str << "'f_X' = " << self.f_X << ", ";
-                str << "'z_X' = " << self.z_X << ", ";
-                str << "'include_hubble_change' = " << self.include_hubble_change << ", ";
-                str << "'Drho_rho' = " << self.Drho_rho << "; ";
-                str << "Mode #3 parameters: ";
-                str << "'f_h' = " << self.f_h << ", ";
-                str << "'z_h' = " << self.z_h << ", ";
-                str << "'variable' = '" << self.variable_h << "'; ";
-                str << "Mode #4: ";
-                str << "'A0' = " << self.A0 << ", ";
-                str << "'k0' = " << self.k0 << ", ";
-                str << "'nS' = " << self.nS << ", ";
-                str << "'nrun' = " << self.nrun << ", ";
-                str << "'treatment' = '" << self.treatment << "'; ";
-                str << "Mode #5 parameters: ";
-                str << "'heating_file_name' = '" << self.heating_file_name << "'; ";
-                str << "Mode #6 parameters: ";
-                str << "'mu_in' = " << self.mu_in << "; ";
-                str << "Mode #7 parameters: ";
-                str << "'xinj' = " << self.xinj << ", ";
-                str << "'DN_N' = " << self.DN_N << "}";
-                return str.str();
-            });
+        .def("__repr__", &py_parameters_repr)
+        .def("__str__", &py_parameters_str);
 
 }
 
@@ -504,279 +528,60 @@ bool py_does_file_exist(const string& filename)
     return infile.good();
 }
 
-py::dict py_read_parameter_file(string filename)
+//###############################################################
+// Runfile reader: reuse native C++ parameter conversion
+//###############################################################
+// Convert the already-read contents selected by the public runmode dispatcher.
+py::dict py_read_parameter_file(file_content& pfc)
 {
-
-    //###############################################################
-    // Main parameter classes
-    //###############################################################
-
-    initial_def_PDE_vars HeatingPars;
-    inputs_Solve_PDE SolverPars;
-    Cosmos_parameters CosmoPars;
-
-    //###############################################################
-    // Local variables
-    //###############################################################
-
     bool found;
-    int ival;
-    double dval;
     string sval;
-
-    // Read file
-    if(!py_does_file_exist(filename)) throw runtime_error("No such file or directory: "+filename);
-    file_content pfc;
-    parser_read_file(filename, pfc, 0);
-
-    //###############################################################
-    // Run mode check!!
-    //###############################################################
-
-    parser_read(pfc, "runmode", sval, found, 0);
-    if(found)
-        if(sval!="default")
-            throw invalid_argument("The code currently only supports \"default\" runmode. Please make sure this is entered correctly!");
-
-    //###############################################################
-    // COSMOLOGY PARAMETERS
-    //###############################################################
-
-    parser_read(pfc, "T0", dval, found, 0);
-    if(found) CosmoPars.T0=dval;
-
-    parser_read(pfc, "Omega_m", dval, found, 0);
-    if(found) CosmoPars.Omega_m=dval;
-
-    parser_read(pfc, "Omega_b", dval, found, 0);
-    if(found) CosmoPars.Omega_b=dval;
-
-    parser_read(pfc, "Omega_L", dval, found, 0);
-    if(found) CosmoPars.Omega_L=dval;
-
-    parser_read(pfc, "Omega_k", dval, found, 0);
-    if(found) CosmoPars.Omega_k=dval;
-
-    parser_read(pfc, "h100", dval, found, 0);
-    if(found) CosmoPars.h100=dval;
-
-    parser_read(pfc, "Yp", dval, found, 0);
-    if(found) CosmoPars.Yp=dval;
-
-    parser_read(pfc, "N_eff", dval, found, 0);
-    if(found) CosmoPars.Nnu=dval;
-
+    int ival = 0;
+    parser_read(pfc, "Model 21cm signal", ival, found, 0);
+    const bool model_21cm = (ival != 0);
+    ival = 0;
     parser_read(pfc, "Reionization model", ival, found, 0);
-    if(found) CosmoPars.Rec.reion_model=ival;
+    if(ival < 0 || ival > 5)
+        throw invalid_argument("Python currently supports reionization models 0-5.");
 
-    //###############################################################
-    // SOLVER PARAMETERS
-    //###############################################################
+    if(model_21cm && (ival==1 || ival==2))
+        throw invalid_argument("21cm signal modelling is incompatible with reionization models 1 and 2.");
 
+    // These native reader errors call exit(); report them as Python exceptions instead.
+    sval = "PDE";
     parser_read(pfc, "solver selection", sval, found, 0);
-    if(found) SolverPars.solver=sval;
-
-    parser_read(pfc, "xmin", dval, found, 0);
-    if(found) SolverPars.xmin=dval;
-
-    parser_read(pfc, "xmax", dval, found, 0);
-    if(found) SolverPars.xmax=dval;
-
-    parser_read(pfc, "npts", ival, found, 0);
-    if(found) SolverPars.npts=ival;
-
-    parser_read(pfc, "zstart", dval, found, 0);
-    if(found) SolverPars.zs=dval;
-
-    parser_read(pfc, "zend", dval, found, 0);
-    if(found) SolverPars.ze=dval;
-
-    parser_read(pfc, "zlate", dval, found, 0);
-    if(found) SolverPars.zlate=dval;
-
-    parser_read(pfc, "solver do T shift", ival, found, 0);
-    if(found) SolverPars.RP.do_temperature_shift=ival;
-
-    parser_read(pfc, "solver T shift eps T", dval, found, 0);
-    if(found) SolverPars.RP.eps_thresh=dval;
-
-    parser_read(pfc, "solver careful initial part", ival, found, 0);
-    if(found) SolverPars.RP.do_fine_start=ival;
-
-    parser_read(pfc, "solver overshooting", ival, found, 0);
-    if(found) SolverPars.RP.overshoot=ival;
-
-    //###############################################################
-    // HEATING PARAMETERS
-    //###############################################################
-
+    if(sval != "PDE" && sval != "PDE-non-linear" && sval != "exact" && sval != "exact-Msc")
+        throw invalid_argument("Invalid solver selection.");
+    sval = "single";
+    parser_read(pfc, "solver setup", sval, found, 0);
+    if(sval != "single") throw invalid_argument("Python supports single solver setup only.");
+    ival = 0;
     parser_read(pfc, "Heating mode", ival, found, 0);
-    if(found) HeatingPars.heating_mode=ival;
-
-    // COMMON PARAMETERS ############################################
-
-    parser_read(pfc, "include Hubble cooling", ival, found, 0);
-    if(found) HeatingPars.include_Hubble=ival;
-
-    parser_read(pfc, "emission/absorption mode", ival, found, 0);
-    if(found) HeatingPars.emission_mode=ival;
-
-    parser_read(pfc, "switch off CMB background", ival, found, 0);
-    if(found) HeatingPars.exclude_CMB=ival;
-
-    parser_read(pfc, "include Lyc absorption", ival, found, 0);
-    if(found) HeatingPars.include_Lyc_absorption=ival;
-
-    parser_read(pfc, "evolve Xe", ival, found, 0);
-    if(found) HeatingPars.evolve_Xe=(bool)ival;
-
-    parser_read(pfc, "include collisions", ival, found, 0);
-    if(found) HeatingPars.include_collisions=ival;
-
-    parser_read(pfc, "solve DC emission integral", ival, found, 0);
-    if(found) HeatingPars.solve_Idc_integral=ival;
-
-    // ATOMIC TRANSITION PARAMETERS #################################
-
-    parser_read(pfc, "include Atomic emission terms", ival, found, 0);
-    if(found) HeatingPars.include_Atomic_Source_term=ival;
-
-    if(HeatingPars.include_Atomic_Source_term)
+    if(ival < 0 || ival > 10) throw invalid_argument("Heating mode must be between 0 and 10.");
+    double dval = 3.0;
+    if(ival == 8)
     {
-        parser_read(pfc, "Atomic frequency points", ival, found, 0);
-        if(found) HeatingPars.nptsx=ival;
-
-        parser_read(pfc, "number of Shells", ival, found, 0);
-        if(found) HeatingPars.nShells=ival;
-
-        parser_read(pfc, "include bound-bound transitions", ival, found, 0);
-        if(found) HeatingPars.bb_trans=ival;
-
-        parser_read(pfc, "include free-bound transitions", ival, found, 0);
-        if(found) HeatingPars.fb_trans=ival;
-
-        parser_read(pfc, "include helium II", ival, found, 0);
-        if(found) HeatingPars.include_HeII=ival;
+        parser_read(pfc, "soft emission: gamma", dval, found, 0);
+        if(dval >= 4.0) throw invalid_argument("Soft emission gamma must be less than 4.");
     }
 
-    // HEATING MODE 1 PARAMETERS ####################################
-    // annihilating particle cases
+    // Reuse the conversion called by read_startup_data_parser. Override file output
+    // in memory so reading a runfile from Python does not create directories.
+    int output_level = -1; // Python default when the runfile omits "write output".
+    parser_read(pfc, "write output", output_level, found, 0);
+    pfc.lines.push_back("write output = -1");
+    pfc.lines.push_back("show video = 0");
+    pfc.lines.push_back("verbosity level CosmoTherm = -1");
+    Parameters_from_initfile parameters;
+    parameters.verbosity = -1;
+    convert_entries(pfc, parameters, false);
+    // Preserve the requested level for the solve, without writing during reading.
+    parameters.SPDE_pars.write_outputs = output_level;
+    auto &HeatingPars = parameters.SPDE_pars.def_PDE_vars;
 
-    if(true)
-    {
-        parser_read(pfc, "f_ann", dval, found, 0);
-        if(found) HeatingPars.f_ann=dval;
-    }
-
-    // HEATING MODE 2 PARAMETERS ####################################
-    // decaying particle cases
-
-    if(true)
-    {
-        parser_read(pfc, "f_X", dval, found, 0);
-        if(found) HeatingPars.f_X=dval;
-
-        parser_read(pfc, "z_X", dval, found, 0);
-        if(found) HeatingPars.z_X=dval;
-
-        parser_read(pfc, "decay: include Hubble change", ival, found, 0);
-        if(found) HeatingPars.include_hubble_change=ival;
-
-        parser_read(pfc, "decay: Drho/rho_CMB", dval, found, 0);
-        if(found)
-        {
-            HeatingPars.f_X=HeatingPars.z_X;
-            HeatingPars.Drho_rho=dval;
-        }
-        else
-        {
-            parser_read(pfc, "decay: Drho/rho_initial", dval, found, 0);
-            if(found)
-            {
-                HeatingPars.f_X=HeatingPars.z_X;
-                HeatingPars.Drho_rho=dval/(1.0+dval);
-            }
-        }
-    }
-
-    // HEATING MODE 3 PARAMETERS ####################################
-    // delta-function energy release around heating redshift z_h (in time)
-
-    if(true)
-    {
-        parser_read(pfc, "f_h", dval, found, 0);
-        if(found) HeatingPars.f_h=dval;
-
-        parser_read(pfc, "z_h", dval, found, 0);
-        if(found) HeatingPars.z_h=dval;
-
-        parser_read(pfc, "delta: variable", sval, found, 0);
-        if(found) HeatingPars.variable_h=sval;
-    }
-
-    // HEATING MODE 4 PARAMETERS ####################################
-    // acoustic heating cases using approximations
-
-    if(true)
-    {
-        parser_read(pfc, "amplitude of scalar perturbation A0", dval, found, 0);
-        if(found) HeatingPars.A0=dval;
-
-        parser_read(pfc, "pivot scale k0", dval, found, 0);
-        if(found) HeatingPars.k0=dval;
-
-        parser_read(pfc, "spectral index nS", dval, found, 0);
-        if(found) HeatingPars.nS=dval;
-
-        parser_read(pfc, "running of spectral index nrun", dval, found, 0);
-        if(found) HeatingPars.nrun=dval;
-
-        parser_read(pfc, "treatment", sval, found, 0);
-        if(found) HeatingPars.treatment=sval;
-    }
-
-    // HEATING MODE 5 PARAMETERS ####################################
-    // file for external heating rate
-
-    if(true)
-    {
-        parser_read(pfc, "file with heating rate", sval, found, 0);
-        if(found) HeatingPars.heating_file_name=sval;
-    }
-
-    // HEATING MODE 6 PARAMETERS ####################################
-    // constant initialization for mu
-
-    if(true)
-    {
-        parser_read(pfc, "initial mu-parameter", dval, found, 0);
-        if(found) HeatingPars.mu_in=dval;
-    }
-
-    // HEATING MODE 7 PARAMETERS ####################################
-    // photon injection problems
-
-    if(true)
-    {
-        parser_read(pfc, "injection frequency xinj", dval, found, 0);
-        if(found) HeatingPars.xinj=dval;
-
-        parser_read(pfc, "fractional DN/N around xinj", dval, found, 0);
-        if(found) HeatingPars.DN_N=dval;
-    }
-
-    //###############################################################
-    // Cleanup
-    //###############################################################
-    parser_free(pfc);
-
-    //###############################################################
-    // Returning read parameters
-    //###############################################################
-    py::dict dict;
-    dict["solver_parameters"] = SolverPars;
-    dict["cosmology_parameters"] = CosmoPars;
-    dict["heating_parameters"] = HeatingPars;
-
-    return dict;
+    py::dict result;
+    result["solver_parameters"] = parameters.SPDE_pars;
+    result["cosmology_parameters"] = py_CosmologyParameters(parameters.cosm_pars, parameters.P21cm);
+    result["heating_parameters"] = HeatingPars;
+    return result;
 }

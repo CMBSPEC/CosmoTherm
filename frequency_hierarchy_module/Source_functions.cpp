@@ -127,6 +127,10 @@ zcon{zcon}, sig{rel_width}, m_dp{m}, eps_dp{eps}, gamma_dp{gamma}
         }
     }
 
+    // Return the strength actually used to the caller's FH settings. The source
+    // may have derived it from epsilon; Python records these settings after setup.
+    gamma = gamma_dp;
+
     // set parameters for anisotropic heating
     xi_e=(Xe_evol ? cosm.xi_e(zcon) : 1);
     dlngamma_dlnz_0=cosm.dlngamma_con_0_dlnz(zcon, Xe_evol, 1, 1);

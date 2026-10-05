@@ -6,13 +6,16 @@ and plasma through cosmic history, including energy release and photon injection
 It also includes modules for distortion anisotropies, a frequency-dependent
 Boltzmann hierarchy, atomic source terms, and global 21cm modelling.
 
-Calculations are configured through `.ini` parameter files. The selected run mode
-determines which module runs; the parameter file supplies its physical and numerical
-settings.
-
-Note that some parts of the code are old, have not been used for a long time and may no longer work as intended; the documentation does not yet cover the entire codebase.
+With the C++ executable, calculations are configured through `.ini`
+parameter files. The run mode selects the module, and the file supplies its
+physical and numerical settings. In Python, you can set the parameters directly
+or read them from an `.ini` file, then call the solver for the module you want to use.
 
 ## Installation
+
+If you are only interested in the Python interface, see the
+[Python installation guide](Documentation/sphinx/installation.md).
+
 
 ### Requirements
 
@@ -24,9 +27,11 @@ The C++ executable needs:
 - [GSL](https://www.gnu.org/software/gsl/) and its development headers.
 - [Boost](https://www.boost.org/) headers.
 
-Grace is optional and provides live plots. CMake enables support when it finds
-both the `grace_np` library and its headers; otherwise, the code builds without
-live plotting. Displaying plots also requires a working xmgrace installation.
+Grace provides optional live plot. CMake enables
+support when it finds both the `grace_np` library and its headers. Displaying
+these plots also requires a working xmgrace installation. Grace plots are off
+by default in Python; use Matplotlib to plot the returned results, as shown in
+the tutorials. You do not need to install Grace to use the Python interface.
 
 On macOS with [Homebrew](https://brew.sh/), install the compiler and libraries with:
 
@@ -46,17 +51,24 @@ sudo apt install git build-essential cmake libgsl-dev libboost-dev
 
 ### Get the source
 
+For a new C++ installation, clone the repository:
+
 ```sh
 git clone https://github.com/CMBSPEC/CosmoTherm.git
 cd CosmoTherm
 ```
 
-The Python bindings use a pybind11 submodule. It is not needed to build the C++
-executable. To obtain it when working on the bindings, run:
+**For Python only:** include the pybind11 submodule by adding
+`--recurse-submodules` to the clone command above. If you already cloned
+CosmoTherm, obtain the submodule by running this from the main CosmoTherm folder:
 
 ```sh
 git submodule update --init --recursive
 ```
+
+This downloads any missing submodules and sets them to the versions required by
+your current CosmoTherm version. It does not update CosmoTherm itself. Run it
+again after updating CosmoTherm if the required submodule versions have changed.
 
 ### Configure and compile
 
@@ -128,19 +140,23 @@ is compiled and must be updated by rebuilding in the new location.
 - `make tidy` removes compiled objects, libraries and the executable. It is useful
   for a full rebuild and is not needed before every compilation.
 
-## Documentation
+## Runfiles and documentation
 
-- [Developers guide](Documentation/Developers_Guide.md): how parameters reach the
-  solver, how to add a source term, and how to compile new files.
-- [Architecture](Documentation/ARCHITECTURE.md): module responsibilities,
-  dependencies and entry points.
-- [Runfile guide](runfiles/Runfile_Guide.md): maintaining reference and example
-  runfiles and organising research calculations.
-- [Writing and maintaining documentation](Documentation/Documentation_Guide.md):
-  comment style, where to put explanations, and how to build and check the website locally.
+Use the runfiles as starting points for calculations with the C++ executable:
 
-The website's **Files** and **Classes** sections contain the generated C++ API
-reference. This README is also the website's home page.
+- [parameters-FH.ini](runfiles/parameters-FH.ini): frequency-hierarchy parameter scan
+  (`Freq_hierarchy_sing-batch`).
+- [parameters-FH-PS.ini](runfiles/parameters-FH-PS.ini): frequency-hierarchy angular
+  power spectra (`Freq_hierarchy_power_spectrum`).
+- [parameters-Greens.ini](runfiles/parameters-Greens.ini): currently configured for
+  a thermalization parameter scan (`default-batch`).
+- [Runfile guide](runfiles/Runfile_Guide.md): parameter explanations and guidance
+  for preparing your own runfiles.
+
+Check the `runmode` and physical and numerical settings before running an example.
+
+The C++ API reference uses Doxygen, configured in `Documentation/Doxyfile`.
+Its current configuration contains machine-specific paths.
 
 ## Authors
 

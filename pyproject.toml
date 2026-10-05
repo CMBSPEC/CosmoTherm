@@ -1,6 +1,6 @@
 #============================================================================//
 # Author: Sara Evangelista (Feb 2026)
-# Last modification: Feb 2026
+# Last modification with CodeX: Sep 2026
 # University of Manchester
 # All rights reserved.
 #============================================================================//
@@ -9,18 +9,16 @@
 requires = ["scikit-build-core>=0.11"]
 build-backend = "scikit_build_core.build"
 
-
 [project]
 name = "cosmotherm"
 version = "0.0.1"
 # dynamic = ["version"] to set up in the future
 #license = "MIT"
 #license-files = ["LICENSE"]
-description="Python wrapper written in Pybind11 for the cosmological thermalization code CosmoTherm."
+description = "Python interface to the cosmological thermalization code CosmoTherm."
 readme = "README.md"
 authors = [
   { name = "Jens Chluba", email = "jens.chluba@manchester.ac.uk" },
-  { name = "Other authors", email = "other emails" }
 ]
 requires-python = ">=3.12"
 classifiers = [
@@ -28,37 +26,32 @@ classifiers = [
     #   3 - Alpha
     #   4 - Beta
     #   5 - Production/Stable
-  "Development Status :: 4 - Beta",
+  "Development Status :: 3 - Alpha",
 
     # Specify the Python versions you support here.
+    # Keep version-specific classifiers consistent with requires-python and testing.
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.9",
-  "Programming Language :: Python :: 3.10",
-  "Programming Language :: Python :: 3.11",
-  "Programming Language :: Python :: 3.12",
-  "Programming Language :: Python :: 3.13",
-  "Programming Language :: Python :: 3.14",
 
     # To prevent a package from being uploaded to PyPI,
   "Private :: Do Not Upload",
 ]
-dependencies = [
-    "cmake>=4.2.1",
-    "matplotlib>=3.9.4",
-]
-
+dependencies = ["numpy>=1.26", "scipy>=1.11", "matplotlib>=3.9.4", "pandas>=2.1"]
 
 [tool.scikit-build]
 minimum-version = "build-system.requires"
+# The backend finds CMake or installs it as a build dependency if necessary.
+cmake.version = ">=3.15"
+wheel.packages = ["python/cosmotherm"]
+# Installing Python should compile the library and extension, not overwrite the
+# standalone CosmoTherm executable in the source checkout.
+build.targets = ["_core"]
+
+[tool.scikit-build.cmake.define]
+# Capture the user's choice before the backend injects Python's default CXX.
+COSMOTHERM_USER_CXX = {env = "CXX", default = ""}
 
 [dependency-groups]
-dev = [
-    "ipykernel>=6.31.0",
-]
-
-# For UV users
-# warning: The `extra-build-dependencies` option is experimental and may change without warning. 
-cosmotherm = ["scikit-build-core", "cmake"]
+dev = ["ipykernel>=6.31.0"]
 
 # Copied from the library example, not relevant now but maybe useful in the future
 #

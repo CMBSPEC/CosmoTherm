@@ -11,15 +11,16 @@
 //========================================================================================
 struct Pars21cm
 {
-    bool model_21cm;            //switch for 21cm signal modelling  
-    bool reion;                 //switch for reionization  
+    // Shared defaults match the current CosmoTherm runfiles.
+    bool model_21cm = false;            //switch for 21cm signal modelling
+    bool reion = false;                 //switch for reionization
 
     //Parameters for 21cm reionization model
-    double f_star;              //star formation efficiency
-    double N_ion;               //fraction of ionizing photons per baryon
-    double f_esc;               //fraction of ionizing photons escaping host halo
-    double f_X;                 //scaling factor for strength of X-ray emissions
-    double f_alpha;             //scaling factor for strength of Lyman-alpha background
+    double f_star = 0.1;              //star formation efficiency
+    double N_ion = 4000.0;               //fraction of ionizing photons per baryon
+    double f_esc = 0.1;               //fraction of ionizing photons escaping host halo
+    double f_X = 1.0;                 //scaling factor for strength of X-ray emissions
+    double f_alpha = 1.0;             //scaling factor for strength of Lyman-alpha background
 };
 
 //========================================================================================

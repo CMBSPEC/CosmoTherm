@@ -644,7 +644,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     if(RP.solve_g_energetics)
     {
         if(hmode==2 && Drho_rho!=0.0)
-            Drho_rho=Solve_global_energetics_large(zs, ze, cosm, startup, RP.show_messages);
+            Drho_rho=Solve_global_energetics_large(zs, ze, cosm, startup, outputs.save_rest, RP.show_messages);
         else
             Drho_rho=Solve_global_energetics(zs, ze, cosm, startup, outputs.save_rest,
                                              path, exten, RP.show_messages);
@@ -873,12 +873,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
                              all_outputs[k].path, all_outputs[k].exten);
 
         //================================================================================
-        // JDMOD: Pass on any desired results to pyRes within Results_Data
+        // JDMOD: Pass on any desired results to history within Results_Data
         //================================================================================
         for(int k=0; k<nSols; k++)
         {
-            if(results[k].pyRes.x.empty()) results[k].pyRes.init_xarr(ARD[k].ASD.V.x);
-            results[k].pyRes.update_solution(ARD[k].ASD.V);
+            if(results[k].history.x.empty()) results[k].history.init_xarr(ARD[k].ASD.V.x);
+            results[k].history.update_solution(ARD[k].ASD.V);
         }
 
         //================================================================================

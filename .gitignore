@@ -8,6 +8,9 @@ CMakeUserPresets.json
 __pycache__/
 
 test*
+!/runfiles/Testing.ipynb
+!/python/tests/
+!/python/tests/*.py
 Transfer_Database*
 *.o
 *.so
@@ -36,7 +39,7 @@ CosmoTherm.xcworkspace/xcuserdata/jchluba.xcuserdatad/UserInterfaceState.xcusers
 CosmoTherm.xcworkspace/xcuserdata/jchluba.xcuserdatad/WorkspaceSettings.xcsettings
 CosmoTherm.xcworkspace/xcuserdata/jchluba.xcuserdatad/xcdebugger/Breakpoints_v2.xcbkptlist
 Development/Cosmology/Recfast++/Recfast++
-CosmoTherm
+/CosmoTherm
 Tools/Cosmology/Recfast++/libRecfast++.a
 libCosmoTherm.a
 t_stim.dat
@@ -628,3 +631,7 @@ PIXIE-old/
 frequency_hierarchy_module/FH_Tools/FH_bessel_data/
 Transfer_Database/
 Transfer_Database-*/
+
+# Sphinx documentation build and isolated environment
+/Documentation/_build/
+/.venv-docs/

@@ -72,7 +72,7 @@ struct Greens_info
     double zlow;                 ///< lower heating redshift (runfile: `Greens: lower heating redshift`)
     double zup;                  ///< upper heating redshift (runfile: `Greens: upper heating redshift`)
     double zend;                 ///< ending redshift for run of Cosmotherm (runfile: `Greens: run ending redshift`)
-    double Drho_rho;
+    double Drho_rho;             ///< Total fractional energy injection.
 
     /// Constructor: fills every field with its default value.
     Greens_info();
@@ -267,10 +267,11 @@ struct FH_info
     //==============================================================================================
     // output parameters
     //==============================================================================================
-    int screen_print;
-    int state_file;
-    int spectrum_file;
-    /// Variables for the custom state file, named as in the state header
+    int screen_print;                ///< Terminal output level for the FH solver.
+    int state_file;                  ///< Write native state histories and requested state columns.
+    int spectrum_file;               ///< Write native frequency-spectrum files.
+    int power_spectrum_file;         ///< Write the native angular power-spectrum table, independently of frequency spectra.
+    /// Variables for the custom state file, named as in the state header or with a basis prefix.
     /// (runfile: `FH: requested outputs`).
     vector<string> custom_outputs;
 

@@ -1,14 +1,40 @@
-# Runfile guide
+# Parameters and runfiles
 
-This guide explains the settings in `parameters-ref.ini`, how to maintain
-reference and example runfiles, and how to organise research configurations.
-The reference file keeps the assignments, option lists and short practical notes;
-longer explanations are collected here in the same section order.
+This guide explains CosmoTherm's physical and numerical settings. A **runfile**
+is an `.ini` text file containing settings for a calculation, used by the
+C++ executable.
+
+The reference runfile, `parameters-ref.ini`, keeps the assignments, option lists
+and short practical notes; longer explanations are collected here in the same
+section order.
+
+In Python, you can set these parameters directly or read them from a runfile with
+`ct.read_parameter_file(...)`. You do not need a runfile to use this guide:
+the parameter explanations also apply when you set values directly in Python.
+The guide covers the C++ code as well, so some modes and settings are
+not available through the Python interface.
+
+Python names are shown inline for the supported thermalization interface. Here,
+`solver`, `cosmology` and `heating` are instances of `ct.SolverParameters`,
+`ct.CosmologyParameters` and `ct.HeatingParameters` (`import cosmotherm as ct`).
+The attribute name is also the keyword you can provide to the constructor;
+for instance, `solver.zs` corresponds to `ct.SolverParameters(zs=...)`.
+
+The later sections also explain how to maintain reference and example runfiles
+and organise research configurations.
+
+The maintained runfiles serve different purposes:
+
+- `parameters-ref.ini` lists the settings and available options.
+- `parameters-FH-PS.ini` is a focused native angular power-spectrum example.
+- `parameters-testing-py.ini` retains the detailed thermalization configuration
+  used for Python testing. Read it with `ct.read_parameter_file(...)` or use it
+  with the C++ executable; check its physical and numerical settings before running.
 
 ## Choosing a run mode
 
 The `runmode` key selects the calculation to perform. Its default when omitted
-is `default`, which is also the value set in `parameters-ref.ini`:
+is `default`:
 
 ```ini
 runmode = default
@@ -16,6 +42,18 @@ runmode = default
 
 Use the exact names below, including capitalisation, hyphens and underscores.
 A run mode supplied on the command line takes precedence over the runfile value.
+Python exposes `default` through `ct.solve_thermalization_problem(...)`, and the
+`yn_system` / `yn_T_aniso_system` subset of `Freq_hierarchy_sing` through
+`ct.solve_frequency_hierarchy(...)`. Scalar `Freq_hierarchy_power_spectrum` for
+`yn_T_aniso_system` is exposed through `ct.solve_frequency_hierarchy_power_spectrum(...)`.
+It returns an `FHPowerSpectrumSolution`: `get_ell()` gives the multipoles,
+`get_names()` lists the spectra, and `get_power_spectrum(name)` gives their
+`ell*(ell+1)*C_ell/(2*pi)` values in microkelvin squared.
+Use `save_to="power_spectrum.npz"` to save at the end of the calculation, or
+`ct.save_results(result, "power_spectrum.npz")` afterwards.
+`ct.load_results(...)` returns the same kind of object.
+Its primordial integration uses `A0`, `k0`, `nS`, `nrun`, not the alternative
+`curvature PS model M` shapes. Other drivers listed below are not yet exposed.
 
 ### Thermalization
 
@@ -91,44 +129,58 @@ blackbody temperature, which scales as `1+z` but need not equal the CMB
 temperature; it is lower for energy-release runs. The evolved spectrum is the
 distortion `Dn(x) = n(x) - npl(x, Tg)`, measured relative to that blackbody.
 
-`xmin`, `xmax` and `npts` set the frequency grid. The reference file keeps the
+`xmin`, `xmax` and `npts` (`solver.xmin`, `solver.xmax`, `solver.npts`) set the frequency grid. The reference file keeps the
 recommended ranges and resolutions beside these settings.
 
-`zstart` and `zend` bound the evolution. Below `zlate`, the low-redshift
-Compton approximation drops the costly frequency-redistribution part of the
+`zstart` and `zend` (`solver.zs`  and `solver.ze`) are the boundaries of the evolution.
+Below `zlate`, the low-redshift Compton approximation drops the costly frequency-redistribution part of the
 operator and retains the source from the electron–photon temperature difference,
 with the electron temperature set by Compton equilibrium. Above `zlate`, the
 full treatment is used. The code default, `-1`, disables this switch; `0` has
-the same practical effect.
+the same practical effect. In Python, set `solver.zlate`; the wrapper uses it for
+both late source integration and late scattering treatment, just like the runfile.
 
 ## Cosmology and common evolution settings
+
+`T0`, `Yp`, `h100`, `Omega_m`, `Omega_b`, `Omega_L`, `Omega_k`, `Fb`,
+`sigma_b` and `N_eff` keep the same names on `cosmology`, e.g. `cosmology.N_eff`.
 
 Density parameters written as `omega` include the reduced Hubble parameter:
 `omega = Omega * h100^2`. Supply either `omega_b` or `Omega_b`. To specify the
 cold-dark-matter density instead of the total matter density, use `omega_cdm`;
 the code then computes `Omega_m = omega_cdm/h100^2 + Omega_b`. A non-positive
-`Omega_L` is computed from the other cosmological parameters.
+`Omega_L` is computed from the other cosmological parameters. For direct Python
+inputs, use `cosmology.Omega_b = omega_b / cosmology.h100**2` and the equivalent
+`cosmology.Omega_m` conversion above; there are no `omega_b`/`omega_cdm` attributes.
 
-`Reionization model` selects no reionization (`0`), the Poulin et al. model
+`Reionization model` (`cosmology.reion_model`) selects no reionization (`0`), the Poulin et al. model
 (`1`), the JC model (`2`), or the custom models used for 21cm calculations
-(`3`: complete reionization; `4`: slow reionization).
+(`3`: complete reionization; `4`: slow reionization), or the tanh model (`5`).
 
-`include Hubble cooling` accounts for adiabatic electron cooling from expansion,
+`include Hubble cooling` (`heating.include_Hubble`) accounts for adiabatic electron cooling from expansion,
 which draws energy from the photons through Compton scattering. It defaults to
 `1` but is automatically disabled for heating modes 6, 7 and 9.
 
 The emission/absorption options distinguish double Compton (DC), bremsstrahlung
 (BR), and the BRpack treatment of bremsstrahlung. Ground-state collisional
-processes require `evolve Xe` to be enabled. `branching ratios = CK4` uses the
+processes require `evolve Xe` (`heating.evolve_Xe`) to be enabled. `branching ratios = CK4` uses the
 Chen & Kamionkowski treatment; `heating` assigns all the deposited energy to heat.
 
-Despite its name, `solve DC emission integral = 1` uses the blackbody value of
+Despite its name, `solve DC emission integral = 1` (`heating.solve_Idc_integral`) uses the blackbody value of
 `int x^4 n(1+n) dx`, as assumed by the DC Gaunt factor. Setting it to `0` adds
 an evolution equation for the true integral.
 
+| Runfile key | Python attribute |
+|---|---|
+| `emission/absorption mode` | `heating.emission_mode` |
+| `switch off CMB background` | `heating.exclude_CMB` |
+| `include Lyc absorption` | `heating.include_Lyc_absorption` |
+| `include collisions` | `heating.include_collisions` |
+| `branching ratios` | `heating.branching_ratios` |
+
 ## Solver choices
 
-`solver selection` chooses the Compton scattering treatment:
+`solver selection` (`solver.solver`) chooses the Compton scattering treatment:
 
 | Value | Treatment |
 |---|---|
@@ -137,7 +189,8 @@ an evolution equation for the true integral.
 | `exact` | Full CSpack Compton kernel (Sarkar, Chluba & Lee 2019). |
 | `exact-Msc` | CSpack kernel interpolated over electron and reference photon temperatures; cheaper than `exact`. |
 
-`solver setup` determines whether to perform one solve or compare several:
+`solver setup` determines whether to perform one solve or compare several
+(Python currently supports only `single`):
 
 | Value | Calculation |
 |---|---|
@@ -149,32 +202,102 @@ an evolution equation for the true integral.
 
 The expert solver settings apply to the `default` run mode. Heating mode 7
 and other run modes override them, and some are adjusted internally at runtime.
-Temperature shifting improves the precision of the distortion solution.
-`solver T shift eps T` sets the shifting threshold; values of 0.2–0.75 are
-usually suitable. `solver T shift eps dis` stops shifting once the distortion
+Temperature shifting improves the precision of the distortion solution;
+`solver do T shift` maps to `solver.do_temperature_shift`.
+`solver T shift eps T` (`solver.eps_thresh`) sets the shifting threshold; values of 0.2–0.75 are
+usually suitable. `solver T shift eps dis` (`solver.eps_dis`) stops shifting once the distortion
 energy falls below a threshold, saving work after thermalization; `0` disables
 that threshold. The careful-initial-part option slows the start to resolve the
-initial evolution. Overshooting can speed up stepping at the cost of accuracy.
+initial evolution (`solver careful initial part`: `solver.do_fine_start`).
+Overshooting can speed up stepping at the cost of accuracy
+(`solver overshooting`: `solver.overshoot`).
 
 ## Heating mechanisms
 
-`Heating mode` selects the thermalization heating mechanism. Parameters for
+`Heating mode` (`heating.heating_mode`) selects the thermalization heating mechanism. Parameters for
 unselected heating mechanisms are not read by that setup. The frequency
 hierarchy has its own heating and photon-source selectors, described below.
+In Python, `f_ann`, `f_X`, `z_X`, `f_h`, `z_h` and `treatment` keep their names
+on `heating`. `decay: include Hubble change` maps to
+`heating.include_hubble_change`. `decay: Drho/rho_CMB` maps to `heating.Drho_rho`;
+for `decay: Drho/rho_initial = d`, the corresponding Python value is `d/(1+d)`.
+With nonzero `Drho_rho`, C++ determines the decay amplitude; the returned
+`result.f_X` contains that calculated amplitude.
 
 | Mode | Mechanism and parameters |
 |---|---|
 | `0` | No extra heating; standard adiabatic cooling. |
 | `1` | Constant-efficiency particle annihilation, with rate proportional to `f_ann * N_H * (1+z)^3` in the CS2012 parametrization. |
 | `2` | Particle decay, with rate proportional to `f_X * Gamma_X * N_H * exp(-Gamma_X * t)`. `z_X` sets the lifetime through `Gamma_X = 1/t(z_X)`. The fractional-energy settings `decay: Drho/rho_CMB` and `decay: Drho/rho_initial` set the normalization in place of `f_X`. |
-| `3` | Quasi-instantaneous energy release: a narrow Gaussian centred at `z_h`, in cosmic time or redshift according to `delta: variable`. `f_h` is the total fractional energy release. |
-| `4` | Acoustic (Silk) damping using the `CKS` (CKS2012) or `Hu` (Hu et al. 1996) approximation. The power-spectrum parameters `amplitude of scalar perturbation A0`, `pivot scale k0`, `spectral index nS` and `running of spectral index nrun` are also read by the frequency hierarchy. |
-| `5` | Tabulated heating from `file with heating rate`; the redshift table must cover the evolution range. |
-| `6` | A constant chemical-potential distortion at `zstart`, set by `initial mu-parameter`. |
-| `7` | Photon injection at `zstart`, specified by `injection frequency xinj` and `fractional DN/N around xinj` (Chluba 2015). |
-| `8` | Soft-photon emission and heating (Acharya, Cyr & Chluba 2023). `soft emission: model` selects an exponential decay, power law, or single injection in redshift. The spectral model `M1` is proportional to `exp(-x/xav)/x^gamma`; `M2` uses `1/x^gamma` below its cutoff. Keep `gamma < 4`. |
+| `3` | Quasi-instantaneous energy release: a narrow Gaussian centred at `z_h`, in cosmic time or redshift according to `delta: variable` (`heating.variable`). `f_h` is the total fractional energy release. |
+| `4` | Acoustic (Silk) damping using the `CKS` (CKS2012) or `Hu` (Hu et al. 1996) approximation. The power-spectrum parameters `amplitude of scalar perturbation A0` (`heating.A0`), `pivot scale k0` (`heating.k0`), `spectral index nS` (`heating.nS`) and `running of spectral index nrun` (`heating.nrun`) are also read by the frequency hierarchy. |
+| `5` | Tabulated heating from `file with heating rate` (`heating.heating_file_name`); the redshift table must cover the evolution range. |
+| `6` | A constant chemical-potential distortion at `zstart`, set by `initial mu-parameter` (`heating.mu_in`). |
+| `7` | Photon injection at `zstart`, specified by `injection frequency xinj` (`heating.xinj`) and `fractional DN/N around xinj` (`heating.DN_N`) (Chluba 2015). |
+| `8` | Soft-photon emission and heating (Acharya, Cyr & Chluba 2023). `soft emission: model` (`heating.soft_model`) selects an exponential decay, power law, or single injection in redshift. The spectral model `M1` is proportional to `exp(-x/xav)/x^gamma`; `M2` uses `1/x^gamma` below its cutoff. Keep `gamma < 4`. |
 | `9` | Cosmic strings (Cyr, Chluba & Acharya 2023). |
 | `10` | Resonant conversion of CMB photons into dark photons or axions. The particle mass determines the conversion redshift. For the FH dark-photon source (`FH: source_mode = Dp_p_conversion`), `photon-conversion: Drho_rho_d` specifies the total fractional energy change as an alternative to `gamma_X`/`eps_X`. `photon-conversion: Xe_evol` controls ionization evolution during conversion. |
+
+### Soft emission names
+
+| Key after `soft emission:` | Python attribute |
+|---|---|
+| `model` | `heating.soft_model` |
+| `fdm` | `heating.soft_fdm` |
+| `Drho_rho` | `heating.soft_Drho_rho` |
+| `eps_soft` | `heating.soft_eps_soft` |
+| `gamma` | `heating.soft_gamma` |
+| `Gamma_inj` | `heating.soft_Gamma_inj` |
+| `emission model` | `heating.soft_emission_model` |
+| `cutoff frequency xinj0` | `heating.soft_xinj` |
+| `ion-exc-heat` | `heating.soft_ion_exc_heat` |
+| `f(z) power-law index` | `heating.soft_power` |
+| `f(z) zinj` | `heating.soft_zinj` |
+
+### Cosmic-string names
+
+| Key after `cosmic-string:` | Python attribute |
+|---|---|
+| `Gmu` | `heating.cs_Gmu` |
+| `cur` | `heating.cs_cur` |
+| `alpha` | `heating.cs_alpha` |
+| `gamma_grav` | `heating.cs_gamma_grav` |
+| `gamma_gamma` | `heating.cs_gamma_gamma` |
+| `add_matter_CS` | `heating.cs_add_matter_CS` |
+| `ion-exc-heat` | `heating.cs_ion_exc_heat` |
+
+### Photon-conversion names
+
+For thermalization mode 10:
+
+| Key after `photon-conversion:` | Python attribute |
+|---|---|
+| `case` | `heating.conversion_case` |
+| `m_X` | `heating.conversion_m_X` |
+| `eps_X` | `heating.conversion_eps_X` |
+| `gamma_X` | `heating.conversion_gamma_X` |
+| `zcon_crit` | `heating.conversion_zcon_crit` |
+| `shift G2` | `heating.conversion_shift_G2` |
+
+Conversion redshift is determined from `m_X`; conversion width uses the native
+default. Conversion diagnostics follow the solve function's `verbosity` argument,
+matching the runfile's `verbosity level CosmoTherm`. These have no separate
+Python heating parameters.
+
+For FH `source_mode="Dp_p_conversion"`, use these `FHParameters` attributes:
+
+| Key after `photon-conversion:` | Attribute |
+|---|---|
+| `m_X` | `conversion_m_X` |
+| `eps_X` | `conversion_eps_X` |
+| `gamma_X` | `conversion_gamma_X` |
+| `zcon` | `conversion_zcon` |
+| `Drho_rho_d` | `conversion_Drho_rho_d` |
+| `Xe_evol` | `conversion_Xe_evol` |
+
+FH uses `relative_width_heat` for conversion width. A positive mass takes
+precedence over `conversion_zcon`; native setup determines the other value.
+The FH branch does not read `case`, `zcon_crit` or `shift G2`.
 
 ## Atomic transitions and continuous photon injection
 
@@ -183,17 +306,41 @@ count, and the included transitions. Jens Chluba's separate
 [Hydrogenic-demo](https://github.com/CMBSPEC/Hydrogenic-demo) documents the
 underlying hydrogenic atom.
 
+| Runfile key | Python attribute |
+|---|---|
+| `atomic trans: include Atomic emission terms` | `heating.include_Atomic_Source_term` |
+| `atomic trans: Atomic frequency points` | `heating.nptsx` |
+| `atomic trans: number of Shells` | `heating.nShells` |
+| `atomic trans: include bound-bound transitions` | `heating.bb_trans` |
+| `atomic trans: include free-bound transitions` | `heating.fb_trans` |
+| `Atomic Trans: include helium II` | `heating.include_HeII` |
+
 Continuous photon injection (main author Boris Bolliet) has its own switch,
-`include photon injection from decaying particle`, and can accompany any
-`Heating mode`. When enabled, the frequency grid above `x > 150` is extended
-to accommodate `photon injection: x_dec` at redshift zero. `HFdens` controls
-the additional points per unit `ln(x)` in that region.
+`include photon injection from decaying particle` (`heating.include_photon_injection_decay`),
+and can accompany any `Heating mode`. When enabled, the frequency grid above
+`x > 150` is extended to accommodate `photon injection: x_dec` at redshift zero.
+`HFdens` controls the additional points per unit `ln(x)` in that region.
+
+| Key after `photon injection:` | Python attribute |
+|---|---|
+| `x_dec` | `heating.x_dec` |
+| `HFdens` | `heating.HFdens` |
+| `f_dec` | `heating.f_dec` |
+| `DN_N_dec` | `heating.DN_N_dec` |
+| `Drho_rho_dec` | `heating.Drho_rho_dec` |
+| `Gamma_dec` | `heating.Gamma_dec` |
+| `sig_dec` | `heating.sig_dec` |
+| `stimulated` | `heating.stimulated` |
+| `energy norm` | `heating.pi_energy_norm` |
 
 To normalize with `photon injection: DN_N_dec`, set `photon injection: f_dec`
 to zero. To normalize with `photon injection: Drho_rho_dec`, set both `f_dec`
-and `DN_N_dec` to zero.
+and `DN_N_dec` to zero. The alternative `mX_dec_in_eV` input is converted by
+`read_parameter_file`; direct Python inputs use `heating.x_dec`.
 
 ## Anisotropy settings
+
+These workflows and their dedicated settings are not yet exposed in Python.
 
 `Anisotropy: mode` selects the initial perturbation:
 
@@ -210,15 +357,24 @@ The code also accepts the special mode `6`; values outside 0–6 are rejected.
 
 ## Frequency-hierarchy settings
 
+The Python FH interface supports `Freq_hierarchy_sing` with `yn_system` or
+`yn_T_aniso_system`,
+`no_source` / `Inject_T_shift` / `Dp_p_conversion`, and no/Gaussian/decay heating. Use `FHParameters`,
+`read_parameter_file` and `solve_frequency_hierarchy`; see the
+FH example in `python notebooks/frequency_hierarchy_tutorial.ipynb` in your local
+folder. Scalar angular power spectra use `solve_frequency_hierarchy_power_spectrum`
+with `yn_T_aniso_system`, as shown in the same tutorial. Other FH workflows
+remain unexposed. Python returns result objects with the available arrays. `state_file`, `spectrum_file` and
+`power_spectrum_file` independently select the native disk files.
+
 ### Evolution system
 
 | `FH: ode_def` | System evolved |
 |---|---|
 | `aniso_system` | Standard anisotropy Boltzmann-like hierarchy. |
-| `aniso_system_tensor` | Tensor (gravitational-wave) anisotropy hierarchy, including temperature and polarization. |
-| `aniso_system_deltae` | Extended anisotropy system including free-electron-fraction fluctuations, expanded in moments. |
+| `aniso_system_deltae` | Extended anisotropy system including the energy-density perturbation (`delta_e`). |
 | `yn_system` | Background distortion evolution using the yn/y/mu basis. |
-| `yn_aniso_system` | Coupled temperature-anisotropy and spectral-distortion hierarchies. |
+| `yn_aniso_system` | Obsolete; use `yn_T_aniso_system`. Rejected by the Python interface. |
 | `yn_T_aniso_system` | Improved FH treatment of `yn_aniso_system`. |
 
 ### Heating and photon sources
@@ -226,25 +382,34 @@ The code also accepts the special mode `6`; values outside 0–6 are rejected.
 | `FH: heating_mode` | Mechanism |
 |---|---|
 | `no_heating` | No additional heating at background or perturbation level; standard adiabatic cooling. |
-| `Gaussian_heating` | Gaussian in redshift, normalized to `FH: Drho_rho`, with width `FH: relative_width_heat * FH: z_heat`. Its perturbed contribution is the background rate multiplied by the metric potential `psi` (a timing correction). |
-| `Decay_heating` | Exponential decay in cosmic time of a dark-matter-like component. `FH: fdm` is the decaying dark-matter fraction and `FH: Gamma_X` is the inverse lifetime. Its perturbed contribution is the background rate multiplied by `delta_cdm + psi`, combining the CDM overdensity and timing correction. |
+| `Gaussian_heating` | Gaussian in redshift, normalized to `FH: Drho_rho`, with width `FH: relative_width_heat * FH: z_heat`. No explicit perturbed-heating coupling is implemented here. |
+| `Decay_heating` | Exponential decay in cosmic time of a dark-matter-like component. `FH: fdm` is the decaying dark-matter fraction and `FH: Gamma_X` is the inverse lifetime. With perturbed heating enabled, its perturbation follows the CDM overdensity. |
+| `Approx_acoustic_heating` | Approximate acoustic-damping heating computed from an anisotropy approximation. |
 
-| `FH: source_mode` | Spectral source |
+| `FH: source_mode` | Photon source |
 |---|---|
 | `no_source` | No extra photons at background or perturbation level. |
 | `Dp_p_conversion` | Conversion into dark photons removes energy from the CMB. Reads the `photon-conversion:` parameters. |
 | `Inject_T_shift` | Injection of an average temperature change; reads the `FH: T injection` settings. |
-| `Acoustic_heating` | Acoustic-dissipation source implemented by `Anisotropic_dissipation`, using `Heater_mixing` and transfer data from `Transfer_Database/`. |
 
-For `Acoustic_heating`, `FH: dissipation mode` selects `isotropic` or
-`anisotropic`; the combined `isotropic+anisotropic` mode is currently rejected
-by the source implementation.
+For `Inject_T_shift`, the additional `FHParameters` mappings are:
+
+| Runfile key | Attribute |
+|---|---|
+| `FH: T injection model` | `model` (`delta`, `delta-initial`, `power-law`) |
+| `FH: T injection beta` | `beta` |
+| `FH: T injection zstart` | `zstart` (source switch; solver start is `zs`) |
+
+`FH: z_heat`, `FH: relative_width_heat`, `FH: Drho_rho` and
+`FH: initial distortion` use `z_heat`, `relative_width_heat`, `Drho_rho` and
+`initial_distortion`. Set `initial_distortion=True` for `delta-initial`.
+The power-law rate uses `beta`, not `Drho_rho`; native initialization still
+requires nonzero `Drho_rho` (or its `normalize_Dlnrho` default).
 
 ### Thermalization and resolution
 
 `FH: xc treatment` selects the critical-frequency treatment: DC only (`xc_dc`),
-relativistically corrected DC (`xc_dc_rel`), BR only (`xc_br`), both
-(`xc_dc+xc_br`), the corrected treatment of Evangelista
+BR only (`xc_br`), both (`xc_dc+xc_br`), the corrected treatment of Evangelista
 et al. 2024 (`xc_corr`), or no DC/BR emission (`no_emission`).
 `FH: M treatment` uses an analytical mu shape or a tabulated, splined shape.
 
@@ -301,6 +466,8 @@ index. These two settings do not affect the scalar power-spectrum calculation.
 
 ## Green's functions and visibility settings
 
+These workflows and their dedicated settings are not yet exposed in Python.
+
 The `Greens:` settings define a scan of delta-function energy injections over
 redshift. At each injection redshift, the calculation injects `Greens: Drho/rho`
 and evolves to `Greens: run ending redshift`, building the distortion Green's
@@ -319,14 +486,26 @@ redshifts. For accuracy, use the nonlinear PDE solver with temperature shifting.
 
 ## Global 21cm settings
 
+`Model 21cm signal` (`cosmology.model_21cm`) enables the global signal.
+
+| Key after `21cm modelling:` | Python attribute |
+|---|---|
+| `f_star` | `cosmology.f_star_21cm` |
+| `N_ion` | `cosmology.N_ion_21cm` |
+| `f_esc` | `cosmology.f_esc_21cm` |
+| `f_X` | `cosmology.f_X_21cm` |
+| `f_alpha` | `cosmology.f_alpha_21cm` |
+
 The global 21cm model (Jiten Dhandha, 2021) can run with or without reionization.
 When including it, use reionization model 3 or 4 for consistency. Keep the
 cosmology consistent with the collapsed-matter-fraction table `dFcoll_dz.dat`;
 changing cosmology requires regenerating that table with the corresponding
 Python script. The `21cm modelling:` parameters in the reference file apply
-when reionization model 3 is enabled.
+when reionization model 3 or 4 is enabled.
 
 ## Batch and loop parameters
+
+These workflows and their dedicated settings are not yet exposed in Python.
 
 Batch calculations distribute runs across cores. Combining batch and loop
 settings performs a two-dimensional scan, subject to the run-mode restrictions
@@ -335,19 +514,43 @@ range. `pcallid` names the runfile key to vary; `pname` labels the outputs.
 
 ## Output settings
 
-`write output` selects progressively more standard output: no files for
-non-positive values, the final spectrum for `1`, temperature information as
-well for `2`, Xi and rho information as well for `3`, and all standard outputs
-for `4` or above.
+`write output` (`solver.write_outputs`) selects progressively more
+standard output: negative values disable main output, `0` writes the parameter
+report, `1` adds initial/final spectra, `2` adds temperature/heating information,
+`3` adds Xi and energy information, and `4` or above adds the remaining standard
+tables. Python defaults to `-1`; the native default is `2`. The decay-energy
+normalization can still write `temp/test_Hubble.dat` independently of this setting.
+`path for output` is `solver.path`; `addition to filename at end` is `solver.addname`.
 
 `special outputs = Greens` writes the final distortion spectrum and visibility
 for the single energy injection at `z_h`. It produces the same kind of output
 as the `Greens` run mode for one run instead of a redshift scan. `Greens-nu`
 does the corresponding photon-injection output; `none` skips special outputs.
+Python preserves this setting when reading a runfile, but exposes no
+`special_outputs` property. Grace controls also have no Python properties.
 
 The FH output switches control state and spectrum files separately.
-`FH: requested outputs` lists custom-state variables using the names in the
-state header.
+`FH: requested outputs` accepts raw state names and basis-qualified names:
+
+```ini
+FH: state_file = 1
+FH: requested outputs = theta_0 scattering:mu_2 observer:r1_0
+```
+
+This writes full state output plus the selected custom-state columns and native
+redshift diagnostics. `state_file=0` disables those state files but does not remove
+state tables from Python results. Unqualified names refer to raw state columns.
+Prefixes are `scattering:` and `observer:`; converted components are `theta`,
+`y`, `mu`, and `r1` through the basis's available residual modes. Use `_bg` for
+backgrounds or `_<ell>` for multipoles, e.g. `observer:y_bg`.
+The same strings work in Python's `fh.custom_outputs` and remain the column names
+in the returned/saved custom table. The custom table contains the requested columns alongside the full-state tables.
+Python includes original theta in converted columns; native text multipole theta
+keeps only the conversion contribution, consistent with the existing basis files.
+`FH: spectrum_file` controls native frequency-spectrum files. The separate
+`FH: power_spectrum_file` switch controls the angular `power_spectra` file.
+Neither switch removes its table from Python results. For compatibility, a
+runfile which omits `power_spectrum_file` inherits the value of `spectrum_file`.
 
 Grace's temporary spectrum and image files go under `temp/Sol` and `temp/JPEG`
 in the chosen output directory. `Grace: plot type = DIx` shows the distortion;
@@ -355,7 +558,8 @@ in the chosen output directory. `Grace: plot type = DIx` shows the distortion;
 
 `verbosity level CosmoTherm` controls terminal messages: `-1` is silent, `0`
 is normal, `1` also echoes keys as they are read, `2` also prints parameters,
-and `3` also prints PDE settings.
+and `3` also prints PDE settings. In Python, pass `verbosity=...` to
+`ct.solve_thermalization_problem(...)`.
 
 ## Maintaining runfiles
 

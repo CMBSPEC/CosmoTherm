@@ -229,7 +229,7 @@ double func_Solve_energetics(double *f_X, void *p)
 //==================================================================================================
 double Solve_global_energetics_large(double zs, double ze,
                                      Cosmos &cosm,
-                                     inputs_def_PDE &startup, int verbosity=0)
+                                     inputs_def_PDE &startup, bool save_results, int verbosity=0)
 {
 
     string func=" Solve_global_energetics_large ::";
@@ -245,7 +245,8 @@ double Solve_global_energetics_large(double zs, double ze,
     D.Drho_rho_CMB=Drho_rho_CMB;                      // f_X will be determined to fit this
     D.cosm=&cosm;
     D.startup=&startup;
-    D.show=1;
+    // Per-iteration messages follow the same verbosity as the other messages here.
+    D.show=(verbosity>=0);
     D.DEF.init(D.zs, D.ze, *D.cosm, *D.startup, Drho_rho_CMB, D.show);
 
     // this is Drho/rho_CMB without hubble changes
@@ -296,20 +297,24 @@ double Solve_global_energetics_large(double zs, double ze,
     cout << func << " Done. " << endl << endl;
     }
 
-    // output results to file
-    create_directory_if_it_does_not_exist("./temp/", 1);
-    ofstream ofile("./temp/test_Hubble.dat");
-    ofile.precision(10);
-
-    for(int k=0; k<nz; k++)
+    // Match the ordinary preliminary energetics output (write_outputs > 3).
+    if(save_results)
     {
-        double z=exp(D.lza[k]), Hz=cosm.H(z), H=D.H[k];
-        ofile << z << " " << D.ta[k] << " " << D.DH_H[k] << " "
-              << H << " " << Hz << " " << H/Hz << " "
-              << D.rho_X[k] << " " << D.Drho_g[k] << " " << D.Dlnrho_CMB[k] << endl;
-    }
+        // output results to file
+        create_directory_if_it_does_not_exist("./temp/", 1);
+        ofstream ofile("./temp/test_Hubble.dat");
+        ofile.precision(10);
 
-    ofile.close();
+        for(int k=0; k<nz; k++)
+        {
+            double z=exp(D.lza[k]), Hz=cosm.H(z), H=D.H[k];
+            ofile << z << " " << D.ta[k] << " " << D.DH_H[k] << " "
+                  << H << " " << Hz << " " << H/Hz << " "
+                  << D.rho_X[k] << " " << D.Drho_g[k] << " " << D.Dlnrho_CMB[k] << endl;
+        }
+
+        ofile.close();
+    }
 
     // clean things up
     D.clear_z_info();
