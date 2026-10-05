@@ -1,84 +1,93 @@
-Building and maintaining the documentation
-============================================================
+Updating the documentation
+==========================
 
-Local preview
--------------
+You can help by correcting a typo, clarifying an explanation, adding an example,
+or checking that a description agrees with the code. You do not need to understand
+the documentation tools to start editing.
 
-Use Python 3.12 or newer and the compiler and libraries listed in
-:doc:`installation`. From the repository root, install the Python interface
-and documentation dependencies in a separate environment:
+CosmoTherm has two documentation sites. **Sphinx** builds the Python guides and
+reference pages you are reading now. **Doxygen** builds the C++ reference,
+architecture overview and developer guide from comments in the code and Markdown
+pages. For instructions on updating and building that site, see the
+`documentation guide
+<https://github.com/CMBSPEC/CosmoTherm/blob/dev/Documentation/Documentation_Guide.md>`_.
+
+The rest of this page covers the Python documentation.
+
+Where to make a change
+----------------------
+
+The following files cover the different parts of the documentation:
+
+* **Python installation:** ``Documentation/sphinx/installation.md``.
+* **Runfile explanations:** ``runfiles/Runfile_Guide.md``. The Python site includes
+  this file automatically, so there is only one copy to maintain.
+* **Tutorial examples:** the notebooks in ``python notebooks/``.
+* **Other Python guide pages:** ``Documentation/sphinx/``.
+* **Python function and parameter descriptions:** the documentation comments next
+  to the definitions in ``python/CT_python_bindings*.h`` and
+  ``python/CT_python_bindings.cpp``, or the function and class descriptions in
+  ``python/cosmotherm/``.
+
+Keep explanations close to the material they describe. For example, explain a
+runfile setting in the runfile guide and put a worked example in a tutorial.
+When changing a name or default in the code, check the examples and descriptions
+that mention it too.
+
+Preview the Python documentation
+--------------------------------
+
+A preview lets you check links, formatting and navigation before sharing a
+change. Run the commands below from the main CosmoTherm folder.
+
+Requirements
+~~~~~~~~~~~~
+
+Use your usual environment with Python 3.12 or newer and CosmoTherm installed
+(see :doc:`installation`). The documentation dependencies are listed
+in ``Documentation/sphinx/requirements.txt``; install them in your chosen
+environment.
+
+Build after editing
+~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: sh
 
-   python3 -m venv .venv-docs
-   git submodule update --init --recursive
-   .venv-docs/bin/python -m pip install -r Documentation/sphinx/requirements.txt
-   .venv-docs/bin/python -m pip install .
-   .venv-docs/bin/python -m sphinx -W --keep-going -b html Documentation/sphinx Documentation/_build/html
+   python -m sphinx -W --keep-going -b html Documentation/sphinx Documentation/_build/html
 
-Open ``Documentation/_build/html/index.html`` in a browser. Warnings fail the
-build so broken document references are caught before publication. Sphinx imports
-the installed Python interface to read its API docstrings; it does not run any
-simulations. After changing bindings or Python docstrings, reinstall with
-``.venv-docs/bin/python -m pip install --force-reinstall --no-deps .`` before
-rebuilding the site.
+Open ``Documentation/_build/html/index.html`` in a browser and visit the page
+you changed. Re-run this command after further edits, then refresh the browser.
+The build reports broken links and other documentation warnings; fix these
+before submitting the change.
 
-Editing pages
--------------
+If you changed function or parameter descriptions in the code, install CosmoTherm
+again from the main repository folder so the preview uses the updated descriptions:
 
-Sphinx sources live in ``Documentation/sphinx/``. Both reStructuredText and
-Markdown (through MyST) are supported. Add new pages to a toctree in
-``index.rst`` so readers can find them in the navigation.
+.. code-block:: sh
 
-Edit Python installation instructions in ``installation.md``. The repository
-README points Python users to that page and keeps the C++ executable's
-build instructions separate. The runfile page includes
-``runfiles/Runfile_Guide.md``; edit the
-guide there. The tutorial page directs users to the notebooks included in their
-clone under ``python notebooks/``.
+   python -m pip install .
 
-Keep generated HTML and documentation environments out of Git. Internal plans
-and the existing generated Doxygen directory are outside the Sphinx source
-directory and are not published by this build.
+The documentation build reads the installed CosmoTherm package but does not run
+simulations. Keep the environment and generated HTML out of Git; commit the
+source files you edited.
 
-Read the Docs
--------------
+Adding pages or documenting new Python objects
+----------------------------------------------
 
-The repository's ``.readthedocs.yaml`` selects Python 3.12, obtains the pybind11
-submodule, installs the compiler and libraries, builds the Python package and
-runs Sphinx with warnings treated as errors.
-After committing and pushing these files, import the repository into Read the
-Docs, select the branch containing this configuration, and trigger its first
-build. Repository access and the hosted project must be configured in the
-Read the Docs account; adding the configuration alone does not publish a site.
+For a new guide page, create a Markdown (``.md``) or reStructuredText (``.rst``)
+file in ``Documentation/sphinx/``. Add its name to the appropriate page list
+(the ``toctree``) in ``index.rst`` so it appears in the navigation.
 
-See the `Read the Docs configuration reference
-<https://docs.readthedocs.com/platform/stable/config-file/v2.html>`_ for hosting
-options.
+The Python reference pages in ``Documentation/sphinx/api/`` collect descriptions
+from the installed CosmoTherm package. When adding a public function or class exported
+through ``cosmotherm.__init__``, include it on the appropriate reference page.
+Use ``Parameters`` and ``Returns`` sections like those in existing function
+descriptions. Parameter defaults are read from the code during the build.
 
-Functions and objects
----------------------
+For more detail on reference pages, see the `Sphinx documentation
+<https://www.sphinx-doc.org/en/master/usage/extensions/autodoc.html>`_.
 
-The :doc:`api/index` pages read docstrings with Sphinx autodoc. Edit descriptions
-of C++ objects in ``python/CT_python_bindings*.h`` and
-``python/CT_python_bindings.cpp``, next to their pybind11 definitions. Edit Python
-function and class docstrings in ``python/cosmotherm/``. Use NumPy-style
-``Parameters`` and ``Returns`` sections for functions; Sphinx's Napoleon
-extension formats them for the website.
+Publishing the Python site
+--------------------------
 
-The pages under ``api/`` select and group the public objects. Parameter defaults
-are read from fresh objects during the build, so they follow the code. Add a new
-public object to the appropriate API page when exposing it through
-``cosmotherm.__init__``. Keep scientific explanations in the parameter guide and
-worked examples in the tutorials.
-
-See the `Sphinx autodoc documentation
-<https://www.sphinx-doc.org/en/master/usage/extensions/autodoc.html>`_ for the
-directives used by these pages.
-
-The C++ API, architecture and developer guide belong in the separate Doxygen
-site. Build it from the repository root with
-``doxygen Documentation/Doxyfile``; the configuration uses repository-relative
-paths. Once hosting locations are chosen, add reciprocal links
-between the Sphinx and Doxygen sites. The architecture and developer guide can
-remain in Doxygen.
+Instructions for publishing the Python documentation will be added later.
