@@ -37,12 +37,18 @@ FILE_PATTERNS          = *.h \
 # Atomic_Source_Module/main_Source_term.cpp. That line defines a variable whose
 # declaration lives in a Recfast++ header we no longer read.
 EXCLUDE                = ./Tools/Cosmology/Recfast++ \
-                         ./python/pybind11
+                         ./python/pybind11 \
+                         ./Documentation/sphinx \
+                         ./Documentation/html \
+                         ./Documentation/_build \
+                         ./build \
+                         ./old_README.md
 
-# Planning notes. These are deliberately untracked and must never be published.
+# Internal planning notes are not part of the public documentation.
 EXCLUDE_PATTERNS       = */TIDY.md \
                          */CosmoTherm_Roadmap.md \
-                         */Git_Migration_Plan.md
+                         */Git_Migration_Plan.md \
+                         */Python_Interface_Plan.md
 
 # Use the repository README as the site's front page.
 USE_MDFILE_AS_MAINPAGE = ./README.md

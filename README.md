@@ -28,7 +28,7 @@ or read them from an `.ini` file, then call the solver for the module you want t
 ## Installation
 
 If you are only interested in the Python interface, see the
-[Python installation guide](Documentation/sphinx/installation.md).
+<a href="Documentation/sphinx/installation.md">Python installation guide</a>.
 
 
 ### Requirements
@@ -89,9 +89,6 @@ again after updating CosmoTherm if the required submodule versions have changed.
 CMake is the supported build system. The top-level `Makefile` forwards commands
 to CMake. `Makefile.old` and `Makefile.in` are archived copies kept for reference
 only; their settings do not control the current build.
-
-The [former Makefile build guide](old_README.md) is preserved for
-reference.
 
 Compile from the repository root:
 
@@ -213,6 +210,16 @@ and [architecture guide](Documentation/ARCHITECTURE.md). The
 comment style and how to build the C++ API reference from the repository root
 with `doxygen Documentation/Doxyfile`. The Python guides and API reference use
 Sphinx; see [building the Python documentation](Documentation/sphinx/documentation.rst).
+
+To preview the complete website, use a Python environment with CosmoTherm and
+the documentation requirements installed, plus Doxygen and Graphviz, then run:
+
+```sh
+python Documentation/build_website.py
+```
+
+Open `Documentation/html/index.html` and use the links between the C++ and Python
+documentation to explore both parts of the site.
 
 ## Licensing
 

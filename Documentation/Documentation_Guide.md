@@ -129,6 +129,10 @@ except for files and directories excluded in `Documentation/Doxyfile`. There is
 no need to register each new page or add Doxygen commands to it; rebuild the site
 to include it.
 
+Python guide pages under `Documentation/sphinx/` belong to the Sphinx site and
+are excluded from Doxygen. Internal planning notes and the archived build guide
+are also excluded.
+
 To link to another page, use an ordinary Markdown link. For example, in the README:
 
 ```markdown
@@ -141,6 +145,28 @@ Writing only the filename in backticks does not reliably link to the page's
 contents. No additional Doxygen syntax is needed for these links.
 
 ## Build the documentation sites locally
+
+To build the complete website with links between the C++ and Python documentation,
+use your usual Python environment with CosmoTherm and the dependencies in
+`Documentation/sphinx/requirements.txt` installed. Doxygen and Graphviz must also
+be installed. From the repository root, run:
+
+```sh
+python Documentation/build_website.py
+```
+
+Open `Documentation/html/index.html`. The **Python documentation** link opens
+the Python guides; their sidebar has a **C++ documentation** link back. Both
+sites keep their current themes. The complete website is in `Documentation/html/`,
+with the Python pages in its `python/` subfolder. This layout can be hosted as
+one static website, including under a repository path such as `/CosmoTherm/`.
+The build also copies the maintained `.ini` files into the site's `runfiles/`
+folder so the homepage links provide the example inputs.
+Building locally does not publish it.
+The complete build recreates the generated `Documentation/html/` folder so
+pages removed from the documentation do not remain in the website.
+
+### Building the sites separately
 
 Install Doxygen and Graphviz. Graphviz provides `dot`, the program Doxygen calls
 automatically to draw dependency and class diagrams. 
@@ -166,8 +192,8 @@ CosmoTherm installed. Install the documentation dependencies listed in
 python -m sphinx -W --keep-going -b html Documentation/sphinx Documentation/_build/html
 ```
 
-Open `Documentation/_build/html/index.html` for the Python site. These two build
-commands produce both documentation sites locally; they do not publish them.
+Open `Documentation/_build/html/index.html` for the separate Python preview.
+Use the complete build above to refresh the Python pages linked from Doxygen.
 For more about updating the Python pages, see the
 [Python documentation guide](sphinx/documentation.rst).
 

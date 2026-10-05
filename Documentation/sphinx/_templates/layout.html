@@ -1,0 +1,6 @@
+{% extends "!layout.html" %}
+
+{% block sidebartitle %}
+  {{ super() }}
+  <a href="{{ pathto(cpp_documentation_url, 1) }}">&larr; C++ documentation</a>
+{% endblock %}

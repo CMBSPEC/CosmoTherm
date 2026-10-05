@@ -21,6 +21,10 @@ myst_enable_extensions = ["dollarmath", "amsmath"]
 myst_heading_anchors = 3
 html_theme = "sphinx_rtd_theme"
 html_title = "CosmoTherm Python documentation"
+templates_path = ["_templates"]
+# Default for the separate preview in Documentation/_build/html/.
+# build_website.py sets the link for the combined site's python/ directory.
+html_context = {"cpp_documentation_url": "../../html/index.html"}
 
 
 def parameter_defaults_and_result_docs(app, what, name, obj, options, lines):
