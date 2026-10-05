@@ -212,12 +212,12 @@ struct FH_info
     double ksing;
     double kmin;
     double kmax;
-    int kpts;
     double zs;                       ///< Redshift the solve starts at (runfile: `FH: zstart`).
     double ze;                       ///< Redshift it ends at (runfile: `FH: zend`).
     /// Redshift below which the solver stops working and just carries the state down. No
     /// runfile key: only `FH_Database_macro` sets it, per wavenumber.
     double zc;
+    int kpts;
     int zpts;
     bool PS_tight_coupling;
     string pert_mode;                ///< "adiabatic", "baryon-iso", "CDM-iso", "nu-iso", "nuv-iso"

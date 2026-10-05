@@ -77,7 +77,8 @@ See the `Sphinx autodoc documentation
 directives used by these pages.
 
 The C++ API, architecture and developer guide belong in the separate Doxygen
-site. ``Documentation/Doxyfile`` is its legacy configuration and contains
-machine-specific paths. Once hosting locations are chosen, add reciprocal links
+site. Build it from the repository root with
+``doxygen Documentation/Doxyfile``; the configuration uses repository-relative
+paths. Once hosting locations are chosen, add reciprocal links
 between the Sphinx and Doxygen sites. The architecture and developer guide can
 remain in Doxygen.

@@ -11,6 +11,8 @@ parameter files. The run mode selects the module, and the file supplies its
 physical and numerical settings. In Python, you can set the parameters directly
 or read them from an `.ini` file, then call the solver for the module you want to use.
 
+Note that some parts of the code are old, have not been used for a long time and may no longer work as intended; the documentation does not yet cover the entire codebase.
+
 ## Installation
 
 If you are only interested in the Python interface, see the
@@ -155,8 +157,12 @@ Use the runfiles as starting points for calculations with the C++ executable:
 
 Check the `runmode` and physical and numerical settings before running an example.
 
-The C++ API reference uses Doxygen, configured in `Documentation/Doxyfile`.
-Its current configuration contains machine-specific paths.
+For development, see the [developers guide](Documentation/Developers_Guide.md)
+and [architecture guide](Documentation/ARCHITECTURE.md). The
+[documentation guide](Documentation/Documentation_Guide.md) explains the Doxygen
+comment style and how to build the C++ API reference from the repository root
+with `doxygen Documentation/Doxyfile`. The Python guides and API reference use
+Sphinx; see [building the Python documentation](Documentation/sphinx/documentation.rst).
 
 ## Authors
 

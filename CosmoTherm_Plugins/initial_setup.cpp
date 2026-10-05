@@ -1102,6 +1102,8 @@ void convert_entries(const struct file_content &pfc,
         if(found) vars.fb_trans=ival;
 
         parser_read(pfc, "atomic trans: include helium II", ival, found, show_params);
+        // Retain the original C++ runfile spelling for existing parameter files.
+        if(!found) parser_read(pfc, "Atomic Trans: include helium II", ival, found, show_params);
         if(found) vars.include_HeII=(bool)ival;
     }
 

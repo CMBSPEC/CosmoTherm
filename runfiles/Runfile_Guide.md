@@ -313,7 +313,10 @@ underlying hydrogenic atom.
 | `atomic trans: number of Shells` | `heating.nShells` |
 | `atomic trans: include bound-bound transitions` | `heating.bb_trans` |
 | `atomic trans: include free-bound transitions` | `heating.fb_trans` |
-| `Atomic Trans: include helium II` | `heating.include_HeII` |
+| `atomic trans: include helium II` | `heating.include_HeII` |
+
+The historical spelling `Atomic Trans: include helium II` is also accepted.
+If both spellings are present, the lowercase `atomic trans:` key takes precedence.
 
 Continuous photon injection (main author Boris Bolliet) has its own switch,
 `include photon injection from decaying particle` (`heating.include_photon_injection_decay`),
@@ -372,7 +375,8 @@ remain unexposed. Python returns result objects with the available arrays. `stat
 | `FH: ode_def` | System evolved |
 |---|---|
 | `aniso_system` | Standard anisotropy Boltzmann-like hierarchy. |
-| `aniso_system_deltae` | Extended anisotropy system including the energy-density perturbation (`delta_e`). |
+| `aniso_system_tensor` | Native tensor (gravitational-wave) anisotropy hierarchy, including temperature and polarization. Not exposed by the Python solver. |
+| `aniso_system_deltae` | Extended anisotropy system including free-electron-density fluctuations, expanded in moments. |
 | `yn_system` | Background distortion evolution using the yn/y/mu basis. |
 | `yn_aniso_system` | Obsolete; use `yn_T_aniso_system`. Rejected by the Python interface. |
 | `yn_T_aniso_system` | Improved FH treatment of `yn_aniso_system`. |
@@ -382,15 +386,21 @@ remain unexposed. Python returns result objects with the available arrays. `stat
 | `FH: heating_mode` | Mechanism |
 |---|---|
 | `no_heating` | No additional heating at background or perturbation level; standard adiabatic cooling. |
-| `Gaussian_heating` | Gaussian in redshift, normalized to `FH: Drho_rho`, with width `FH: relative_width_heat * FH: z_heat`. No explicit perturbed-heating coupling is implemented here. |
-| `Decay_heating` | Exponential decay in cosmic time of a dark-matter-like component. `FH: fdm` is the decaying dark-matter fraction and `FH: Gamma_X` is the inverse lifetime. With perturbed heating enabled, its perturbation follows the CDM overdensity. |
-| `Approx_acoustic_heating` | Approximate acoustic-damping heating computed from an anisotropy approximation. |
+| `Gaussian_heating` | Gaussian in redshift, normalized to `FH: Drho_rho`, with width `FH: relative_width_heat * FH: z_heat`. Its perturbed contribution is the background rate multiplied by the metric potential `psi` (a timing correction). |
+| `Decay_heating` | Exponential decay in cosmic time of a dark-matter-like component. `FH: fdm` is the decaying dark-matter fraction and `FH: Gamma_X` is the inverse lifetime. Its perturbed contribution is the background rate multiplied by `delta_cdm + psi`, combining the CDM overdensity and timing correction. |
+
+`Approx_acoustic_heating` is not accepted by the native heating factory.
 
 | `FH: source_mode` | Photon source |
 |---|---|
 | `no_source` | No extra photons at background or perturbation level. |
 | `Dp_p_conversion` | Conversion into dark photons removes energy from the CMB. Reads the `photon-conversion:` parameters. |
 | `Inject_T_shift` | Injection of an average temperature change; reads the `FH: T injection` settings. |
+| `Acoustic_heating` | Native acoustic-dissipation source implemented by `Anisotropic_dissipation`, using `Heater_mixing` and transfer data from `Transfer_Database/`. Not exposed by the Python interface. |
+
+For native `Acoustic_heating`, `FH: dissipation mode` selects `isotropic` or
+`anisotropic`; the combined `isotropic+anisotropic` mode is currently rejected
+by the source implementation.
 
 For `Inject_T_shift`, the additional `FHParameters` mappings are:
 
@@ -409,7 +419,8 @@ requires nonzero `Drho_rho` (or its `normalize_Dlnrho` default).
 ### Thermalization and resolution
 
 `FH: xc treatment` selects the critical-frequency treatment: DC only (`xc_dc`),
-BR only (`xc_br`), both (`xc_dc+xc_br`), the corrected treatment of Evangelista
+relativistically corrected DC (`xc_dc_rel`), BR only (`xc_br`), both
+(`xc_dc+xc_br`), the corrected treatment of Evangelista
 et al. 2024 (`xc_corr`), or no DC/BR emission (`no_emission`).
 `FH: M treatment` uses an analytical mu shape or a tabulated, splined shape.
 

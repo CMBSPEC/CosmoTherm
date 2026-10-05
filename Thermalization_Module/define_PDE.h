@@ -636,8 +636,9 @@ struct define_PDE_runflags
  * @par The three temperatures
  * `Tz` is the CMB temperature the background cosmology gives, T0*(1+z). `Te` is the electron
  * temperature. `Tg` is the reference blackbody the distortion is measured against: `Dnx` is n
- * minus a blackbody at `Tg`. It is fixed at the start of the run and then scales as (1+z),
- * whatever the photons do; `Tg_Tz` is its ratio to the CMB.
+ * minus a blackbody at `Tg`. It scales as (1+z) between explicit reference-temperature
+ * shifts, which the solver can apply when temperature shifting is enabled;
+ * `Tg_Tz` is its ratio to the CMB.
  */
 struct vars_PDE_def : Solution_Data
 {
@@ -824,11 +825,11 @@ struct vars_PDE_def : Solution_Data
     ///@{
     double rho_pre;
     double z_pre;
+    double zdum;                      // no readers found; retained in its original member order
     double XHI_pre;
     double XHeI_pre;
     double XHeII_pre;
     ///@}
-    double zdum;                      // no readers found
     double drho_dy_l;                 // no readers found
     double drho_dy_u;                 // no readers found
     double b1s_HI;                    ///< HI ground-state departure coefficient, used only by the atomic-transition treatment.

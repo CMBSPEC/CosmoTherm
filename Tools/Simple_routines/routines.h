@@ -256,7 +256,7 @@ double Get_xmin_spline(int memindex, string mess = "");
 double Get_xmax_spline(int memindex, string mess = "");
 
 /// @brief Both ends at once, as `{xmin, xmax}`. @see Get_xmin_spline()
-vector<double> Get_xmin_max_spline(int memindex, string mess);
+vector<double> Get_xmin_max_spline(int memindex, string mess = "");
 
 /**
  * @brief Build a cubic spline through a set of points and keep it in memory.
@@ -327,9 +327,10 @@ void free_spline_JC(int memindex, string mess="");
 /**
  * @brief Free every spline and empty the table.
  *
- * Called once at the end of a run. Every memory index handed out so far becomes
- * invalid, and indices start again from 0. Prints a message when `verbosity` is 3
- * or more.
+ * Called at native program shutdown. Every memory index handed out so far becomes
+ * invalid. The current implementation clears the table but retains its free-slot
+ * list, so this is not a reset for building new splines in the same process.
+ * Prints a message when `verbosity` is 3 or more.
  */
 void free_all_splines_JC(int verbosity=0);
 
