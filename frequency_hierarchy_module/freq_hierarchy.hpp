@@ -53,6 +53,7 @@
 // Includes
 //============================================================================//
 #include <list>
+#include <limits>
 #include <memory>
 #include <fstream>
 #include <utility>
@@ -184,7 +185,8 @@ ostream& operator<<(ostream& os, const vector<T>& vec)
  */
 struct bg_quantities
 {
-    double zv;
+    // A new object must refresh its background even when storage is reused.
+    double zv{std::numeric_limits<double>::quiet_NaN()};
     double Hz, a, tcos;
     double Hc, kappa;
     double R, dtau_deta, sig_s2;
