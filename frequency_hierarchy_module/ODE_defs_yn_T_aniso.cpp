@@ -928,7 +928,6 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
     double theta0  = state[index_theta  ];
     double theta1  = state[index_theta+1];
 
-    double theta1_corr = state[index_theta+shift_corr+1];
 
     //===========================================================================
     // standard variables
@@ -952,9 +951,14 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
         // additional kinematic corrections to v_b equation
         if(pars.kinematic_corrs)
         {
-            // we have to remove theta1_corr because it was added in Thomson part
-            double dum=del_pv.epsilon1_1/4.0-vt_b/3.0*del_pv.epsilon0_0-theta1_corr;
-            f[index_v_b+shift_corr] += 3.0/bg.R*bg.dtau_deta*dum;
+            // Combine the standard and spectral drag before evaluating it.
+            // Separate opposing G-dipole terms hide tiny v_b corrections
+            // from the numerical Jacobian (CT013).
+            f[index_v_b+shift_corr] = kv*del_pv.psi
+                -bg.Hc*state[index_v_b+shift_corr]
+                +kv*bg.sig_s2*state[index_delta_b+shift_corr]
+                +bg.dtau_deta/bg.R*(3.0*del_pv.epsilon1_1/4.0
+                    -vt_b*del_pv.epsilon0_0-state[index_v_b+shift_corr]);
             f[index_v_b+shift_corr] +=-3.0/bg.R*vt_b*epsilon_QS;
             f[index_v_b+shift_corr] +=-3.0/bg.R*bg.dtau_deta*4.0*theta_bar*(theta1-vt_b/3.0);
         }
