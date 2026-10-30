@@ -1345,7 +1345,12 @@ double yn_T_aniso_system::Get_psi_prime(int shift, const pert_vars &p)
         // check if variable was actually used
         double eps=p.epsilon1_2/4.0-4.0*theta_bar*_state.y[index_theta+2];
         
-        if(fabs(eps)<1.0e-15) {} // don't add any corrections if terms were neglected...
+        if(fabs(eps)<1.0e-15)
+        {
+            // Match update_psi's discarded photon shear, retaining neutrinos.
+            if(pars.kinematic_corrs)
+                del_rho_r2_prime=bg.rho_Nu*_state.dy[index_neutrino+2+shift];
+        }
         else
         {
             double depsilon1_2_dz=0.0;
