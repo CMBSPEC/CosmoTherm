@@ -30,7 +30,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     num_jac = 0;
     pars.include_pol=1;         // currently always assumes polarization is added
     heater = new No_heating{};
-    source = new No_Source{};
+    source = new No_Source{pars.n_max};
 
     k_Mpc=k_in;
     kv=k_in/const_Mpc;
