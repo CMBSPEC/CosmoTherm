@@ -2,7 +2,9 @@
 # Author: Sara Evangelista (Feb 2026)
 # Last modification: Aug 2026
 # University of Manchester
-# All rights reserved.
+# Copyright (C) 2026 Sara Evangelista
+# SPDX-License-Identifier: GPL-3.0-or-later
+# See COPYRIGHT and LICENSE for project-wide notices and terms.
 #============================================================================//
 #
 # HOW TO BUILD

@@ -11,6 +11,8 @@ parameter files. The run mode selects the module, and the file supplies its
 physical and numerical settings. In Python, you can set the parameters directly
 or read them from an `.ini` file, then call the solver for the module you want to use.
 
+If you use CosmoTherm in published work, please follow the [citation guidance](#citation).
+
 > [!WARNING]
 > **Important disclaimer**
 >
@@ -221,9 +223,27 @@ python Documentation/build_website.py
 Open `Documentation/html/index.html` and use the links between the C++ and Python
 documentation to explore both parts of the site.
 
+## Citation
+
+If you use CosmoTherm in published work, please cite the forthcoming CosmoTherm
+software paper. The reference and arXiv link will be added here when its public
+preprint is available.
+
+Please also cite the relevant scientific papers for the particular modules and
+physical processes used in your calculation. Citation is requested separately
+from the software licence.
+
 ## Licensing
 
-Licensing information will be added here.
+CosmoTherm is licensed under the GNU General Public License, version 3 or later.
+See [LICENSE](LICENSE) for the terms and [COPYRIGHT](COPYRIGHT) for the copyright
+holders.
+
+## Copyright
+
+Copyright is held by the CosmoTherm authors in their respective contributions.
+See [COPYRIGHT](COPYRIGHT) for the list of holders. Existing source-file copyright
+notices, author credits and third-party notices are retained.
 
 ## Authors
 
