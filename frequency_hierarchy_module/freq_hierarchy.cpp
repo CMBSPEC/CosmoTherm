@@ -111,6 +111,8 @@ void FH_solver::solve_system(const double& z_start, const double& z_crit, const 
 
     vector<double> z_vals;
     init_xarr(z_start, z_end, z_vals, zpts, 1, 0);
+    // The final grid point also controls the stopping comparison.
+    if(zpts>1) z_vals.back()=z_end;
 
     //========================================================================//
     // Initialise perturbation
