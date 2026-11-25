@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <utility>
 #include <unordered_set>
+#include <unordered_map>
 #include <stdlib.h>
 #include <fstream>
 #include <string>
@@ -20,6 +21,7 @@
 #include <boost/random/uniform_int_distribution.hpp>
 
 #include "freq_hierarchy.hpp"
+#include "FH_bessel_small_x.hpp"
 
 //============================================================================//
 // Bessel ell spacing
@@ -281,13 +283,37 @@ void bessel_cache::verify()
     }
 }
 
+namespace
+{
+const FH_bessel_detail::SmallXSeries& small_x_series(int ell)
+{
+    static thread_local std::unordered_map<int, FH_bessel_detail::SmallXSeries> series;
+    return series.try_emplace(ell, ell).first->second;
+}
+
+template <typename Cached>
+double radial_kernel(int ell, double x, int slot, Cached cached)
+{
+    if (ell<2 || !(x>=0.0 && x<4.0)) return cached();
+
+    const double regular=small_x_series(ell).eval(x)[slot];
+    if (x<=2.0) return regular;
+
+    // The quintic blend has zero first and second derivatives at both ends.
+    const double t=(x-2.0)/2.0;
+    const double weight=t*t*t*(10.0+t*(-15.0+6.0*t));
+    return (1.0-weight)*regular+weight*cached();
+}
+}
+
 //============================================================================//
 // Bessel functions
 //============================================================================//
 double FH_bessel::j_ell(int ell, double x)
 {
-    return bessel_cache::get_instance()[ell](x);
-    //return boost::math::sph_bessel(ell, x);
+    return radial_kernel(ell, x, 0, [=] {
+        return bessel_cache::get_instance()[ell](x);
+    });
 }
 
 double FH_bessel::j_ell_00(int ell, double x)
@@ -297,36 +323,44 @@ double FH_bessel::j_ell_00(int ell, double x)
 
 double FH_bessel::j_ell_10(int ell, double x) // == d_x j_ell(x)
 {
-    double dell = 1.0*ell;
-    return -bessel_cache::get_instance()[ell+1](x) + dell/x*bessel_cache::get_instance()[ell](x);
-    //return -boost::math::sph_bessel(ell+1, x) + dell/x*boost::math::sph_bessel(ell, x);
+    return radial_kernel(ell, x, 1, [=] {
+        double dell = 1.0*ell;
+        return -bessel_cache::get_instance()[ell+1](x) + dell/x*bessel_cache::get_instance()[ell](x);
+    });
 }
 
 double FH_bessel::j_ell_20(int ell, double x) // == (3 d^2_x j_ell(x) + j_ell(x))/2
 {
-    double dell = 1.0*ell;
-    return (3.0*dell*(dell-1.0)/2.0/x/x-1.0)*bessel_cache::get_instance()[ell](x) + 3.0/x*bessel_cache::get_instance()[ell+1](x);
-    //return (3.0*dell*(dell-1.0)/2.0/x/x-1.0)*boost::math::sph_bessel(ell, x) + 3.0/x*boost::math::sph_bessel(ell+1, x);
+    return radial_kernel(ell, x, 2, [=] {
+        double dell = 1.0*ell;
+        return (3.0*dell*(dell-1.0)/2.0/x/x-1.0)*bessel_cache::get_instance()[ell](x) + 3.0/x*bessel_cache::get_instance()[ell+1](x);
+    });
 }
 
 double FH_bessel::j_ell_22(int ell, double x) // see Hu & White, 1997
 {
-    double dell = 1.0*ell;
-    double fac = (dell+2.0)*(dell+1.0)*(dell)*(dell-1.0);
-    return pow(3.0/8.0*fac, 0.5)/x/x*bessel_cache::get_instance()[ell](x);
+    return radial_kernel(ell, x, 3, [=] {
+        double dell = 1.0*ell;
+        double fac = (dell+2.0)*(dell+1.0)*(dell)*(dell-1.0);
+        return pow(3.0/8.0*fac, 0.5)/x/x*bessel_cache::get_instance()[ell](x);
+    });
 }
 
 // for tensor modes
 double FH_bessel::e_ell_2(int ell, double x)
 {
-    double dell = 1.0*ell;
-    return 0.25*( ((dell+2.0)*(dell+1.0)/x/x - 2.0)*bessel_cache::get_instance()[ell](x) - 2.0/x*bessel_cache::get_instance()[ell+1](x) );
+    return radial_kernel(ell, x, 4, [=] {
+        double dell = 1.0*ell;
+        return 0.25*( ((dell+2.0)*(dell+1.0)/x/x - 2.0)*bessel_cache::get_instance()[ell](x) - 2.0/x*bessel_cache::get_instance()[ell+1](x) );
+    });
 }
 
 double FH_bessel::b_ell_2(int ell, double x)
 {
-    double dell = 1.0*ell;
-    return 0.5*( (dell+2.0)/x *bessel_cache::get_instance()[ell](x) - bessel_cache::get_instance()[ell+1](x) );
+    return radial_kernel(ell, x, 5, [=] {
+        double dell = 1.0*ell;
+        return 0.5*( (dell+2.0)/x *bessel_cache::get_instance()[ell](x) - bessel_cache::get_instance()[ell+1](x) );
+    });
 }
 
 //============================================================================//
