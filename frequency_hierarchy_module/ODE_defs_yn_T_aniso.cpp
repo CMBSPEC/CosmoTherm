@@ -487,7 +487,7 @@ void yn_T_aniso_system::update_phi(double z, double kv,
     {
         p.ddphi = (bg.kappa * bg.rho_dm) / (3.0*bg.Hc);
     }
-    else if(col == index_theta)
+    else if(col == index_theta && (shift==0 || !pars.kinematic_corrs))
     {
         p.ddphi = (4.0*bg.kappa * bg.rho_g) / (3.0*bg.Hc);
     }
@@ -544,7 +544,7 @@ void yn_T_aniso_system::update_psi(double z, double kv,
     {
         p.dpsi = -1.0;
     }
-    else if(col==index_theta+2)
+    else if(col==index_theta+2 && (shift==0 || !pars.kinematic_corrs))
     {
         p.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_g;
     }
