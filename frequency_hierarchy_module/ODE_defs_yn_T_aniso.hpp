@@ -90,6 +90,8 @@ private:
     vector<double> MT_y00, MT_y10;                  // MT y^(0)_0 and MT y^(1)_0
     vector<double> MB_y00, MBK_y00;                 // MB y^(0)_0 and MBK y^(0)_0
     vector<double> Memsc_y00;                       // to switch perturbed scattering & emission terms
+    vector<double> emission_temperature_y00;       // temperature response beyond the Compton clock
+    xc_Imu_Jbb_treatment::local_response xc_response{};
     vector<double> C0;                              // for perturbed heating
 
     // potential and Doppler driving terms
@@ -112,6 +114,7 @@ private:
 
     vector<vector<double>> Kompaneets_matrix, Boost_matrix;
     vector<vector<double>> BK_matrix;               // MBK = MB MK - MK MB
+    vector<vector<double>> emission_commutator;    // [MB, D/x_c]
     vector<vector<double>> Thermalization_matrix;   // models MK + DC&BR terms
     vector<vector<double>> KD_matrix;               // to switch perturbed scattering & emission terms
     vector<vector<double>> kinBoost_matrix;         // 1-MB
@@ -127,6 +130,9 @@ private:
     void set_solver_acc_standard_part(double fac, int shift=0);
 
     void background_update(double);
+    double emission_rate_coefficient(int) const;
+    double emission_temperature_term(int, const double*) const;
+    double emission_ion_term(int, double) const;
     void algebraic_update(double, double*, int);
     void algebraic_update_pert(double, double*, int);
 

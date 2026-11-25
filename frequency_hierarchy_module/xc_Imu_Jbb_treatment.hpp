@@ -29,6 +29,12 @@ private:
 
 public:
 
+    struct local_response
+    {
+        double temperature; // d ln(x_c) / d ln(T), at fixed ion density
+        double ions;        // d ln(x_c) / d ln(n_i), at fixed temperature
+    };
+
     void init(Cosmos &cosm, string selection="xc_dc");
     xc_Imu_Jbb_treatment();
     xc_Imu_Jbb_treatment(Cosmos &cosm, string selection="xc_dc");
@@ -41,6 +47,7 @@ public:
     double get_x_dcbr(double z, bool relativistic=0);
     double get_x_crit(double z, string selection);
     double get_x_crit(double z);
+    local_response get_x_crit_response(double z);
 
     // functions provided by class
     double get_lnJbb(double z);

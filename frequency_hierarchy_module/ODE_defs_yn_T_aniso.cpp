@@ -18,6 +18,7 @@
 #include "ODE_defs_aniso.hpp"
 #include "ODE_defs_yn_T_aniso.hpp"
 #include "Cosmos.h"
+#include <numeric>
 
 //============================================================================//
 //
@@ -87,6 +88,21 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     av.clear(); bv.clear();
     //FH_show_matrix(BK_matrix); wait_f_r();
     //FH_show_matrix(KB_matrix); wait_f_r();
+
+    if(pars.perturbed_therm_em)
+    {
+        // D/x_c maps the mu coefficient to the G and mu rows.
+        vector<double> emission_column(pars.n_max+3, 0.0);
+        emission_column.front()=FH_constants::gamma_T;
+        emission_column.back()=-FH_constants::gamma_N;
+        const auto boosted_column=M_dot_V(Boost_matrix, emission_column);
+        emission_commutator.assign(pars.n_max+3, vector<double>(pars.n_max+3));
+        for(int row=0; row<pars.n_max+3; ++row)
+            for(int col=0; col<pars.n_max+3; ++col)
+                emission_commutator[row][col]=(col==pars.n_max+2 ? boosted_column[row] : 0.0)
+                                               - emission_column[row]*Boost_matrix.back()[col];
+        emission_temperature_y00.resize(pars.n_max+3);
+    }
 
     // matrix for kinematic corrections
     kinBoost_matrix=Boost_matrix;
@@ -414,6 +430,8 @@ void yn_T_aniso_system::background_update(double z)
     bg.xc   = xc_functions.get_x_crit(z);
     bg.aT   = bg.xc*FH_constants::gamma_T;
     bg.amu  = bg.xc*FH_constants::gamma_N;
+    if(pars.perturbed_therm_em)
+        xc_response=xc_functions.get_x_crit_response(z);
     
     //----------------------------------------------------------------------
     // only update modified terms
@@ -441,6 +459,25 @@ void yn_T_aniso_system::background_update(double z)
     
     // update photon source term
     dS_dz=source->eval(bg);
+}
+
+double yn_T_aniso_system::emission_rate_coefficient(int row) const
+{
+    if(row==0) return bg.aT;
+    if(row==pars.n_max+2) return -bg.amu;
+    return 0.0;
+}
+
+double yn_T_aniso_system::emission_temperature_term(int row, const double* mean) const
+{
+    const auto &commutator_row=emission_commutator[row];
+    return bg.xc*std::inner_product(commutator_row.begin(), commutator_row.end(), mean, 0.0)
+           + xc_response.temperature*emission_rate_coefficient(row)*mean[pars.n_max+2];
+}
+
+double yn_T_aniso_system::emission_ion_term(int row, double mean_mu) const
+{
+    return xc_response.ions*emission_rate_coefficient(row)*mean_mu;
 }
 
 //============================================================================//
@@ -690,6 +727,10 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
 
         if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
             Memsc_y00=M_dot_V(KD_matrix, y00);
+
+        if(pars.perturbed_therm_em && bg.xc!=0.0)
+            for(int row=0; row<pars.n_max+3; ++row)
+                emission_temperature_y00[row]=emission_temperature_term(row, y00.data());
         
         // compute boosting terms
         if(pars.Potential_driving || pars.Doppler_driving)
@@ -1010,6 +1051,10 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
         // distortion terms from perturbed emission & scattering
         if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
             f[SD_index+0] += bg.dysc_deta * (delta_b+theta0+pv.psi) * Memsc_y00[iy];
+
+        if(pars.perturbed_therm_em && bg.xc!=0.0)
+            f[SD_index+0] += bg.dysc_deta * (theta0*emission_temperature_y00[iy]
+                                             + delta_b*emission_ion_term(iy, y00.back()));
         
         if(pars.perturbed_therm_sc)
         {
@@ -1217,6 +1262,15 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
 
             if(pars.perturbed_therm_sc)
                 f[SD_index+0] += bg.dysc_deta * theta0 * BK_matrix [iy10][iy00];
+
+            if(pars.perturbed_therm_em && bg.xc!=0.0)
+            {
+                double response=theta0*bg.xc*emission_commutator[iy10][iy00];
+                if(col==index_mu_bg)
+                    response+=theta0*xc_response.temperature*emission_rate_coefficient(iy10)
+                              + delta_b*emission_ion_term(iy10, 1.0);
+                f[SD_index+0] += bg.dysc_deta*response;
+            }
         }
     }
     //---------------------------------------------------------------------------
@@ -1249,6 +1303,14 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
 
             if(pv.dpsi!=0.0)
                 f[SD_index+0] += bg.dysc_deta * pv.dpsi * Memsc_y00[iy10];
+        }
+
+        if(pars.perturbed_therm_em && bg.xc!=0.0)
+        {
+            if(col==index_theta)
+                f[SD_index+0] += bg.dysc_deta*emission_temperature_term(iy10, state+index_theta_bg);
+            else if(col==index_delta_b)
+                f[SD_index+0] += bg.dysc_deta*emission_ion_term(iy10, state[index_mu_bg]);
         }
         
         if(pars.perturbed_therm_sc)
@@ -1463,6 +1525,10 @@ void yn_T_aniso_system::j_source_update_full()
 
             if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
                 j00_source_y[n] += bg.theta_cmb * (delta_b+pv.psi+theta_0) * Memsc_y00[n];
+
+            if(pars.perturbed_therm_em && bg.xc!=0.0)
+                j00_source_y[n] += bg.theta_cmb * (theta_0*emission_temperature_y00[n]
+                                                   + delta_b*emission_ion_term(n, y00.back()));
 
             if(pars.perturbed_therm_sc)
                 j00_source_y[n] += bg.theta_cmb * theta_0 * MBK_y00[n];
