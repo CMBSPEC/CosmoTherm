@@ -4,6 +4,9 @@
 // University of Manchester
 // All rights reserved.
 //============================================================================//
+// Sara Evangelista (2024–2026) — extended heating/source setup, 
+// photon-conversion integration and output controls.
+//============================================================================//
 /**
  * @file freq_hierarchy.hpp
  * @brief Hub of the frequency-hierarchy module: spectral distortions that vary across the

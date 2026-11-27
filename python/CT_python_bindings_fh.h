@@ -1,3 +1,7 @@
+//========================================================================================
+// Author: Sara Evangelista
+// Last edited: 2026
+//========================================================================================
 // Single FH solve. Keep FH-specific collection and bindings here;
 // use the native solver, heating, basis conversion and spectrum builders.
 #pragma once

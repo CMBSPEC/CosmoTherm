@@ -4,7 +4,10 @@
 // University of Manchester
 // All rights reserved.
 //============================================================================//
-//
+// Sara Evangelista (Feb 2026)
+// Photon-conversion perturbations, multipole-dependent source terms, 
+// associated Jacobian treatment, and power-spectrum source calculations.
+//============================================================================//
 // This system more consistently captures the evolution towards equilibrium.
 // It also allow accounting for temperature corrections induced by distortions
 // in the presence of partial thermalization. It is based on 'yn_aniso_system'

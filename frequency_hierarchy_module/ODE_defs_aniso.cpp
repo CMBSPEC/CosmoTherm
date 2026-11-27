@@ -4,6 +4,8 @@
 // University of Manchester
 // All rights reserved.
 //============================================================================//
+// 2026: Sara Evangelista added tight-coupling approximation 
+//=============================================================================//
 
 #include "freq_hierarchy.hpp"
 #include "Initial_conditions.h"

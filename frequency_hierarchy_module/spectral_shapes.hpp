@@ -4,6 +4,9 @@
 // University of Manchester
 // All rights reserved.
 //============================================================================//
+// Sara Evangelista (2024–2026) — numerical M spectral-shape option and 
+// associated interpolation and spline handling.
+//============================================================================//
 
 #pragma once
 
