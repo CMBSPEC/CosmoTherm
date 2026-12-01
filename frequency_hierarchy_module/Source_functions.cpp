@@ -10,7 +10,6 @@
 #include "routines.h"          // For Gaussian function
 #include "Cosmos.h"            // For Cosmos class
 #include "spectral_shapes.hpp" // For yspectrum_builder class, writing the dark_photon spectrum
-#include "observers.cpp"       // For output_spec_file_TK
 #include "Heater_mixing_terms.hpp"
 
 //============================================================================//
