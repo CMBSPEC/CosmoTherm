@@ -159,18 +159,24 @@ is compiled and must be updated by rebuilding in the new location.
 
 ## Runfiles and documentation
 
-Reference and example files live directly in `runfiles/`. Project-specific
-folders are grouped under `runfiles/Projects/`.
+Shared runfiles live in `runfiles/`, with frequency-hierarchy examples grouped
+under `runfiles/FH-examples/`. Project-specific folders live under `runfiles/Projects/`.
 
 The maintained runfiles provide a parameter reference and examples for different calculations:
 
 - [parameters-ref.ini](runfiles/parameters-ref.ini): settings, available options
   and short notes. It is configured for a single thermalization run (`default`).
-- [parameters-FH.ini](runfiles/parameters-FH.ini): Gaussian energy release with
+- [parameters-FH.ini](runfiles/FH-examples/parameters-FH.ini): Gaussian energy release with
   the frequency hierarchy at five wavenumbers (`Freq_hierarchy_sing-batch`).
-- [parameters-FH-PS.ini](runfiles/parameters-FH-PS.ini): angular power spectra for
+- [parameters-FH-PS.ini](runfiles/FH-examples/parameters-FH-PS.ini): angular power spectra for
   the same Gaussian energy release with `yn_T_aniso_system`
   (`Freq_hierarchy_power_spectrum`).
+- [parameters-FH-decay.ini](runfiles/FH-examples/parameters-FH-decay.ini): particle-decay
+  heating at one wavenumber with `yn_T_aniso_system`.
+- [parameters-FH-Dark_photons.ini](runfiles/FH-examples/parameters-FH-Dark_photons.ini):
+  dark-photon conversion at one wavenumber with the frequency hierarchy.
+- [parameters-FH-Dark_photons-PS.ini](runfiles/FH-examples/parameters-FH-Dark_photons-PS.ini):
+  angular power spectra for the same conversion and hierarchy settings.
 - [parameters-Greens.ini](runfiles/parameters-Greens.ini): energy-injection
   Green's functions from a scan of 250 heating redshifts (`default-batch`).
 - [parameters-testing-py.ini](runfiles/parameters-testing-py.ini): focused
@@ -180,8 +186,18 @@ The maintained runfiles provide a parameter reference and examples for different
   a single thermalization run with photon-to-axion conversion.
 - [parameters-Dark_photons-example.ini](runfiles/parameters-Dark_photons-example.ini):
   a single thermalization run with photon-to-dark-photon conversion.
+- [parameters-Cosmic-strings.ini](runfiles/parameters-Cosmic-strings.ini): a single
+  cosmic-string thermalization run with ionization and Lyman-continuum absorption.
+- [parameters-Soft-photons.ini](runfiles/parameters-Soft-photons.ini): a single
+  soft-photon injection at redshift 500, including ionization evolution.
+- [parameters-GW.ini](runfiles/parameters-GW.ini): gravitational-wave evolution
+  at one wavenumber with `GW_transfer`.
 - [Runfile guide](runfiles/Runfile_Guide.md): parameter explanations and guidance
   for preparing your own runfiles.
+
+For FH dark-photon conversion, `FH: relative_width_heat` sets the Gaussian
+smoothing width `sigma_z / zcon`. See the [conversion settings](runfiles/Runfile_Guide.md#photon-conversion-names)
+for its meaning and how to check width convergence.
 
 After compiling, run a chosen file from the main CosmoTherm folder. For example:
 

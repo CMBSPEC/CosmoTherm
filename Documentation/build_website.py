@@ -11,8 +11,12 @@ def copy_runfiles(root, site):
     """Include the maintained runfiles linked from the homepage."""
     destination = site / "runfiles"
     destination.mkdir(parents=True, exist_ok=True)
-    for runfile in (root / "runfiles").glob("*.ini"):
-        shutil.copy2(runfile, destination / runfile.name)
+    source = root / "runfiles"
+    for folder in (source, source / "FH-examples"):
+        for runfile in folder.glob("*.ini"):
+            target = destination / runfile.relative_to(source)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(runfile, target)
 
 
 def main():

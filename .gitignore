@@ -25,8 +25,9 @@ Documentation/_build/
 runfiles_old/
 runfiles-*/
 runfiles/tmp*
-# Project runfiles stay local; shared examples live directly in runfiles/.
-/runfiles/Projects/
+# Keep the Projects README in Git; research runfiles stay local.
+/runfiles/Projects/*
+!/runfiles/Projects/README.md
 *.npz
 scalar-Windows/
 Boris/Comparison.agr
