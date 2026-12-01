@@ -23,6 +23,9 @@ for instance, `solver.zs` corresponds to `ct.SolverParameters(zs=...)`.
 The later sections also explain how to maintain reference and example runfiles
 and organise research configurations.
 
+Reference and example files live directly in `runfiles/`. Project-specific
+folders are grouped under `runfiles/Projects/`.
+
 The maintained runfiles serve different purposes:
 
 - `parameters-ref.ini` lists the settings and available options. It is configured
@@ -36,6 +39,10 @@ The maintained runfiles serve different purposes:
 - `parameters-testing-py.ini` is a focused Gaussian heating example used by the
   Python notebooks. Read it with `ct.read_parameter_file(...)` or use it
   with the C++ executable; check its physical and numerical settings before running.
+- `parameters-Axions-example.ini` demonstrates photon-to-axion conversion in
+  a single thermalization run (`default`, `Heating mode = 10`).
+- `parameters-Dark_photons-example.ini` demonstrates photon-to-dark-photon
+  conversion with the same run and heating modes.
 
 ## Choosing a run mode
 
@@ -593,8 +600,8 @@ comments needed to understand that setup.
 
 For research runs:
 
-- Create a folder for each paper under `runfiles/`. Leave existing paper folders
-  and their saved runfiles unchanged.
+- Create a folder for each paper under `runfiles/Projects/`. Keep reference and
+  example files directly in `runfiles/`. Leave saved paper runfiles unchanged.
 - We recommend keeping an exact copy of the runfiles you use, including
   exploratory runs, with a distinct name for each configuration. A short note
   connecting the filename to a figure, table or investigation can help you find

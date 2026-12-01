@@ -159,7 +159,10 @@ is compiled and must be updated by rebuilding in the new location.
 
 ## Runfiles and documentation
 
-The runfiles provide a parameter reference and examples for different calculations:
+Reference and example files live directly in `runfiles/`. Project-specific
+folders are grouped under `runfiles/Projects/`.
+
+The maintained runfiles provide a parameter reference and examples for different calculations:
 
 - [parameters-ref.ini](runfiles/parameters-ref.ini): settings, available options
   and short notes. It is configured for a single thermalization run (`default`).
@@ -173,6 +176,10 @@ The runfiles provide a parameter reference and examples for different calculatio
 - [parameters-testing-py.ini](runfiles/parameters-testing-py.ini): focused
   Gaussian heating example used by the Python notebooks; it also works with the
   C++ executable.
+- [parameters-Axions-example.ini](runfiles/parameters-Axions-example.ini):
+  a single thermalization run with photon-to-axion conversion.
+- [parameters-Dark_photons-example.ini](runfiles/parameters-Dark_photons-example.ini):
+  a single thermalization run with photon-to-dark-photon conversion.
 - [Runfile guide](runfiles/Runfile_Guide.md): parameter explanations and guidance
   for preparing your own runfiles.
 
@@ -194,7 +201,7 @@ executable:
 ./CosmoTherm runfiles/parameters-testing-py.ini
 ```
 
-The saved results in `runfiles/reference-output/PDE-non-linear/` provide a
+The saved results in `runfiles/Projects/reference-output/PDE-non-linear/` provide a
 numerical reference for this example. After compiling CosmoTherm or changing
 the code, run the same parameter file and compare the new results in
 `outputs-pytest/PDE-non-linear/` with the reference. Comparing the final spectrum
@@ -208,7 +215,7 @@ scientific accuracy or numerical convergence. Keep the input settings unchanged
 when making the comparison.
 
 Newly generated output is ignored by Git; the saved reference is kept separately
-under `runfiles/reference-output/`.
+under `runfiles/Projects/reference-output/`.
 
 For development, see the [developers guide](Documentation/Developers_Guide.md)
 and [architecture guide](Documentation/ARCHITECTURE.md). The

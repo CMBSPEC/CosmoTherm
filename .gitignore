@@ -25,6 +25,9 @@ Documentation/_build/
 runfiles_old/
 runfiles-*/
 runfiles/tmp*
+# Project runfiles stay local; shared examples live directly in runfiles/.
+/runfiles/Projects/
+*.npz
 scalar-Windows/
 Boris/Comparison.agr
 Boris/Dn.cooling.photon_inj.PDE_ODE.test_95d71545465c.dat
