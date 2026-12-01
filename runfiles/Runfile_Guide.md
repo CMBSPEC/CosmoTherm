@@ -23,17 +23,28 @@ for instance, `solver.zs` corresponds to `ct.SolverParameters(zs=...)`.
 The later sections also explain how to maintain reference and example runfiles
 and organise research configurations.
 
-Reference and example files live directly in `runfiles/`. Project-specific
-folders are grouped under `runfiles/Projects/`.
+Shared runfiles live in `runfiles/`, with frequency-hierarchy examples grouped
+under `runfiles/FH-examples/`. Project-specific folders live under `runfiles/Projects/`.
 
 The maintained runfiles serve different purposes:
 
 - `parameters-ref.ini` lists the settings and available options. It is configured
   for a single thermalization run (`default`).
-- `parameters-FH.ini` scans five wavenumbers for Gaussian energy release with the
+- `FH-examples/parameters-FH.ini` scans five wavenumbers for Gaussian energy release with the
   frequency hierarchy (`Freq_hierarchy_sing-batch`).
-- `parameters-FH-PS.ini` computes angular power spectra for the same Gaussian
+- `FH-examples/parameters-FH-PS.ini` computes angular power spectra for the same Gaussian
   energy release using `yn_T_aniso_system`.
+- `FH-examples/parameters-FH-decay.ini` evolves one wavenumber with particle-decay heating
+  using `yn_T_aniso_system`. `FH: Gamma_X` sets the decay rate; the injected
+  energy fraction sets the decaying-particle abundance through
+  `FH: normalize_Dlnrho = 1`.
+- `FH-examples/parameters-FH-Dark_photons.ini` evolves one wavenumber with the FH dark-photon
+  conversion source. The mass sets the conversion redshift, and
+  `photon-conversion: Drho_rho_d` normalizes the conversion while `eps_X` and
+  `gamma_X` are zero.
+- `FH-examples/parameters-FH-Dark_photons-PS.ini` computes angular power spectra with the
+  same conversion, cosmology and hierarchy settings. Its primordial power
+  spectrum is set by `A0`, `k0`, `nS` and `nrun` as named in the runfile.
 - `parameters-Greens.ini` scans 250 heating redshifts to calculate energy-injection
   Green's functions (`default-batch`).
 - `parameters-testing-py.ini` is a focused Gaussian heating example used by the
@@ -43,6 +54,15 @@ The maintained runfiles serve different purposes:
   a single thermalization run (`default`, `Heating mode = 10`).
 - `parameters-Dark_photons-example.ini` demonstrates photon-to-dark-photon
   conversion with the same run and heating modes.
+- `parameters-Cosmic-strings.ini` demonstrates a single cosmic-string
+  thermalization run (`Heating mode = 9`), evolving ionization and including
+  Lyman-continuum absorption.
+- `parameters-Soft-photons.ini` demonstrates one soft-photon injection at
+  redshift 500 (`Heating mode = 8`), with the `M1` emission spectrum and spectral
+  index 3. It evolves ionization without calculating the 21cm signal.
+- `parameters-GW.ini` evolves a single gravitational-wave mode (`GW_transfer`).
+  This driver reads its wavenumber from `Anisotropy: kmin in Mpc^-1`; it chooses
+  the evolution range internally and solves to convergence.
 
 ## Choosing a run mode
 
@@ -308,8 +328,22 @@ For FH `source_mode="Dp_p_conversion"`, use these `FHParameters` attributes:
 | `Drho_rho_d` | `conversion_Drho_rho_d` |
 | `Xe_evol` | `conversion_Xe_evol` |
 
-FH uses `relative_width_heat` for conversion width. A positive mass takes
-precedence over `conversion_zcon`; native setup determines the other value.
+For FH dark-photon conversion, `FH: relative_width_heat` (Python:
+`fh.relative_width_heat`) sets the Gaussian smoothing width in redshift:
+`sigma_z = relative_width_heat * zcon`. For example, `1e-2` gives a standard
+deviation of 1% of the conversion redshift. The code represents the conversion
+event with a normalized Gaussian centred on `zcon`; the same profile enters
+the background and perturbed sources. The width also controls the suggested
+solver step size near conversion. Use a positive value and check convergence
+by reducing it while resolving the narrower event. The example value is not
+a demonstrated convergence threshold.
+
+The key is shared with `Gaussian_heating`, where
+`sigma_z = relative_width_heat * z_heat`. Pure `Decay_heating` does not use a
+Gaussian width; an independently selected photon source can still use it.
+
+A positive mass takes precedence over `conversion_zcon`; native setup determines
+the other value.
 The FH branch does not read `case`, `zcon_crit` or `shift G2`.
 
 ## Atomic transitions and continuous photon injection
@@ -600,8 +634,8 @@ comments needed to understand that setup.
 
 For research runs:
 
-- Create a folder for each paper under `runfiles/Projects/`. Keep reference and
-  example files directly in `runfiles/`. Leave saved paper runfiles unchanged.
+- Create a folder for each paper under `runfiles/Projects/`. Keep shared examples
+  in `runfiles/` or `runfiles/FH-examples/`. Leave saved paper runfiles unchanged.
 - We recommend keeping an exact copy of the runfiles you use, including
   exploratory runs, with a distinct name for each configuration. A short note
   connecting the filename to a figure, table or investigation can help you find
