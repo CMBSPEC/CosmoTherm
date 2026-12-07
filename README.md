@@ -160,7 +160,7 @@ is compiled and must be updated by rebuilding in the new location.
 ## Runfiles and documentation
 
 Shared runfiles live in `runfiles/`, with frequency-hierarchy examples grouped
-under `runfiles/FH-examples/`. Project-specific folders live under `runfiles/Projects/`.
+under `runfiles/FH-examples/`. Project-specific folders live under `runfiles/Project-runfiles/`.
 
 The maintained runfiles provide a parameter reference and examples for different calculations:
 
@@ -217,7 +217,7 @@ executable:
 ./CosmoTherm runfiles/parameters-testing-py.ini
 ```
 
-The saved results in `runfiles/Projects/reference-output/PDE-non-linear/` provide a
+The saved results in `runfiles/reference-output/PDE-non-linear/` provide a
 numerical reference for this example. After compiling CosmoTherm or changing
 the code, run the same parameter file and compare the new results in
 `outputs-pytest/PDE-non-linear/` with the reference. Comparing the final spectrum
@@ -231,7 +231,7 @@ scientific accuracy or numerical convergence. Keep the input settings unchanged
 when making the comparison.
 
 Newly generated output is ignored by Git; the saved reference is kept separately
-under `runfiles/Projects/reference-output/`.
+under `runfiles/reference-output/`.
 
 For development, see the [developers guide](Documentation/Developers_Guide.md)
 and [architecture guide](Documentation/ARCHITECTURE.md). The

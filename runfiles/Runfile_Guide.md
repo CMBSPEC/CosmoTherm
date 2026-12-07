@@ -24,45 +24,7 @@ The later sections also explain how to maintain reference and example runfiles
 and organise research configurations.
 
 Shared runfiles live in `runfiles/`, with frequency-hierarchy examples grouped
-under `runfiles/FH-examples/`. Project-specific folders live under `runfiles/Projects/`.
-
-The maintained runfiles serve different purposes:
-
-- `parameters-ref.ini` lists the settings and available options. It is configured
-  for a single thermalization run (`default`).
-- `FH-examples/parameters-FH.ini` scans five wavenumbers for Gaussian energy release with the
-  frequency hierarchy (`Freq_hierarchy_sing-batch`).
-- `FH-examples/parameters-FH-PS.ini` computes angular power spectra for the same Gaussian
-  energy release using `yn_T_aniso_system`.
-- `FH-examples/parameters-FH-decay.ini` evolves one wavenumber with particle-decay heating
-  using `yn_T_aniso_system`. `FH: Gamma_X` sets the decay rate; the injected
-  energy fraction sets the decaying-particle abundance through
-  `FH: normalize_Dlnrho = 1`.
-- `FH-examples/parameters-FH-Dark_photons.ini` evolves one wavenumber with the FH dark-photon
-  conversion source. The mass sets the conversion redshift, and
-  `photon-conversion: Drho_rho_d` normalizes the conversion while `eps_X` and
-  `gamma_X` are zero.
-- `FH-examples/parameters-FH-Dark_photons-PS.ini` computes angular power spectra with the
-  same conversion, cosmology and hierarchy settings. Its primordial power
-  spectrum is set by `A0`, `k0`, `nS` and `nrun` as named in the runfile.
-- `parameters-Greens.ini` scans 250 heating redshifts to calculate energy-injection
-  Green's functions (`default-batch`).
-- `parameters-testing-py.ini` is a focused Gaussian heating example used by the
-  Python notebooks. Read it with `ct.read_parameter_file(...)` or use it
-  with the C++ executable; check its physical and numerical settings before running.
-- `parameters-Axions-example.ini` demonstrates photon-to-axion conversion in
-  a single thermalization run (`default`, `Heating mode = 10`).
-- `parameters-Dark_photons-example.ini` demonstrates photon-to-dark-photon
-  conversion with the same run and heating modes.
-- `parameters-Cosmic-strings.ini` demonstrates a single cosmic-string
-  thermalization run (`Heating mode = 9`), evolving ionization and including
-  Lyman-continuum absorption.
-- `parameters-Soft-photons.ini` demonstrates one soft-photon injection at
-  redshift 500 (`Heating mode = 8`), with the `M1` emission spectrum and spectral
-  index 3. It evolves ionization without calculating the 21cm signal.
-- `parameters-GW.ini` evolves a single gravitational-wave mode (`GW_transfer`).
-  This driver reads its wavenumber from `Anisotropy: kmin in Mpc^-1`; it chooses
-  the evolution range internally and solves to convergence.
+under `runfiles/FH-examples/`. Project-specific folders live under `runfiles/Project-runfiles/`.
 
 ## Choosing a run mode
 
@@ -634,7 +596,7 @@ comments needed to understand that setup.
 
 For research runs:
 
-- Create a folder for each paper under `runfiles/Projects/`. Keep shared examples
+- Create a folder for each paper under `runfiles/Project-runfiles/`. Keep shared examples
   in `runfiles/` or `runfiles/FH-examples/`. Leave saved paper runfiles unchanged.
 - We recommend keeping an exact copy of the runfiles you use, including
   exploratory runs, with a distinct name for each configuration. A short note
