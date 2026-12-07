@@ -461,9 +461,9 @@ vector<double> decompose_GMY(const vector<double> &x, const vector<double> &Dn)
     for(int i=0; i<(int)x.size(); i++)
     {
         double x6=pow(x[i], 6);
-        double Gv=nG_func(x[i]);
-        double Mv=nM_func(x[i]);
-        double Yv=nY_func(x[i]);
+        double Gv=nG_func(x[i]); //temperature shift function
+        double Mv=nM_func(x[i]); // mu distortion function
+        double Yv=nY_func(x[i]); // y distortion function
         
         Dnx6G+=Dn[i]*x6*Gv;
         Dnx6M+=Dn[i]*x6*Mv;
@@ -480,6 +480,7 @@ vector<double> decompose_GMY(const vector<double> &x, const vector<double> &Dn)
     }
     
     // solve mini-system
+    // Minimize least-squares errors over the full spectrum: M contains overlaps between the G, M, Y shapes; bv contains overlaps of Dn with each shape.
     vector<double> xv(3, 0.0), bv(3, 0.0);
     ODE_solver_matrix M;
 
@@ -488,7 +489,7 @@ vector<double> decompose_GMY(const vector<double> &x, const vector<double> &Dn)
     M.save_info(3, 1, 0, Gx6M); M.save_info(3, 1, 1, Mx6M); M.save_info(3, 1, 2, Mx6Y);
     M.save_info(3, 2, 0, Gx6Y); M.save_info(3, 2, 1, Mx6Y); M.save_info(3, 2, 2, Yx6Y);
 
-    ODE_Solver_Solve_LA_system_Gaussian(M, bv, xv);
+    ODE_Solver_Solve_LA_system_Gaussian(M, bv, xv); // solve the matrix system using gaussian elimination for (DT, mu, y)
 
     double D_T=xv[0], mu=xv[1], y=xv[2];
 
