@@ -8,7 +8,6 @@ CMakeUserPresets.json
 __pycache__/
 
 test*
-!/runfiles/Testing.ipynb
 !/python/tests/
 !/python/tests/*.py
 Transfer_Database*

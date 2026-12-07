@@ -12,7 +12,7 @@ def copy_runfiles(root, site):
     destination = site / "runfiles"
     destination.mkdir(parents=True, exist_ok=True)
     source = root / "runfiles"
-    for folder in (source, source / "FH-examples"):
+    for folder in (source, source / "FH-examples", source / "pytest"):
         for runfile in folder.glob("*.ini"):
             target = destination / runfile.relative_to(source)
             target.parent.mkdir(parents=True, exist_ok=True)

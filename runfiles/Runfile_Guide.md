@@ -25,6 +25,7 @@ and organise research configurations.
 
 Shared runfiles live in `runfiles/`, with frequency-hierarchy examples grouped
 under `runfiles/FH-examples/`. Project-specific folders live under `runfiles/Project-runfiles/`.
+Python/C++ comparison files are grouped under `runfiles/pytest/`.
 
 ## Choosing a run mode
 

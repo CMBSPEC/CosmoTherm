@@ -161,6 +161,7 @@ is compiled and must be updated by rebuilding in the new location.
 
 Shared runfiles live in `runfiles/`, with frequency-hierarchy examples grouped
 under `runfiles/FH-examples/`. Project-specific folders live under `runfiles/Project-runfiles/`.
+Python/C++ comparison files are grouped under `runfiles/pytest/`.
 
 The maintained runfiles provide a parameter reference and examples for different calculations:
 
@@ -179,7 +180,7 @@ The maintained runfiles provide a parameter reference and examples for different
   angular power spectra for the same conversion and hierarchy settings.
 - [parameters-Greens.ini](runfiles/parameters-Greens.ini): energy-injection
   Green's functions from a scan of 250 heating redshifts (`default-batch`).
-- [parameters-testing-py.ini](runfiles/parameters-testing-py.ini): focused
+- [parameters-pytest.ini](runfiles/pytest/parameters-pytest.ini): focused
   Gaussian heating example used by the Python notebooks; it also works with the
   C++ executable.
 - [parameters-Axions-example.ini](runfiles/parameters-Axions-example.ini):
@@ -214,13 +215,13 @@ To run the Gaussian heating example used by the Python notebooks with the C++
 executable:
 
 ```sh
-./CosmoTherm runfiles/parameters-testing-py.ini
+./CosmoTherm runfiles/pytest/parameters-pytest.ini
 ```
 
-The saved results in `runfiles/reference-output/PDE-non-linear/` provide a
+The saved results in `runfiles/pytest/reference-output/PDE-non-linear/` provide a
 numerical reference for this example. After compiling CosmoTherm or changing
 the code, run the same parameter file and compare the new results in
-`outputs-pytest/PDE-non-linear/` with the reference. Comparing the final spectrum
+`runfiles/pytest/outputs-pytest/PDE-non-linear/` with the reference. Comparing the final spectrum
 and evolution histories helps identify changes in the calculation that a
 successful compilation alone would not reveal.
 
@@ -231,7 +232,7 @@ scientific accuracy or numerical convergence. Keep the input settings unchanged
 when making the comparison.
 
 Newly generated output is ignored by Git; the saved reference is kept separately
-under `runfiles/reference-output/`.
+under `runfiles/pytest/reference-output/`.
 
 For development, see the [developers guide](Documentation/Developers_Guide.md)
 and [architecture guide](Documentation/ARCHITECTURE.md). The
