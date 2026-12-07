@@ -48,6 +48,8 @@ def main():
             html = html.replace(f'href="{source}"', f'href="{target}"')
         page.write_text(html, encoding="utf-8")
     copy_runfiles(root, site)
+    # Keep figure downloads available at the paths used by the Markdown pages.
+    shutil.copytree(root / "Documentation/flowchart", site / "flowchart", dirs_exist_ok=True)
     (site / ".nojekyll").touch()
     print(f"Open {site / 'index.html'} in a browser to preview the complete site.")
 
