@@ -969,7 +969,9 @@ struct FH_table
  * Always returns the computed table. Native output switches independently
  * control whether state and power-spectrum files are also written.
  */
-FH_table FH_power_spectrum_macro_JC(Parameters_from_initfile*, Cosmos*);
+/// Optimized scalar driver sharing source evaluations across multipoles; same table and output controls.
+FH_table FH_power_spectrum_macro_JC_Codex(Parameters_from_initfile*, Cosmos*);
+//FH_table FH_power_spectrum_macro_JC(Parameters_from_initfile*, Cosmos*);
 /// Alternative to the above. No runfile setting reaches it: the call in `CosmoTherm.cpp` is
 /// commented out, so using it means editing that file and recompiling.
 void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile*, Cosmos*);

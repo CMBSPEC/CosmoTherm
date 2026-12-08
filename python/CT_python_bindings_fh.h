@@ -323,7 +323,8 @@ py::dict py_solve_frequency_hierarchy_power_spectrum(const py_FHParameters& inpu
     set_startup_data(pars, cosm);
     spline_cache::get_instance().initialise(cosm);
     // Do not redirect threaded native cout through pybind11's Python stream buffer.
-    FH_table table=FH_power_spectrum_macro_JC(&pars, &cosm);
+    FH_table table=FH_power_spectrum_macro_JC_Codex(&pars, &cosm);
+    //FH_table table=FH_power_spectrum_macro_JC(&pars, &cosm);
     py::dict configuration;
     configuration["fh"]=py_parameter_values(py::cast(py_FHParameters(pars.FH, pars.path, pars.addname)));
     configuration["cosmology"]=py_parameter_values(py::cast(py_CosmologyParameters(pars.cosm_pars, pars.P21cm)));
