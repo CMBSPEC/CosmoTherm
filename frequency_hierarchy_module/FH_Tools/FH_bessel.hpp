@@ -4,6 +4,7 @@
 // University of Manchester
 // All rights reserved.
 //============================================================================//
+// Dec 2026: merged Wayne Hu's small x cases and also added enum for evals [JC]
 // Dec 2025: introduced storage of bessel functions at first run [JC]
 
 #ifndef FH_BESSEL_H
