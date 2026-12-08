@@ -428,17 +428,13 @@ int calc_spline_coeffies_JC(int nxi, const double *za, const double *ya, string 
     }
     else
     {
-        // no free slot: grow the four parallel vectors together by one, so the
-        // same index still means the same spline in each of them. acc and
-        // spline are pushed uninitialised here only to make room in the
-        // vectors - both get their real value below, before anything reads them.
+        //----- No free slot: grow the four parallel vectors together by one, so -----//
+        // the same index still means the same spline in each of them. Pointer
+        // slots start at nullptr and receive their allocated values below.
         strvec.push_back("");
 
-        gsl_interp_accel *acc;
-        gsl_spline *spline;
-
-        accvec.push_back(acc);
-        splinevec.push_back(spline);
+        accvec.push_back(nullptr);
+        splinevec.push_back(nullptr);
 
         allocvec.push_back(1);
         element=allocvec.size()-1;
@@ -2069,6 +2065,16 @@ int get_thread_num()
 int get_max_threads()
 {
     return omp_get_max_threads();
+}
+
+int get_num_procs()
+{
+#ifdef OPENMP_ACTIVATED
+    int numprocs=omp_get_num_procs();
+    return (numprocs>0 ? numprocs : 1);
+#else
+    return 1;
+#endif
 }
 
 void set_num_threads(int numthreads)

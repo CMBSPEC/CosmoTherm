@@ -996,11 +996,6 @@ namespace ODE_solver
         int neq=Sn[0]->y.size(), converged=0;
 
         //==============================================================
-        // tolerances for Jacobian convergence
-        //==============================================================
-        double tolJac = reltol/2.0;
-
-        //==============================================================
         int Jac_loops=0;
         int LA_error=0;
         int mess=0;
@@ -1111,12 +1106,6 @@ namespace ODE_solver
 
             if(converged==0)
             {
-                if(!(Jac_loops%5))
-                {
-                    tolJac/=2.0;
-                    cout << " Tightening Jac error setting at it-# " << Jac_loops << endl;
-                }
-
                 if(Jac_loops>25)
                 {
                     converged=1;
@@ -1293,11 +1282,6 @@ namespace ODE_solver
         int neq=Sn[0]->y.size(), converged=0;
 
         //==============================================================
-        // tolerances for Jacobian convergence
-        //==============================================================
-        double tolJac = reltol/3.0;
-
-        //==============================================================
         int Jac_loops=0;
         int LA_error=0;
         int mess=0;
@@ -1412,12 +1396,6 @@ namespace ODE_solver
 
             if(converged==0)
             {
-                if(!(Jac_loops%5))
-                {
-                    tolJac/=2.0;
-                    cout << " Tightening Jac error setting at it-# " << Jac_loops << endl;
-                }
-
                 if(Jac_loops>25)
                 {
                     converged=1;
@@ -2011,6 +1989,15 @@ namespace ODE_solver
 
         Dz_z=min(Dz_z, Dz_z_max);
 
+        // Overshooting can land on zend to roundoff precision. Treat that as the endpoint
+        // instead of attempting another zero-length implicit step.
+        double endpoint_scale=fabs(zs);
+        if(fabs(zend)>endpoint_scale) endpoint_scale=fabs(zend);
+        if(fabs(zcrit)>endpoint_scale) endpoint_scale=fabs(zcrit);
+        if(endpoint_scale==0.0) endpoint_scale=1.0;
+        double endpoint_tol=1.0e-12*endpoint_scale;
+        if(Dz_in*1.0e-2>endpoint_tol) endpoint_tol=Dz_in*1.0e-2;
+
         //===========================================================================
         // make sure that max order is not set larger
         //===========================================================================
@@ -2031,6 +2018,15 @@ namespace ODE_solver
             }
             // avoid taking tiny last step [JC Aug 2018]
             if(abs(zcrit-zout)<=Dz_in*1.0e-2) zout=zcrit;
+
+            // If the proposed update no longer moves z and we are already at the requested
+            // output point, snap the stored solution to zend and leave the history intact.
+            if(fabs(zout-zin)<=endpoint_tol && fabs(zin-zend)<=endpoint_tol)
+            {
+                ODE_Solver_info.Snptr[0]->z=zend;
+                zin=zout=zend;
+                break;
+            }
 
             LAerror=ODE_Solver_compute_new_Solution_PDE_ODE_OAE(ODE_Solver_info.order, zout,
                                                                 ODE_Solver_info.tolSol,
@@ -2089,10 +2085,19 @@ namespace ODE_solver
                 }
                 //
                 zin=zout;
+
+                // Avoid strict floating-point endpoint comparisons after an accepted final step.
+                if(fabs(zin-zend)<=endpoint_tol)
+                {
+                    ODE_Solver_info.Snptr[0]->z=zend;
+                    zin=zout=zend;
+                    break;
+                }
             }
             else{ cout << " Unknown error in LA-solver accurred: " << LAerror << endl; exit(1); }
         }
-        while(ODE_Solver_info.direction*zout>ODE_Solver_info.direction*zend);
+        while(ODE_Solver_info.direction*zout>ODE_Solver_info.direction*zend &&
+              fabs(zout-zend)>endpoint_tol);
 
         //===========================================================================
         // save last step-size
@@ -2138,9 +2143,40 @@ namespace ODE_solver
         if(zs>zend) ODE_Solver_info.direction=1;
         else ODE_Solver_info.direction=-1;
 
+        // A previous overshooting call can leave zlast and the next requested zs separated only
+        // by roundoff. Snap these endpoint-level differences before enforcing history ordering.
+        double endpoint_scale=fabs(zlast);
+        if(fabs(zend)>endpoint_scale) endpoint_scale=fabs(zend);
+        if(fabs(zcrit)>endpoint_scale) endpoint_scale=fabs(zcrit);
+        if(endpoint_scale==0.0) endpoint_scale=1.0;
+        double endpoint_tol=1.0e-12*endpoint_scale;
+
         if(ODE_Solver_info.direction*zs<ODE_Solver_info.direction*zlast)
-            throw_error("ODE_Solver_Solve_history_PDE_ODE_OAE",
-                        "this should never happen", 2);
+        {
+            if(fabs(zs-zlast)<=endpoint_tol)
+            {
+                ODE_Solver_info.Snptr[0]->z=zs;
+                zlast=zs;
+            }
+            else throw_error("ODE_Solver_Solve_history_PDE_ODE_OAE",
+                             "this should never happen", 2);
+        }
+
+        // If the requested output was already reached by an earlier overshoot, just copy it.
+        if(fabs(zend-zlast)<=endpoint_tol)
+        {
+            if(ODE_Solver_info.verbosity>0) cout << " Copying solution " << endl;
+
+            ODE_Solver_info.Snptr[0]->z=zend;
+            Sz.z=zend;
+            Sz.y =ODE_Solver_info.Snptr[0]->y;
+            Sz.dy=ODE_Solver_info.Snptr[0]->dy;
+            return 0;
+        }
+
+        if(ODE_Solver_info.direction*zcrit>=ODE_Solver_info.direction*zlast &&
+           ODE_Solver_info.direction*zend<ODE_Solver_info.direction*zlast)
+            zcrit=zend;
 
         //===========================================================================
         // check if run is needed [if order == 1 --> only one solution known]
