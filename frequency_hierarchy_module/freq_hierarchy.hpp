@@ -376,11 +376,11 @@ public:
     virtual ~FH_ODE_def(){};
 
     /// Set the absolute tolerance on every equation.
-    void set_abs_tol(const double& atol) { tol_abs = atol; set_abs_tol(); }
+    void set_abs_tol(const double& atol) { tol_abs = atol; tolerance.abs.assign(number_eqs, tol_abs); }
     /// Set the absolute tolerance on equation `i` alone.
     void set_abs_tol(int i, const double& atol) { tolerance.abs[i] = atol; }
     /// Set the relative tolerance on every equation.
-    void set_rel_tol(const double& rtol) { tol_rel = rtol; set_rel_tol(); }
+    void set_rel_tol(const double& rtol) { tol_rel = rtol; tolerance.rel.assign(number_eqs, tol_rel); }
     /// Set the relative tolerance on equation `i` alone.
     void set_rel_tol(int i, const double& rtol) { tolerance.rel[i] = rtol; }
     /// Name of every slot of the state vector (see #index_map).
