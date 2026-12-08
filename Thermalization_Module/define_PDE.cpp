@@ -873,7 +873,11 @@ void fcn_jac_DC_emissivity(double z, vars_PDE_def &DEF, double *f, int col)
             f[i] = Delta;
         }
 
-        // comment JC: the derivative of the The-equation with respect to DIdc is still missing...
+        // The electron-temperature row includes the energy of the same
+        // DC collision term, integrated over the active frequency grid.
+        if(DEF.runflags.include_H_DCBR)
+            for(int i=nl; i<nu; i++)
+                f[nx]+=DEF.convert_drhog_dz * DEF.Int_wx3[i] * f[i];
         f[ind_DC]=1.0;
     }
 

@@ -339,11 +339,7 @@ double hyper_geom_2F1(double a, double b, double c, double x)
 //======================================================================
 double one_minus_exp_mx(double x)
 {
-    //==================================================================================
-    // for small x use series expansion for 1-exp(-x)
-    //==================================================================================
-    if(x<=0.001) return x*(1.0+(-0.5+(1.0/6+(-1.0/24+(1.0/120-1.0/720*x)*x)*x)*x)*x);
-    else return 1.0-exp(-x);
+    return -std::expm1(-x);
 }
 
 double nbb_func(double x){ return exp(-x)/one_minus_exp_mx(x); }      // == 1/[exp(x)-1]
