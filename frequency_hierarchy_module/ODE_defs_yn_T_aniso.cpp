@@ -951,14 +951,15 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
         // additional kinematic corrections to v_b equation
         if(pars.kinematic_corrs)
         {
-            // Combine the standard and spectral drag before evaluating it.
-            // Separate opposing G-dipole terms hide tiny v_b corrections
-            // from the numerical Jacobian (CT013).
+            //-----Overwrite the standard velocity RHS for numerical stability (CT013).-----
+            // Combine opposing G-dipole drag terms before evaluation; adding and then
+            // subtracting the standard drag can lose small terms to roundoff and hide
+            // tiny velocity corrections from the numerical Jacobian.
             f[index_v_b+shift_corr] = kv*del_pv.psi
                 -bg.Hc*state[index_v_b+shift_corr]
                 +kv*bg.sig_s2*state[index_delta_b+shift_corr]
-                +bg.dtau_deta/bg.R*(3.0*del_pv.epsilon1_1/4.0
-                    -vt_b*del_pv.epsilon0_0-state[index_v_b+shift_corr]);
+                +bg.dtau_deta/bg.R*(3.0*del_pv.epsilon1_1/4.0-vt_b*del_pv.epsilon0_0-state[index_v_b+shift_corr]);
+
             f[index_v_b+shift_corr] +=-3.0/bg.R*vt_b*epsilon_QS;
             f[index_v_b+shift_corr] +=-3.0/bg.R*bg.dtau_deta*4.0*theta_bar*(theta1-vt_b/3.0);
         }
@@ -1449,7 +1450,7 @@ void yn_T_aniso_system::j_source_update_full()
         //---------------------------------------------------------------------------------------
         // standard terms but with generalized potential driving
         //---------------------------------------------------------------------------------------
-        if(n>0) j00_source_y[n] += y10[n];
+        if(n>0) j00_source_y[n] += y10[n]; // bug fix by Wayne Hu [TODO: check how it affects DP]
         j00_source_y[n] += (pv.psi + (psi_prime - pv.dphi)/bg.dtau_deta)*b_vec_p[n];
 
         //---------------------------------------------------------------------------------------

@@ -635,3 +635,5 @@ Transfer_Database-*/
 # Sphinx documentation build and isolated environment
 /Documentation/_build/
 /.venv-docs/
+CosmoTherm-Github.xcworkspace/contents.xcworkspacedata
+CosmoTherm-Github.xcworkspace/xcuserdata/jchluba.xcuserdatad/UserInterfaceState.xcuserstate
