@@ -430,6 +430,18 @@ relativistically corrected DC (`xc_dc_rel`), BR only (`xc_br`), both
 et al. 2024 (`xc_corr`), or no DC/BR emission (`no_emission`).
 `FH: M treatment` uses an analytical mu shape or a tabulated, splined shape.
 
+With `FH: perturbed therm em = 1` in `yn_T_aniso_system`, the temperature
+perturbation shifts the emission operator's input and output frequencies.
+The explicit DC and BR fits also supply local rate responses. The BR fit
+uses the baryon perturbation for the ion-density response at fixed ionization
+and composition. Use a DC-only choice for calculations that omit BR from
+both the background and perturbations. The reduced BR fit is intended for
+the regime of efficient Compton redistribution. For `xc_corr`, the
+visibility table supplies the homogeneous rate and the perturbation uses
+the spectral shift with the existing scalar clock response. The full LOS
+source includes these local collision terms. The approximate LOS option
+uses the scattering-limit source.
+
 The three `FH: ell_max_...` values set the highest multipoles retained for
 neutrinos, temperature and distortions. Values below 4 are raised to 4.
 The single-wavenumber mode uses `FH: ksing`; the two FH batch modes use
