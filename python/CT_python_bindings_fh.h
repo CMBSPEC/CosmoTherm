@@ -425,6 +425,7 @@ conditions.
         // Perturbation switches (native FH runfile inputs).
         .def_readwrite("perturbed_heating", &FH_info::perturbed_heating, "Include perturbations of the heating source.")
         .def_readwrite("perturbed_therm_em", &FH_info::perturbed_therm_em, "Include perturbed thermal emission.")
+        .def_readwrite("correct_gauge_xc", &FH_info::correct_gauge_xc, "Include emission gauge corrections; enabled by default.")
         .def_readwrite("perturbed_therm_sc", &FH_info::perturbed_therm_sc, "Include perturbed thermal scattering.")
         .def_readwrite("Potential_driving", &FH_info::Potential_driving, "Include gravitational-potential driving terms.")
         .def_readwrite("Doppler_driving", &FH_info::Doppler_driving, "Include Doppler driving terms.")

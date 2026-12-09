@@ -306,6 +306,7 @@ FH_ODE_def* create_ode_def(Parameters_from_initfile* params, Cosmos* cosm, doubl
     if (params->FH.ode_def == "yn_T_aniso_system")
     {
         yn_T_aniso_system_pars p;
+        p.correct_gauge_xc=params->FH.correct_gauge_xc;
         p.n_max        =params->FH.yn_max;
         p.xc_treatment =params->FH.xc_treatment;
         p.initial_distortion=params->FH.initial_distortion;

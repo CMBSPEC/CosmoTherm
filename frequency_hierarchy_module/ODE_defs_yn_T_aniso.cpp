@@ -1,6 +1,6 @@
 //============================================================================//
 // Author: Jens Chluba (Feb 2026)
-// Last modification: Feb 2026
+// Last modification: Dec 2026
 // University of Manchester
 // All rights reserved.
 //============================================================================//
@@ -10,6 +10,7 @@
 // in the presence of partial thermalization. It is based on 'yn_aniso_system'
 //
 //============================================================================//
+// Added gauge correction to DC/BR term https://arxiv.org/abs/2611.38173 [WH+JC]
 
 #include "freq_hierarchy.hpp"
 #include "Source_functions.hpp"
@@ -89,9 +90,9 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     //FH_show_matrix(BK_matrix); wait_f_r();
     //FH_show_matrix(KB_matrix); wait_f_r();
 
-    if(pars.perturbed_therm_em)
+    if(pars.perturbed_therm_em && pars.correct_gauge_xc)
     {
-        // D/x_c maps the mu coefficient to the G and mu rows.
+        // Gauge correction: D/x_c maps the mu coefficient to the G and mu rows.
         vector<double> emission_column(pars.n_max+3, 0.0);
         emission_column.front()=FH_constants::gamma_T;
         emission_column.back()=-FH_constants::gamma_N;
@@ -430,7 +431,9 @@ void yn_T_aniso_system::background_update(double z)
     bg.xc   = xc_functions.get_x_crit(z);
     bg.aT   = bg.xc*FH_constants::gamma_T;
     bg.amu  = bg.xc*FH_constants::gamma_N;
-    if(pars.perturbed_therm_em)
+
+    // TODO: add better treatement for xc_corr case [JC]
+    if(pars.perturbed_therm_em && pars.correct_gauge_xc)
         xc_response=xc_functions.get_x_crit_response(z);
     
     //----------------------------------------------------------------------
@@ -461,6 +464,9 @@ void yn_T_aniso_system::background_update(double z)
     dS_dz=source->eval(bg);
 }
 
+//============================================================================//
+// treatment of DC/BR terms and gauge corrections [WH]
+//============================================================================//
 double yn_T_aniso_system::emission_rate_coefficient(int row) const
 {
     if(row==0) return bg.aT;
@@ -728,7 +734,7 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
             Memsc_y00=M_dot_V(KD_matrix, y00);
 
-        if(pars.perturbed_therm_em && bg.xc!=0.0)
+        if(pars.perturbed_therm_em && pars.correct_gauge_xc && bg.xc!=0.0)
             for(int row=0; row<pars.n_max+3; ++row)
                 emission_temperature_y00[row]=emission_temperature_term(row, y00.data());
         
@@ -992,7 +998,7 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
         // additional kinematic corrections to v_b equation
         if(pars.kinematic_corrs)
         {
-            //-----Overwrite the standard velocity RHS for numerical stability (CT013).-----
+            // Overwrite the standard velocity RHS for numerical stability (CT013).
             // Combine opposing G-dipole drag terms before evaluation; adding and then
             // subtracting the standard drag can lose small terms to roundoff and hide
             // tiny velocity corrections from the numerical Jacobian.
@@ -1057,7 +1063,7 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
         if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
             f[SD_index+0] += bg.dysc_deta * (delta_b+theta0+pv.psi) * Memsc_y00[iy];
 
-        if(pars.perturbed_therm_em && bg.xc!=0.0)
+        if(pars.perturbed_therm_em && pars.correct_gauge_xc && bg.xc!=0.0)
             f[SD_index+0] += bg.dysc_deta * (theta0*emission_temperature_y00[iy]
                                              + delta_b*emission_ion_term(iy, y00.back()));
         
@@ -1268,7 +1274,7 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
             if(pars.perturbed_therm_sc)
                 f[SD_index+0] += bg.dysc_deta * theta0 * BK_matrix [iy10][iy00];
 
-            if(pars.perturbed_therm_em && bg.xc!=0.0)
+            if(pars.perturbed_therm_em && pars.correct_gauge_xc && bg.xc!=0.0)
             {
                 double response=theta0*bg.xc*emission_commutator[iy10][iy00];
                 if(col==index_mu_bg)
@@ -1310,7 +1316,7 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
                 f[SD_index+0] += bg.dysc_deta * pv.dpsi * Memsc_y00[iy10];
         }
 
-        if(pars.perturbed_therm_em && bg.xc!=0.0)
+        if(pars.perturbed_therm_em && pars.correct_gauge_xc && bg.xc!=0.0)
         {
             if(col==index_theta)
                 f[SD_index+0] += bg.dysc_deta*emission_temperature_term(iy10, state+index_theta_bg);
@@ -1536,7 +1542,7 @@ void yn_T_aniso_system::j_source_update_full()
             if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
                 j00_source_y[n] += bg.theta_cmb * (delta_b+pv.psi+theta_0) * Memsc_y00[n];
 
-            if(pars.perturbed_therm_em && bg.xc!=0.0)
+            if(pars.perturbed_therm_em && pars.correct_gauge_xc && bg.xc!=0.0)
                 j00_source_y[n] += bg.theta_cmb * (theta_0*emission_temperature_y00[n]
                                                    + delta_b*emission_ion_term(n, y00.back()));
 

@@ -175,7 +175,7 @@ double xc_Imu_Jbb_treatment::get_x_crit(double z, string selection)
     else if(selection=="xc_br") xc=get_x_br(z);
     // DC + BR relativistic
     else if(selection=="xc_dc+xc_br") xc=get_x_dcbr(z, 1);
-    // Visibility-calibrated effective turnover.
+    // Visibility-calibrated effective turnover (Evangelista et al., arXiv:2501.12822).
     else if(selection=="xc_corr") xc=get_x_dc(z)*get_Imu(z);
     // add case without emission
     else if(selection=="no_emission") xc=0.0;
@@ -191,7 +191,8 @@ double xc_Imu_Jbb_treatment::get_x_crit(double z)
 
 xc_Imu_Jbb_treatment::local_response xc_Imu_Jbb_treatment::get_x_crit_response(double z)
 {
-    if(pre_selection=="xc_dc") return {0.5, 0.0};
+    // Use the DC-only gauge response for xc_corr until its dedicated setup is available [JC]
+    if(pre_selection=="xc_dc" || pre_selection=="xc_corr") return {0.5, 0.0};
 
     // The BR turnover is proportional to sqrt(n_i) at fixed temperature and
     // composition. The fitted redshift exponent already includes n_i ~ T^3.
@@ -214,8 +215,7 @@ xc_Imu_Jbb_treatment::local_response xc_Imu_Jbb_treatment::get_x_crit_response(d
                 br_weight*br_ion_exponent};
     }
 
-    // The calibrated xc_corr visibility supplies only a background rate.
-    // Retain its scalar clock prescription; the spectral shift still applies.
+    // No emission has no local rate response.
     return {0.0, 0.0};
 }
 

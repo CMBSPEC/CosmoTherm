@@ -23,7 +23,7 @@ struct yn_system_pars
                             // "xc_dc_rel"   : DC only (relativistic)
                             // "xc_br"       : BR only
                             // "xc_dc+xc_br" : DC + BR relativistic
-                            // "xc_corr"     : visibility-calibrated effective turnover
+                            // "xc_corr"     : visibility-calibrated effective turnover (Evangelista et al., arXiv:2501.12822)
                             // "no_emission" : set xc=0 to mimic no emission
     
     bool initial_distortion, PS_tight_coupling;// modified initial spectrum

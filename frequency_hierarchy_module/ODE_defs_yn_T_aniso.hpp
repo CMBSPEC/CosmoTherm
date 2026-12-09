@@ -1,6 +1,6 @@
 //============================================================================//
 // Author: Jens Chluba (Feb 2026)
-// Last modification: Feb 2026
+// Last modification: Dec 2026
 // University of Manchester
 // All rights reserved.
 //============================================================================//
@@ -10,6 +10,7 @@
 // in the presence of partial thermalization. It is based on 'yn_aniso_system'
 //
 //============================================================================//
+// Added gauge correction to DC/BR term https://arxiv.org/abs/2611.38173 [WH+JC]
 
 #ifndef YNTANISO_H
 #define YNTANISO_H
@@ -31,6 +32,7 @@ struct yn_T_aniso_system_pars : yn_system_pars, aniso_system_pars
     // physics settings
     bool perturbed_heating;
     bool perturbed_therm_em;
+    bool correct_gauge_xc;
     bool perturbed_therm_sc;
     bool Potential_driving;
     bool Doppler_driving;
@@ -40,6 +42,7 @@ struct yn_T_aniso_system_pars : yn_system_pars, aniso_system_pars
     {
         ell_max_FH=5;
         
+        correct_gauge_xc=true;
         perturbed_heating=1;
         perturbed_therm_em=perturbed_therm_sc=1;
         Potential_driving=Doppler_driving=1;

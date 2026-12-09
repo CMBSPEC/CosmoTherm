@@ -426,21 +426,31 @@ requires nonzero `Drho_rho` (or its `normalize_Dlnrho` default).
 
 `FH: xc treatment` selects the critical-frequency treatment: DC only (`xc_dc`),
 relativistically corrected DC (`xc_dc_rel`), BR only (`xc_br`), both
-(`xc_dc+xc_br`), the corrected treatment of Evangelista
-et al. 2024 (`xc_corr`), or no DC/BR emission (`no_emission`).
+(`xc_dc+xc_br`), the visibility-calibrated effective turnover (`xc_corr`;
+Evangelista, Chluba & Pace, [arXiv:2501.12822](https://arxiv.org/abs/2501.12822),
+Section 4.3), or no DC/BR emission (`no_emission`).
 `FH: M treatment` uses an analytical mu shape or a tabulated, splined shape.
 
-With `FH: perturbed therm em = 1` in `yn_T_aniso_system`, the temperature
-perturbation shifts the emission operator's input and output frequencies.
-The explicit DC and BR fits also supply local rate responses. The BR fit
-uses the baryon perturbation for the ion-density response at fixed ionization
-and composition. Use a DC-only choice for calculations that omit BR from
-both the background and perturbations. The reduced BR fit is intended for
-the regime of efficient Compton redistribution. For `xc_corr`, the
-visibility table supplies the homogeneous rate and the perturbation uses
-the spectral shift with the existing scalar clock response. The full LOS
-source includes these local collision terms. The approximate LOS option
-uses the scattering-limit source.
+`FH: correct gauge xc = 1` enables the additional emission gauge corrections
+in `yn_T_aniso_system` when `FH: perturbed therm em = 1`. It defaults to `1`;
+set it to `0` to recover the original scalar-clock emission perturbation. It leaves the
+selected background `FH: xc treatment` unchanged. The Python attribute is
+`FHParameters.correct_gauge_xc`.
+
+When enabled, the temperature perturbation shifts the emission operator's
+input and output frequencies through the commutator and changes the local
+rate factor multiplying the background emission term. DC-only choices use
+the corresponding nonrelativistic or relativistic DC response; `xc_dc+xc_br`
+uses the weighted DC + BR response, and `xc_br` uses the BR response. The BR
+fit uses the baryon perturbation for the ion-density response at fixed
+ionization and composition and is intended for efficient Compton
+redistribution. For now, `xc_corr` uses the nonrelativistic DC-only gauge
+response with its existing homogeneous rate; a dedicated response will be
+added later. `no_emission` remains unaffected.
+
+The evolution equations, analytic Jacobian and full LOS source include these
+corrections consistently. The approximate LOS option uses the scattering-limit
+source.
 
 The three `FH: ell_max_...` values set the highest multipoles retained for
 neutrinos, temperature and distortions. Values below 4 are raised to 4.

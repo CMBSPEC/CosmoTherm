@@ -59,6 +59,7 @@ FH_info::FH_info()
     heating_mode = "no_heating";
     source_mode = "no_source";
     xc_treatment = "xc_dc+xc_br";
+    correct_gauge_xc = true;
     M_treatment = "analytical";
 
     yn_max = 0;
@@ -146,6 +147,7 @@ void FH_info::show() const
     cout << " compute delta var : " << calc_corrs << endl;
     cout << " kinematic corrs   : " << kinematic_corrs << endl;
 
+    cout << " correct gauge xc  : " << correct_gauge_xc << endl;
     cout << " xc treatment      : " << xc_treatment << endl;
     cout << " M treatment       : " << M_treatment << endl;
     cout << " include_pol       : " << include_pol << endl;
