@@ -43,6 +43,11 @@ The C++ executable needs:
 - [GSL](https://www.gnu.org/software/gsl/) and its development headers.
 - [Boost](https://www.boost.org/) headers.
 
+OpenMP is used to parallelise parts of the calculation. Depending on your compiler
+and system, you may need to install or configure OpenMP support before building.
+The current CMake build checks for C++ OpenMP support and stops with an explanatory
+error if it is unavailable.
+
 Grace (xmgrace) can display live plots of the evolving photon spectrum during
 thermalization calculations, which can be very useful for educational purposes or debugging. In a C++ runfile, set `show video = 1` to display
 them, or `show video = 0` to disable them.
