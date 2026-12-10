@@ -278,7 +278,7 @@ CosmoTherm was first developed by Jens Chluba at CITA in 2011, building on work
 from his PhD at MPA. It was subsequently extended by the ERC-funded CMBSPEC team
 and other contributors.
 
-Contributors to CosmoTherm and its bundled numerical and physics routines
+List of main contributors to CosmoTherm through the yearss
 (in alphabetical order by surname):
 
 - Sandeep Acharya
@@ -287,12 +287,14 @@ Contributors to CosmoTherm and its bundled numerical and physics routines
 - Jiten Dhandha
 - Sara Evangelista
 - Luke Hart
+- Wayne Hu
 - Tom Kite
 - Andrina Nicola
 - Andrea Ravenni
 - Abir Sarkar
 - Rajat M. Thomas
 - Geoff Vasil
+- David Zegeye
 
 The source-file credits and Git history record contributions throughout the project,
 including work that predates the available commit history.
