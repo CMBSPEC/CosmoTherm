@@ -22,6 +22,21 @@ def copy_runfiles(root, site):
             shutil.copy2(runfile, target)
 
 
+def copy_notebooks(root, site):
+    """Copy notebook downloads and map their Markdown links to the built paths."""
+    notebooks = sorted((root / "example_notebooks").glob("*.ipynb"))
+    notebooks.append(root / "runfiles/pytest/pytest.ipynb")
+    links = {}
+    for notebook in notebooks:
+        relative = notebook.relative_to(root)
+        target = site / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(notebook, target)
+        for source in (notebook.name, relative.as_posix(), "../" + relative.as_posix()):
+            links[source] = relative.as_posix()
+    return links
+
+
 def main():
     root = Path(__file__).resolve().parents[1]
     site = root / "Documentation/html"
@@ -42,13 +57,17 @@ def main():
     python_pages = {
         "Documentation/sphinx/installation.md": "installation.html",
         "Documentation/sphinx/documentation.rst": "documentation.html",
+        "Documentation/sphinx/tutorials.rst": "tutorials.html",
         "sphinx/documentation.rst": "documentation.html",
     }
+    notebook_links = copy_notebooks(root, site)
     for page in site.glob("*.html"):
         html = page.read_text(encoding="utf-8")
         for source, destination in python_pages.items():
             target = os.path.relpath(site / "python" / destination, page.parent)
             html = html.replace(f'href="{source}"', f'href="{target}"')
+        for source, destination in notebook_links.items():
+            html = html.replace(f'href="{source}"', f'href="{destination}"')
         page.write_text(html, encoding="utf-8")
     copy_runfiles(root, site)
     # Keep figure downloads available at the paths used by the Markdown pages.

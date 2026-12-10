@@ -374,7 +374,7 @@ The Python FH interface supports `Freq_hierarchy_sing` with `yn_system` or
 `yn_T_aniso_system`,
 `no_source` / `Inject_T_shift` / `Dp_p_conversion`, and no/Gaussian/decay heating. Use `FHParameters`,
 `read_parameter_file` and `solve_frequency_hierarchy`; see the
-FH example in `python notebooks/frequency_hierarchy_tutorial.ipynb` in your local
+FH example in `example_notebooks/frequency_hierarchy_tutorial.ipynb` in your local
 folder. Scalar angular power spectra use `solve_frequency_hierarchy_power_spectrum`
 with `yn_T_aniso_system`, as shown in the same tutorial. Other FH workflows
 remain unexposed. Python returns result objects with the available arrays. `state_file`, `spectrum_file` and

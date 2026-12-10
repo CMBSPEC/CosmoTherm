@@ -168,6 +168,10 @@ Shared runfiles live in `runfiles/`, with frequency-hierarchy examples grouped
 under `runfiles/FH-examples/`. Project-specific folders live under `runfiles/Project-runfiles/`.
 Python/C++ comparison files are grouped under `runfiles/pytest/`.
 
+Python tutorials and interface checks live in
+`example_notebooks/`. See the [Python tutorials](Documentation/sphinx/tutorials.rst)
+for notebook descriptions and execution instructions.
+
 The maintained runfiles provide a parameter reference and examples for different calculations:
 
 - [parameters-ref.ini](runfiles/parameters-ref.ini): settings, available options

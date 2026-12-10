@@ -22,7 +22,7 @@ The following files cover the different parts of the documentation:
 * **Python installation:** ``Documentation/sphinx/installation.md``.
 * **Runfile explanations:** ``runfiles/Runfile_Guide.md``. The Python site includes
   this file automatically, so there is only one copy to maintain.
-* **Tutorial examples:** the notebooks in ``python notebooks/``.
+* **Tutorial examples:** the notebooks in ``example_notebooks/``.
 * **Other Python guide pages:** ``Documentation/sphinx/``.
 * **Python function and parameter descriptions:** the documentation comments next
   to the definitions in ``python/CT_python_bindings*.h`` and

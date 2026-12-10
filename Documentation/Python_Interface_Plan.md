@@ -102,12 +102,12 @@ A default run with `special_outputs="Greens"` is still read as `"default"`.
 
 Tracked working examples:
 
-- [Thermalization tutorial](../python%20notebooks/thermalization_tutorial.ipynb): run,
+- [Thermalization tutorial](../example_notebooks/thermalization_tutorial.ipynb): run,
   save/load, getters, native tables and a short Green's readout from the same run.
-- [FH tutorial](../python%20notebooks/frequency_hierarchy_tutorial.ipynb): supported
+- [FH tutorial](../example_notebooks/frequency_hierarchy_tutorial.ipynb): supported
   hierarchy workflows and results.
-- [Heating response](../python%20notebooks/heating_response.ipynb): explicit scan and
-  visibility normalization conventions.
+- [Thermalization visibility](../example_notebooks/thermalization_visibility.ipynb): delta-z visibility scan,
+  saved summary table and execution checks.
 
 The former general documentation notebook was removed in favour of these tutorials.
 Full documentation is planned in Sphinx; the README links the current examples.
@@ -286,7 +286,7 @@ the current interface has rerun the entire matrix.
   native comparison is now completed above; physics convergence is not established.
 
 These are consistency checks, not validation of every parameter combination.
-Earlier matrix scripts/logs were temporary; local `test.ipynb` is ignored by Git.
+Earlier matrix scripts/logs were temporary; the former local `test.ipynb` has been reviewed and renamed to `example_notebooks/python_interface_checks.ipynb`. Historical check records above describe their original runs.
 
 ### Reionization reference
 
