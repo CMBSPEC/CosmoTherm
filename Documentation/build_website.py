@@ -1,3 +1,6 @@
+# Author: Sara Evangelista
+# Copyright (C) 2026 Sara Evangelista
+
 """Build the linked Doxygen and Sphinx sites using the current Python environment."""
 
 from pathlib import Path

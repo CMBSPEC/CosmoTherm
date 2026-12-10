@@ -1,3 +1,5 @@
+// Author: Jens Chluba
+
 /**
  * @file File.h
  * @brief Reads numbers out of plain-text data files laid out in columns.

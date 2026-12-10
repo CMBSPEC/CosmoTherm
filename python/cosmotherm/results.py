@@ -1,3 +1,6 @@
+# Author: Sara Evangelista
+# Copyright (C) 2026 Sara Evangelista
+
 """NPZ archives of completed CosmoTherm runs.
 
 Where each part lives:

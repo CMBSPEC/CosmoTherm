@@ -1,3 +1,6 @@
+// Author: Jens Chluba
+// Contributors: Boris Bolliet
+
 //==================================================================================================
 //
 // to compute solution for total energetics of the problem

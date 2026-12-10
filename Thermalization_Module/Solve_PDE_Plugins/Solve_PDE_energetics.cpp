@@ -1,3 +1,5 @@
+// Author: Jens Chluba
+
 //==================================================================================================
 //
 // Solve simple coupled equation for total energetics of problem

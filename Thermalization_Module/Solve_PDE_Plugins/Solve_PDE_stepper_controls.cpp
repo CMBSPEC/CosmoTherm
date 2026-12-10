@@ -1,3 +1,5 @@
+// Author: Jens Chluba
+
 //==================================================================================================
 //
 // control of stepper variables (step-size, order of scheme etc)

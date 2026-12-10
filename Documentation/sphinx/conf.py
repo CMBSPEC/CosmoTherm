@@ -1,3 +1,6 @@
+# Author: Sara Evangelista
+# Copyright (C) 2026 Sara Evangelista
+
 """Build the guides and API reference from the installed Python interface."""
 
 from pathlib import Path

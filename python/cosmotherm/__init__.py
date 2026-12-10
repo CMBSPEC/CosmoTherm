@@ -1,3 +1,6 @@
+# Author: Sara Evangelista
+# Copyright (C) 2026 Sara Evangelista
+
 """CosmoTherm thermalization, frequency-hierarchy solvers and result handling."""
 
 from ._core import (

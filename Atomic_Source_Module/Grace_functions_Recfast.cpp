@@ -1,3 +1,5 @@
+// Author: Jens Chluba
+
 void add_vertical_line(string set, double x)
 {
     GracePrintf((set+" point %10.16f, %10.16f").c_str(), x*(1.0-1.0e-10), -1.0e+10);

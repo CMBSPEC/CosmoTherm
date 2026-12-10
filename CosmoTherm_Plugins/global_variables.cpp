@@ -1,3 +1,6 @@
+// Author: Jens Chluba
+// Contributors: Tom Kite and Sara Evangelista
+
 //==================================================================================================
 // Info for 'Greens' and 'visibility' runmodes and
 // for passing on the data about cosmology and input parameters

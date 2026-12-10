@@ -1,3 +1,6 @@
+// Author: Jens Chluba
+// Contributors: Bryce Cyr
+
 //==================================================================================================
 //
 // cosmic string injection (heating mode = 9)

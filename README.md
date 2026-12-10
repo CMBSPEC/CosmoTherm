@@ -265,13 +265,7 @@ from the software licence.
 
 CosmoTherm is licensed under the GNU General Public License, version 3 or later.
 See [LICENSE](LICENSE) for the terms and [COPYRIGHT](COPYRIGHT) for the copyright
-holders.
-
-## Copyright
-
-Copyright is held by the CosmoTherm authors in their respective contributions.
-See [COPYRIGHT](COPYRIGHT) for the list of holders. Existing source-file copyright
-notices, author credits and third-party notices are retained.
+statement.
 
 ## Authors
 

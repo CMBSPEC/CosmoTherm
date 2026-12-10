@@ -1,16 +1,10 @@
 CosmoTherm
-Copyright (C) 2011-2026 CosmoTherm contributors
+Copyright (C) 2011-2026 the respective authors
 
-Copyright is held by the following authors in their respective contributions:
+Each author holds copyright in their own contributions to CosmoTherm, including
+source code and notebooks.
 
-  Sandeep Acharya
-  Boris Bolliet
-  Jens Chluba
-  Bryce Cyr
-  Jiten Dhandha
-  Sara Evangelista
-  Tom Kite
-  Andrea Ravenni
+Attribution is recorded in source-file headers, notebook author credits and Git
+history, including credits for work done before the available commit history.
 
-Specific contributions are recorded in the source-file credits and Git history,
-including credits for work that predates the available commit history.
+Existing copyright notices, author credits and third-party notices are retained.

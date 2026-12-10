@@ -1,3 +1,5 @@
+// Author: Jens Chluba
+
 //==================================================================================================
 //
 // parameter classes for photon conversion cases

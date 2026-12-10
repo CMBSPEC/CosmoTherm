@@ -1,3 +1,5 @@
+// Author: Jens Chluba
+
 //==================================================================================================
 //
 // terms related to simple Ly-c absorption [added JC, Aug 2018]

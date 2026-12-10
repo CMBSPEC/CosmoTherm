@@ -1,3 +1,5 @@
+// Author: Jens Chluba
+
 #include<iostream>
 #include<string>
 #include<Cosmos.h>

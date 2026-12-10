@@ -1,3 +1,6 @@
+# Author: Sara Evangelista
+# Copyright (C) 2026 Sara Evangelista
+
 """Read the text files that the C++ code writes, from a run's output folder.
 
     run = ct.read_run("path/for/output", "FH")                         # a single FH run

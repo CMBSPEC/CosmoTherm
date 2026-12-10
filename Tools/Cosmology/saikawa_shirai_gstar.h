@@ -1,3 +1,5 @@
+// Author: Tom Kite
+
 #ifndef SS_GSTAR_H
 #define SS_GSTAR_H
 

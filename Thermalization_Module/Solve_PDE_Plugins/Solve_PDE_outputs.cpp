@@ -1,3 +1,6 @@
+// Author: Jens Chluba
+// Contributors: Boris Bolliet
+
 //==================================================================================================
 //
 // decide which outputs

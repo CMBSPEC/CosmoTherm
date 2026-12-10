@@ -1,3 +1,6 @@
+# Author: Sara Evangelista
+# Copyright (C) 2026 Sara Evangelista
+
 """Frequency-hierarchy (FH) results.
 
 The C++ solver returns plain tables (dictionaries of NumPy columns). FHSolution

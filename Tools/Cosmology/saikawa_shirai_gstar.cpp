@@ -1,3 +1,5 @@
+// Author: Tom Kite
+
 
 #include "saikawa_shirai_gstar.h"
 #include "routines.h"

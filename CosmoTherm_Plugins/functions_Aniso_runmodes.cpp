@@ -1,3 +1,5 @@
+// Author: Jens Chluba
+
 //==================================================================================================
 //
 // These are functions relevant to the versus anisotropy runmodes of CosmoTherm

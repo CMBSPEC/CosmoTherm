@@ -1,3 +1,6 @@
+// Authors: Jens Chluba and Tom Kite
+// Contributors: Sara Evangelista
+
 /**
  * @file global_variables.h
  * @brief The run-parameter container: everything a `.ini` runfile can set, in one object.

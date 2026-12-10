@@ -1,3 +1,5 @@
+// Author: Jens Chluba
+
 //==================================================================================================
 //
 // global functions that are part of the main CosmoTherm setup and runmodes

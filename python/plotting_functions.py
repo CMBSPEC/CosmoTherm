@@ -1,3 +1,8 @@
+# Author: Jiten Dhandha, original plotting helpers
+# 2026: Sara Evangelista, further development and extensions
+# Copyright (C) 2022 Jiten Dhandha
+# Copyright (C) 2026 Sara Evangelista
+
 import numpy as np
 import matplotlib as mpl
 from matplotlib import pyplot as plt

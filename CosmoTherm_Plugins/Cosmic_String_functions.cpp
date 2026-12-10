@@ -1,3 +1,6 @@
+// Author: Jens Chluba
+// Contributors: Bryce Cyr
+
 Results_Data run_CosmoTherm_default(const Parameters_from_initfile &pars, Cosmos &cosm);
 
 //==================================================================================================
