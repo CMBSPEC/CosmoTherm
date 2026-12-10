@@ -37,9 +37,9 @@ If you are only interested in the Python interface, see the
 
 The C++ executable needs:
 
-- A C++17 compiler with OpenMP support. GNU C++ (`g++`) is recommended.
-  OpenMP is required; CMake stops with an explanatory error if it is unavailable.
-- CMake 3.15 or newer, Make and Git.
+- A C++17 compiler. GNU C++ (`g++`) is recommended.
+- **OpenMP support for C++**, required for both the C++ executable and Python interface.
+- CMake 3.15 or newer.
 - [GSL](https://www.gnu.org/software/gsl/) and its development headers.
 - [Boost](https://www.boost.org/) headers.
 
