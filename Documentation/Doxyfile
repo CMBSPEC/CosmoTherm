@@ -49,7 +49,8 @@ EXCLUDE                = ./Tools/Cosmology/Recfast++ \
 EXCLUDE_PATTERNS       = */TIDY.md \
                          */CosmoTherm_Roadmap.md \
                          */Git_Migration_Plan.md \
-                         */Python_Interface_Plan.md
+                         */Python_Interface_Plan.md \
+                         */runfiles/Project-runfiles/B-modes/NOTES.md
 
 # Use the repository README as the site's front page.
 USE_MDFILE_AS_MAINPAGE = ./README.md
