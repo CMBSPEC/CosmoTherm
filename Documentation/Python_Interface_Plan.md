@@ -1,8 +1,9 @@
 # Python interface work plan
 
-Updated 30 September 2026 after checking the current bindings, Python package,
-tracked tutorials and previous validation records. This update is a source/status
-review, not a new numerical validation campaign.
+Updated 10 December 2026 while merging `main` and `pyhton-interface` into `dev`.
+The September validation records below remain historical evidence. The merge adds
+the unequal-cutoff FH getter fix and its focused regression tests; later
+dark-photon work remains on its separate branch.
 
 ## Scope and completion status
 
@@ -129,9 +130,10 @@ Full documentation is planned in Sphinx; the README links the current examples.
 - [x] Check the current thermalization and FH tutorial cells against existing run
   artifacts (30 September 2026); see the validation record below. No new solver
   runs were needed. Recheck affected cells when code or examples change.
-- [ ] Preserve a reproducible, tracked regression check for the supported workflows.
-  Earlier records refer to local installation checks and ignored notebooks; no
-  tracked project test suite was found in `tests/` in this checkout.
+- [ ] Extend reproducible, tracked regression coverage for the supported workflows.
+  Five focused unequal-cutoff FH getter tests now live in
+  `python/tests/test_fh_getters.py`, including archive recovery and a native output
+  comparison. Broader thermalization, FH and scalar-PS checks remain to be added.
 
 ### Outstanding validation
 
@@ -179,6 +181,30 @@ Full documentation is planned in Sphinx; the README links the current examples.
 Choose these by research need; they are not prerequisites for using current workflows.
 
 ## Validation evidence and its limits
+
+### Unequal-cutoff FH getter fix merged into dev, 10 December 2026
+
+The `pyhton-interface` change at `f14ceff5` recovers computation-basis coefficients
+from the full stored state when temperature and distortion hierarchy cutoffs
+differ. `get_names(ell=...)` lists the evolved coefficients; requesting a missing
+coefficient raises `ValueError`. Converted bases retain their stored coverage.
+Older FH archives with complete raw histories can recover the missing partial
+computation-basis tables without changing the archive format.
+
+Run the focused checks against the installed checkout with:
+
+```sh
+python -m unittest discover -s python/tests -p 'test_fh_getters.py' -v
+```
+
+All five tests passed on the merged checkout on 10 December 2026 using
+`OMP_NUM_THREADS=2 .venv/bin/python` and the discovery command above.
+
+The five tests cover both cutoff directions, existing and converted blocks,
+independent returned arrays, new/older NPZ archives and a short solve compared
+with its native full-state output. They check getter and persistence consistency;
+they do not establish numerical convergence or validate the separate numerical
+fix branches.
 
 ### Separate Python/standalone scalar-PS comparison, 30 September 2026
 

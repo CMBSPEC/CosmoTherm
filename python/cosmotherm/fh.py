@@ -23,6 +23,7 @@ _SCALE_FACTOR = "a=1/(1+z)"
 # Internal table names, e.g. "observer-basis_2" or "observer-basis_rmax6_2".
 # The "_rmax6" part only records that all six residual modes were used.
 _TABLE_NAME = re.compile(r"(computation|scattering|observer)-basis(?:_rmax\d+)?(?:_(\d+))?")
+_RAW_COEFFICIENT = re.compile(r"(theta|y_(\d+)|mu)_(bg|\d+)")
 
 
 def _index_tables(group):
@@ -34,6 +35,25 @@ def _index_tables(group):
             ell = None if match.group(2) is None else int(match.group(2))
             index[(match.group(1), ell)] = table
     return index
+
+
+def _computation_tables(full):
+    """Collect evolved coefficients, including blocks with unequal cutoffs.
+
+    Arrays remain shared with the full state for NPZ storage. Missing theta or
+    distortion multipoles are left out; they are not replaced with zeros.
+    """
+    tables = {}
+    for raw_name, values in full.items():
+        match = _RAW_COEFFICIENT.fullmatch(raw_name)
+        if match is None:
+            continue
+        variable, order, component = match.groups()
+        label = "computation-basis" + ("" if component == "bg" else f"_{component}")
+        table = tables.setdefault(label, {_SCALE_FACTOR: full[_SCALE_FACTOR]})
+        name = ("y" if order == "0" else f"y{order}") if order is not None else variable
+        table[name] = values
+    return tables
 
 
 def _query(values, name):
@@ -66,16 +86,26 @@ class FHSolution:
     Unavailable multipoles raise an error listing the available values for
     that basis and table type.
 
+    Computation-basis coefficients follow their own hierarchy cutoffs.
+    get_names(ell=...) lists only the coefficients evolved at that multipole;
+    for example y and mu can be available beyond the temperature cutoff.
+    Converted bases require a complete stored block, including theta.
+
     Example: f.get_coefficients("y", basis="observer", ell=0) returns the
     observer-basis y of multipole 0 on the stored grid; add z=... to interpolate.
     """
 
     def __init__(self, tables):
         # tables: the dictionary returned by the C++ solver or read from a file.
-        self._tables = tables
-        self._states = _index_tables(tables["state"])
-        self._spectra = _index_tables(tables["spectra"])
         full = tables["state"]["full"]
+        # Recover partial coefficient blocks from solves and older NPZ archives.
+        # Copy mappings so constructing a result does not change the input tables.
+        states = dict(tables["state"])
+        for label, columns in _computation_tables(full).items():
+            states[label] = {**states.get(label, {}), **columns}
+        self._tables = {**tables, "state": states}
+        self._states = _index_tables(states)
+        self._spectra = _index_tables(tables["spectra"])
         self._z = full["z"]
         # Raw variables that get_coefficients already gives (computation basis),
         # mapped to that call, so each quantity has exactly one way to reach it.
@@ -119,7 +149,11 @@ class FHSolution:
     # --- coefficients in one basis ---
 
     def get_names(self, basis="computation", ell=None):
-        """Coefficient names in the order get_coefficients returns them."""
+        """Available coefficient names in the order get_coefficients returns them.
+
+        With unequal cutoffs, computation-basis blocks can omit theta or contain
+        only theta. Requesting an absent coefficient raises ValueError.
+        """
         return [name for name in self._state_table(basis, ell) if name != _SCALE_FACTOR]
 
     def get_coefficients(self, names=None, basis="computation", ell=None, z=None):
