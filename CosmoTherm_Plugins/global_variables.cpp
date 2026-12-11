@@ -58,7 +58,7 @@ FH_info::FH_info()
     ode_def = "aniso_system";
     heating_mode = "no_heating";
     source_mode = "no_source";
-    xc_treatment = "xc_dc+xc_br";
+    xc_treatment = "xc_dc_br";
     correct_gauge_xc = true;
     M_treatment = "analytical";
 

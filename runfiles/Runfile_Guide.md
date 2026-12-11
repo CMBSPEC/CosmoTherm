@@ -426,7 +426,7 @@ requires nonzero `Drho_rho` (or its `normalize_Dlnrho` default).
 
 `FH: xc treatment` selects the critical-frequency treatment: DC only (`xc_dc`),
 relativistically corrected DC (`xc_dc_rel`), BR only (`xc_br`), both
-(`xc_dc+xc_br`), the visibility-calibrated effective turnover (`xc_corr`;
+(`xc_dc_br`), the visibility-calibrated effective turnover (`xc_corr`;
 Evangelista, Chluba & Pace, [arXiv:2501.12822](https://arxiv.org/abs/2501.12822),
 Section 4.3), or no DC/BR emission (`no_emission`).
 `FH: M treatment` uses an analytical mu shape or a tabulated, splined shape.
@@ -440,7 +440,7 @@ selected background `FH: xc treatment` unchanged. The Python attribute is
 When enabled, the temperature perturbation shifts the emission operator's
 input and output frequencies through the commutator and changes the local
 rate factor multiplying the background emission term. DC-only choices use
-the corresponding nonrelativistic or relativistic DC response; `xc_dc+xc_br`
+the corresponding nonrelativistic or relativistic DC response; `xc_dc_br`
 uses the weighted DC + BR response, and `xc_br` uses the BR response. The BR
 fit uses the baryon perturbation for the ion-density response at fixed
 ionization and composition and is intended for efficient Compton

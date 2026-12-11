@@ -3,6 +3,7 @@
 #pragma once
 #include <freq_hierarchy.hpp>
 #include <spectral_shapes.hpp>
+#include <xc_Imu_Jbb_treatment.hpp>
 
 // These tables follow the native output column names. Each NumPy column owns
 // its data, so returned results remain valid after the native solver is deleted.
@@ -79,8 +80,9 @@ void py_check_fh(const FH_info& p)
         throw invalid_argument("FH requires finite 0 < ze < zs and zpts >= 2.");
     if(p.yn_max<0 || p.yn_max>15 || !py_does_file_exist(Komp_data+"Y"+to_string(p.yn_max)+"/MkF.dat"))
         throw invalid_argument("FH yn_max must have an available native matrix (0, 1, 3, 5, 7, 9, 11, 13, 15).");
-    const vector<string> treatments={"xc_dc", "xc_dc_rel", "xc_br", "xc_dc+xc_br", "xc_corr", "no_emission"};
-    if(std::find(treatments.begin(), treatments.end(), p.xc_treatment)==treatments.end())
+    const vector<string> treatments={"xc_dc", "xc_dc_rel", "xc_br", "xc_corr", "no_emission"};
+    if(!xc_Imu_Jbb_treatment::is_dc_br_treatment(p.xc_treatment) &&
+       std::find(treatments.begin(), treatments.end(), p.xc_treatment)==treatments.end())
         throw invalid_argument("Unknown FH xc_treatment.");
     if(p.M_treatment!="analytical" && p.M_treatment!="numerical")
         throw invalid_argument("FH M_treatment must be analytical or numerical.");
@@ -399,7 +401,7 @@ conditions.
         .def_readwrite("source_mode", &FH_info::source_mode, "Photon source: no_source, Inject_T_shift or Dp_p_conversion.")
         .def_readwrite("yn_max", &FH_info::yn_max, "Highest yn basis order. Requires a bundled matrix for 0, 1, 3, 5, 7, 9, 11, 13 or 15.")
         .def_readwrite("initial_distortion", &FH_info::initial_distortion, "Initialize a distortion at the starting redshift; required for the delta-initial temperature source.")
-        .def_readwrite("xc_treatment", &FH_info::xc_treatment, "Critical-frequency treatment: xc_dc, xc_dc_rel, xc_br, xc_dc+xc_br, xc_corr or no_emission.")
+        .def_readwrite("xc_treatment", &FH_info::xc_treatment, "Critical-frequency treatment: xc_dc, xc_dc_rel, xc_br, xc_dc_br, xc_corr or no_emission.")
         .def_readwrite("M_treatment", &FH_info::M_treatment, "Mu-shape treatment: analytical or numerical.")
         .def_readwrite("normalize_Dlnrho", &FH_info::normalize_Dlnrho, "Enable C++ energy-injection normalization. A zero Drho_rho is replaced by 1e-5 during Python solver setup.")
         .def_readwrite("Drho_rho", &FH_info::Drho_rho, "Fractional injected energy used by Gaussian heating and temperature-injection settings.")

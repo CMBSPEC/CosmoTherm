@@ -163,6 +163,13 @@ double xc_Imu_Jbb_treatment::get_x_dcbr(double z, bool relativistic)
 }
 
 //============================================================================//
+bool xc_Imu_Jbb_treatment::is_dc_br_treatment(const string& selection)
+{
+    //----- Accept the previous spelling in existing run files and API calls. -----
+    return selection=="xc_dc_br" || selection=="xc_dc+xc_br";
+}
+
+//============================================================================//
 double xc_Imu_Jbb_treatment::get_x_crit(double z, string selection)
 {
     double xc=1.0e-3;
@@ -174,7 +181,7 @@ double xc_Imu_Jbb_treatment::get_x_crit(double z, string selection)
     // BR only
     else if(selection=="xc_br") xc=get_x_br(z);
     // DC + BR relativistic
-    else if(selection=="xc_dc+xc_br") xc=get_x_dcbr(z, 1);
+    else if(is_dc_br_treatment(selection)) xc=get_x_dcbr(z, 1);
     // Visibility-calibrated effective turnover (Evangelista et al., arXiv:2501.12822).
     else if(selection=="xc_corr") xc=get_x_dc(z)*get_Imu(z);
     // add case without emission
@@ -199,7 +206,7 @@ xc_Imu_Jbb_treatment::local_response xc_Imu_Jbb_treatment::get_x_crit_response(d
     const double br_temperature = br_redshift_exponent - 3.0*br_ion_exponent;
     if(pre_selection=="xc_br") return {br_temperature, br_ion_exponent};
 
-    if(pre_selection=="xc_dc_rel" || pre_selection=="xc_dc+xc_br")
+    if(pre_selection=="xc_dc_rel" || is_dc_br_treatment(pre_selection))
     {
         const double dc = 0.5*get_x_dc(z);
         const double temperature = 14.16*Theta_CMB(z);

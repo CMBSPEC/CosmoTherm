@@ -41,6 +41,7 @@ public:
     ~xc_Imu_Jbb_treatment();
 
     // critical frequencies
+    static bool is_dc_br_treatment(const string& selection);
     double get_x_dc(double z);
     double get_x_dc_rel(double z);
     double get_x_br(double z);
