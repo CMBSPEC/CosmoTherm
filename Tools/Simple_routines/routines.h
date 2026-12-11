@@ -264,11 +264,13 @@ vector<double> Get_xmin_max_spline(int memindex, string mess = "");
  * `za` must be sorted smallest first - GSL stops the program otherwise. The
  * arrays are copied. `variable` is only a label, printed by show_spline_memory(),
  * but it is what tells you which spline a slot belongs to when something breaks.
+ * With `preserve_shape`, use Steffen interpolation to avoid overshooting the
+ * supplied values between adjacent points; otherwise use a natural cubic spline.
  *
  * @return The memory index to pass to every later call for this spline.
  */
 int calc_spline_coeffies_JC(int nxi, const double *za, const double *ya,
-                            string variable="");
+                            string variable="", bool preserve_shape=false);
 
 /**
  * @brief Claim a spline slot now and fill it in later.
@@ -285,12 +287,13 @@ int set_trivial_spline(string variable="");
  * Use this rather than freeing and rebuilding when a spline is refitted during a
  * run: everything holding the index carries on working. The number of points may
  * change, and an empty `variable` keeps the old name.
+ * `preserve_shape` selects the same interpolation method as at construction.
  *
  * @note Stops the program if the slot has been freed or was never set.
  */
 void update_spline_coeffies_JC(int memindex, int nxi,
                                const double *za, const double *ya,
-                               string variable="");
+                               string variable="", bool preserve_shape=false);
 
 /**
  * @brief Evaluate a spline at x.

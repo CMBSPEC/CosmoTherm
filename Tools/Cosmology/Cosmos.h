@@ -237,7 +237,7 @@ private:
     int set_spline(int &memindex, int M,
                    const vector<double> &zGSL,
                    const vector<double> &YGSL,
-                   string tag);
+                   string tag, bool preserve_shape=false);
 
     int calc_coeff_X_spline(int M, double zstart, double zend);
 

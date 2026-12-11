@@ -419,7 +419,8 @@ vector<double> Get_xmin_max_spline(int memindex, string mess)
 { return {splinevec[memindex]->interp->xmin, splinevec[memindex]->interp->xmax}; }
 //===================================================================================
 
-int calc_spline_coeffies_JC(int nxi, const double *za, const double *ya, string variable)
+int calc_spline_coeffies_JC(int nxi, const double *za, const double *ya,
+                           string variable, bool preserve_shape)
 {
     // find free spot
     int element;
@@ -452,7 +453,7 @@ int calc_spline_coeffies_JC(int nxi, const double *za, const double *ya, string 
     else strvec[element]=variable;
 
     accvec   [element]=gsl_interp_accel_alloc();
-    splinevec[element]=gsl_spline_alloc(gsl_interp_cspline, nxi);
+    splinevec[element]=gsl_spline_alloc(preserve_shape ? gsl_interp_steffen : gsl_interp_cspline, nxi);
 
     gsl_spline_init(splinevec[element], za, ya, nxi);
 
@@ -472,7 +473,7 @@ int set_trivial_spline(string variable)
 //===================================================================================
 void update_spline_coeffies_JC(int memindex, int nxi,
                                const double *za, const double *ya,
-                               string variable)
+                               string variable, bool preserve_shape)
 {
     if(allocvec[memindex])
     {
@@ -481,7 +482,7 @@ void update_spline_coeffies_JC(int memindex, int nxi,
         gsl_interp_accel_free(accvec[memindex]);
 
         accvec   [memindex]=gsl_interp_accel_alloc();
-        splinevec[memindex]=gsl_spline_alloc(gsl_interp_cspline, nxi);
+        splinevec[memindex]=gsl_spline_alloc(preserve_shape ? gsl_interp_steffen : gsl_interp_cspline, nxi);
 
         gsl_spline_init(splinevec[memindex], za, ya, nxi);
     }

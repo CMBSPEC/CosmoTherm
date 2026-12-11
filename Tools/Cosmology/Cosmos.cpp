@@ -410,14 +410,14 @@ double Cosmos :: NH(double z){ return (1.0-Y_p)*Nb(z); }
 int Cosmos :: set_spline(int &memindex, int M,
                          const vector<double> &zGSL,
                          const vector<double> &YGSL,
-                         string tag)
+                         string tag, bool preserve_shape)
 {
     tag="Cosmos :: calc_coeff_X_spline: " + tag;
 
     if(!splines_are_charged)
-        memindex=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0], tag);
+        memindex=calc_spline_coeffies_JC(M, &zGSL[0], &YGSL[0], tag, preserve_shape);
     else
-        update_spline_coeffies_JC(memindex, M, &zGSL[0], &YGSL[0], tag);
+        update_spline_coeffies_JC(memindex, M, &zGSL[0], &YGSL[0], tag, preserve_shape);
 
     return 0;
 }
@@ -460,7 +460,12 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
     //====================================================================================
     for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=log(RFSol.XHI[i]);
 
-    set_spline(memindex_XHI, M, zGSL, YGSL, "XHI");
+    // Complete reionization drops neutral fractions abruptly to the 1e-30
+    // floor. A natural cubic spline of their logarithms can overshoot above
+    // unity nearby, producing negative electron densities in the PDE solver.
+    // Preserve the table's local bounds instead of clipping evaluated values.
+    const bool complete_reionization = RecRF.reion_model==3;
+    set_spline(memindex_XHI, M, zGSL, YGSL, "XHI", complete_reionization);
 
     //====================================================================================
     // dXH1s
@@ -480,7 +485,7 @@ int Cosmos :: calc_coeff_X_spline(int M, double zstart, double zend)
     //====================================================================================
     for(int j=0, i=M-1; i>=0; i--, j++) YGSL[j]=log(RFSol.XHeI[i]);
 
-    set_spline(memindex_XHeI, M, zGSL, YGSL, "XHeI");
+    set_spline(memindex_XHeI, M, zGSL, YGSL, "XHeI", complete_reionization);
 
     //====================================================================================
     // XHeII
