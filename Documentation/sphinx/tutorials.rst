@@ -7,7 +7,10 @@ Inside your CosmoTherm folder, open ``example_notebooks/`` and choose one of the
 notebooks below. Select the environment with the installed Python interface as
 the kernel and run the cells from the top. The examples define their parameters
 directly in Python. Outputs are saved relative to the kernel's current working
-directory, normally the folder containing the notebook.
+directory, normally the folder containing the notebook. Each notebook defines
+its own ``outputs-*`` folder in the first code cell and creates it automatically.
+NPZ archives and any enabled native text outputs go inside that folder, which is
+ignored by Git. Run the first cell again after changing the output location.
 
 * ``thermalization_tutorial.ipynb``:
   run a calculation, inspect results, save and load NPZ files, and read native

@@ -17,6 +17,7 @@ Transfer_Database*
 *.so
 *.o~
 .DS_Store
+# Includes the outputs-* folders used by the example notebooks.
 outputs*
 plots*
 Documentation/html/
