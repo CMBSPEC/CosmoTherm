@@ -837,6 +837,57 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         }
     }
     
+    //-------------------------------------------------------------------------
+    // Jacobian source block before CT-009 (a3b6da7b).
+    // To compare with the old behavior, replace the active block above with
+    // this block. Both versions write to the same Jacobian vectors.
+    //-------------------------------------------------------------------------
+    /*
+    // jacobian for perturbed sourcing term
+    if(pars.perturbed_heating)
+    {
+        double dQ1_dz=0.0;
+
+        int multipole_ell = 0; // set to the monopole by default, will be updated if source has higher multipole contributions
+        for (int ell=1; ell<n_FH; ell++) // the source can give perturbations to higher multipoles
+        {
+            if(col==index_theta+ell)
+            {
+                dS1_dz = source->eval_pert_ell(bg, 1.0, ell, 1);
+                multipole_ell = ell;
+            }
+        }
+        if(col == index_theta)
+        {
+            dS1_dz = source->eval_pert(bg, 1.0, 0, pv.psi, -3.0*pv.ddphi, 1);
+        }
+        if(col==index_delta_dm)  //TO DO: is it okay without else here?
+        {
+            dQ1_dz = heater->eval_pert(bg, 1.0, 0, pv.dpsi);
+        }
+        else if(col==index_delta_b)
+        {
+            dQ1_dz = heater->eval_pert(bg, 0, 1.0, pv.dpsi);
+            dS1_dz = source->eval_pert(bg, 0, 1.0, pv.dpsi, -3.0*pv.ddphi, 1);
+        }
+        else if (col==index_v_b)
+        {
+            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*pv.ddphi-kv, 1);
+        }
+        else if(pv.dpsi!=0.0 || pv.ddphi!=0.0)
+        {
+            dQ1_dz = heater->eval_pert(bg, 0, 0, pv.dpsi);
+            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*pv.ddphi, 1);
+        }
+
+        // copy source into required vector
+        dQ1_vec[1]=-dQ1_dz/bg.deta_dz/4.0;
+
+        for (int i=0; i<(int)dS1_dz.size(); i++)
+            dS1_vec[multipole_ell][i]+=-dS1_dz[i]/bg.deta_dz;
+    }
+    */
+
     // jacobian for perturbed sourcing term
     if(pars.perturbed_heating)
     {
@@ -852,6 +903,7 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         const double baryon_derivative=col==index_delta_b;
         const double dark_matter_derivative=col==index_delta_dm;
         const double baryon_rate_derivative=-3.0*pv.ddphi-(col==index_v_b ? kv : 0.0);
+        
         if(theta_derivative || baryon_derivative || pv.dpsi || baryon_rate_derivative)
         {
             const auto monopole=source->eval_pert(bg, theta_derivative, baryon_derivative,
