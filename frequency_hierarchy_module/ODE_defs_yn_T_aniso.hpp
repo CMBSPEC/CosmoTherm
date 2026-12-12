@@ -75,7 +75,7 @@ private:
     xc_Imu_Jbb_treatment xc_functions;
 
     // ell indices
-    int n_neutrino, n_theta, n_FH;
+    int n_neutrino, n_theta, n_FH, n_FH_shared;
     int index_phi{-1};
     int index_delta_dm{-1}, index_v_dm{-1};
     int index_delta_b{-1}, index_v_b{-1};

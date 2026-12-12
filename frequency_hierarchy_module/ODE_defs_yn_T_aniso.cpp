@@ -39,6 +39,7 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     n_neutrino=max(pars.ell_max_nu, 4)+1;
     n_theta   =max(pars.ell_max_T , 4)+1;
     n_FH      =max(pars.ell_max_FH, 4)+1;
+    n_FH_shared=min(n_theta,n_FH);
 
     splines = &(spline_cache::get_instance());
     if (!splines->check_initialised())
@@ -47,8 +48,9 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     xc_functions.init(*cosm_ptr, pars.xc_treatment);
 
     if(pars.xc_treatment=="xc_corr")
-        cout << " yn_T_aniso_system:: Note that the 'xc_corr' currently does not ensure the" <<
-             << " gauge-invariance of the DC/BR emission terms (see https://arxiv.org/abs/2611.38173)" << endl;
+        cout << " yn_T_aniso_system:: Note that the 'xc_corr' currently does not ensure the"
+             << " gauge-invariance of the DC/BR emission terms (see https://arxiv.org/abs/2611.38173)"
+             << endl;
 
     int neq=set_indices();
 
@@ -355,7 +357,8 @@ void yn_T_aniso_system::set_initial_spectrum(double z)
         _state.y[index_theta_bg+iy]+=yin[iy];
 
         int SD_index = (iy==0 ? index_theta+shift_corr : index_y + (iy-1)*n_FH);
-        for(int ell=0; ell<n_theta; ell++)
+        const int multipoles = iy==0 ? n_theta : n_FH_shared;
+        for(int ell=0; ell<multipoles; ell++)
             _state.y[SD_index+ell]+=_state.y[index_theta+ell]*MByin[iy];
     }
 
@@ -369,7 +372,8 @@ void yn_T_aniso_system::set_initial_spectrum(double z)
         _state.y[index_theta_bg+iy]+=yin[iy];
 
         int SD_index = (iy==0 ? index_theta+shift_corr : index_y + (iy-1)*n_FH);
-        for(int ell=0; ell<n_theta; ell++)
+        const int multipoles = iy==0 ? n_theta : n_FH_shared;
+        for(int ell=0; ell<multipoles; ell++)
             _state.y[SD_index+ell]+=_state.y[index_theta+ell]*MByin[iy];
     }
 
@@ -784,13 +788,24 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
                 S1_vec[0][i]+=-dS1_dz[i]/bg.deta_dz;
 
 
-            // saving the perturbed source term for higher multipoles
-            for(int ell=1; ell<n_FH; ell++)
+            //-------------------------------------------------------------------------
+            // Save the perturbed source term for higher multipoles.
+            //-------------------------------------------------------------------------
+            const auto add_source_multipole = [&](int ell, double temperature)
             {
-                dS1_dz = source->eval_pert_ell(bg, state[index_theta+ell], ell);
+                dS1_dz = source->eval_pert_ell(bg, temperature, ell);
                 for (int i=0; i<(int)dS1_dz.size(); i++)
                     S1_vec[ell][i]+=-dS1_dz[i]/bg.deta_dz;
-            }
+            };
+
+           for(int ell=1; ell<n_FH_shared; ell++)
+                add_source_multipole(ell, state[index_theta+ell]);
+
+            //-------------------------------------------------------------------------
+            // Intrinsic sources can contribute beyond the temperature hierarchy.
+            //-------------------------------------------------------------------------
+            for(int ell=n_FH_shared; ell<n_FH; ell++)
+                add_source_multipole(ell, 0.0);
 
             // C0 term
             if(pars.perturbed_therm_sc)
@@ -904,7 +919,7 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
     {
         double dQ1_dz=0.0;
 
-        for (int ell=1; ell<n_FH; ell++) // the source can give perturbations to higher multipoles
+        for (int ell=1; ell<n_FH_shared; ell++)
         {
             if(col==index_theta+ell)
             {
@@ -1144,12 +1159,14 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
     f[index_theta+shift_corr] += Q1_vec[0];      // Add theta correction
     f[index_mu]               += Q1_vec.back();  // Add to mu monopole
 
+    for (int ell{0}; ell<n_FH_shared; ell++)
+        f[index_theta+shift_corr+ell] += S1_vec[ell][0];     // Add theta multipoles
+
     for (int ell{0}; ell<n_FH; ell++)
     {
         for (int i{0}; i<(int)S1_vec[0].size()-2; ++i)       // exclude theta and mu
             f[index_y + i*n_FH + ell] += S1_vec[ell][i+1];   // Add to each y_n_ell for the source
 
-        f[index_theta+shift_corr+ell] += S1_vec[ell][0];     // Add theta multipoles
         f[index_mu              +ell] += S1_vec[ell].back(); // Add to mu multipole
     }
     
@@ -1425,12 +1442,14 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
         f[index_theta+shift_corr] += dQ1_vec[0];      // Add theta correction
         f[index_mu]               += dQ1_vec.back();  // Add to mu monopole
 
+        for (int ell{0}; ell<n_FH_shared; ell++)
+            f[index_theta+shift_corr+ell] += dS1_vec[ell][0];     // Add theta multipoles
+
         for (int ell{0}; ell<n_FH; ell++)
         {
             for (int i{0}; i<(int)dS1_vec[0].size()-2; ++i)       // exclude theta and mu
                 f[index_y + i*n_FH + ell] += dS1_vec[ell][i+1];   // Add to each y_n_ell for the source
 
-            f[index_theta+shift_corr+ell] += dS1_vec[ell][0];     // Add theta multipoles
             f[index_mu              +ell] += dS1_vec[ell].back(); // Add to mu multipole
         }
     }
