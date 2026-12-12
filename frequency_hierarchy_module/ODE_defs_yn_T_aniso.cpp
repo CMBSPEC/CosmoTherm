@@ -46,6 +46,10 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
 
     xc_functions.init(*cosm_ptr, pars.xc_treatment);
 
+    if(pars.xc_treatment=="xc_corr")
+        cout << " yn_T_aniso_system:: Note that the 'xc_corr' currently does not ensure the" <<
+             << " gauge-invariance of the DC/BR emission terms (see https://arxiv.org/abs/2611.38173)" << endl;
+
     int neq=set_indices();
 
     // Initialise the ODE_def parent class
