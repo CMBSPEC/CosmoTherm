@@ -840,45 +840,29 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
     // jacobian for perturbed sourcing term
     if(pars.perturbed_heating)
     {
-        double dQ1_dz=0.0;
+        const int ell=col-index_theta;
+        if(ell>0 && ell<n_FH) // the source can give perturbations to higher multipoles
+        {
+            const auto higher=source->eval_pert_ell(bg, 1.0, ell, true);
+            for(int i=0; i<(int)higher.size(); ++i)
+                dS1_vec[ell][i]-=higher[i]/bg.deta_dz;
+        }
 
-        int multipole_ell = 0; // set to the monopole by default, will be updated if source has higher multipole contributions
-        for (int ell=1; ell<n_FH; ell++) // the source can give perturbations to higher multipoles
+        const double theta_derivative=col==index_theta;
+        const double baryon_derivative=col==index_delta_b;
+        const double dark_matter_derivative=col==index_delta_dm;
+        const double baryon_rate_derivative=-3.0*pv.ddphi-(col==index_v_b ? kv : 0.0);
+        if(theta_derivative || baryon_derivative || pv.dpsi || baryon_rate_derivative)
         {
-            if(col==index_theta+ell)
-            {
-                dS1_dz = source->eval_pert_ell(bg, 1.0, ell, 1);
-                multipole_ell = ell;
-            }
+            const auto monopole=source->eval_pert(bg, theta_derivative, baryon_derivative,
+                                                  pv.dpsi, baryon_rate_derivative, true);
+            for(int i=0; i<(int)monopole.size(); ++i)
+                dS1_vec[0][i]-=monopole[i]/bg.deta_dz;
         }
-        if(col == index_theta)
-        {
-            dS1_dz = source->eval_pert(bg, 1.0, 0, pv.psi, -3.0*pv.ddphi, 1);
-        }
-        if(col==index_delta_dm)  //TO DO: is it okay without else here?
-        {
-            dQ1_dz = heater->eval_pert(bg, 1.0, 0, pv.dpsi);
-        }
-        else if(col==index_delta_b)
-        {
-            dQ1_dz = heater->eval_pert(bg, 0, 1.0, pv.dpsi);
-            dS1_dz = source->eval_pert(bg, 0, 1.0, pv.dpsi, -3.0*pv.ddphi, 1);
-        }
-        else if (col==index_v_b)
-        {
-            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*pv.ddphi-kv, 1);
-        }
-        else if(pv.dpsi!=0.0 || pv.ddphi!=0.0)
-        {
-            dQ1_dz = heater->eval_pert(bg, 0, 0, pv.dpsi);
-            dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*pv.ddphi, 1);
-        }
-        
-        // copy source into required vector
-        dQ1_vec[1]=-dQ1_dz/bg.deta_dz/4.0;
 
-        for (int i=0; i<(int)dS1_dz.size(); i++)
-            dS1_vec[multipole_ell][i]+=-dS1_dz[i]/bg.deta_dz;
+        if(dark_matter_derivative || baryon_derivative || pv.dpsi)
+            dQ1_vec[1]=-heater->eval_pert(bg, dark_matter_derivative, baryon_derivative, pv.dpsi)
+                       /bg.deta_dz/4.0;
     }
 }
 
