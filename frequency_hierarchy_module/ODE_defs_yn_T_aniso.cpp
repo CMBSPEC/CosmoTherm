@@ -347,35 +347,30 @@ void yn_T_aniso_system::set_initial_spectrum(double z)
 
     background_update(z);
 
+    const auto add_initial_spectrum = [this](const vector<double> &yin, const vector<double> &MByin)
+    {
+        for(int iy=0; iy<pars.n_max+3; iy++)
+        {
+            _state.y[index_theta_bg+iy]+=yin[iy];
+
+            int SD_index = (iy==0 ? index_theta+shift_corr : index_y + (iy-1)*n_FH);
+            const int multipoles = iy==0 ? n_theta : n_FH_shared;
+            for(int ell=0; ell<multipoles; ell++)
+                _state.y[SD_index+ell]+=_state.y[index_theta+ell]*MByin[iy];
+        }
+    };
+
     vector<double> yin=heater->y_initial(bg, pars.n_max);
     vector<double> MByin=M_dot_V(Boost_matrix, yin);
 
     theta_bar=yin[0];
-    
-    for(int iy=0; iy<pars.n_max+3; iy++)
-    {
-        _state.y[index_theta_bg+iy]+=yin[iy];
-
-        int SD_index = (iy==0 ? index_theta+shift_corr : index_y + (iy-1)*n_FH);
-        const int multipoles = iy==0 ? n_theta : n_FH_shared;
-        for(int ell=0; ell<multipoles; ell++)
-            _state.y[SD_index+ell]+=_state.y[index_theta+ell]*MByin[iy];
-    }
+    add_initial_spectrum(yin, MByin);
 
     yin=source->y_initial(bg, pars.n_max);
     MByin=M_dot_V(Boost_matrix, yin);
 
     theta_bar+=yin[0];
-
-    for(int iy=0; iy<pars.n_max+3; iy++)
-    {
-        _state.y[index_theta_bg+iy]+=yin[iy];
-
-        int SD_index = (iy==0 ? index_theta+shift_corr : index_y + (iy-1)*n_FH);
-        const int multipoles = iy==0 ? n_theta : n_FH_shared;
-        for(int ell=0; ell<multipoles; ell++)
-            _state.y[SD_index+ell]+=_state.y[index_theta+ell]*MByin[iy];
-    }
+    add_initial_spectrum(yin, MByin);
 
     return;
 }
