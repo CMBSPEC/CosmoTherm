@@ -838,9 +838,9 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
     }
     
     //-------------------------------------------------------------------------
-    // Jacobian source block before CT-009 (a3b6da7b).
-    // To compare with the old behavior, replace the active block above with
-    // this block. Both versions write to the same Jacobian vectors.
+    // Pre-CT-009 Jacobian block (a3b6da7b). To restore the old behavior,
+    // comment out the entire active block below and uncomment this one.
+    // TODO: Check bug effect on power spectra
     //-------------------------------------------------------------------------
     /*
     // jacobian for perturbed sourcing term
@@ -888,33 +888,48 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
     }
     */
 
-    // jacobian for perturbed sourcing term
+    //-------------------------------------------------------------------------
+    // CT-009: Accumulate the higher-multipole source in dS1_vec[ell] as it
+    // is evaluated, and write the monopole source to dS1_vec[0].
+    // Use pv.dpsi and include both the direct theta derivative and the
+    // metric contribution in the theta column.
+    // Include the metric source for dark matter and the metric heating
+    // for the theta and baryon-velocity columns.
+    //-------------------------------------------------------------------------
     if(pars.perturbed_heating)
     {
-        const int ell=col-index_theta;
-        if(ell>0 && ell<n_FH) // the source can give perturbations to higher multipoles
+        double dQ1_dz=0.0;
+
+        for (int ell=1; ell<n_FH; ell++) // the source can give perturbations to higher multipoles
         {
-            const auto higher=source->eval_pert_ell(bg, 1.0, ell, true);
-            for(int i=0; i<(int)higher.size(); ++i)
-                dS1_vec[ell][i]-=higher[i]/bg.deta_dz;
+            if(col==index_theta+ell)
+            {
+                const auto dS1_ell_dz=source->eval_pert_ell(bg, 1.0, ell, 1);
+                for (int i=0; i<(int)dS1_ell_dz.size(); i++)
+                    dS1_vec[ell][i]+=-dS1_ell_dz[i]/bg.deta_dz;
+            }
         }
 
-        const double theta_derivative=col==index_theta;
-        const double baryon_derivative=col==index_delta_b;
-        const double dark_matter_derivative=col==index_delta_dm;
-        const double baryon_rate_derivative=-3.0*pv.ddphi-(col==index_v_b ? kv : 0.0);
+        // The column checks give the direct derivatives as 0 or 1.
+        const bool theta_column=col==index_theta;
+        const bool dark_matter_column=col==index_delta_dm;
+        const bool baryon_density_column=col==index_delta_b;
+        const bool baryon_velocity_column=col==index_v_b;
         
-        if(theta_derivative || baryon_derivative || pv.dpsi || baryon_rate_derivative)
+        if(theta_column || dark_matter_column || baryon_density_column ||
+           baryon_velocity_column || pv.dpsi!=0.0 || pv.ddphi!=0.0)
         {
-            const auto monopole=source->eval_pert(bg, theta_derivative, baryon_derivative,
-                                                  pv.dpsi, baryon_rate_derivative, true);
-            for(int i=0; i<(int)monopole.size(); ++i)
-                dS1_vec[0][i]-=monopole[i]/bg.deta_dz;
+            const double baryon_rate_derivative=-3.0*pv.ddphi-(baryon_velocity_column ? kv : 0.0);
+            dQ1_dz = heater->eval_pert(bg, dark_matter_column, baryon_density_column, pv.dpsi);
+            dS1_dz = source->eval_pert(bg, theta_column, baryon_density_column,
+                                       pv.dpsi, baryon_rate_derivative, 1);
         }
 
-        if(dark_matter_derivative || baryon_derivative || pv.dpsi)
-            dQ1_vec[1]=-heater->eval_pert(bg, dark_matter_derivative, baryon_derivative, pv.dpsi)
-                       /bg.deta_dz/4.0;
+        // copy source into required vector
+        dQ1_vec[1]=-dQ1_dz/bg.deta_dz/4.0;
+
+        for (int i=0; i<(int)dS1_dz.size(); i++)
+            dS1_vec[0][i]+=-dS1_dz[i]/bg.deta_dz;
     }
 }
 
