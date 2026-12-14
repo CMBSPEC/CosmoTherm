@@ -377,8 +377,8 @@ vector<vector<double> > load_data_from_file(string fname, int cols, bool showmes
  * over many orders of magnitude - but then you must pass `log(x)` to
  * calc_spline_JC(), and what comes back is `log(y)`.
  *
- * `spline_mem_indices` is the output: resized to `cols` and filled with each y
- * column's memory index, with the last entry left as -1.
+ * `spline_mem_indices` is the output: resized to `cols-1`, with one memory index
+ * for each y column, in the same order as the file.
  *
  * @note Rows may run either way: descending x is turned round before fitting.
  *       The file is read as in the plain load_data_from_file() above, with the
