@@ -60,6 +60,7 @@
 #ifndef DEFINE_PDE_H
 #define DEFINE_PDE_H
 
+#include <iostream>
 #include <sstream>
 #include <iomanip>
 #include "PDE_solver.h"

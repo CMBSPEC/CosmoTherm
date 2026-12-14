@@ -9,8 +9,9 @@
 #define DEFINE_PDE_PI_H
 
 #include "Cosmos.h"
-#include "define_PDE.h"
 
+#include <iostream>
+#include <sstream>
 #include <string>
 
 using namespace std;

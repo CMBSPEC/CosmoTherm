@@ -8,7 +8,11 @@
 #ifndef DEFINE_PDE_CS_H
 #define DEFINE_PDE_CS_H
 
-#include "define_PDE.h"
+#include <iostream>
+#include <sstream>
+
+using std::cout;
+using std::endl;
 
 class Cosmic_String_pars
 {

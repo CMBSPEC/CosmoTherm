@@ -9,9 +9,14 @@
 #define DEFINE_PDE_PC_H
 
 #include "Cosmos.h"
-#include "define_PDE.h"
+#include "Definitions.h"
+#include "Spectral_functions.h"
+#include "routines.h"
 
+#include <iostream>
+#include <sstream>
 #include <string>
+#include <vector>
 
 using namespace std;
 
