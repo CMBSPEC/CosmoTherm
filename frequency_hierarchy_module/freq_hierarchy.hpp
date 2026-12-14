@@ -89,9 +89,11 @@ class FH_solver;
 class FH_Subject;
 class FH_custom_output;
 class FH_screen_update;
+class FH_transfer_dump;
 class FH_full_state_observer;
 class FH_custom_state_observer;
 class FH_final_state_observer;
+class FH_full_spectrum_observer;
 class FH_final_spectrum_observer;
 class FH_LOS_mediator;
 
