@@ -1531,7 +1531,7 @@ int main(int narg, char *args[])
                   << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Ysz(val) << " ";
             
             for(int k=1; k<=15; k++)
-                ofile << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, 1) << " ";
+                ofile << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::Yn(val, k) << " ";
             
             ofile << left << setw(16) << setprecision(12) << pow(val, 3.0)*spectra::M(val);
         }
