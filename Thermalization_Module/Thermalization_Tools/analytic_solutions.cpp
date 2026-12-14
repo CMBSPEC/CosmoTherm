@@ -35,6 +35,9 @@ const double G31_Int=6.493939402266829;
 const double kappa_pl=2.141851504502378;
 const double gamma_E=0.5772156649015328606059182;
 
+// Historical hard-coded value for the analytic routines. This differs from
+// FH_constants::gamma_N in freq_hierarchy.hpp, computed from blackbody integrals
+// as approximately 0.77681143705 (a relative difference of about 0.0114%).
 const double gamma_N=0.7769;
 
 bool use_matching=0;
