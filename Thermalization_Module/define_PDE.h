@@ -876,12 +876,12 @@ struct vars_PDE_def : Solution_Data
               Cosmos &cosm, inputs_def_PDE startup,
               double &Drho_rho, bool show_mess=0);
 
-    // unused; the vars_PDE_def() line below does not delegate. Check before using -- see TIDY.md
+    /// Initialize defaults, then configure the object for a run. Currently unused.
     vars_PDE_def(double zs, double ze,
                  Cosmos &cosm, inputs_def_PDE startup,
                  double &Drho_rho, bool show_mess=0)
+        : vars_PDE_def()
     {
-        vars_PDE_def();
         init(zs, ze, cosm, startup, Drho_rho, show_mess);
     }
 
