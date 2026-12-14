@@ -32,6 +32,8 @@ vector<double> get_y_vec(const vector<double>& vec,
     return rval;
 }
 
+// Currently unused and retained for possible future use. Current spectrum output
+// calls output_spec_file() below, which writes a different table layout.
 void output_spec_file_TK(string fname, const vector<double>& xs,
                          const vector<double>& sup_vals,
                          const vector<vector<double>>& data)

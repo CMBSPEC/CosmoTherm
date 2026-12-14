@@ -39,6 +39,10 @@ double kD_Mpc_from_z(double z)
     return 4.0e-6*pow(1.0+z, 3.0/2.0);
 }
 
+// These two helpers are retained for possible future use. No current run calls
+// the two-argument full_aniso_z_range(); this z_from_kD_Mpc() is used only by it.
+// FH runs use their configured redshift limits; anisotropy drivers use the
+// overloads in Anisotropies.cpp that accept Parameters_from_initfile*.
 double z_from_kD_Mpc(double kD_Mpc) // kD damping scale in Mpc^-1
 {
     return pow(kD_Mpc/4.0e-6, 2.0/3.0);

@@ -157,8 +157,9 @@ namespace FH_constants
 //============================================================================//
 // Forward declarations
 //============================================================================//
-/// Redshift range (start, end) to solve a mode of wavenumber `k_Mpc` over. Not used at
-/// present: callers take the three-argument version in `Anisotropies.hpp`.
+/// Redshift range (start, end) for a mode of wavenumber `k_Mpc`. Currently unused
+/// and retained for possible future use; anisotropy callers use the three-argument
+/// version in `Anisotropies.hpp`.
 pair<double, double> full_aniso_z_range(double k_Mpc, Cosmos* cosm_ptr);
 
 /// Print a vector as `( a b c )`, for screen output and debugging.
