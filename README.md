@@ -262,9 +262,15 @@ documentation to explore both parts of the site.
 
 ## Citation
 
-If you use CosmoTherm in published work, please cite the forthcoming CosmoTherm
-software paper. The reference and arXiv link will be added here when its public
-preprint is available.
+If you use CosmoTherm in published work, please cite the original CosmoTherm paper:
+
+- J. Chluba and R. A. Sunyaev, *The evolution of CMB spectral distortions in the
+  early Universe*, **MNRAS 419**, 1294–1314 (2012).
+  [arXiv:1109.6552](https://arxiv.org/abs/1109.6552),
+  [DOI: 10.1111/j.1365-2966.2011.19786.x](https://doi.org/10.1111/j.1365-2966.2011.19786.x).
+
+Please also cite the forthcoming CosmoTherm software paper when available.
+Its reference and arXiv link will be added here when its public preprint is available.
 
 Please also cite the relevant scientific papers for the particular modules and
 physical processes used in your calculation. Citation is requested separately
