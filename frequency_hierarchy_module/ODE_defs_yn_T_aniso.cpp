@@ -1,6 +1,6 @@
 //============================================================================//
 // Author: Jens Chluba (Feb 2026)
-// Last modification: Feb 2026
+// Last modification: Dec 2026
 // University of Manchester
 // All rights reserved.
 //============================================================================//
@@ -13,6 +13,7 @@
 // in the presence of partial thermalization. It is based on 'yn_aniso_system'
 //
 //============================================================================//
+// Added gauge correction to DC/BR term https://arxiv.org/abs/2611.38173 [WH+JC]
 
 #include "freq_hierarchy.hpp"
 #include "Source_functions.hpp"
@@ -21,6 +22,7 @@
 #include "ODE_defs_aniso.hpp"
 #include "ODE_defs_yn_T_aniso.hpp"
 #include "Cosmos.h"
+#include <numeric>
 
 //============================================================================//
 //
@@ -33,19 +35,25 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     num_jac = 0;
     pars.include_pol=1;         // currently always assumes polarization is added
     heater = new No_heating{};
-    source = new No_Source{};
+    source = new No_Source{pars.n_max};
 
     k_Mpc=k_in;
     kv=k_in/const_Mpc;
     n_neutrino=max(pars.ell_max_nu, 4)+1;
     n_theta   =max(pars.ell_max_T , 4)+1;
     n_FH      =max(pars.ell_max_FH, 4)+1;
+    n_FH_shared=min(n_theta,n_FH);
 
     splines = &(spline_cache::get_instance());
     if (!splines->check_initialised())
         splines->initialise(*cosm);
 
     xc_functions.init(*cosm_ptr, pars.xc_treatment);
+
+    if(pars.xc_treatment=="xc_corr")
+        cout << " yn_T_aniso_system:: Note that the 'xc_corr' currently does not ensure the"
+             << " gauge-invariance of the DC/BR emission terms (see https://arxiv.org/abs/2611.38173)"
+             << endl;
 
     int neq=set_indices();
 
@@ -90,6 +98,21 @@ FH_ODE_def{}, cosm{cosm_ptr}, pars{pars}
     av.clear(); bv.clear();
     //FH_show_matrix(BK_matrix); wait_f_r();
     //FH_show_matrix(KB_matrix); wait_f_r();
+
+    if(pars.perturbed_therm_em && pars.correct_gauge_xc)
+    {
+        // Gauge correction: D/x_c maps the mu coefficient to the G and mu rows.
+        vector<double> emission_column(pars.n_max+3, 0.0);
+        emission_column.front()=FH_constants::gamma_T;
+        emission_column.back()=-FH_constants::gamma_N;
+        const auto boosted_column=M_dot_V(Boost_matrix, emission_column);
+        emission_commutator.assign(pars.n_max+3, vector<double>(pars.n_max+3));
+        for(int row=0; row<pars.n_max+3; ++row)
+            for(int col=0; col<pars.n_max+3; ++col)
+                emission_commutator[row][col]=(col==pars.n_max+2 ? boosted_column[row] : 0.0)
+                                               - emission_column[row]*Boost_matrix.back()[col];
+        emission_temperature_y00.resize(pars.n_max+3);
+    }
 
     // matrix for kinematic corrections
     kinBoost_matrix=Boost_matrix;
@@ -327,33 +350,30 @@ void yn_T_aniso_system::set_initial_spectrum(double z)
 
     background_update(z);
 
+    const auto add_initial_spectrum = [this](const vector<double> &yin, const vector<double> &MByin)
+    {
+        for(int iy=0; iy<pars.n_max+3; iy++)
+        {
+            _state.y[index_theta_bg+iy]+=yin[iy];
+
+            int SD_index = (iy==0 ? index_theta+shift_corr : index_y + (iy-1)*n_FH);
+            const int multipoles = iy==0 ? n_theta : n_FH_shared;
+            for(int ell=0; ell<multipoles; ell++)
+                _state.y[SD_index+ell]+=_state.y[index_theta+ell]*MByin[iy];
+        }
+    };
+
     vector<double> yin=heater->y_initial(bg, pars.n_max);
     vector<double> MByin=M_dot_V(Boost_matrix, yin);
 
     theta_bar=yin[0];
-    
-    for(int iy=0; iy<pars.n_max+3; iy++)
-    {
-        _state.y[index_theta_bg+iy]+=yin[iy];
-
-        int SD_index = (iy==0 ? index_theta+shift_corr : index_y + (iy-1)*n_FH);
-        for(int ell=0; ell<n_theta; ell++)
-            _state.y[SD_index+ell]+=_state.y[index_theta+ell]*MByin[iy];
-    }
+    add_initial_spectrum(yin, MByin);
 
     yin=source->y_initial(bg, pars.n_max);
     MByin=M_dot_V(Boost_matrix, yin);
 
     theta_bar+=yin[0];
-
-    for(int iy=0; iy<pars.n_max+3; iy++)
-    {
-        _state.y[index_theta_bg+iy]+=yin[iy];
-
-        int SD_index = (iy==0 ? index_theta+shift_corr : index_y + (iy-1)*n_FH);
-        for(int ell=0; ell<n_theta; ell++)
-            _state.y[SD_index+ell]+=_state.y[index_theta+ell]*MByin[iy];
-    }
+    add_initial_spectrum(yin, MByin);
 
     return;
 }
@@ -417,6 +437,10 @@ void yn_T_aniso_system::background_update(double z)
     bg.xc   = xc_functions.get_x_crit(z);
     bg.aT   = bg.xc*FH_constants::gamma_T;
     bg.amu  = bg.xc*FH_constants::gamma_N;
+
+    // TODO: add better treatement for xc_corr case [JC]
+    if(pars.perturbed_therm_em && pars.correct_gauge_xc)
+        xc_response=xc_functions.get_x_crit_response(z);
     
     //----------------------------------------------------------------------
     // only update modified terms
@@ -444,6 +468,28 @@ void yn_T_aniso_system::background_update(double z)
     
     // update photon source term
     dS_dz=source->eval(bg);
+}
+
+//============================================================================//
+// treatment of DC/BR terms and gauge corrections [WH]
+//============================================================================//
+double yn_T_aniso_system::emission_rate_coefficient(int row) const
+{
+    if(row==0) return bg.aT;
+    if(row==pars.n_max+2) return -bg.amu;
+    return 0.0;
+}
+
+double yn_T_aniso_system::emission_temperature_term(int row, const double* mean) const
+{
+    const auto &commutator_row=emission_commutator[row];
+    return bg.xc*std::inner_product(commutator_row.begin(), commutator_row.end(), mean, 0.0)
+           + xc_response.temperature*emission_rate_coefficient(row)*mean[pars.n_max+2];
+}
+
+double yn_T_aniso_system::emission_ion_term(int row, double mean_mu) const
+{
+    return xc_response.ions*emission_rate_coefficient(row)*mean_mu;
 }
 
 //============================================================================//
@@ -488,7 +534,7 @@ void yn_T_aniso_system::update_phi(double z, double kv,
     {
         p.ddphi = (bg.kappa * bg.rho_dm) / (3.0*bg.Hc);
     }
-    else if(col == index_theta)
+    else if(col == index_theta && (shift==0 || !pars.kinematic_corrs))
     {
         p.ddphi = (4.0*bg.kappa * bg.rho_g) / (3.0*bg.Hc);
     }
@@ -545,7 +591,7 @@ void yn_T_aniso_system::update_psi(double z, double kv,
     {
         p.dpsi = -1.0;
     }
-    else if(col==index_theta+2)
+    else if(col==index_theta+2 && (shift==0 || !pars.kinematic_corrs))
     {
         p.dpsi = -8.0*bg.kappa/kv/kv*bg.rho_g;
     }
@@ -693,6 +739,10 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
 
         if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
             Memsc_y00=M_dot_V(KD_matrix, y00);
+
+        if(pars.perturbed_therm_em && pars.correct_gauge_xc && bg.xc!=0.0)
+            for(int row=0; row<pars.n_max+3; ++row)
+                emission_temperature_y00[row]=emission_temperature_term(row, y00.data());
         
         // compute boosting terms
         if(pars.Potential_driving || pars.Doppler_driving)
@@ -736,13 +786,24 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
                 S1_vec[0][i]+=-dS1_dz[i]/bg.deta_dz;
 
 
-            // saving the perturbed source term for higher multipoles
-            for(int ell=1; ell<n_FH; ell++)
+            //-------------------------------------------------------------------------
+            // Save the perturbed source term for higher multipoles.
+            //-------------------------------------------------------------------------
+            const auto add_source_multipole = [&](int ell, double temperature)
             {
-                dS1_dz = source->eval_pert_ell(bg, state[index_theta+ell], ell);
+                dS1_dz = source->eval_pert_ell(bg, temperature, ell);
                 for (int i=0; i<(int)dS1_dz.size(); i++)
                     S1_vec[ell][i]+=-dS1_dz[i]/bg.deta_dz;
-            }
+            };
+
+           for(int ell=1; ell<n_FH_shared; ell++)
+                add_source_multipole(ell, state[index_theta+ell]);
+
+            //-------------------------------------------------------------------------
+            // Intrinsic sources can contribute beyond the temperature hierarchy.
+            //-------------------------------------------------------------------------
+            for(int ell=n_FH_shared; ell<n_FH; ell++)
+                add_source_multipole(ell, 0.0);
 
             // C0 term
             if(pars.perturbed_therm_sc)
@@ -793,6 +854,12 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         }
     }
     
+    //-------------------------------------------------------------------------
+    // Pre-CT-009 Jacobian block (a3b6da7b). To restore the old behavior,
+    // comment out the entire active block below and uncomment this one.
+    // TODO: Check bug effect on power spectra
+    //-------------------------------------------------------------------------
+    /*
     // jacobian for perturbed sourcing term
     if(pars.perturbed_heating)
     {
@@ -829,12 +896,57 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
             dQ1_dz = heater->eval_pert(bg, 0, 0, pv.dpsi);
             dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*pv.ddphi, 1);
         }
-        
+
         // copy source into required vector
         dQ1_vec[1]=-dQ1_dz/bg.deta_dz/4.0;
 
         for (int i=0; i<(int)dS1_dz.size(); i++)
             dS1_vec[multipole_ell][i]+=-dS1_dz[i]/bg.deta_dz;
+    }
+    */
+
+    //-------------------------------------------------------------------------
+    // CT-009: Accumulate the higher-multipole source in dS1_vec[ell] as it
+    // is evaluated, and write the monopole source to dS1_vec[0].
+    // Use pv.dpsi and include both the direct theta derivative and the
+    // metric contribution in the theta column.
+    // Include the metric source for dark matter and the metric heating
+    // for the theta and baryon-velocity columns.
+    //-------------------------------------------------------------------------
+    if(pars.perturbed_heating)
+    {
+        double dQ1_dz=0.0;
+
+        for (int ell=1; ell<n_FH_shared; ell++)
+        {
+            if(col==index_theta+ell)
+            {
+                const auto dS1_ell_dz=source->eval_pert_ell(bg, 1.0, ell, 1);
+                for (int i=0; i<(int)dS1_ell_dz.size(); i++)
+                    dS1_vec[ell][i]+=-dS1_ell_dz[i]/bg.deta_dz;
+            }
+        }
+
+        // The column checks give the direct derivatives as 0 or 1.
+        const bool theta_column=col==index_theta;
+        const bool dark_matter_column=col==index_delta_dm;
+        const bool baryon_density_column=col==index_delta_b;
+        const bool baryon_velocity_column=col==index_v_b;
+        
+        if(theta_column || dark_matter_column || baryon_density_column ||
+           baryon_velocity_column || pv.dpsi!=0.0 || pv.ddphi!=0.0)
+        {
+            const double baryon_rate_derivative=-3.0*pv.ddphi-(baryon_velocity_column ? kv : 0.0);
+            dQ1_dz = heater->eval_pert(bg, dark_matter_column, baryon_density_column, pv.dpsi);
+            dS1_dz = source->eval_pert(bg, theta_column, baryon_density_column,
+                                       pv.dpsi, baryon_rate_derivative, 1);
+        }
+
+        // copy source into required vector
+        dQ1_vec[1]=-dQ1_dz/bg.deta_dz/4.0;
+
+        for (int i=0; i<(int)dS1_dz.size(); i++)
+            dS1_vec[0][i]+=-dS1_dz[i]/bg.deta_dz;
     }
 }
 
@@ -931,7 +1043,6 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
     double theta0  = state[index_theta  ];
     double theta1  = state[index_theta+1];
 
-    double theta1_corr = state[index_theta+shift_corr+1];
 
     //===========================================================================
     // standard variables
@@ -955,9 +1066,15 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
         // additional kinematic corrections to v_b equation
         if(pars.kinematic_corrs)
         {
-            // we have to remove theta1_corr because it was added in Thomson part
-            double dum=del_pv.epsilon1_1/4.0-vt_b/3.0*del_pv.epsilon0_0-theta1_corr;
-            f[index_v_b+shift_corr] += 3.0/bg.R*bg.dtau_deta*dum;
+            // Overwrite the standard velocity RHS for numerical stability (CT013).
+            // Combine opposing G-dipole drag terms before evaluation; adding and then
+            // subtracting the standard drag can lose small terms to roundoff and hide
+            // tiny velocity corrections from the numerical Jacobian.
+            f[index_v_b+shift_corr] = kv*del_pv.psi
+                -bg.Hc*state[index_v_b+shift_corr]
+                +kv*bg.sig_s2*state[index_delta_b+shift_corr]
+                +bg.dtau_deta/bg.R*(3.0*del_pv.epsilon1_1/4.0-vt_b*del_pv.epsilon0_0-state[index_v_b+shift_corr]);
+
             f[index_v_b+shift_corr] +=-3.0/bg.R*vt_b*epsilon_QS;
             f[index_v_b+shift_corr] +=-3.0/bg.R*bg.dtau_deta*4.0*theta_bar*(theta1-vt_b/3.0);
         }
@@ -1013,6 +1130,10 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
         // distortion terms from perturbed emission & scattering
         if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
             f[SD_index+0] += bg.dysc_deta * (delta_b+theta0+pv.psi) * Memsc_y00[iy];
+
+        if(pars.perturbed_therm_em && pars.correct_gauge_xc && bg.xc!=0.0)
+            f[SD_index+0] += bg.dysc_deta * (theta0*emission_temperature_y00[iy]
+                                             + delta_b*emission_ion_term(iy, y00.back()));
         
         if(pars.perturbed_therm_sc)
         {
@@ -1036,12 +1157,14 @@ void yn_T_aniso_system::def_ODE_full(int neq, double z, double* state, double *f
     f[index_theta+shift_corr] += Q1_vec[0];      // Add theta correction
     f[index_mu]               += Q1_vec.back();  // Add to mu monopole
 
+    for (int ell{0}; ell<n_FH_shared; ell++)
+        f[index_theta+shift_corr+ell] += S1_vec[ell][0];     // Add theta multipoles
+
     for (int ell{0}; ell<n_FH; ell++)
     {
         for (int i{0}; i<(int)S1_vec[0].size()-2; ++i)       // exclude theta and mu
             f[index_y + i*n_FH + ell] += S1_vec[ell][i+1];   // Add to each y_n_ell for the source
 
-        f[index_theta+shift_corr+ell] += S1_vec[ell][0];     // Add theta multipoles
         f[index_mu              +ell] += S1_vec[ell].back(); // Add to mu multipole
     }
     
@@ -1220,6 +1343,15 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
 
             if(pars.perturbed_therm_sc)
                 f[SD_index+0] += bg.dysc_deta * theta0 * BK_matrix [iy10][iy00];
+
+            if(pars.perturbed_therm_em && pars.correct_gauge_xc && bg.xc!=0.0)
+            {
+                double response=theta0*bg.xc*emission_commutator[iy10][iy00];
+                if(col==index_mu_bg)
+                    response+=theta0*xc_response.temperature*emission_rate_coefficient(iy10)
+                              + delta_b*emission_ion_term(iy10, 1.0);
+                f[SD_index+0] += bg.dysc_deta*response;
+            }
         }
     }
     //---------------------------------------------------------------------------
@@ -1252,6 +1384,14 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
 
             if(pv.dpsi!=0.0)
                 f[SD_index+0] += bg.dysc_deta * pv.dpsi * Memsc_y00[iy10];
+        }
+
+        if(pars.perturbed_therm_em && pars.correct_gauge_xc && bg.xc!=0.0)
+        {
+            if(col==index_theta)
+                f[SD_index+0] += bg.dysc_deta*emission_temperature_term(iy10, state+index_theta_bg);
+            else if(col==index_delta_b)
+                f[SD_index+0] += bg.dysc_deta*emission_ion_term(iy10, state[index_mu_bg]);
         }
         
         if(pars.perturbed_therm_sc)
@@ -1300,12 +1440,14 @@ void yn_T_aniso_system::def_ODE_jac(int neq, double z, double* state, double *f,
         f[index_theta+shift_corr] += dQ1_vec[0];      // Add theta correction
         f[index_mu]               += dQ1_vec.back();  // Add to mu monopole
 
+        for (int ell{0}; ell<n_FH_shared; ell++)
+            f[index_theta+shift_corr+ell] += dS1_vec[ell][0];     // Add theta multipoles
+
         for (int ell{0}; ell<n_FH; ell++)
         {
             for (int i{0}; i<(int)dS1_vec[0].size()-2; ++i)       // exclude theta and mu
                 f[index_y + i*n_FH + ell] += dS1_vec[ell][i+1];   // Add to each y_n_ell for the source
 
-            f[index_theta+shift_corr+ell] += dS1_vec[ell][0];     // Add theta multipoles
             f[index_mu              +ell] += dS1_vec[ell].back(); // Add to mu multipole
         }
     }
@@ -1348,7 +1490,12 @@ double yn_T_aniso_system::Get_psi_prime(int shift, const pert_vars &p)
         // check if variable was actually used
         double eps=p.epsilon1_2/4.0-4.0*theta_bar*_state.y[index_theta+2];
         
-        if(fabs(eps)<1.0e-15) {} // don't add any corrections if terms were neglected...
+        if(fabs(eps)<1.0e-15)
+        {
+            // Match update_psi's discarded photon shear, retaining neutrinos.
+            if(pars.kinematic_corrs)
+                del_rho_r2_prime=bg.rho_Nu*_state.dy[index_neutrino+2+shift];
+        }
         else
         {
             double depsilon1_2_dz=0.0;
@@ -1443,7 +1590,7 @@ void yn_T_aniso_system::j_source_update_full()
         //---------------------------------------------------------------------------------------
         // standard terms but with generalized potential driving
         //---------------------------------------------------------------------------------------
-        j00_source_y[n] += y10[n];
+        if(n>0) j00_source_y[n] += y10[n]; // bug fix by Wayne Hu [TODO: check how it affects DP]
         j00_source_y[n] += (pv.psi + (psi_prime - pv.dphi)/bg.dtau_deta)*b_vec_p[n];
 
         //---------------------------------------------------------------------------------------
@@ -1466,6 +1613,10 @@ void yn_T_aniso_system::j_source_update_full()
 
             if(pars.perturbed_therm_sc || pars.perturbed_therm_em)
                 j00_source_y[n] += bg.theta_cmb * (delta_b+pv.psi+theta_0) * Memsc_y00[n];
+
+            if(pars.perturbed_therm_em && pars.correct_gauge_xc && bg.xc!=0.0)
+                j00_source_y[n] += bg.theta_cmb * (theta_0*emission_temperature_y00[n]
+                                                   + delta_b*emission_ion_term(n, y00.back()));
 
             if(pars.perturbed_therm_sc)
                 j00_source_y[n] += bg.theta_cmb * theta_0 * MBK_y00[n];

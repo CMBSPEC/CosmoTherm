@@ -367,15 +367,16 @@ double Inject_Temperature_shift::suggested_Dzabs(const bg_quantities& bg) const
 //============================================================================//
 // Acoustic heating
 //============================================================================//
-Anisotropic_dissipation::Anisotropic_dissipation(Heater_mixing HH, double fNL,
-                                                 double kval, int lmax, int ynmax,
-                                                 string dissipation_mode):
-fNL{fNL}, kval{kval}, lmax{lmax}, ynmax{ynmax}, dissipation_mode{dissipation_mode}
+Anisotropic_dissipation::Anisotropic_dissipation(Heater_mixing HH, double fNL_,
+                                                 double kval_, int lmax_, int ynmax_,
+                                                 string dissipation_mode_):
+//fNL{fNL}, kval{kval}, lmax{lmax}, ynmax{ynmax}, dissipation_mode{dissipation_mode} // BUG fixed 06/09/2026 [JC+Codex]
+fNL{fNL_}, kval{kval_}, lmax{lmax_}, ynmax{ynmax_}, dissipation_mode{dissipation_mode_}
 {
     // kval=1.0e-3; // to use only large scale (k-independent) heating
     bool verbose=0;
     
-    // for fNL2 models the fNL^2 term is only use for average heating
+    // for fNL2 models the fNL^2 term is only used for average heating
     if(HH.Get_model().compare(0, 4, "fNL2")==0) dissipation_mode="isotropic";
     
     // check if average heating
@@ -402,6 +403,8 @@ fNL{fNL}, kval{kval}, lmax{lmax}, ynmax{ynmax}, dissipation_mode{dissipation_mod
 //============================================================================//
 double Anisotropic_dissipation::Compute_interpolated_value(double z, int ell) const
 {   // TODO: I suspect the interpolation makes the code slow. Should check again...
+    if(z>=5.0e+6 || z<=1.0e+2) return 0; // added safeguard 06/09/2026 [JC]
+
     double y, dy;
     int istart=0;
     polint_JC(&zarr[0], &HR_Tables[ell][0], nz, log(z), istart, 3, &y, &dy);

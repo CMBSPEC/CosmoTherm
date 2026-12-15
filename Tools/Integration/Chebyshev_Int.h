@@ -13,6 +13,7 @@
 
 #include <iostream>
 #include <string>
+#include <vector>
 
 using namespace std;
 
@@ -58,6 +59,20 @@ int Integrate_using_Chebyshev(double a, double b, int pmax, double epsrel, doubl
 int Integrate_using_Chebyshev(double a, double b, double epsrel, double epsabs,
                               double (*fptr)(double, void *pars), void *pars,
                               int *neval, double *r, string mess="");
+
+//==================================================================================================
+// Vector-valued integration using the same scalar refinement rules
+//==================================================================================================
+// Size *r to the number of components before calling. At each node the callback
+// fills the active entries of values, preserving its size. Components converge
+// independently with the same tolerances, pmax sign and return codes as above.
+// *neval counts vector callback calls. An empty result returns 0 without evaluation.
+// As for scalar calls, prewarm setup_nested_Chebyshev_table(abs(pmax)) before parallel use.
+//==================================================================================================
+using ChebyshevVectorFunction = void (*)(double, void*, const vector<char>&, vector<double>&);
+int Integrate_using_Chebyshev(double a, double b, int pmax, double epsrel, double epsabs,
+                              ChebyshevVectorFunction fptr, void *pars,
+                              int *neval, vector<double> *r, string mess="");
 
 //==================================================================================================
 int Integrate_using_Chebyshev(double a, double b, int pmax, double epsrel, double epsabs,

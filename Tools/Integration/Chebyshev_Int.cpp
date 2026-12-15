@@ -402,6 +402,100 @@ int Integrate_using_Chebyshev(double a, double b, double epsrel, double epsabs,
 }
 
 //==================================================================================================
+//
+// Vector-valued integration using the existing scalar refinement
+//
+//==================================================================================================
+namespace
+{
+    struct ChebyshevVectorData
+    {
+        ChebyshevVectorFunction fptr;
+        void *pars;
+        vector<char> active;
+        vector<vector<double>> samples;
+        size_t component, node;
+        double halfWidth, center;
+    };
+
+    double Chebyshev_vector_component(double mu, Chebyshev_vars& vars)
+    {
+        auto& data = *static_cast<ChebyshevVectorData*>(vars.pars);
+        //----- Scalar refinements visit the same nodes in the same order for every component. -----//
+        if(data.node==data.samples.size())
+        {
+            data.samples.emplace_back(data.active.size(), 0.0);
+            data.fptr(data.halfWidth*mu+data.center, data.pars, data.active, data.samples.back());
+        }
+        return data.halfWidth*data.samples[data.node++][data.component];
+    }
+}
+
+//==================================================================================================
+// Vector-valued integration using the same scalar refinement rules
+//==================================================================================================
+// Size *r to the number of components before calling. At each node the callback
+// fills the active entries of values, preserving its size. Components converge
+// independently with the same tolerances, pmax sign and return codes as above.
+// *neval counts vector callback calls. An empty result returns 0 without evaluation.
+// As for scalar calls, prewarm setup_nested_Chebyshev_table(abs(pmax)) before parallel use.
+//==================================================================================================
+int Integrate_using_Chebyshev(double a, double b, int pmax, double epsrel, double epsabs,
+                              ChebyshevVectorFunction fptr, void *pars,
+                              int *neval, vector<double> *r, string mess)
+{
+    bool error_check = pmax>=0;
+    bool show_error_mess = Chebyshev_verbosity && epsrel>=0;
+    pmax = abs(pmax);
+    epsrel = fabs(epsrel);
+    fill(r->begin(), r->end(), 0.0);
+    *neval = 0;
+    if(a>=b) return 2;
+    if(r->empty()) return 0;
+
+    ChebyshevVectorData data{fptr, pars, vector<char>(r->size(), 1), {}, 0, 0,
+                              (b-a)*0.5, (b+a)*0.5};
+    vector<double> midpoint(r->size(), 0.0);
+    fptr(data.center, pars, data.active, midpoint);
+    *neval = 1;
+    vector<vector<double>> fvals(r->size(), vector<double>(1));
+    for(size_t i=0; i<r->size(); ++i)
+    {
+        fvals[i][0] = data.halfWidth*midpoint[i];
+        (*r)[i] = 2.0*fvals[i][0];
+    }
+
+    Chebyshev_vars vars;
+    vars.pars = &data;
+    size_t nactive = r->size();
+    for(int p=2; p<=pmax; ++p)
+    {
+        data.samples.clear();
+        for(size_t i=0; i<r->size(); ++i)
+        {
+            if(!data.active[i]) continue;
+            data.component = i;
+            data.node = 0;
+            double next;
+            compute_integral_function_Chebyshev(p, vars, fvals[i], Chebyshev_vector_component, neval, &next);
+            double difference = (*r)[i]-next;
+            (*r)[i] = next;
+            if(error_check && fabs(difference)<=max(epsabs, fabs(next)*epsrel))
+            {
+                data.active[i] = 0;
+                --nactive;
+            }
+        }
+        if(nactive==0) return 0;
+    }
+    if(error_check && show_error_mess)
+        cout << " Vector integral did not converge using Chebyshev rules up to pmax= " << pmax
+             << ".\n Other parameters/variables were " << a << " " << b
+             << " " << nactive << " unconverged components " << *neval << " mess= " << mess << endl;
+    return 1;
+}
+
+//==================================================================================================
 // Driver that loops over the different Chebyshev rules
 //
 // a : lower bound of integral

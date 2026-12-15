@@ -11,6 +11,12 @@
 #include "xc_Imu_Jbb_treatment.hpp"
 #include "freq_hierarchy.hpp"
 
+namespace
+{
+    constexpr double br_redshift_exponent = -0.672;
+    constexpr double br_ion_exponent = 0.5;
+}
+
 void xc_Imu_Jbb_treatment::init(Cosmos &cosm, string selection)
 {
     string Jbb_filename=string(THERMALIZEPATH)+"frequency_hierarchy_module/Jbb-data/Jbb_heat.dat";
@@ -145,7 +151,7 @@ double xc_Imu_Jbb_treatment::get_x_dc_rel(double z)
 
 //============================================================================//
 double xc_Imu_Jbb_treatment::get_x_br(double z)
-{ return 1.23e-3*pow((1.0+z)/2.0e+6, -0.672); }
+{ return 1.23e-3*pow((1.0+z)/2.0e+6, br_redshift_exponent); }
 
 //============================================================================//
 double xc_Imu_Jbb_treatment::get_x_dcbr(double z, bool relativistic)
@@ -154,6 +160,13 @@ double xc_Imu_Jbb_treatment::get_x_dcbr(double z, bool relativistic)
     double x_br=get_x_br(z);
 
     return pow(pow(x_dc, 2.0)+pow(x_br, 2.0), 0.5);
+}
+
+//============================================================================//
+bool xc_Imu_Jbb_treatment::is_dc_br_treatment(const string& selection)
+{
+    //----- Accept the previous spelling in existing run files and API calls. -----
+    return selection=="xc_dc_br" || selection=="xc_dc+xc_br";
 }
 
 //============================================================================//
@@ -168,8 +181,8 @@ double xc_Imu_Jbb_treatment::get_x_crit(double z, string selection)
     // BR only
     else if(selection=="xc_br") xc=get_x_br(z);
     // DC + BR relativistic
-    else if(selection=="xc_dc+xc_br") xc=get_x_dcbr(z, 1);
-    // DC*Imu at high redshift, DC+BR at low redshift
+    else if(is_dc_br_treatment(selection)) xc=get_x_dcbr(z, 1);
+    // Visibility-calibrated effective turnover (Evangelista et al., arXiv:2501.12822).
     else if(selection=="xc_corr") xc=get_x_dc(z)*get_Imu(z);
     // add case without emission
     else if(selection=="no_emission") xc=0.0;
@@ -182,6 +195,36 @@ double xc_Imu_Jbb_treatment::get_x_crit(double z, string selection)
 //============================================================================//
 double xc_Imu_Jbb_treatment::get_x_crit(double z)
 { return get_x_crit(z, pre_selection); }
+
+xc_Imu_Jbb_treatment::local_response xc_Imu_Jbb_treatment::get_x_crit_response(double z)
+{
+    // Use the DC-only gauge response for xc_corr until its dedicated setup is available [JC]
+    if(pre_selection=="xc_dc" || pre_selection=="xc_corr") return {0.5, 0.0};
+
+    // The BR turnover is proportional to sqrt(n_i) at fixed temperature and
+    // composition. The fitted redshift exponent already includes n_i ~ T^3.
+    const double br_temperature = br_redshift_exponent - 3.0*br_ion_exponent;
+    if(pre_selection=="xc_br") return {br_temperature, br_ion_exponent};
+
+    if(pre_selection=="xc_dc_rel" || is_dc_br_treatment(pre_selection))
+    {
+        const double dc = 0.5*get_x_dc(z);
+        const double temperature = 14.16*Theta_CMB(z);
+        const double dc_temperature = 0.5 + 0.25*dc/(1.0+dc)
+                                          - 0.5*temperature/(1.0+temperature);
+        if(pre_selection=="xc_dc_rel") return {dc_temperature, 0.0};
+
+        // x_c^2 = x_dc,rel^2 + x_br^2.
+        const double dc_rel = get_x_dc_rel(z);
+        const double br = get_x_br(z);
+        const double br_weight = br*br/(dc_rel*dc_rel + br*br);
+        return {(1.0-br_weight)*dc_temperature + br_weight*br_temperature,
+                br_weight*br_ion_exponent};
+    }
+
+    // No emission has no local rate response.
+    return {0.0, 0.0};
+}
 
 //============================================================================//
 // various outputs for checking and enjoying

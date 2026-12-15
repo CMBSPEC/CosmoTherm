@@ -1,6 +1,6 @@
 //============================================================================//
 // Author: Jens Chluba (Feb 2026)
-// Last modification: Feb 2026
+// Last modification: Dec 2026
 // University of Manchester
 // All rights reserved.
 //============================================================================//
@@ -10,6 +10,7 @@
 // in the presence of partial thermalization. It is based on 'yn_aniso_system'
 //
 //============================================================================//
+// Added gauge correction to DC/BR term https://arxiv.org/abs/2611.38173 [WH+JC]
 
 #ifndef YNTANISO_H
 #define YNTANISO_H
@@ -31,6 +32,7 @@ struct yn_T_aniso_system_pars : yn_system_pars, aniso_system_pars
     // physics settings
     bool perturbed_heating;
     bool perturbed_therm_em;
+    bool correct_gauge_xc;
     bool perturbed_therm_sc;
     bool Potential_driving;
     bool Doppler_driving;
@@ -40,6 +42,7 @@ struct yn_T_aniso_system_pars : yn_system_pars, aniso_system_pars
     {
         ell_max_FH=5;
         
+        correct_gauge_xc=true;
         perturbed_heating=1;
         perturbed_therm_em=perturbed_therm_sc=1;
         Potential_driving=Doppler_driving=1;
@@ -72,7 +75,7 @@ private:
     xc_Imu_Jbb_treatment xc_functions;
 
     // ell indices
-    int n_neutrino, n_theta, n_FH;
+    int n_neutrino, n_theta, n_FH, n_FH_shared;
     int index_phi{-1};
     int index_delta_dm{-1}, index_v_dm{-1};
     int index_delta_b{-1}, index_v_b{-1};
@@ -90,6 +93,8 @@ private:
     vector<double> MT_y00, MT_y10;                  // MT y^(0)_0 and MT y^(1)_0
     vector<double> MB_y00, MBK_y00;                 // MB y^(0)_0 and MBK y^(0)_0
     vector<double> Memsc_y00;                       // to switch perturbed scattering & emission terms
+    vector<double> emission_temperature_y00;       // temperature response beyond the Compton clock
+    xc_Imu_Jbb_treatment::local_response xc_response{};
     vector<double> C0;                              // for perturbed heating
 
     // potential and Doppler driving terms
@@ -112,6 +117,7 @@ private:
 
     vector<vector<double>> Kompaneets_matrix, Boost_matrix;
     vector<vector<double>> BK_matrix;               // MBK = MB MK - MK MB
+    vector<vector<double>> emission_commutator;    // [MB, D/x_c]
     vector<vector<double>> Thermalization_matrix;   // models MK + DC&BR terms
     vector<vector<double>> KD_matrix;               // to switch perturbed scattering & emission terms
     vector<vector<double>> kinBoost_matrix;         // 1-MB
@@ -127,6 +133,9 @@ private:
     void set_solver_acc_standard_part(double fac, int shift=0);
 
     void background_update(double);
+    double emission_rate_coefficient(int) const;
+    double emission_temperature_term(int, const double*) const;
+    double emission_ion_term(int, double) const;
     void algebraic_update(double, double*, int);
     void algebraic_update_pert(double, double*, int);
 

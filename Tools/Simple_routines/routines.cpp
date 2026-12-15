@@ -339,11 +339,7 @@ double hyper_geom_2F1(double a, double b, double c, double x)
 //======================================================================
 double one_minus_exp_mx(double x)
 {
-    //==================================================================================
-    // for small x use series expansion for 1-exp(-x)
-    //==================================================================================
-    if(x<=0.001) return x*(1.0+(-0.5+(1.0/6+(-1.0/24+(1.0/120-1.0/720*x)*x)*x)*x)*x);
-    else return 1.0-exp(-x);
+    return -std::expm1(-x);
 }
 
 double nbb_func(double x){ return exp(-x)/one_minus_exp_mx(x); }      // == 1/[exp(x)-1]
@@ -433,17 +429,13 @@ int calc_spline_coeffies_JC(int nxi, const double *za, const double *ya,
     }
     else
     {
-        // no free slot: grow the four parallel vectors together by one, so the
-        // same index still means the same spline in each of them. acc and
-        // spline are pushed uninitialised here only to make room in the
-        // vectors - both get their real value below, before anything reads them.
+        //----- No free slot: grow the four parallel vectors together by one, so -----//
+        // the same index still means the same spline in each of them. Pointer
+        // slots start at nullptr and receive their allocated values below.
         strvec.push_back("");
 
-        gsl_interp_accel *acc;
-        gsl_spline *spline;
-
-        accvec.push_back(acc);
-        splinevec.push_back(spline);
+        accvec.push_back(nullptr);
+        splinevec.push_back(nullptr);
 
         allocvec.push_back(1);
         element=allocvec.size()-1;
@@ -2074,6 +2066,16 @@ int get_thread_num()
 int get_max_threads()
 {
     return omp_get_max_threads();
+}
+
+int get_num_procs()
+{
+#ifdef OPENMP_ACTIVATED
+    int numprocs=omp_get_num_procs();
+    return (numprocs>0 ? numprocs : 1);
+#else
+    return 1;
+#endif
 }
 
 void set_num_threads(int numthreads)

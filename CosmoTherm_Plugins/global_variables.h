@@ -141,6 +141,7 @@ struct FH_info
     bool normalize_Dlnrho;
     bool perturbed_heating;
     bool perturbed_therm_em;
+    bool correct_gauge_xc;           ///< Include emission gauge corrections (runfile: `FH: correct gauge xc`).
     bool perturbed_therm_sc;
     bool Potential_driving;
     bool Doppler_driving;

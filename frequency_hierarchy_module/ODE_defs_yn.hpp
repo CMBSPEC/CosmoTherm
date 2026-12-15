@@ -22,13 +22,13 @@ struct yn_system_pars
     string xc_treatment;    // "xc_dc"       : DC only (non-relativistic)
                             // "xc_dc_rel"   : DC only (relativistic)
                             // "xc_br"       : BR only
-                            // "xc_dc+xc_br" : DC + BR relativistic
-                            // "xc_corr"     : DC*Imu at high redshift, DC+BR at low redshift
+                            // "xc_dc_br" : DC + BR relativistic
+                            // "xc_corr"     : visibility-calibrated effective turnover (Evangelista et al., arXiv:2501.12822)
                             // "no_emission" : set xc=0 to mimic no emission
     
     bool initial_distortion, PS_tight_coupling;// modified initial spectrum
 
-    yn_system_pars(){ n_max=0; initial_distortion=0; PS_tight_coupling=0; xc_treatment="xc_dc+xc_br"; }
+    yn_system_pars(){ n_max=0; initial_distortion=0; PS_tight_coupling=0; xc_treatment="xc_dc_br"; }
 };
 
 //============================================================================//

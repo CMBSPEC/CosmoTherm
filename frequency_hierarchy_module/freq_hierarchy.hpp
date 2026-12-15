@@ -56,6 +56,7 @@
 // Includes
 //============================================================================//
 #include <list>
+#include <limits>
 #include <memory>
 #include <fstream>
 #include <utility>
@@ -187,7 +188,8 @@ ostream& operator<<(ostream& os, const vector<T>& vec)
  */
 struct bg_quantities
 {
-    double zv;
+    // A new object must refresh its background even when storage is reused.
+    double zv{std::numeric_limits<double>::quiet_NaN()};
     double Hz, a, tcos;
     double Hc, kappa;
     double R, dtau_deta, sig_s2;
@@ -337,8 +339,6 @@ protected:
 
     void set_neq(int neq){ _state.neq = tolerance.neq = number_eqs = neq; }
     void set_nOAE(int nOAE){ this->nOAE=nOAE; }
-    void set_abs_tol() { tolerance.abs.resize(number_eqs, tol_abs); }
-    void set_rel_tol() { tolerance.rel.resize(number_eqs, tol_rel); }
     
     // for use in tight coupling treatments
     int tight_coupling_approx{0}; ///< set the tight coupling approximation level; 0 turns it off
@@ -351,7 +351,8 @@ protected:
         _state.neq = tolerance.neq = number_eqs;
         _state.y.resize(number_eqs, 0.0); _state.dy.resize(number_eqs, 0.0);
         dum_state_vector.resize(number_eqs, 0.0);
-        set_abs_tol(); set_rel_tol();
+        tolerance.abs.resize(number_eqs, tol_abs);
+        tolerance.rel.resize(number_eqs, tol_rel);
         saved_state.resize(number_eqs, 0.0);
     }
 
@@ -377,11 +378,11 @@ public:
     virtual ~FH_ODE_def(){};
 
     /// Set the absolute tolerance on every equation.
-    void set_abs_tol(const double& atol) { tol_abs = atol; set_abs_tol(); }
+    void set_abs_tol(const double& atol) { tol_abs = atol; tolerance.abs.assign(number_eqs, tol_abs); }
     /// Set the absolute tolerance on equation `i` alone.
     void set_abs_tol(int i, const double& atol) { tolerance.abs[i] = atol; }
     /// Set the relative tolerance on every equation.
-    void set_rel_tol(const double& rtol) { tol_rel = rtol; set_rel_tol(); }
+    void set_rel_tol(const double& rtol) { tol_rel = rtol; tolerance.rel.assign(number_eqs, tol_rel); }
     /// Set the relative tolerance on equation `i` alone.
     void set_rel_tol(int i, const double& rtol) { tolerance.rel[i] = rtol; }
     /// Name of every slot of the state vector (see #index_map).
@@ -971,7 +972,9 @@ struct FH_table
  * Always returns the computed table. Native output switches independently
  * control whether state and power-spectrum files are also written.
  */
-FH_table FH_power_spectrum_macro_JC(Parameters_from_initfile*, Cosmos*);
+/// Optimized scalar driver sharing source evaluations across multipoles; same table and output controls.
+FH_table FH_power_spectrum_macro_JC_Codex(Parameters_from_initfile*, Cosmos*);
+//FH_table FH_power_spectrum_macro_JC(Parameters_from_initfile*, Cosmos*);
 /// Alternative to the above. No runfile setting reaches it: the call in `CosmoTherm.cpp` is
 /// commented out, so using it means editing that file and recompiling.
 void FH_power_spectrum_macro_TK_mod(Parameters_from_initfile*, Cosmos*);

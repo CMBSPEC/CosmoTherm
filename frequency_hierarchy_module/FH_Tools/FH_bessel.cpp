@@ -4,15 +4,18 @@
 // University of Manchester
 // All rights reserved.
 //============================================================================//
+// Dec 2026: merged Wayne Hu's small x cases and also added enum for evals [JC]
 // Dec 2025: introduced storage of bessel functions at first run [JC]
 
 #include <iomanip>
 #include <algorithm>
 #include <utility>
 #include <unordered_set>
+#include <unordered_map>
 #include <stdlib.h>
 #include <fstream>
 #include <string>
+#include <stdexcept>
 
 #include <boost/math/special_functions/bessel.hpp>
 #include <boost/math/interpolators/cardinal_cubic_b_spline.hpp>
@@ -20,6 +23,7 @@
 #include <boost/random/uniform_int_distribution.hpp>
 
 #include "freq_hierarchy.hpp"
+#include "FH_bessel_small_x.hpp"
 
 //============================================================================//
 // Bessel ell spacing
@@ -281,13 +285,67 @@ void bessel_cache::verify()
     }
 }
 
+namespace
+{
+const FH_bessel_detail::SmallXSeries& small_x_series(int ell)
+{
+    static thread_local std::unordered_map<int, FH_bessel_detail::SmallXSeries> series;
+    return series.try_emplace(ell, ell).first->second;
+}
+
+//----- The order matches the six results returned by SmallXSeries::eval. -----//
+enum class RadialKernel { J00, J10, J20, J22, E2, B2 };
+
+double evaluate_bessel(int ell, double x)
+{
+    //return boost::math::sph_bessel(ell, x); // [JC: uncomment to have full evaluations for x>=4.0]
+    return bessel_cache::get_instance()[ell](x);
+}
+
+double evaluate_radial_kernel(int ell, double x, RadialKernel kernel)
+{
+    const double dell = 1.0*ell;
+    switch(kernel)
+    {
+        case RadialKernel::J00:
+            return evaluate_bessel(ell, x);
+        case RadialKernel::J10:
+            return -evaluate_bessel(ell+1, x) + dell/x*evaluate_bessel(ell, x);
+        case RadialKernel::J20:
+            return (3.0*dell*(dell-1.0)/2.0/x/x-1.0)*evaluate_bessel(ell, x) + 3.0/x*evaluate_bessel(ell+1, x);
+        case RadialKernel::J22:
+        {
+            double fac = (dell+2.0)*(dell+1.0)*dell*(dell-1.0);
+            return pow(3.0/8.0*fac, 0.5)/x/x*evaluate_bessel(ell, x);
+        }
+        case RadialKernel::E2:
+            return 0.25*( ((dell+2.0)*(dell+1.0)/x/x-2.0)*evaluate_bessel(ell, x) - 2.0/x*evaluate_bessel(ell+1, x) );
+        case RadialKernel::B2:
+            return 0.5*( (dell+2.0)/x*evaluate_bessel(ell, x) - evaluate_bessel(ell+1, x) );
+    }
+    throw logic_error("Unknown radial kernel");
+}
+
+double radial_kernel(int ell, double x, RadialKernel kernel)
+{
+    if (ell<2 || !(x>=0.0 && x<4.0)) return evaluate_radial_kernel(ell, x, kernel);
+
+    const double regular=small_x_series(ell).eval(x)[static_cast<size_t>(kernel)];
+    if (x<=2.0) return regular;
+
+    // The quintic blend has zero first and second derivatives at both ends.
+    const double t=(x-2.0)/2.0;
+    const double weight=t*t*t*(10.0+t*(-15.0+6.0*t));
+    return (1.0-weight)*regular+weight*evaluate_radial_kernel(ell, x, kernel);
+}
+}
+
 //============================================================================//
 // Bessel functions
 //============================================================================//
 double FH_bessel::j_ell(int ell, double x)
 {
-    return bessel_cache::get_instance()[ell](x);
-    //return boost::math::sph_bessel(ell, x);
+    return radial_kernel(ell, x, RadialKernel::J00);
 }
 
 double FH_bessel::j_ell_00(int ell, double x)
@@ -297,36 +355,28 @@ double FH_bessel::j_ell_00(int ell, double x)
 
 double FH_bessel::j_ell_10(int ell, double x) // == d_x j_ell(x)
 {
-    double dell = 1.0*ell;
-    return -bessel_cache::get_instance()[ell+1](x) + dell/x*bessel_cache::get_instance()[ell](x);
-    //return -boost::math::sph_bessel(ell+1, x) + dell/x*boost::math::sph_bessel(ell, x);
+    return radial_kernel(ell, x, RadialKernel::J10);
 }
 
 double FH_bessel::j_ell_20(int ell, double x) // == (3 d^2_x j_ell(x) + j_ell(x))/2
 {
-    double dell = 1.0*ell;
-    return (3.0*dell*(dell-1.0)/2.0/x/x-1.0)*bessel_cache::get_instance()[ell](x) + 3.0/x*bessel_cache::get_instance()[ell+1](x);
-    //return (3.0*dell*(dell-1.0)/2.0/x/x-1.0)*boost::math::sph_bessel(ell, x) + 3.0/x*boost::math::sph_bessel(ell+1, x);
+    return radial_kernel(ell, x, RadialKernel::J20);
 }
 
 double FH_bessel::j_ell_22(int ell, double x) // see Hu & White, 1997
 {
-    double dell = 1.0*ell;
-    double fac = (dell+2.0)*(dell+1.0)*(dell)*(dell-1.0);
-    return pow(3.0/8.0*fac, 0.5)/x/x*bessel_cache::get_instance()[ell](x);
+    return radial_kernel(ell, x, RadialKernel::J22);
 }
 
 // for tensor modes
 double FH_bessel::e_ell_2(int ell, double x)
 {
-    double dell = 1.0*ell;
-    return 0.25*( ((dell+2.0)*(dell+1.0)/x/x - 2.0)*bessel_cache::get_instance()[ell](x) - 2.0/x*bessel_cache::get_instance()[ell+1](x) );
+    return radial_kernel(ell, x, RadialKernel::E2);
 }
 
 double FH_bessel::b_ell_2(int ell, double x)
 {
-    double dell = 1.0*ell;
-    return 0.5*( (dell+2.0)/x *bessel_cache::get_instance()[ell](x) - bessel_cache::get_instance()[ell+1](x) );
+    return radial_kernel(ell, x, RadialKernel::B2);
 }
 
 //============================================================================//

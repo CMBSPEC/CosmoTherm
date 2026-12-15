@@ -490,6 +490,9 @@ void convert_entries(const struct file_content &pfc,
         parser_read(pfc, "FH: Doppler driving", ival, found, show_params);
         if(found) inp.FH.Doppler_driving=ival;
 
+        parser_read(pfc, "FH: correct gauge xc", ival, found, show_params);
+        if(found) inp.FH.correct_gauge_xc=ival;
+
         parser_read(pfc, "FH: xc treatment", sval, found, show_params);
         if(found) inp.FH.xc_treatment=sval;
         
@@ -593,7 +596,7 @@ void convert_entries(const struct file_content &pfc,
         }
         else if(inp.FH.source_mode=="Acoustic_heating")
         {}
-        else throw_error("convert_entries", "source_mode " + inp.FH.heating_mode + " not recognized!", 1);
+        else throw_error("convert_entries", "source_mode " + inp.FH.source_mode + " not recognized!", 1);
         
         //==============================================================================================
         // settings for neutrino and photon hierarchy
