@@ -6,13 +6,13 @@
 //
 // Author: Jens Chluba
 // first implementation: March 2024
-// last modification   : March 2024
+// last modification   : December 2026
 //
 //==================================================================================================
 #ifndef COSMOTHERM_H
 #define COSMOTHERM_H
 
-#define CosmoThermVersion "CosmoTherm v3.0"
+#define CosmoThermVersion "CosmoTherm v4.0"
 
 #endif
 
