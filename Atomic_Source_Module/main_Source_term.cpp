@@ -56,7 +56,10 @@ double const_sigT      = const_sigT_0;
 double const_HeI_A2s_1s = const_HeI_A2s_1s_0;
 
 #include "constants.Recfast.h"
-double RECFAST_atomic_constants::RF_Lam2s1sH = 8.22458; // Recfast++ default value (old value)
+namespace RECFAST_atomic_constants
+{
+    double RF_Lam2s1sH = 8.22458; // Recfast++ default value (old value)
+}
 
 //====================================================================================================================
 // some settings for codes

@@ -260,6 +260,8 @@ python Documentation/build_website.py
 Open `Documentation/html/index.html` and use the links between the C++ and Python
 documentation to explore both parts of the site.
 
+<a id="citation"></a>
+
 ## Citation
 
 If you use CosmoTherm in published work, please cite the original CosmoTherm paper:

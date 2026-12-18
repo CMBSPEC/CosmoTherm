@@ -33,10 +33,6 @@ FILE_PATTERNS          = *.h \
 
 # Recfast++ is third-party recombination code we only call into.
 # pybind11 is a git submodule.
-#
-# Excluding Recfast++ causes one harmless warning, about RF_Lam2s1sH in
-# Atomic_Source_Module/main_Source_term.cpp. That line defines a variable whose
-# declaration lives in a Recfast++ header we no longer read.
 EXCLUDE                = ./Tools/Cosmology/Recfast++ \
                          ./python/pybind11 \
                          ./Documentation/sphinx \
@@ -136,6 +132,8 @@ HTML_EXTRA_FILES       = ./Documentation/doxygen-awesome-darkmode-toggle.js
 
 HAVE_DOT               = YES
 DOT_IMAGE_FORMAT       = svg
+# The largest current included-by graph has 75 direct nodes.
+DOT_GRAPH_MAX_NODES     = 100
 
 CLASS_GRAPH            = YES
 COLLABORATION_GRAPH    = YES
