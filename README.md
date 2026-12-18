@@ -11,6 +11,12 @@ parameter files. The run mode selects the module, and the file supplies its
 physical and numerical settings. In Python, you can set the parameters directly
 or read them from an `.ini` file, then call the solver for the module you want to use.
 
+For the current official release, read the
+[stable documentation](https://cosmotherm.readthedocs.io/en/stable/), or go
+directly to the [Python documentation](https://cosmotherm.readthedocs.io/en/stable/python/index.html).
+For code from the `main` branch, use the
+[development documentation](https://cosmotherm.readthedocs.io/en/latest/).
+
 If you use CosmoTherm in published work, please follow the [citation guidance](#citation).
 
 > [!WARNING]
