@@ -8,6 +8,19 @@ build:
     - g++
     - libgsl-dev
     - libboost-dev
+    - graphviz
+  jobs:
+    post_install:
+      # Match the version used for the Doxygen layout and HTML header.
+      - curl --fail --location --retry 3 https://github.com/doxygen/doxygen/releases/download/Release_1_16_0/doxygen-1.16.0.linux.bin.tar.gz --output /tmp/doxygen-1.16.0.linux.bin.tar.gz
+      - echo "247cea6e8ac1fba19c36c3ad7cee3fee6fbb746defdf790543fdfd65eb81d2a9  /tmp/doxygen-1.16.0.linux.bin.tar.gz" | sha256sum --check -
+      - tar -xzf /tmp/doxygen-1.16.0.linux.bin.tar.gz -C "$READTHEDOCS_VIRTUALENV_PATH" --strip-components=1 doxygen-1.16.0/bin/doxygen
+    build:
+      html:
+        # Publish the complete site, with Python pages in the python/ subfolder.
+        - python Documentation/build_website.py
+        - mkdir -p "$READTHEDOCS_OUTPUT/html"
+        - cp -a Documentation/html/. "$READTHEDOCS_OUTPUT/html/"
 
 submodules:
   include:
