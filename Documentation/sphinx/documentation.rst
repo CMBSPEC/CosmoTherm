@@ -111,7 +111,7 @@ permissions. See `Read the Docs maintainer access
 for managing that access.
 
 The ``stable`` documentation describes the newest official release, currently
-CosmoTherm 4.0. Changes pushed to ``main`` update ``latest``; they do not change
+CosmoTherm v4.0. Changes pushed to ``main`` update ``latest``; they do not change
 ``stable`` until they are included in the release tag used for that manual.
 For the difference between these names and how to keep manuals for older
 releases, see `Keep manuals for released versions

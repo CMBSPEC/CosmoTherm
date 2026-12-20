@@ -96,7 +96,7 @@ This gives them administration access to the documentation project. See the
 
 ### Keep manuals for released versions (maintainers)
 
-Someone using CosmoTherm 4.0 needs the instructions for 4.0, even after a newer
+Someone using CosmoTherm v4.0 needs the instructions for v4.0, even after a newer
 release changes the code. Read the Docs can keep a separate manual for each
 release. Each manual includes both the C++ and Python documentation.
 
@@ -105,14 +105,14 @@ The names in Read the Docs mean:
 | Name | Which code the manual describes | When it changes |
 |---|---|---|
 | `latest` | The current code on `main`, including changes that have not been released yet. | When changes are pushed or merged into `main` and the documentation build succeeds. |
-| A release number, such as `4.0` | The code and documentation saved at that release's Git tag. | It stays with that release while the tag remains unchanged. |
-| `stable` | The newest official release; currently CosmoTherm 4.0. | It moves to the next stable release when Read the Docs detects its version tag and builds it successfully. |
+| A release tag, such as `v4.0` | The code and documentation saved at that release's Git tag. | It stays with that release while the tag remains unchanged. |
+| `stable` | The newest official release; currently CosmoTherm v4.0. | It moves to the next stable release when Read the Docs detects its version tag and builds it successfully. |
 
-For example, immediately after releasing 4.0, `latest` and `stable` may show
+For example, immediately after releasing v4.0, `latest` and `stable` may show
 the same instructions. If a new parameter is then added to `main` before
-releasing 4.1, `latest` will describe that parameter, while `stable` will still
-describe 4.0. Once 4.1 is released, `stable` will show the 4.1 manual.
-The saved 4.0 manual can remain available for people still using 4.0.
+releasing v4.1, `latest` will describe that parameter, while `stable` will still
+describe v4.0. Once v4.1 is released, `stable` will show the v4.1 manual.
+The saved v4.0 manual can remain available for people still using v4.0.
 
 Keeping release manuals involves two permissions: publishing Git tags requires
 the appropriate GitHub repository access; activating documentation versions
@@ -121,7 +121,7 @@ or the people responsible for releases and documentation can coordinate these
 steps:
 
 1. Someone with the necessary GitHub permissions creates and pushes a Git tag
-   for each release, such as `4.0` or `4.1`. A tag is a label marking the code
+   for each release, such as `v4.0` or `v4.1`. A tag is a label marking the code
    revision for that release.
    That revision must include the
    documentation sources and `.readthedocs.yaml` needed to build its manual.

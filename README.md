@@ -127,7 +127,7 @@ To select a specific release or reproduce a calculation, supply a tag or
 full commit ID to the update command.
 
 ```sh
-make update-CSpack CSPACK_VERSION=49e2ef2c035368fc4bebde6a32c9768ae53111cd
+make update-CSpack CSPACK_VERSION=v1.2
 make update-DCpack DCPACK_VERSION=v2.0
 ```
 
