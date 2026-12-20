@@ -89,23 +89,22 @@ git clone https://github.com/CMBSPEC/CosmoTherm.git
 cd CosmoTherm
 ```
 
-**For Python only:** include the pybind11 submodule by adding
-`--recurse-submodules` to the clone command above. If you already cloned
-CosmoTherm, obtain the submodule by running this from the main CosmoTherm folder:
+For Python, also initialize pybind11 from the CosmoTherm folder.
 
 ```sh
-git submodule update --init --recursive
+git submodule update --init python/pybind11
 ```
 
-This downloads any missing submodules and sets them to the versions required by
-your current CosmoTherm version. It does not update CosmoTherm itself. Run it
-again after updating CosmoTherm if the required submodule versions have changed.
+To download **all** submodules, including the optional DCpack package, add
+`--recurse-submodules` when cloning or run `git submodule update --init --recursive`
+in an existing clone.
 
 ### Scattering packages
 
-CosmoTherm records the exact Git revision of each scattering package in
-`cmake/CSpack.commit` and `cmake/DCpack.commit`. Ordinary builds keep these
-versions fixed.
+The [Tools directory](Tools/README.md) lists CSpack and DCpack as Git submodules.
+On GitHub, click the commit next to either package to see the exact source
+used by this revision of CosmoTherm. An ordinary clone leaves the two
+directories empty until you fetch them. Run `make CSpack DCpack` for both.
 
 - **[CSpack](https://github.com/CMBSPEC/CSpack)** supplies the Compton
   scattering kernels for both C++ and Python. CMake fetches it automatically
@@ -114,6 +113,10 @@ versions fixed.
 - **[DCpack](https://github.com/CMBSPEC/DCpack)** is optional. Run `make DCpack`
   to download it into `Tools/DCpack/`. The solver continues to use CosmoTherm's
   existing double Compton rates.
+
+GitHub source ZIPs omit the submodule contents. The same Make commands
+work in an extracted ZIP using the revisions in `cmake/CSpack.commit` and
+`cmake/DCpack.commit`. The first download requires Git and internet access.
 
 Run these commands from the CosmoTherm repository root.
 
@@ -135,8 +138,9 @@ The update commands switch the checkout and record the selected commit in
 the corresponding `cmake/*.commit` file. Save local edits in the package
 first. After changing CSpack, run `make` to rebuild the executable or
 `python -m pip install --force-reinstall --no-deps .` to rebuild the Python
-interface. To share an update, commit the changed `.commit` file in CosmoTherm.
-The two repositories under `Tools/` stay separate.
+interface. To share an update, commit the submodule pointer and its matching
+`.commit` file together in CosmoTherm. For CSpack, stage both with
+`git add Tools/CSpack cmake/CSpack.commit`.
 
 After configuring CMake, you can also run these targets directly, for example
 `cmake --build build --target CSpack-version` or

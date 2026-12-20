@@ -4,9 +4,6 @@
 # problem the CMake build exists to remove. Safe to delete at any time -
 # deleting it is the replacement for "make tidy".
 build/
-# Separate Git checkouts managed by the CMake scattering package targets.
-/Tools/CSpack/
-/Tools/DCpack/
 # Generated files from the temporary GNU Make fallback build.
 /build-no-cmake/
 CMakeUserPresets.json

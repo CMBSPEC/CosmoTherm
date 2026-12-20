@@ -30,11 +30,11 @@ sudo apt install git build-essential cmake libgsl-dev libboost-dev
 
 ## Get the source
 
-For a new installation, clone the whole repository, including its data folders
-and the pybind11 submodule (needed only for the Python interface):
+For a new installation, clone CosmoTherm with the pybind11 submodule
+needed by the Python interface.
 
 ```sh
-git clone --recurse-submodules https://github.com/CMBSPEC/CosmoTherm.git
+git clone --recurse-submodules=python/pybind11 https://github.com/CMBSPEC/CosmoTherm.git
 cd CosmoTherm
 ```
 
@@ -42,17 +42,17 @@ If you already cloned CosmoTherm without the submodules, run this from the main
 CosmoTherm folder instead:
 
 ```sh
-git submodule update --init --recursive
+git submodule update --init python/pybind11
 ```
 
-This downloads any missing submodules and sets them to the versions required by
-your current CosmoTherm version. It does not update CosmoTherm itself. Run it
-again after updating CosmoTherm if the required submodule versions have changed.
+To fetch all three submodules, including optional DCpack, use
+`git submodule update --init --recursive` instead.
 
 ## Scattering packages
 
-CMake automatically fetches CSpack into `Tools/CSpack/` for both C++ and
-Python. To get the recorded version before going offline, run `make CSpack`.
+GitHub shows the recorded CSpack and DCpack commits under `Tools/`.
+CMake initializes `Tools/CSpack/` automatically for C++ and Python builds.
+To get the recorded version before going offline, run `make CSpack`.
 The optional `make DCpack` command fetches DCpack into `Tools/DCpack/`.
 The Python solver continues to use CosmoTherm's built-in double Compton rates.
 
@@ -60,7 +60,8 @@ Run `make CSpack-version DCpack-version` to compare the recorded revisions
 with any local checkouts. To change a version, run `make update-CSpack` or
 `make update-DCpack` from the CosmoTherm root. Each command records the latest
 commit from the package's `master` branch in the corresponding `cmake/*.commit`
-file. To select a tag or full commit ID, set `CSPACK_VERSION` or
+file and switches the submodule to that revision. Commit both changes
+together to share an update. To select a tag or full commit ID, set `CSPACK_VERSION` or
 `DCPACK_VERSION` on the command line, as in `make update-DCpack DCPACK_VERSION=v2.0`.
 
 After changing CSpack, rebuild an existing Python installation with

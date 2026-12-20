@@ -2,3 +2,11 @@
 	path = python/pybind11
 	url = https://github.com/pybind/pybind11.git
 	branch = stable
+[submodule "Tools/CSpack"]
+	path = Tools/CSpack
+	url = https://github.com/CMBSPEC/CSpack.git
+	branch = master
+[submodule "Tools/DCpack"]
+	path = Tools/DCpack
+	url = https://github.com/CMBSPEC/DCpack.git
+	branch = master
