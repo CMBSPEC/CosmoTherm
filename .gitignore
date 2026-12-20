@@ -4,10 +4,21 @@
 # problem the CMake build exists to remove. Safe to delete at any time -
 # deleting it is the replacement for "make tidy".
 build/
+# Separate Git checkouts managed by the CMake scattering package targets.
+/Tools/CSpack/
+/Tools/DCpack/
 # Generated files from the temporary GNU Make fallback build.
 /build-no-cmake/
 CMakeUserPresets.json
 __pycache__/
+
+# Local Xcode workspaces, projects and user settings
+*.xcworkspace/
+*.xcodeproj/
+xcuserdata/
+*.xcuserdatad/
+*.xcuserstate
+DerivedData/
 
 test*
 !/python/tests/
@@ -37,13 +48,6 @@ Boris/Dn.cooling.photon_inj.PDE_ODE.test_95d71545465c.dat
 Boris/Dn.cooling.photon_inj.PDE_ODE.test_boris_85cce05.dat
 Boris/Screen Shot 2020-04-08 at 17.15.45.png
 Boris/parameters_0.ini
-CosmoTherm.xcworkspace/contents.xcworkspacedata
-CosmoTherm.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
-CosmoTherm.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
-CosmoTherm.xcworkspace/xcuserdata/jchluba.xcuserdatad/IDEFindNavigatorScopes.plist
-CosmoTherm.xcworkspace/xcuserdata/jchluba.xcuserdatad/UserInterfaceState.xcuserstate
-CosmoTherm.xcworkspace/xcuserdata/jchluba.xcuserdatad/WorkspaceSettings.xcsettings
-CosmoTherm.xcworkspace/xcuserdata/jchluba.xcuserdatad/xcdebugger/Breakpoints_v2.xcbkptlist
 Development/Cosmology/Recfast++/Recfast++
 /CosmoTherm
 Tools/Cosmology/Recfast++/libRecfast++.a
@@ -53,17 +57,9 @@ output/Dn.delta.PDE_ODE_3e4.dat
 output/Lyc_Info.delta.PDE_ODE_3e4.dat
 output/Xi_Sols.delta.PDE_ODE_3e4.dat
 output/parameter_info.delta.PDE_ODE_3e4.dat
-CosmoTherm-tutorial.xcworkspace/contents.xcworkspacedata
-CosmoTherm-tutorial.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
-CosmoTherm-tutorial.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
-CosmoTherm-tutorial.xcworkspace/xcuserdata/jchluba.xcuserdatad/IDEFindNavigatorScopes.plist
-CosmoTherm-tutorial.xcworkspace/xcuserdata/jchluba.xcuserdatad/UserInterfaceState.xcuserstate
-CosmoTherm-tutorial.xcworkspace/xcuserdata/jchluba.xcuserdatad/WorkspaceSettings.xcsettings
-CosmoTherm-tutorial.xcworkspace/xcuserdata/jchluba.xcuserdatad/xcdebugger/Breakpoints_v2.xcbkptlist
 temp/Source.gamma.k.adiabatic.w_Pol.fast.dat
 temp/Source.heating.var_nS.adiabatic.w_Pol.fast.dat
 temp/Source.sources.z.adiabatic.w_Pol.fast.dat
-Tools/CSpack/libCSpack.a
 test.dat
 test_Hubble.dat
 frequency_hierarchy_module/Transfer-database/
@@ -641,6 +637,3 @@ Transfer_Database-*/
 # Sphinx documentation build and isolated environment
 /Documentation/_build/
 /.venv-docs/
-CosmoTherm-Github.xcworkspace/contents.xcworkspacedata
-CosmoTherm-Github.xcworkspace/xcuserdata/jchluba.xcuserdatad/UserInterfaceState.xcuserstate
-CosmoTherm-Github.xcworkspace/xcuserdata/jchluba.xcuserdatad/IDEFindNavigatorScopes.plist

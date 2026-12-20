@@ -73,9 +73,9 @@ the chart's package names describe their physical roles.
 
 | Process in the chart | Main code | Role in the calculation |
 |---|---|---|
-| **CSpack: Compton scattering** | `Tools/CSpack/`, built on `Tools/Compton_Kernel/` | Redistributes photons through scattering with electrons, using an exact kernel formulation with approximations available for extreme regimes. |
+| **CSpack: Compton scattering** | `Tools/CSpack/CSpack/` (external checkout), built on `Tools/Compton_Kernel/` | Redistributes photons through scattering with electrons, using an exact kernel formulation with approximations available for extreme regimes. |
 | **BRpack: bremsstrahlung** | `Tools/Bremsstrahlung/` | Supplies free-free emission and absorption, including interpolated thermal Gaunt factors. |
-| **DCpack: double Compton** | `Tools/Bremsstrahlung/Gaunt_factors.cpp` | Supplies effective double-Compton emission rates, including relativistic corrections. The DC routines share a directory with bremsstrahlung. |
+| **DCpack: double Compton** | `Tools/Bremsstrahlung/Gaunt_factors.cpp` | The solver uses CosmoTherm's built-in double Compton rates, including relativistic corrections. Fetching the optional DCpack repository into `Tools/DCpack/` leaves these rates unchanged. |
 | **H and He atoms** | `Tools/Hydrogenic/`, `Tools/Line_profiles/` | Provides atomic levels, transition rates and line physics. |
 
 ## Energy release, photon sources and perturbations

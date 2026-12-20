@@ -32,8 +32,10 @@ FILE_PATTERNS          = *.h \
                          *.md
 
 # Recfast++ is third-party recombination code we only call into.
-# pybind11 is a git submodule.
+# Skip the independent scattering repositories and the pybind11 submodule.
 EXCLUDE                = ./Tools/Cosmology/Recfast++ \
+                         ./Tools/CSpack \
+                         ./Tools/DCpack \
                          ./python/pybind11 \
                          ./Documentation/sphinx \
                          ./Documentation/html \

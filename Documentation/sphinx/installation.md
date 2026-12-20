@@ -49,6 +49,23 @@ This downloads any missing submodules and sets them to the versions required by
 your current CosmoTherm version. It does not update CosmoTherm itself. Run it
 again after updating CosmoTherm if the required submodule versions have changed.
 
+## Scattering packages
+
+CMake automatically fetches CSpack into `Tools/CSpack/` for both C++ and
+Python. To get the recorded version before going offline, run `make CSpack`.
+The optional `make DCpack` command fetches DCpack into `Tools/DCpack/`.
+The Python solver continues to use CosmoTherm's built-in double Compton rates.
+
+Run `make CSpack-version DCpack-version` to compare the recorded revisions
+with any local checkouts. To change a version, run `make update-CSpack` or
+`make update-DCpack` from the CosmoTherm root. Each command records the latest
+commit from the package's `master` branch in the corresponding `cmake/*.commit`
+file. To select a tag or full commit ID, set `CSPACK_VERSION` or
+`DCPACK_VERSION` on the command line, as in `make update-DCpack DCPACK_VERSION=v2.0`.
+
+After changing CSpack, rebuild an existing Python installation with
+`python -m pip install --force-reinstall --no-deps .`.
+
 ## Install the Python interface locally
 
 Use Python 3.12 or newer in a virtual environment, with the compiler, GSL,

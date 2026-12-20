@@ -67,6 +67,12 @@ lib: configure
 bin: configure
 	cmake --build $(BUILD_DIR) -j$(NPROC) --target CosmoTherm
 
+# Run the same CMake script without requiring a configured CosmoTherm build.
+SCATTERING_TARGETS = CSpack CSpack-version update-CSpack DCpack DCpack-version update-DCpack
+.PHONY: $(SCATTERING_TARGETS)
+$(SCATTERING_TARGETS):
+	cmake -DPACKAGE_ACTION=$@ -P cmake/ScatteringPackage.cmake
+
 #============================================================================================
 # rules to clean up
 #============================================================================================
@@ -110,6 +116,16 @@ help:
 	@echo "  make            build everything"
 	@echo "  make lib        build only the CosmoTherm library"
 	@echo "  make bin        build only the CosmoTherm program"
+	@echo ""
+	@echo "  make CSpack           get the pinned checkout in Tools/CSpack (automatic at configure)"
+	@echo "  make CSpack-version   show pinned and local versions"
+	@echo "  make update-CSpack    pin the latest CSpack master, or set CSPACK_VERSION"
+	@echo ""
+	@echo "  make DCpack           get the pinned checkout in Tools/DCpack"
+	@echo "  make DCpack-version   show pinned and local versions"
+	@echo "  make update-DCpack    pin the latest DCpack master"
+	@echo "  make update-DCpack DCPACK_VERSION=v2.0   select a tag or full commit ID"
+	@echo ""
 	@echo "  make clean      remove compiled files, keep the settings"
 	@echo "  make tidy       remove everything, settings included"
 	@echo "  make wipeDS     delete .DS_Store files"

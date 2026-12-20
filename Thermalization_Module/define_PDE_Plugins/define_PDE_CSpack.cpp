@@ -5,6 +5,16 @@
 //==================================================================================================
 double CSpack_Thg_thresh=5.0e-4;
 
+//--------------------------------------------------------------------------------------------------
+// Keep exact-Msc in SD.kernel for CosmoTherm's temperature interpolation.
+// In this mode CSpack evaluates the exact photon kernel at each temperature.
+//--------------------------------------------------------------------------------------------------
+static void compute_CSpack_matrix(double The, double Thg, Solver_data_setup &SD)
+{
+    const string kernel = SD.kernel=="exact-Msc" ? "exact" : SD.kernel;
+    compute_scattering_matrix_bin_averaged_II(SD.x, The, Thg, SD.Msc, SD.KR, kernel, SD.kernel_eps, 0);
+}
+
 //==================================================================================================
 void update_sigma_tot_etc_ODE(const vars_PDE_def &DEF,
                               const vector<vector<double> > &Msc,
@@ -68,7 +78,7 @@ void fcn_jac_electron_scattering_CSpack(double z,
         //compute_scattering_matrix(SD.x, Thg, DEF.Int_w, SD.Msc, SD.kernel, SD.kernel_eps);
         //compute_scattering_matrix(SD.x, Thg, DEF.Int_w, 20, SD.Msc, SD.KR, SD.kernel_eps, 0);
         //compute_scattering_matrix_bin_averaged(SD.x, Thg, SD.Msc, SD.kernel, SD.kernel_eps, 0);
-        compute_scattering_matrix_bin_averaged_II(SD.x, The, Thg, SD.Msc, SD.KR, SD.kernel, SD.kernel_eps, 0);
+        compute_CSpack_matrix(The, Thg, SD);
         //compute_scattering_matrix_bin_averaged_II(SD.x, The, Thg, SD.Msc, SD.KR, "SS_C", SD.kernel_eps, 0);
 
         update_sigma_tot_etc_ODE(DEF, SD.Msc, SD);
@@ -399,8 +409,7 @@ struct Msc_interpolation
                 {
                     double R=Ra[R_index];
 
-                    compute_scattering_matrix_bin_averaged_II(SD.x, T*R, T, SD.Msc, SD.KR,
-                                                              SD.kernel, SD.kernel_eps, 0);
+                    compute_CSpack_matrix(T*R, T, SD);
 
                     Msc_data[T_index][R_index]=SD.Msc;
 
@@ -456,8 +465,7 @@ Msc_interpolation Msc_Int;
 //==================================================================================================
 void Msc_interpolation::test_matrix_moments(double Thg, double The, double xv, Solver_data_setup &SD)
 {
-    //compute_Msc_interpol(Thg, The, SD);
-    compute_scattering_matrix_bin_averaged_II(SD.x, The, Thg, SD.Msc, SD.KR, SD.kernel, SD.kernel_eps, 0);
+    compute_CSpack_matrix(The, Thg, SD);
 
     long unsigned int js=0;
     int np=SD.x.size();
@@ -565,7 +573,7 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
         //compute_scattering_matrix(SD.x, Thg, DEF.Int_w, SD.Msc, SD.kernel, SD.kernel_eps);
         //compute_scattering_matrix(SD.x, Thg, DEF.Int_w, 20, SD.Msc, SD.KR, SD.kernel_eps, 0);
         //compute_scattering_matrix_bin_averaged(SD.x, Thg, SD.Msc, SD.kernel, SD.kernel_eps, 0);
-        compute_scattering_matrix_bin_averaged_II(SD.x, The, Thg, SD.Msc, SD.KR, SD.kernel, SD.kernel_eps, 0);
+        compute_CSpack_matrix(The, Thg, SD);
     }
 
 //    output_Msc(SD);

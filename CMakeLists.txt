@@ -169,6 +169,31 @@ set(BREMSSTRAHLUNG_PATH    "${CMAKE_SOURCE_DIR}/Tools/Bremsstrahlung/")
 set(RECFASTPP_PATH         "${CMAKE_SOURCE_DIR}/Tools/Cosmology/Recfast++/")
 
 #============================================================================//
+# Scattering packages
+#============================================================================//
+# CSpack supplies sources for cosmotherm_lib, so fetch its pin before CMake
+# inspects the source list. Changing the pin also updates an existing build.
+function(prepare_cspack)
+    set(PACKAGE_ACTION CSpack)
+    include(cmake/ScatteringPackage.cmake)
+endfunction()
+prepare_cspack()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CSpack.commit")
+set(CSPACK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Tools/CSpack/CSpack")
+
+# DCpack is available on request and is independent of the normal build.
+foreach(package IN ITEMS CSpack DCpack)
+    foreach(action IN ITEMS ${package} ${package}-version update-${package})
+        add_custom_target(${action}
+            COMMAND "${CMAKE_COMMAND}" "-DPACKAGE_ACTION=${action}"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ScatteringPackage.cmake"
+            VERBATIM
+        )
+    endforeach()
+endforeach()
+
+#============================================================================//
 # Header folders
 #============================================================================//
 set(COSMOTHERM_INCLUDE_DIRS
@@ -186,7 +211,7 @@ set(COSMOTHERM_INCLUDE_DIRS
     ${CMAKE_SOURCE_DIR}/Tools/Bremsstrahlung
     ${CMAKE_SOURCE_DIR}/Tools/Global_21cm_modelling
     ${CMAKE_SOURCE_DIR}/Tools/Xe_PCA
-    ${CMAKE_SOURCE_DIR}/Tools/CSpack
+    ${CSPACK_DIR}
     ${CMAKE_SOURCE_DIR}/Thermalization_Module
     ${CMAKE_SOURCE_DIR}/Thermalization_Module/Thermalization_Tools
     ${CMAKE_SOURCE_DIR}/Thermalization_Module/define_PDE_Plugins
@@ -259,14 +284,14 @@ set(TOOLS_SOURCES
 
 # CSpack - Compton scattering kernels. Was a separate libCSpack.a before.
 set(CSPACK_SOURCES
-    Tools/CSpack/CSpack_energy_losses.cpp
-    Tools/CSpack/CSpack_equilibrium_solutions.cpp
-    Tools/CSpack/CSpack_functions.cpp
-    Tools/CSpack/CSpack_kernel_moments.cpp
-    Tools/CSpack/CSpack_kernel_representation.cpp
-    Tools/CSpack/CSpack_kernels.cpp
-    Tools/CSpack/CSpack_scattering_matrix.cpp
-    Tools/CSpack/CSpack_weights.cpp
+    ${CSPACK_DIR}/CSpack_energy_losses.cpp
+    ${CSPACK_DIR}/CSpack_equilibrium_solutions.cpp
+    ${CSPACK_DIR}/CSpack_functions.cpp
+    ${CSPACK_DIR}/CSpack_kernel_moments.cpp
+    ${CSPACK_DIR}/CSpack_kernel_representation.cpp
+    ${CSPACK_DIR}/CSpack_kernels.cpp
+    ${CSPACK_DIR}/CSpack_scattering_matrix.cpp
+    ${CSPACK_DIR}/CSpack_weights.cpp
 )
 
 # The thermalization PDE solver itself.
@@ -343,6 +368,10 @@ add_library(cosmotherm_lib STATIC
     ${ATOMIC_SOURCE_SOURCES}
     ${MEASUREMENTS_SOURCES}
 )
+
+# Recheck the checkout before incremental builds, including after a manual
+# revision change or removal of the external directory.
+add_dependencies(cosmotherm_lib CSpack)
 
 # Python loads this library through the _core module. Compile it so its code
 # can run at any memory address, as shared modules require on platforms like Linux.

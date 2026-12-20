@@ -45,7 +45,7 @@ The C++ executable needs:
 
 - A C++17 compiler. GNU C++ (`g++`) is recommended.
 - **OpenMP support for C++**, required for both the C++ executable and Python interface.
-- CMake 3.15 or newer.
+- CMake 3.15 or newer and Git.
 - [GSL](https://www.gnu.org/software/gsl/) and its development headers.
 - [Boost](https://www.boost.org/) headers.
 
@@ -100,6 +100,47 @@ git submodule update --init --recursive
 This downloads any missing submodules and sets them to the versions required by
 your current CosmoTherm version. It does not update CosmoTherm itself. Run it
 again after updating CosmoTherm if the required submodule versions have changed.
+
+### Scattering packages
+
+CosmoTherm records the exact Git revision of each scattering package in
+`cmake/CSpack.commit` and `cmake/DCpack.commit`. Ordinary builds keep these
+versions fixed.
+
+- **[CSpack](https://github.com/CMBSPEC/CSpack)** supplies the Compton
+  scattering kernels for both C++ and Python. CMake fetches it automatically
+  into `Tools/CSpack/`. To prepare for an offline build, run `make CSpack`
+  while connected.
+- **[DCpack](https://github.com/CMBSPEC/DCpack)** is optional. Run `make DCpack`
+  to download it into `Tools/DCpack/`. The solver continues to use CosmoTherm's
+  existing double Compton rates.
+
+Run these commands from the CosmoTherm repository root.
+
+| Action | CSpack | DCpack |
+| --- | --- | --- |
+| Use the recorded revision | `make CSpack` | `make DCpack` |
+| Show the recorded and local versions | `make CSpack-version` | `make DCpack-version` |
+| Update to the latest commit on `master` | `make update-CSpack` | `make update-DCpack` |
+
+To select a specific release or reproduce a calculation, supply a tag or
+full commit ID to the update command.
+
+```sh
+make update-CSpack CSPACK_VERSION=49e2ef2c035368fc4bebde6a32c9768ae53111cd
+make update-DCpack DCPACK_VERSION=v2.0
+```
+
+The update commands switch the checkout and record the selected commit in
+the corresponding `cmake/*.commit` file. Save local edits in the package
+first. After changing CSpack, run `make` to rebuild the executable or
+`python -m pip install --force-reinstall --no-deps .` to rebuild the Python
+interface. To share an update, commit the changed `.commit` file in CosmoTherm.
+The two repositories under `Tools/` stay separate.
+
+After configuring CMake, you can also run these targets directly, for example
+`cmake --build build --target CSpack-version` or
+`DCPACK_VERSION=v2.0 cmake --build build --target update-DCpack`.
 
 ### Configure and compile
 
