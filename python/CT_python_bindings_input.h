@@ -104,7 +104,17 @@ void py_add_copy_and_pickle(py::module_& m, const char* name)
     cls.def("__copy__", [](const T& self) { return T(self); })
        .def("__deepcopy__", [](const T& self, const py::dict&) { return T(self); }, py::arg("memo"))
        .def(py::pickle(
-            [](const py::object& self) { return py_parameter_values(self); },
+            [](const py::object& self) {
+                py::dict state=py_parameter_values(self);
+                // Inherited rates must still follow the legacy preset after unpickling.
+                if constexpr(is_same_v<T, initial_def_PDE_vars>)
+                {
+                    const auto &heat=self.cast<const T&>();
+                    if(!heat.DC_override) state.attr("pop")("DC_treatment");
+                    if(!heat.BR_override) state.attr("pop")("BR_treatment");
+                }
+                return state;
+            },
             [](const py::dict& state) { return py_parameters_from_kwargs(T(), state); }));
 }
 
@@ -320,31 +330,31 @@ is configured through ``FHParameters`` instead.
 
         //COMMON PARAMETERS
         .def_readwrite("include_Hubble", &initial_def_PDE_vars::include_Hubble, "Switch to turn Hubble cooling term on / off")
-        .def_readwrite("emission_mode", &initial_def_PDE_vars::emission_mode,
-                       "Negative disables emission. Modes 0 to 5 select DC + BR, DC, BR, BRpack, DC + BRpack or DCpack + BR.")
+        .def_property("emission_mode",
+            [](const initial_def_PDE_vars &self) { return self.emission_mode; }, &initial_def_PDE_vars::set_emission_mode,
+            "Legacy numeric preset. Negative disables both, 0 DC + BR, 1 DC, 2 BR, 3 BRpack, 4 DC + BRpack. "
+            "An explicit DC_treatment or BR_treatment overrides that part of the preset.")
+        .def_property("DC_treatment",
+            [](const initial_def_PDE_vars &self) { return self.DC_treatment; }, &initial_def_PDE_vars::set_DC_treatment,
+            "Use off to disable DC or an empty string to inherit emission_mode. "
+            "Built-in DC uses G0, G0_rel (temperature), H_rel (frequency) or G0_rel+H_rel (both, default). "
+            "DCpack:DC-equivalent changes only the emission coefficient and retains electron balance and heating. "
+            "DCpack:emissivity_only uses Compton-temperature balance without electron heating. "
+            "DCpack:emissivity_Y (recommended for DCpack) conserves photon energy with a compensating Y distortion. "
+            "DCpack:gould uses cold pair redistribution. DCpack:full_Y and DCpack:full include thermal electron exchange "
+            "with a Y distortion or thermal pair redistribution.")
+        .def_property("BR_treatment",
+            [](const initial_def_PDE_vars &self) { return self.BR_treatment; }, &initial_def_PDE_vars::set_BR_treatment,
+            "Choose off, BR (Draine), BR_rel (Itoh with Draine fallback, default) or BRpack (tables). "
+            "An empty string restores the legacy preset for BR.")
         .def_readwrite("smooth_PDE_grid", &initial_def_PDE_vars::smooth_PDE_grid,
                        "Smooth the logarithmic wings of the thermalization PDE grid by default. Set False for the original grid.")
-        .def_property("DCpack_treatment",
-            [](const initial_def_PDE_vars &self) { return self.DCpack_treatment; },
-            [](initial_def_PDE_vars &self, const py::object &value) {
-                if(!py::isinstance<py::str>(value) && !py::isinstance<py::int_>(value))
-                    throw py::type_error("DCpack_treatment expects a mode name or the legacy value 0.");
-                self.set_DCpack_treatment(py::str(value).cast<string>());
-            },
-            "DC-equivalent (mode 5 default) is the closest match to built-in DC. "
-            "DCpack supplies only the DC emission coefficient. Detailed balance uses the electron "
-            "temperature. Electrons supply the energy for DC emission and regain it in absorption. "
-            "Choose emissivity_only for Compton-temperature balance without DC electron heating. "
-            "Choose emissivity_Y to add a compensating Y distortion that conserves photon energy. "
-            "Choose gould for cold pair redistribution with all DC energy supplied by photons. "
-            "Choose full_Y or full for thermal DC electron exchange with a compensating Y "
-            "distortion or the thermal pair redistribution matrix, respectively.")
         .def_readwrite("exclude_CMB", &initial_def_PDE_vars::exclude_CMB, "Switch to include CMB blackbody for evolution")
         .def_readwrite("include_Lyc_absorption", &initial_def_PDE_vars::include_Lyc_absorption, "Switch to include HI, HeI and HeII Lyc absorption")
         .def_readwrite("evolve_Xe", &initial_def_PDE_vars::evolve_Xe, "0: no; 1: evolve XHI & XHeII")
         .def_readwrite("include_collisions", &initial_def_PDE_vars::include_collisions, "Switch to include collisional processes from ground-state")
         .def_readwrite("branching_ratios", &initial_def_PDE_vars::branching_ratios, "Branching ratios for heating (CK4 or full)")
-        .def_readwrite("solve_Idc_integral", &initial_def_PDE_vars::solve_Idc_integral, "Switch to explicitly solve int x^4 n(1+n) dx for DC")
+        .def_readwrite("solve_Idc_integral", &initial_def_PDE_vars::solve_Idc_integral, "Built-in DC only. True uses the blackbody integral, False evolves the spectrum integral.")
 
         // Photon injection from decay
         .def_readwrite("include_photon_injection_decay", &initial_def_PDE_vars::include_photon_injection_decay, "Enable photon injection from decay")

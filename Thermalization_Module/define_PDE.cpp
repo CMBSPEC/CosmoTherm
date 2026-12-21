@@ -1523,7 +1523,7 @@ void PDE_CODE_def(int neq, double z,
         add_photon_sources(z, DEF, DEF.Csrc, DEF.Dsrc);
     }
     // A change in T_N alone affects the DC coefficient, leaving BR unchanged.
-    else if(iV.emission_mode==5 && z>2.0e+3 && DEF.DCpack_TN_Tg!=1.0+DEF.Theta_N)
+    else if(iV.uses_DCpack() && z>2.0e+3 && DEF.DCpack_TN_Tg!=1.0+DEF.Theta_N)
     {
         update_DCpack_emissivity(DEF, 1.0+DEF.Theta_N);
         if(iV.DCpack_equivalent()) def_thermalization_matter_emission(z, DEF, DEF.Cem, DEF.Dem);
@@ -1556,7 +1556,7 @@ void PDE_CODE_def(int neq, double z,
     //==============================================================================================
     // Double Compton emissivity without a pair matrix
     //==============================================================================================
-    if(iV.emission_mode==5)
+    if(iV.uses_DCpack())
     {
         if(!DEF.DC_pairs) fcn_jac_DCpack(DEF, f, col, band);
     }

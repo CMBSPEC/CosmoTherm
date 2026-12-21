@@ -97,8 +97,7 @@ struct initial_def_PDE_vars
     //==================================================================================
     int heating_mode;            ///< Which physical energy-release process is active; Solve_Thermalization_Problem() lists the modes.
     bool include_Hubble;         ///< Include adiabatic cooling of the electrons by the expansion. (runfile: `include Hubble cooling`)
-    /// Photon emission and absorption. Negative switches both off. Modes 0–5 select
-    /// DC + BR, DC, BR, BRpack, DC + BRpack or DCpack + BR. (runfile: `emission/absorption mode`)
+    /// Legacy emission/absorption preset. Startup resolves the two rates below.
     int emission_mode;
     /// Evolve the distortion with no CMB blackbody underneath it: zeroes the
     /// blackbody-dependent scattering functions in ::Frequency_functions_on_grid. For tests.
@@ -116,31 +115,34 @@ struct initial_def_PDE_vars
     bool solve_Idc_integral;
     bool smooth_PDE_grid;        ///< Smooth the logarithmic wings while preserving the linear grid from x=0.1 to 15.
     string branching_ratios;     ///< How injected energy is split between heating, ionization and excitation.
-    /// Mode 5 defaults to DC-equivalent, the closest match to built-in DC.
-    /// Only the DC emission coefficient comes from DCpack. Detailed balance uses Te.
-    /// Electrons supply the energy for DC emission and recover it in DC absorption.
-    string DCpack_treatment;     ///< Runfile setting `DCpack: treatment`.
-    // Older runfiles and Python configurations used 0 for diagonal emissivity.
-    void set_DCpack_treatment(const string &mode)
-    {
-        if(mode=="0") DCpack_treatment="emissivity_only";
-        else DCpack_treatment=(mode=="DC_equivalent" ? "DC-equivalent" : mode);
-    }
+
+    // Startup resolves the legacy preset and the two optional overrides.
+    string DC_treatment, BR_treatment;
+    bool DC_override=false, BR_override=false;
+    void set_emission_mode(int mode);
+    void set_DC_treatment(const string &value);
+    void set_BR_treatment(const string &value);
+
+    bool DC_enabled() const { return DC_treatment!="off"; }
+    bool BR_enabled() const { return BR_treatment!="off"; }
+    bool DC_G0_rel() const { return DC_treatment=="G0_rel" || DC_treatment=="G0_rel+H_rel"; }
+    bool DC_H_rel() const { return DC_treatment=="H_rel" || DC_treatment=="G0_rel+H_rel"; }
+    bool uses_DCpack() const { return DC_treatment.compare(0, 7, "DCpack:")==0; }
 
     bool DCpack_equivalent() const
-    { return emission_mode==5 && DCpack_treatment=="DC-equivalent"; }
+    { return DC_treatment=="DCpack:DC-equivalent"; }
 
     bool DCpack_emissivity_only() const
-    { return emission_mode==5 && DCpack_treatment=="emissivity_only"; }
+    { return DC_treatment=="DCpack:emissivity_only"; }
 
     bool DCpack_emissivity_Y() const
-    { return emission_mode==5 && DCpack_treatment=="emissivity_Y"; }
+    { return DC_treatment=="DCpack:emissivity_Y"; }
 
     bool DCpack_exchange() const
-    { return emission_mode==5 && (DCpack_treatment=="full_Y" || DCpack_treatment=="full"); }
+    { return DC_treatment=="DCpack:full_Y" || DC_treatment=="DCpack:full"; }
 
     bool DCpack_pairs() const
-    { return (emission_mode==5 && DCpack_treatment=="gould") || DCpack_exchange(); }
+    { return DC_treatment=="DCpack:gould" || DCpack_exchange(); }
 
     bool DCpack_uses_TC() const
     { return DCpack_emissivity_only() || DCpack_emissivity_Y(); }
@@ -255,7 +257,8 @@ struct initial_def_PDE_vars
         smooth_PDE_grid=1;
         include_hubble_change=0;
         branching_ratios="CK4";
-        DCpack_treatment="DC-equivalent";
+        DC_treatment="G0_rel+H_rel";
+        BR_treatment="BR_rel";
         zlate=-1.0;
         //
         DN_N=Drho_rho=0.0;
@@ -301,7 +304,8 @@ struct initial_def_PDE_vars
         str << " solve Idc integral = " << solve_Idc_integral << endl;
         str << " solver smooth frequency grid = " << smooth_PDE_grid << endl;
         str << " branching_ratios = " << branching_ratios << endl;
-        if(emission_mode==5) str << " DCpack: treatment = " << DCpack_treatment << endl;
+        str << " DC treatment = " << DC_treatment << endl;
+        str << " BR treatment = " << BR_treatment << endl;
         str << " zlate = " << zlate << endl;
         //==============================================================================
         str << " f_h= " << f_h << " z_h= " << z_h << endl;
@@ -567,14 +571,13 @@ struct Frequency_functions_on_grid
 /**
  * @brief Which terms of the PDE and of the electron-temperature equation are switched on.
  *
- * No runfile key sets these directly. Some follow from `solver selection` and
- * `emission/absorption mode`; the rest never change from the defaults below. They are here
- * so a term can be switched off while testing.
+ * The solver selection and the resolved DC and BR treatments determine which
+ * terms are active. Individual terms can also be switched off while testing.
  */
 struct define_PDE_runflags
 {
     /// Include photon emission and absorption at all. Turned off automatically when
-    /// ::initial_def_PDE_vars::emission_mode is negative.
+    /// both the selected DC and BR treatments are off.
     bool emission;
     bool escattering;          ///< Include Compton scattering off electrons.
     bool add_nonlinear_terms;  ///< for non-linear terms in Dnx [SKA]. Set by the `PDE-non-linear` solver.
@@ -702,7 +705,7 @@ struct vars_PDE_def : Solution_Data
     // information about state of the solution
     //==============================================================================================
     int nODE;                         ///< number of ODEs. Usually this is 1 or 4: the electron temperature, plus XHI, XHeI and XHeII when those are solved for.
-    int nOAE;                         ///< Algebraic constraints. Mode 5 has one to three photon moments. Built-in DC has zero or one.
+    int nOAE;                         ///< Algebraic constraints. DCpack has one to three photon moments. Built-in DC has zero or one.
     int neq;                          ///< Total size of the system, nx + nODE + nOAE.
     double Hz;                        ///< Hubble rate at the current redshift, in 1/s.
     double Ne;
@@ -769,9 +772,9 @@ struct vars_PDE_def : Solution_Data
     double DG21;                      ///< The distortion's share of it, int x^2 Dn dx.
     double I4;                        // no readers found
     double DI4;                       // no readers found
-    double Idc;                       ///< DC integral in grid units. Mode 5 uses I4_Int_pl*(Tg_N/Tg)^5.
+    double Idc;                       ///< DC integral in grid units. DCpack uses I4_Int_pl*(Tg_N/Tg)^5.
     double DIdc;                      ///< Idc - I4_Int_pl, evaluated accurately for small shifts.
-    // Mode 5 ends with Theta_N. The emissivity treatments also use Theta_C.
+    // The DCpack constraints end with Theta_N. The emissivity treatments also use Theta_C.
     // In emissivity_Y a third constraint supplies the energy for the compensating Y source.
     double Theta_C=0.0, Theta_N=0.0;  ///< Trial values of T_C/Tg-1 and T_N/Tg-1.
     double Theta_C_spectrum=0.0;      ///< Linear photon moment shared with the Compton heating integral.
@@ -827,9 +830,9 @@ struct vars_PDE_def : Solution_Data
     vector<double> fsc;               ///< The assembled scattering term, kept from the last evaluation for reuse in the Jacobian.
     vector<double> Csrc;              ///< C term from external photon sources (injection, conversion, cosmic strings).
     vector<double> Dsrc;              ///< D term from the same sources.
-    vector<double> Gdc;               ///< DC Gaunt factor, or the physical emission coefficient in mode 5.
+    vector<double> Gdc;               ///< DC Gaunt factor, or the physical DCpack emission coefficient.
     vector<double> Gbr;               ///< Bremsstrahlung Gaunt factor on the grid.
-    vector<double> Gtot;              ///< Built-in Gaunt factors. In mode 5 this contains only BR.
+    vector<double> Gtot;              ///< Built-in Gaunt factors. With DCpack this contains only BR.
     vector<double> Cem;               ///< C term from photon emission and absorption.
     vector<double> Dem;               ///< D term from photon emission and absorption.
     vector<double> dCem_drho;         ///< Derivative of `Cem` with respect to the electron-temperature offset Drho.
@@ -995,7 +998,7 @@ struct vars_PDE_def : Solution_Data
     void update_DGi_Integrals();          ///< energy and number integrals
     void update_Grace_info();             ///< to pass on info to Grace
     /// Recompute the Bremsstrahlung and double-Compton Gaunt factors on the grid, for the
-    /// emission processes ::initial_def_PDE_vars::emission_mode selected.
+    /// selected DC and BR treatments.
     void update_Gaunt_factors();
 
     //==============================================================================================

@@ -55,23 +55,35 @@ CMake initializes both `Tools/CSpack/` and `Tools/DCpack/` automatically for
 C++ and Python builds. To get the recorded versions before going offline,
 run `make CSpack DCpack`.
 
-Set `heating.emission_mode = 5` to use DCpack in the thermalization solver.
-The default `heating.DCpack_treatment = "DC-equivalent"`
-is the closest match to built-in DC. DCpack supplies only the
-DC emission coefficient. Detailed balance uses the electron temperature.
-DC emission takes energy from the electrons and DC absorption returns it.
+The thermalization solver defaults to `heating.DC_treatment = "G0_rel+H_rel"`
+and `heating.BR_treatment = "BR_rel"`. The numeric `heating.emission_mode`
+preserves the legacy presets. An explicit treatment overrides its own process.
+Set either treatment to `"off"` to disable that process.
 
-Choose `"emissivity_only"` for Compton-temperature balance without DC
-electron heating. With `"emissivity_Y"`, a compensating Y distortion
-supplies the soft photons' net energy from the radiation while preserving
-the soft source's photon production rate. Choose `"gould"` for DCpack's
-cold pair redistribution with the thermal emissivity. The photons supply
-all the DC energy in this case.
+For DCpack, we recommend `DCpack:emissivity_Y`. This example keeps the
+default `BR_rel` treatment and conserves photon energy with a compensating
+Y distortion, without direct DC heating or cooling of the electrons.
 
-Choose `"full_Y"` or `"full"` to include energy exchange with the electrons.
-Both use the thermal pair kernel for photon production and the same
-integrated electron heating or cooling. The hard photon response is a
-compensating Y distortion in `"full_Y"` and the thermal pair matrix in `"full"`.
+```python
+import cosmotherm as ct
+
+heating = ct.HeatingParameters(DC_treatment="DCpack:emissivity_Y")
+```
+
+`DCpack:DC-equivalent` is the closest match to built-in DC. DCpack supplies
+the emission coefficient. Detailed balance uses the electron temperature.
+DC emission takes energy from electrons and DC absorption returns it.
+
+Choose `DCpack:emissivity_only` for the same soft photon source as
+`DCpack:emissivity_Y` without the compensating Y distortion.
+`DCpack:gould` uses cold pair redistribution.
+`DCpack:full_Y` and `DCpack:full` include thermal electron exchange with
+a compensating Y distortion and thermal pair redistribution, respectively.
+
+Built-in DC also supports `G0`, `G0_rel` and `H_rel` for neither correction,
+only the temperature correction or only the frequency correction.
+Bremsstrahlung supports `BR` (Draine), `BR_rel` (Itoh with Draine fallback)
+and `BRpack` (thermal tables).
 
 Run `make CSpack-version DCpack-version` to compare the recorded revisions
 with any local checkouts. To change a version, run `make update-CSpack` or

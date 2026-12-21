@@ -125,16 +125,18 @@ int parser_read_fullstring(const struct file_content &pfc, string var_id, string
         size_t pos=str.find(var_id);
         
         // continue if at end of string
-        if(pos>=str.length()) continue;
+        size_t eq=str.find('=');
+        if(eq==string::npos || pos>=eq) continue;  // skip keys in loop values
      
         // if string is found, continue search from positions on
-        pos=str.find("=", pos)+1;
-        for(; pos<str.length(); pos++) if(str[pos]!=' ') break;
+        pos=eq+1;
+        for(; pos<str.length(); pos++) if(str[pos]!=' ' && str[pos]!='\t') break;
         
         size_t pos_start=pos;
         for(; pos<str.length(); pos++) if(str[pos]=='#') break;
         
-        val = str.substr(pos_start, pos);
+        val = str.substr(pos_start, pos-pos_start);
+        val.erase(val.find_last_not_of(" \t\r\n")+1);
         
         found = 1;
     }

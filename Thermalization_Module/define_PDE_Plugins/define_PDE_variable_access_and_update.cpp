@@ -167,32 +167,36 @@ static void update_DCpack_emissivity(vars_PDE_def &V, double TN_Tg)
 //==================================================================================================
 void vars_PDE_def::update_Gaunt_factors()
 {
-    int emission_mode=inputs.initial.emission_mode;
+    const auto &rates=inputs.initial;
+    const bool dcpack=rates.uses_DCpack();
     int nl=runflags.buf, nu=nx-runflags.buf;
 
     fill(Gbr.begin(), Gbr.end(), 0.0);
-    if(emission_mode!=5 || z<=2.0e+3)
+    if(!dcpack || z<=2.0e+3)
     {
         fill(Gdc.begin(), Gdc.end(), 0.0);
         DCpack_Th_g=-1.0;
     }
 
-    if(emission_mode==0 || emission_mode==2 || emission_mode==5)
+    // Bremsstrahlung. Keep the batched Itoh calculation for BR_rel.
+    if(rates.BR_treatment=="BR_rel")
         Gaunt_fac_BR_grid(x, nl, nu, Tg, Te, Np, NHeII, NHeIII, Gbr);
-    else if(emission_mode==3 || emission_mode==4)
-        for(int i=nl; i<nu; i++) Gbr[i]=Gaunt_fac_BR_brpack(x[i], Tg, Te, Np, NHeII, NHeIII);
+    else if(rates.BR_enabled())
+    {
+        auto gaunt=(rates.BR_treatment=="BRpack" ? Gaunt_fac_BR_brpack : Gaunt_fac_BR_nr);
+        for(int i=nl; i<nu; i++) Gbr[i]=gaunt(x[i], Tg, Te, Np, NHeII, NHeIII);
+    }
 
-    if(z>2.0e+3 && (emission_mode==0 || emission_mode==1 || emission_mode==4))
+    // Double Compton. Only the built-in rates use the optional evolving integral.
+    if(z>2.0e+3 && dcpack) update_DCpack_emissivity(*this, 1.0+Theta_N);
+    else if(z>2.0e+3 && rates.DC_enabled())
     {
         double fc=(nOAE==1 ? Idc/I4_Int_pl : 1.0);
-
-        for(int i=nl; i<nu; i++) Gdc[i]=fc*Gaunt_fac_DC(x[i], Tg, Te, Np, NHeII, NHeIII);
+        Gaunt_fac_DC_grid(x, nl, nu, Tg, Te, fc, rates.DC_G0_rel(), rates.DC_H_rel(), Gdc);
     }
-    else if(z>2.0e+3 && emission_mode==5) update_DCpack_emissivity(*this, 1.0+Theta_N);
 
-    // In mode 5 Gdc is a physical emissivity. Convert it to a Gaunt factor
-    // at the trial electron temperature only when computing DC-equivalent.
-    if(emission_mode==5) Gtot=Gbr;
+    // DCpack returns a physical emissivity. DC-equivalent converts it at the trial Te.
+    if(dcpack) Gtot=Gbr;
     else for(int i=0; i<nx; i++) Gtot[i]=Gdc[i]+Gbr[i];
 
     return;
@@ -205,7 +209,7 @@ void vars_PDE_def::update_DGi_Integrals()
 {
     compute_DGi_Integrals(x, Dnx, Int_wx3, G31, DG31, G21, DG21, runflags.buf);
 
-    if(inputs.initial.emission_mode==5)
+    if(inputs.initial.uses_DCpack())
     {
         // Report the same blackbody moment that H_DC_Tz includes. In grid units
         // x^4 dx gives (TN/Tg)^5. Keep the small difference from unity accurate.

@@ -197,7 +197,7 @@ void output_temperature_solution(ofstream &ofile,
     double zout=SI.z, Te=SI.Te, Tg=SI.Tg, Tz=SI.Tz;
     double Tg_rho=DEF.Get_Tg_eff_rho();
     double Tg_N=DEF.Get_Tg_eff_N();
-    const bool dcpack=DEF.inputs.initial.emission_mode==5;
+    const bool dcpack=DEF.inputs.initial.uses_DCpack();
 
     if(write_header) {
         ofile << "########################################################################" << endl;

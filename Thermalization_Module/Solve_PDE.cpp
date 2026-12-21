@@ -285,14 +285,13 @@ struct All_Runtime_Data
 {
     int clearstep;
     double nx_fac;
-    int dc_mode=-1;  // Only the DC comparison overrides the runfile's emission mode.
+    string DC_treatment;  // Only the DC comparison overrides the runfile treatment.
     ODE_PDE_info ASD;
 
     string output_name() const
     {
-        if(dc_mode==0) return ASD.mode+"-DC-BR";
-        if(dc_mode==5) return ASD.mode+"-DCpack-BR";
-        return ASD.mode;
+        if(DC_treatment.empty()) return ASD.mode;
+        return ASD.mode+(ASD.V.inputs.initial.uses_DCpack() ? "-DCpack-BR" : "-DC-BR");
     }
     ODE_solver_Solution Sz;
     ODE_solver_accuracies tols;
@@ -378,9 +377,9 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
 
     ASD.V.nODE=1+(startup.initial.evolve_Xe ? 3 : 0); // add three equations [HI, HeI and HeII]
     // T_N, optionally T_C, and the net soft energy for the compensating Y source.
-    if(startup.initial.emission_mode==5)
+    if(startup.initial.uses_DCpack())
         ASD.V.nOAE=1+startup.initial.DCpack_uses_TC()+startup.initial.DCpack_emissivity_Y();
-    else ASD.V.nOAE=!startup.initial.solve_Idc_integral;
+    else ASD.V.nOAE=startup.initial.DC_enabled() && !startup.initial.solve_Idc_integral;
 
     inp.npts*=nx_fac;                                 // increase number of points by some factor
                                                       // (e.g., PDE needs more points than kernel)
@@ -428,7 +427,7 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
         ODE_info.LA_solver="BICG";
         //ODE_info.LA_solver="Gaussian-GSL";
         // The DC temperature columns can vanish initially and become nonzero during evolution.
-        ODE_info.do_check_nonzero_ODE=(startup.initial.emission_mode!=5);
+        ODE_info.do_check_nonzero_ODE=!startup.initial.uses_DCpack();
     }
     else throw_error("initialize_all", "no valid mode chosen", 3);
 
@@ -577,14 +576,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     inputs_def_PDE startup;
     startup.initial=inp_dPDE;
     const bool compare_dc=inp_SPDE.setup=="DC_comparison";
-    if(compare_dc)
-    {
-        // Check availability before the common energetics calculation or either solve.
-        startup.initial.emission_mode=5;
-        const string error=startup.initial.emission_mode_error();
-        if(!error.empty()) throw_error("DC_comparison", error, 1);
-        startup.initial.emission_mode=0;
-    }
 
     //==============================================================================================
     // special function outputs if wanted...
@@ -689,7 +680,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     // chose setup for the run
     //----------------------------------------------------------------------------------------------
-    int nSols=choose_setup(inp_SPDE.setup, ARD, inp_SPDE.solver, print_sel, T_shift);
+    int nSols=choose_setup(inp_SPDE, ARD, print_sel, T_shift);
 
     //----------------------------------------------------------------------------------------------
     // reference set used for common info of all sets
@@ -703,7 +694,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     for(auto &run : ARD)
     {
         // Each call stores its own copy. Select the treatment before sizing the ODE system.
-        if(compare_dc) startup.initial.emission_mode=run.dc_mode;
+        if(compare_dc) startup.initial.DC_treatment=run.DC_treatment;
         run.initialize_all(Drho_rho, hmode, startup, inp_SPDE, cosm);
     }
 

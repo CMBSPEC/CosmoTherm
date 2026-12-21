@@ -469,7 +469,7 @@ void show_stepper_info(double zs,
              << " DTg_Tz_N_in= " << ASD.V.Get_DTg_Tz_N_in()
              << " DN_N_i= " << settings.initial.DN_N << endl;
 
-        if(settings.initial.emission_mode==5)
+        if(settings.initial.uses_DCpack())
             cout << " DCpack (Tg_N/Tg)^5-1 = " << ASD.V.DIdc/I4_Int_pl << endl;
         else
             cout << " DIdc/Idc_pl = " << ASD.V.DIdc/I4_Int_pl

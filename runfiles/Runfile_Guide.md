@@ -200,48 +200,92 @@ inputs, use `cosmology.Omega_b = omega_b / cosmology.h100**2` and the equivalent
 which draws energy from the photons through Compton scattering. It defaults to
 `1` but is automatically disabled for heating modes 6, 7 and 9.
 
-For thermalization, set `emission/absorption mode` to choose the photon processes.
-DC and BR denote the built-in double Compton and bremsstrahlung treatments.
+### Double Compton and bremsstrahlung treatments
 
-| Mode | Treatment |
-|---|---|
-| Negative | Emission and absorption off |
-| `0` | DC + BR (default) |
-| `1` | DC |
-| `2` | BR |
-| `3` | BRpack |
-| `4` | DC + BRpack |
-| `5` | DCpack + BR |
+Use `DC treatment` and `BR treatment` to control double Compton (DC) and
+bremsstrahlung (BR) independently in thermalization. Each setting overrides
+only its own part of the legacy numeric preset. The order of the lines
+does not matter. With all three settings omitted, CosmoTherm uses legacy
+mode `0`, with both DC corrections (`G0_rel+H_rel`) and relativistic
+bremsstrahlung (`BR_rel`).
 
-CMake fetches DCpack automatically. **`DC-equivalent` is the default for mode 5 and the closest
-match to built-in DC.** DCpack replaces only the DC emission coefficient.
-Detailed balance uses the electron temperature $T_e$. The electrons supply
-the energy for DC emission and regain energy through DC absorption.
-
-The DCpack treatment leaves bremsstrahlung unchanged. The names are
-case-sensitive. Both `emissivity_Y` and `gould` draw energy from the radiation.
-The former approximates the hard photon response with a Y distortion.
-The latter follows photon pairs using DCpack's mixing matrix.
-
-| DCpack treatment | Soft source and hard photon redistribution | DC energy exchange with electrons |
-|---|---|---|
-| `DC-equivalent` (default) | Diagonal emissivity with balance at $T_e$ | Electrons supply all net emission energy |
-| `emissivity_only` | Diagonal emissivity with balance at $T_C$ | None |
-| `emissivity_Y` | Same soft source as `emissivity_only` with a compensating Y distortion | None |
-| `gould` | Cold pair redistribution with thermal emissivity | None |
-| `full_Y` | Thermal DC emission with a compensating Y distortion | Integrated thermal pair exchange |
-| `full` | Thermal DC emission and redistribution with the pair matrix | Integrated thermal pair exchange |
-
-These settings select the DCpack coefficient with the usual electron balance.
+**For DCpack, we recommend `DCpack:emissivity_Y`.** It uses the Compton
+equilibrium temperature for detailed balance. A compensating Y distortion
+conserves photon energy without direct DC energy exchange with the electrons.
+To keep the default bremsstrahlung, set only
 
 ```ini
-emission/absorption mode = 5
-DCpack: treatment = DC-equivalent
+DC treatment = DCpack:emissivity_Y
 ```
 
-The parser also accepts `DC_equivalent` for `DC-equivalent` and the older
-value `0` for `emissivity_only`.
-Other emission modes ignore this setting. The frequency hierarchy has its own settings.
+Choose `DCpack:full_Y` when the calculation also needs thermal energy
+exchange between photons and electrons through DC.
+
+#### Legacy presets
+
+The numeric `emission/absorption mode` sets both initial choices at startup.
+The solver receives the two resulting treatment names. The example runfiles
+leave both overrides commented so the numeric preset works on its own.
+
+| `emission/absorption mode` | DC treatment | BR treatment |
+|---|---|---|
+| Negative | `off` | `off` |
+| `0` (default) | `G0_rel+H_rel` | `BR_rel` |
+| `1` | `G0_rel+H_rel` | `off` |
+| `2` | `off` | `BR_rel` |
+| `3` | `off` | `BRpack` |
+| `4` | `G0_rel+H_rel` | `BRpack` |
+
+For example, setting only `DC treatment = off` with preset `4` keeps
+`BRpack` active. With a negative preset, `BR treatment = BR` enables
+bremsstrahlung alone. Use the treatment keys for names, including `off`.
+
+#### Double Compton
+
+| `DC treatment` | Effect |
+|---|---|
+| `off` | Disable DC emission and absorption. |
+| `G0` | Use the nonrelativistic soft photon coefficient. |
+| `G0_rel` | Apply only the temperature correction to the normalization. |
+| `H_rel` | Apply only the frequency correction to the soft photon coefficient. |
+| `G0_rel+H_rel` | Apply both corrections, reproducing legacy built-in DC. |
+| `DCpack:DC-equivalent` | Replace only the DC coefficient. Use detailed balance at $T_e$ and exchange energy with the electrons. |
+| `DCpack:emissivity_only` | Use balance at $T_C$ without DC electron heating or hard photon redistribution. |
+| `DCpack:emissivity_Y` | Add a compensating Y distortion to the preceding rate to conserve photon energy. |
+| `DCpack:gould` | Use thermal emissivity with cold pair redistribution. Photons supply all DC energy. |
+| `DCpack:full_Y` | Include thermal electron exchange and a compensating Y distortion. |
+| `DCpack:full` | Include thermal electron exchange and thermal pair redistribution. |
+
+The built-in temperature correction divides the normalization by
+$1+14.16\,\theta_e$, with $\theta_e=kT_e/(m_e c^2)$. The frequency
+correction multiplies the Gaunt factor by
+$e^{-x}(1+3x/2+29x^2/24+11x^3/16+5x^4/12)$. The common emission term
+already supplies $e^{-x_e}$. All four built-in choices retain the same
+electron detailed balance and energy exchange. The parser also accepts
+`G0_rel + H_rel` with spaces around the plus sign.
+
+**`DCpack:DC-equivalent` is the closest match to built-in DC.** The
+electrons supply the energy for DC emission and regain it in absorption.
+To migrate a development runfile that used mode `5` and `DCpack: treatment`,
+remove those two entries and prefix the old treatment name with `DCpack:`.
+For example, to keep the original bremsstrahlung setting, use
+
+```ini
+DC treatment = DCpack:DC-equivalent
+BR treatment = BR_rel
+```
+
+#### Bremsstrahlung
+
+| `BR treatment` | Effect |
+|---|---|
+| `off` | Disable bremsstrahlung emission and absorption. |
+| `BR` | Use the nonrelativistic Draine fit throughout. |
+| `BR_rel` | Use the Itoh fit for $T_e>500\,\mathrm{K}$ and $10^{-4}<x_e<20$, with Draine elsewhere. This reproduces legacy built-in BR. |
+| `BRpack` | Interpolate the tabulated thermal Gaunt factors for the ion charges. |
+
+Any BR treatment can be paired with any DC treatment. Names are case-sensitive.
+The frequency hierarchy has separate settings.
 
 Ground-state collisional
 processes require `evolve Xe` (`heating.evolve_Xe`) to be enabled. `branching ratios = CK4` uses the
@@ -251,7 +295,7 @@ For the built-in DC treatment, `solve DC emission integral = 1` (`heating.solve_
 `int x^4 n(1+n) dx`, as assumed by the DC Gaunt factor. Setting it to `0` adds
 an evolution equation for the true integral.
 
-### DCpack temperature convention in mode 5
+### DCpack temperature convention
 
 In DCpack's `H_DC_Tz`, the reference temperature argument is CosmoTherm's
 `Tg`, and the thermal blackbody temperature is `Tg_N`. The existing photon
@@ -273,7 +317,7 @@ $$
 The factor $r^5$ comes from $x^4\,dx=r^5y^4\,dy$ and is included once by
 `H_DC_Tz`. At fixed physical frequency,
 $\theta_{\rm ref}^2 r^5/x^3=\theta_N^2/y^3$.
-Mode 5 ignores `solve DC emission integral`. It uses the number-matched
+DCpack ignores `solve DC emission integral`. It uses the number-matched
 blackbody integral $I_{\rm DC}=r^5 I_4^{\rm Pl}$, with $I_4^{\rm Pl}=4\pi^4/15$.
 
 #### Electron balance in `DC-equivalent`
@@ -289,8 +333,8 @@ $$
 The built-in Gaunt convention factors out $e^{-x_e}$. The solver passes
 $e^{x_e}\Lambda_{\rm DC}$ into that expression because `H_DC_Tz` already
 contains the spectral suppression. A Planck spectrum at $T_e$ gives zero
-net emission. The electron equation uses the same energy integral as in
-mode 0, including the DC term with the opposite energy change.
+net emission. The electron equation uses the same energy integral as
+built-in DC, including the DC term with the opposite energy change.
 
 #### Soft photon balance in `emissivity_only` and `emissivity_Y`
 
@@ -314,7 +358,7 @@ $$
 These equations are linear in the imbalance. A pure temperature shift
 $\Delta n_i=G_i\Theta_C$ cancels. This approximation uses the soft limit
 for the effect of the hard photons. Neither treatment directly heats or
-cools the electrons through DC. Bremsstrahlung still uses $T_e$ and
+cools the electrons through DC. When enabled, bremsstrahlung uses $T_e$ and
 contributes to the electron equation.
 
 #### Compensating Y source in `emissivity_Y`
@@ -323,8 +367,7 @@ contributes to the electron equation.
 To supply that energy from the radiation, use
 
 ```ini
-emission/absorption mode = 5
-DCpack: treatment = emissivity_Y
+DC treatment = DCpack:emissivity_Y
 ```
 
 Let $S_i$ be the net soft rate above, including absorption, and let $w_i$
@@ -356,8 +399,7 @@ two-photon redistribution kernel.
 #### Photon pair redistribution in `gould`
 
 ```ini
-emission/absorption mode = 5
-DCpack: treatment = gould
+DC treatment = DCpack:gould
 ```
 
 DCpack uses the cold Gould distribution for the two hard frequencies
@@ -393,11 +435,10 @@ Only the soft term changes photon number.
 #### Electron exchange in `full_Y` and `full`
 
 ```ini
-emission/absorption mode = 5
-DCpack: treatment = full_Y
+DC treatment = DCpack:full_Y
 ```
 
-Switch to `full` to resolve the hard photon response with DCpack's thermal
+Switch to `DCpack:full` to resolve the hard photon response with DCpack's thermal
 pair matrix. Both settings use the same thermal soft source. They also
 give the same electron heating or cooling for a given spectrum and electron
 temperature. The ordinary Compton solver is selected independently.
@@ -448,7 +489,7 @@ narrow injection lines.
 
 #### Coupling to the spectrum
 
-All six treatments use an algebraic constraint for $T_N/T_{\rm ref}-1$.
+All six DCpack treatments use an algebraic constraint for $T_N/T_{\rm ref}-1$.
 Both emissivity treatments also use $\Theta_C$ from the Compton heating
 loop. For `emissivity_Y` a third scalar constraint tracks $E_{\rm soft}$
 in units of the DC prefactor. Its derivatives include the local photon
@@ -460,7 +501,7 @@ equation. In `DC-equivalent`, `full_Y` and `full` it also includes the
 dependence of the electron heating rate on the number temperature. The solver
 reinitializes the active constraints after each reference temperature shift.
 
-In mode 5, columns 21–23 of the `Temperatures` file give
+With DCpack, columns 21–23 of the `Temperatures` file give
 $\theta_{\rm ref}^2 I_4^{\rm Pl}$, $\theta_{\rm ref}^2 I_{\rm DC}$ and
 the fractional change $r^5-1$.
 
@@ -469,11 +510,15 @@ the fractional change $r^5-1$.
 | Runfile key | Python attribute |
 |---|---|
 | `emission/absorption mode` | `heating.emission_mode` |
-| `DCpack: treatment` | `heating.DCpack_treatment` |
+| `DC treatment` | `heating.DC_treatment` |
+| `BR treatment` | `heating.BR_treatment` |
 | `switch off CMB background` | `heating.exclude_CMB` |
 | `include Lyc absorption` | `heating.include_Lyc_absorption` |
 | `include collisions` | `heating.include_collisions` |
 | `branching ratios` | `heating.branching_ratios` |
+
+Python uses the same names and precedence rules. Reading either attribute returns
+the effective treatment. Assign `""` to restore that process to the legacy preset.
 
 ## Solver choices
 
@@ -496,7 +541,7 @@ the fractional change $r^5-1$.
 | `PDE_kernel` | Compares `PDE` and `exact-Msc`. |
 | `PDE_treatments` | The linear/nonlinear comparison at four times the frequency resolution. |
 | `convergence` | Repeats the selected solver at 1, 2 and 4 times the frequency resolution. |
-| `DC_comparison` | Compares DC + BR (mode 0) with DCpack + BR (mode 5) on the same grid. |
+| `DC_comparison` | Compares built-in DC with DCpack on the same grid using the same BR treatment. |
 
 For a live double Compton comparison, build with Grace and use
 the following settings in a thermalization runfile.
@@ -507,12 +552,19 @@ show video = 1
 Grace: plot type = DIx
 ```
 
-This setup overrides `emission/absorption mode`. The mode 5 run uses
-`DCpack: treatment`, which defaults to `DC-equivalent`. Set it to
-`gould` for cold pair redistribution, `full_Y` or `full` for thermal exchange
-with electrons, or `emissivity_only` to reproduce the earlier comparison.
-Both solutions use the selected Compton solver, local bremsstrahlung and
-the same output redshifts. Grace overlays the two spectra as they evolve.
+This comparison starts from legacy preset `0` and respects explicit treatment
+settings. By default it compares `G0_rel+H_rel` with `DCpack:emissivity_Y`.
+An explicit `DC treatment` replaces the corresponding side. For example,
+`DC treatment = DCpack:DC-equivalent` compares the two coefficients with
+the same electron detailed balance and heating. DC must be enabled for
+the comparison. Both solutions share the same `BR treatment` (including `off`),
+Compton solver and output redshifts. Grace overlays the spectra as they evolve.
+
+The built-in solution determines the step sizes and when both runs reset their
+reference temperature. A standalone DCpack run may reset at a different redshift.
+Compare `DI_N` at matched physical frequencies when checking against a standalone
+run, since the same grid index can then represent a different frequency.
+
 With `write output = 2`, the spectra and temperature histories go into separate
 folders named `<solver>-DC-BR` and `<solver>-DCpack-BR`. Set `show video = 0`
 to run the same comparison without a display.

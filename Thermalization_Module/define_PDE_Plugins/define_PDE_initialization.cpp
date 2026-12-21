@@ -6,12 +6,15 @@
 //==================================================================================================
 string initial_def_PDE_vars::emission_mode_error() const
 {
-    if(emission_mode>5) return "Unknown emission/absorption mode. Choose 0 to 5 or a negative value to switch off emission.";
-    if(emission_mode!=5) return "";
+    if(DC_enabled() && DC_treatment!="G0" && !DC_G0_rel() && !DC_H_rel() &&
+       !DCpack_equivalent() && !DCpack_uses_TC() && !DCpack_pairs())
+        return "Unknown DC treatment = "+DC_treatment+". Choose off, G0, G0_rel, H_rel, G0_rel+H_rel, "
+               "DCpack:DC-equivalent, DCpack:emissivity_only, DCpack:emissivity_Y, DCpack:gould, "
+               "DCpack:full_Y or DCpack:full.";
 
-    if(!DCpack_equivalent() && !DCpack_uses_TC() && !DCpack_pairs())
-        return "Unknown DCpack: treatment = "+DCpack_treatment+". Choose DC-equivalent, emissivity_only, "
-               "emissivity_Y, gould, full_Y or full.";
+    const string &br=BR_treatment;
+    if(br!="off" && br!="BR" && br!="BR_rel" && br!="BRpack")
+        return "Unknown BR treatment = "+br+". Choose off, BR, BR_rel or BRpack.";
 
     return "";
 }
@@ -23,7 +26,7 @@ void initialze_PDE_def_vars_x(vars_PDE_def &DEF, const vector<double> &xa, bool 
 {
     const string error=DEF.inputs.initial.emission_mode_error();
     if(!error.empty()) throw_error("initialze_PDE_def_vars_x", error);
-    if(DEF.inputs.initial.emission_mode<0) DEF.runflags.emission=0;
+    if(!DEF.inputs.initial.DC_enabled() && !DEF.inputs.initial.BR_enabled()) DEF.runflags.emission=0;
 
     if(show_mess) cout << " initialze_PDE_def_vars_x:: entering x-dependent setup." << endl;
 
@@ -619,7 +622,7 @@ void vars_PDE_def::update_Solution(double z, const double *y)
         XHeII =cosm->XHeII1s(z);
     }
 
-    if(inputs.initial.emission_mode==5)
+    if(inputs.initial.uses_DCpack())
     {
         if(inputs.initial.DCpack_emissivity_Y()) DC_soft_energy=y[neq-3];
         if(inputs.initial.DCpack_uses_TC()) Theta_C=y[neq-2];
@@ -766,7 +769,7 @@ void vars_PDE_def::reinitialize_vars_PDE_def(string mode, double zrein,
     //==============================================================================================
     // update simple functions
     //==============================================================================================
-    if(inputs.initial.emission_mode==5) init_DCpack_temperatures(ya);
+    if(inputs.initial.uses_DCpack()) init_DCpack_temperatures(ya);
     update_Solution(zrein, &ya[0]);
     update_densities(zrein);
     update_temperatures(zrein);

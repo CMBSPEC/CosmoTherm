@@ -396,6 +396,46 @@ void reset_startup_data(Parameters_from_initfile &inp, Cosmos &cosm, int wait)
 }
 
 //==================================================================================================
+// Legacy presets and independent overrides for the runfile and Python interfaces.
+// An empty treatment restores the preset for that process. "off" disables it.
+//==================================================================================================
+void initial_def_PDE_vars::set_emission_mode(int mode)
+{
+    if(mode>4) throw invalid_argument("Unknown emission/absorption mode. Use a negative value or 0 to 4. "
+                                      "Select DCpack with DC treatment instead.");
+
+    emission_mode=mode;
+    if(!DC_override) DC_treatment=(mode==0 || mode==1 || mode==4) ? "G0_rel+H_rel" : "off";
+    if(!BR_override)
+    {
+        if(mode==3 || mode==4) BR_treatment="BRpack";
+        else BR_treatment=(mode==0 || mode==2) ? "BR_rel" : "off";
+    }
+}
+
+void initial_def_PDE_vars::set_DC_treatment(const string &value)
+{
+    // Accept spaces around the plus sign in G0_rel+H_rel.
+    istringstream input(value);
+    string label, word;
+    while(input >> word)
+    {
+        if(!label.empty() && label.back()!='+' && word.front()!='+') label+=' ';
+        label+=word;
+    }
+    DC_override=!label.empty();
+    if(DC_override) DC_treatment=label;
+    else set_emission_mode(emission_mode);
+}
+
+void initial_def_PDE_vars::set_BR_treatment(const string &value)
+{
+    BR_override=!value.empty();
+    if(BR_override) BR_treatment=value;
+    else set_emission_mode(emission_mode);
+}
+
+//==================================================================================================
 void convert_entries(const struct file_content &pfc,
                      Parameters_from_initfile &inp,
                      bool show_params)
@@ -813,9 +853,6 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "include Hubble cooling", ival, found, show_params);
     if(found) vars.include_Hubble=ival;
 
-    parser_read(pfc, "emission/absorption mode", ival, found, show_params);
-    if(found) vars.emission_mode=ival;
-
     parser_read(pfc, "switch off CMB background", ival, found, show_params);
     if(found) vars.exclude_CMB=(bool)ival;
 
@@ -834,9 +871,6 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "branching ratios", sval, found, show_params);
     if(found) vars.branching_ratios=sval;
 
-    parser_read(pfc, "DCpack: treatment", sval, found, show_params);
-    if(found) vars.set_DCpack_treatment(sval);
-        
     parser_read(pfc, "solver selection", sval, found, show_params);
     if(found) inp.SPDE_pars.solver=sval;
     if(!(inp.SPDE_pars.solver=="PDE" ||
@@ -854,6 +888,26 @@ void convert_entries(const struct file_content &pfc,
          inp.SPDE_pars.setup=="PDE_kernel" ||
          inp.SPDE_pars.setup=="convergence") )
         throw_error("read_startup_data_parser", "solver setup not available", 1);
+
+    // The DC comparison starts from preset 0. Explicit treatments always take precedence.
+    parser_read_fullstring(pfc, "emission/absorption mode", sval, found, show_params);
+    if(found)
+    {
+        istringstream value(sval);
+        if(!(value >> ival) || !value.eof())
+            throw invalid_argument("The legacy emission/absorption mode must be an integer.");
+        vars.set_emission_mode(ival);
+    }
+    if(inp.SPDE_pars.setup=="DC_comparison") vars.set_emission_mode(0);
+
+    parser_read_fullstring(pfc, "DC treatment", sval, found, show_params);
+    if(found) vars.set_DC_treatment(sval);
+
+    parser_read_fullstring(pfc, "BR treatment", sval, found, show_params);
+    if(found) vars.set_BR_treatment(sval);
+
+    const string error=vars.emission_mode_error();
+    if(!error.empty()) throw invalid_argument(error);
 
     //---------------------------------------------------------------------------------------------
     // runmode specific variables
@@ -1383,7 +1437,8 @@ void read_startup_data_parser(string filename, Parameters_from_initfile &inp)
     parser_read_file(filename, pfc, 0);
 
     bool show_params=(inp.verbosity>0 ? 1 : 0);
-    convert_entries(pfc, inp, show_params);
+    try { convert_entries(pfc, inp, show_params); }
+    catch(const invalid_argument &error) { throw_error("read_startup_data_parser", error.what(), 1); }
 
     //==============================================================================================
     // cleanup

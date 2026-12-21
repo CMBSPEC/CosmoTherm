@@ -468,7 +468,8 @@ void run_CosmoTherm_default_loop(Parameters_from_initfile &parameters)
         
         // this uses pfc to reset the parameters as if it was a new file
         pfc.lines.back()=parameter_str.str(); // set modified run parameter
-        convert_entries(pfc, pvar, 0);
+        try { convert_entries(pfc, pvar, 0); }
+        catch(const invalid_argument &error) { throw_error("convert_entries", error.what(), 1); }
         //pvar.SPDE_pars.Grace_video=0;
         pvar.SPDE_pars.addname=add;
         //pvar.SPDE_pars.write_outputs=0;

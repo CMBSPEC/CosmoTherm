@@ -319,7 +319,7 @@ public:
     // Set up the grid once for this thermalization solve.
     //==============================================================================================
     explicit DCpack_pairs(const vars_PDE_def &V)
-    : thermal(V.inputs.initial.DCpack_exchange()), use_Y(V.inputs.initial.DCpack_treatment=="full_Y"),
+    : thermal(V.inputs.initial.DCpack_exchange()), use_Y(V.inputs.initial.DC_treatment=="DCpack:full_Y"),
       nl(V.runflags.buf), nu(V.nx-nl)
     {
         const int n=min(nu-nl, 512);

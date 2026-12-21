@@ -28,6 +28,10 @@ double Gaunt_fac_DC_nr(double x, double Tg, double Te,
 double Gaunt_fac_DC(double x, double Tg, double Te,
                     double Np, double NHeII, double NHeIII);
 
+// The thermalization solver selects both corrections once per grid update.
+void Gaunt_fac_DC_grid(const std::vector<double> &x, int nl, int nu, double Tg, double Te,
+                       double fc, bool G0_rel, bool H_rel, std::vector<double> &Gdc);
+
 //==================================================================================================
 //
 // only Bremsstrahlung

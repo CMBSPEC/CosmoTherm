@@ -10,10 +10,10 @@ make CSpack-version DCpack-version
 
 The first command fills both directories at the recorded versions. The
 second shows the recorded commits and the local versions. An ordinary
-build fetches both packages automatically. To use DCpack in the thermalization
-solver, set `emission/absorption mode = 5`. This retains local bremsstrahlung.
-The default `DCpack: treatment = DC-equivalent` is the closest match to
-built-in DC. The [runfile guide](../runfiles/Runfile_Guide.md#dcpack-temperature-convention-in-mode-5)
+build fetches both packages automatically. Thermalization uses the legacy
+`G0_rel+H_rel` and `BR_rel` rates by default. For DCpack, we recommend
+`DC treatment = DCpack:emissivity_Y` to conserve photon energy with a
+compensating Y distortion. Choose `BR treatment` independently. The [runfile guide](../runfiles/Runfile_Guide.md#double-compton-and-bremsstrahlung-treatments)
 describes the emissivity, pair redistribution and electron exchange settings.
 
 ## Choose a release

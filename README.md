@@ -111,9 +111,12 @@ on the first build. To prepare for an offline build, run
 - **[CSpack](https://github.com/CMBSPEC/CSpack)** supplies the Compton
   scattering kernels for both C++ and Python.
 - **[DCpack](https://github.com/CMBSPEC/DCpack)** supplies the thermal
-  double Compton coefficients and pair redistribution for
-  [thermalization mode 5](runfiles/Runfile_Guide.md#dcpack-temperature-convention-in-mode-5).
-  The default mode 0 keeps the built-in double Compton rates.
+  double Compton coefficients and pair redistribution for thermalization.
+  CosmoTherm defaults to the legacy `G0_rel+H_rel` and `BR_rel` rates.
+  For DCpack, we recommend `DC treatment = DCpack:emissivity_Y`. A compensating
+  Y distortion conserves photon energy. Use `DCpack:DC-equivalent` for the
+  closest match to built-in DC. The [runfile guide](runfiles/Runfile_Guide.md#double-compton-and-bremsstrahlung-treatments)
+  lists the independent DC and BR options and their legacy defaults.
 
 GitHub source ZIPs omit the submodule contents. The same Make commands
 work in an extracted ZIP using the revisions in `cmake/CSpack.commit` and
