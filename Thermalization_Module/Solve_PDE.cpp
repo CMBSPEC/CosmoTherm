@@ -282,7 +282,15 @@ struct All_Runtime_Data
 {
     int clearstep;
     double nx_fac;
+    int dc_mode=-1;  // Only the DC comparison overrides the runfile's emission mode.
     ODE_PDE_info ASD;
+
+    string output_name() const
+    {
+        if(dc_mode==0) return ASD.mode+"-DC-BR";
+        if(dc_mode==5) return ASD.mode+"-DCpack-BR";
+        return ASD.mode;
+    }
     ODE_solver_Solution Sz;
     ODE_solver_accuracies tols;
     ODE_Solver_data ODE_info;
@@ -507,7 +515,7 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
     //================================================================================
     Solution_update(SSD);
 
-    if(RP.show_messages>=2) SI.show_DlnN_Dlnrho_Tg(ASD.mode);
+    if(RP.show_messages>=2) SI.show_DlnN_Dlnrho_Tg(output_name());
 
     return;
 }
@@ -558,6 +566,16 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     inputs_def_PDE startup;
     startup.initial=inp_dPDE;
+    const bool compare_dc=inp_SPDE.setup=="DC_comparison";
+    if(compare_dc)
+    {
+        // Check availability before the common energetics calculation or either solve.
+        startup.initial.emission_mode=5;
+        startup.initial.set_DCpack_treatment("emissivity_only");
+        const string error=startup.initial.emission_mode_error();
+        if(!error.empty()) throw_error("DC_comparison", error, 1);
+        startup.initial.emission_mode=0;
+    }
 
     //==============================================================================================
     // special function outputs if wanted...
@@ -673,7 +691,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //----------------------------------------------------------------------------------------------
     // initialize each case
     //----------------------------------------------------------------------------------------------
-    for(int k=0; k<nSols; k++) ARD[k].initialize_all(Drho_rho, hmode, startup, inp_SPDE, cosm);
+    for(auto &run : ARD)
+    {
+        // Each call stores its own copy. Select the treatment before sizing the ODE system.
+        if(compare_dc) startup.initial.emission_mode=run.dc_mode;
+        run.initialize_all(Drho_rho, hmode, startup, inp_SPDE, cosm);
+    }
 
     results.resize(nSols); //JDMOD: Resizing Results_Data here
 
@@ -705,7 +728,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     // to access all initial data set for PDE problem (defined in define_PDE.h)
     //==============================================================================================
     inputs_def_PDE settings=ASD0.V.inputs;
-    if(inp_SPDE.write_outputs>=0) write_parameter_info(path, exten, cosm, inp_SPDE, settings);
+    if(!compare_dc && inp_SPDE.write_outputs>=0) write_parameter_info(path, exten, cosm, inp_SPDE, settings);
     //JDMOD: option to supress output
 
     //==============================================================================================
@@ -727,8 +750,12 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
         all_outputs[k].path=outputs.path;
         all_outputs[k].exten=outputs.exten;
 
-        all_outputs[k].path+=ARD[k].ASD.mode+"/";
-        if(inp_SPDE.write_outputs>=0) all_outputs[k].open_files(); //JDMOD: option to supress outputs
+        all_outputs[k].path+=ARD[k].output_name()+"/";
+        if(inp_SPDE.write_outputs>=0)
+        {
+            all_outputs[k].open_files();
+            if(compare_dc) write_parameter_info(all_outputs[k].path, exten, cosm, inp_SPDE, ARD[k].ASD.V.inputs);
+        }
 
         //------------------------------------------------------------------------------------------
         // prepare all output info
@@ -755,7 +782,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 
         if(outputs.save_final_spec)
         {
-            string info=create_parameter_info(settings, cosm.Get_T_CMB0());
+            string info=create_parameter_info(ARD[k].ASD.V.inputs, cosm.Get_T_CMB0());
             output_solution(all_outputs[k].Dn_file_i, info, ARD[k].SI, ARD[k].ASD.V);
         }
     }
@@ -909,7 +936,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
 
         if(outputs.save_final_spec)
         {
-            string info=create_parameter_info(settings, cosm.Get_T_CMB0());
+            string info=create_parameter_info(ARD[k].ASD.V.inputs, cosm.Get_T_CMB0());
             output_solution(all_outputs[k].Dn_file_f, info, ARD[k].SI, ARD[k].ASD.V);
         }
     }
@@ -919,7 +946,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     //==============================================================================================
     if(inp_SPDE.special_outputs=="Greens")
     {
-        output_Greens(path+ASD0.mode+"/", exten, zs, SI0, ASD0.V);
+        output_Greens(all_outputs[0].path, exten, zs, SI0, ASD0.V);
         
         cout << "\n ====================================================="
              << "===================================================== \n" << endl;
@@ -937,7 +964,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     {
         double x0=settings.initial.xinj;
 
-        output_Greens_nu(path+ASD0.mode+"/", exten, zs, x0,
+        output_Greens_nu(all_outputs[0].path, exten, zs, x0,
                          SI0, ASD0.V,
                          ASD0.V.Get_Tg_eff_rho(),
                          ASD0.V.Get_Tg_eff_N(),
@@ -989,7 +1016,7 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     for(int k=0; k<nSols; k++)
     {
         ODE_PDE_info &ASD=ARD[k].ASD;
-        results[k].solver_mode=ASD.mode;
+        results[k].solver_mode=ARD[k].output_name();
         results[k].Drho_rho_inj=Drho_rho_inj;
         results[k].Drho_rho_d=ASD.V.Get_Drho_rho_d();
 

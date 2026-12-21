@@ -121,7 +121,24 @@ int single_case(vector<All_Runtime_Data> &ARD,
 }
 
 //==================================================================================================
-// "single" [also default], "PDE_treatments", "PDE_lin_nonlin", "PDE_kernel" and "convergence"
+// Compare double Compton prescriptions at the same resolution with the same Compton solver.
+//==================================================================================================
+int compare_DC(vector<All_Runtime_Data> &ARD, string sol_mode, string psel, bool shifted)
+{
+    ARD.clear();
+    ARD.resize(2);
+    ARD[0].dc_mode=0;
+    ARD[1].dc_mode=5;
+    for(auto &run : ARD)
+    {
+        run.ASD.mode=sol_mode;
+        run.ASD.V.DH.init(run.dc_mode==0 ? "DC + BR" : "DCpack + BR", psel, shifted);
+    }
+    return (int)ARD.size();
+}
+
+//==================================================================================================
+// Select a single solution or a comparison setup
 //==================================================================================================
 int choose_setup(string sel,
                  vector<All_Runtime_Data> &ARD,
@@ -145,6 +162,7 @@ int choose_setup(string sel,
     // convergence study for # of x points
     //----------------------------------------------------------------------------------------------
     else if(sel=="convergence") nSols=convergence(ARD, sol_mode, print_sel, T_shift);
+    else if(sel=="DC_comparison") nSols=compare_DC(ARD, sol_mode, print_sel, T_shift);
 
     //----------------------------------------------------------------------------------------------
     // setup single case run

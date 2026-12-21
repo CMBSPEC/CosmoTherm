@@ -174,7 +174,7 @@ struct inputs_Solve_PDE
     // solver setup
     string solver;         ///< Solver backend: "exact", "exact-Msc", "PDE", or "PDE-non-linear". (runfile: `solver selection`)
 
-    string setup;          ///< Run structure: "single" (default), or a comparison sweep ("PDE_treatments", "PDE_lin_nonlin", "PDE_kernel", "convergence"). (runfile: `solver setup`)
+    string setup;          ///< Run structure: "single" (default), or a comparison sweep ("PDE_treatments", "PDE_lin_nonlin", "PDE_kernel", "convergence", "DC_comparison"). (runfile: `solver setup`)
     
     //================================================================================
     // default values set through constructor. This will do adiabatic heating case
@@ -210,6 +210,7 @@ struct inputs_Solve_PDE
             << " save Grace files= " << Grace_file_save
             << " save Grace JPEG= " << Grace_JPEG_save << endl;
         str << " solver = " << solver << endl;
+        if(setup=="DC_comparison") str << " solver setup = " << setup << endl;
         str << endl;
         
         if(show_dPDE) def_PDE_vars.create_sstring(str);

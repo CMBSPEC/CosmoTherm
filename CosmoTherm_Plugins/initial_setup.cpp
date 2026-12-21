@@ -845,6 +845,7 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "solver setup", sval, found, show_params);
     if(found) inp.SPDE_pars.setup=sval;
     if(!(inp.SPDE_pars.setup=="single" ||
+         inp.SPDE_pars.setup=="DC_comparison" ||
          inp.SPDE_pars.setup=="PDE_treatments" ||
          inp.SPDE_pars.setup=="PDE_lin_nonlin" ||
          inp.SPDE_pars.setup=="PDE_kernel" ||
