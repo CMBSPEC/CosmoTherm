@@ -661,7 +661,12 @@ namespace ODE_solver_LA
                     int n_eli_row=M.col_to_ind_row[c].size();
                     // conservative estimate of start index
                     // [TODO: may need checking for general cases... JC]
-                    int eli_row_start=max(0, M.col_to_ind_row_diag[c]-(c-r));
+                    // A full column (e.g. a temperature derivative) stores every
+                    // row in order. Its row number is already the lookup index.
+                    int eli_row_start;
+                    if(n_eli_row==M.dim && M.col_to_ind_row[c][piv_row].row==piv_row)
+                        eli_row_start=piv_row;
+                    else eli_row_start=max(0, M.col_to_ind_row_diag[c]-(c-r));
 
                     for(int eli_row=eli_row_start; eli_row<n_eli_row; eli_row++)
                         if(M.col_to_ind_row[c][eli_row].row==piv_row)

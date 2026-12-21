@@ -916,6 +916,17 @@ void fcn_jac_DCpack(vars_PDE_def &V, double *f, int col)
     // their photon and Te derivatives. Only the dependence on T_N remains here.
     if(equivalent && col!=iN) return;
     if(!V.runflags.emission || V.z<=2.0e+3) return;
+#ifdef COSMOTHERM_HAS_DCPACK
+    // Only the number-temperature column needs derivatives of the fit.
+    const double r=1.0+V.Theta_N, h=1.0e-6*r;
+    const double hi=(V.Th_g*(r+h)>0.03 ? r : r+h);
+    vector<double> Hlo, Hhi;
+    if(col==iN)
+    {
+        DCpack_H_grid(V, r-h, Hlo);
+        DCpack_H_grid(V, hi, Hhi);
+    }
+#endif
     for(int i=nl; i<nu; i++)
     {
         if(V.Gdc[i]==0.0) continue;
@@ -930,13 +941,10 @@ void fcn_jac_DCpack(vars_PDE_def &V, double *f, int col)
         {
             // Differentiate the complete fit, including r^5, y=x/r and theta_N=r*theta_ref.
             // Use a one-sided difference at the edges of the DCpack fit.
-            const double r=1.0+V.Theta_N, h=1.0e-6*r;
             const double lo=(x/(r-h)>DC_mixing_matrix::y_cutoff ? r : r-h);
-            const double hi=(V.Th_g*(r+h)>0.03 ? r : r+h);
-            const double kappa=const_kappa_dc*V.Th_g*V.Th_g*I4_Int_pl;
-            const double dH=DC_mixing_matrix::H_DC_Tz(x,V.Th_g,hi)
-                           -DC_mixing_matrix::H_DC_Tz(x,V.Th_g,lo);
             if(hi<=lo) continue;
+            const double kappa=const_kappa_dc*V.Th_g*V.Th_g*I4_Int_pl;
+            const double dH=Hhi[i]-(lo==r ? DC_mixing_matrix::H_DC_Tz(x,V.Th_g,r) : Hlo[i]);
             if(equivalent)
             {
                 const double dg=DCpack_gaunt(kappa*dH/(hi-lo), V.phi*x);

@@ -1355,14 +1355,12 @@ vector<int> compute_derivatives_yj(int j, const vector<double> &yi,
     //==========================================================================
     // inner points
     //==========================================================================
-    for(int k=2; k<=nx-3; k++)
+    // Only stencils centred within two grid points contain node j.
+    for(int k=max(2, j-2); k<=min(nx-3, j+2); k++)
     {
-        int m=2+j-k;
-        if(0<=m && m<=4)
-        {
-            ddy_y[k]=PDE_D.LG.d2li_d2x[k][m];
-            dy_y [k]=PDE_D.LG.dli_dx  [k][m];
-        }
+        const int m=2+j-k;
+        ddy_y[k]=PDE_D.LG.d2li_d2x[k][m];
+        dy_y [k]=PDE_D.LG.dli_dx  [k][m];
     }
 
     //==========================================================================

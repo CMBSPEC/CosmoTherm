@@ -131,6 +131,27 @@ void vars_PDE_def::update_ye(double z, double Dz)
 }
 
 //==================================================================================================
+// DCpack emissivity on the grid
+//==================================================================================================
+#ifdef COSMOTHERM_HAS_DCPACK
+// Evaluate H_DC_Tz across the active grid. DCpack projects the Wien fit once
+// at this temperature and reuses it at every frequency.
+static void DCpack_H_grid(const vars_PDE_def &V, double r, vector<double> &H)
+{
+    const int nl=V.runflags.buf, nu=V.nx-nl;
+    const double r2=r*r, r5=r2*r2*r;
+    if(!(r5>0.0 && isfinite(r5))) throw domain_error("Invalid DC temperature ratio T_N/Tg");
+
+    H.assign(V.nx, 0.0);
+    for(int i=nl; i<nu; i++) H[i]=V.x[i]/r;
+
+    vector<DC_mixing_matrix::Coefficients> rates;
+    DC_mixing_matrix::setup_coefficients(H, V.Th_g*r, rates);
+    for(int i=nl; i<nu; i++) H[i]=r5*rates[i].H_DC;
+}
+#endif
+
+//==================================================================================================
 // update Gaunt factors
 //==================================================================================================
 void vars_PDE_def::update_Gaunt_factors()
@@ -160,7 +181,8 @@ void vars_PDE_def::update_Gaunt_factors()
         // DCpack's Tz argument is the grid reference, i.e. Tg here. H_DC_Tz includes
         // (TN/Tg)^5 and evaluates H_DC at y=x*Tg/TN and theta_N. Use I4_Int_pl once.
         const double kappa=const_kappa_dc*Th_g*Th_g*I4_Int_pl;
-        for(int i=nl; i<nu; i++) Gdc[i]=kappa*DC_mixing_matrix::H_DC_Tz(x[i], Th_g, TN_Tg);
+        DCpack_H_grid(*this, TN_Tg, Gdc);
+        for(int i=nl; i<nu; i++) Gdc[i]*=kappa;
     }
 #endif
 
