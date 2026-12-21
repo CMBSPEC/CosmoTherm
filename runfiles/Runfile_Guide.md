@@ -290,6 +290,23 @@ the fractional change $r^5-1$.
 | `PDE_kernel` | Compares `PDE` and `exact-Msc`. |
 | `PDE_treatments` | The linear/nonlinear comparison at four times the frequency resolution. |
 | `convergence` | Repeats the selected solver at 1, 2 and 4 times the frequency resolution. |
+| `DC_comparison` | Compares DC + BR (mode 0) with DCpack + BR (mode 5, `emissivity_only`) on the same grid. |
+
+For a live double Compton comparison, build with DCpack and Grace and use
+the following settings in a thermalization runfile.
+
+```ini
+solver setup = DC_comparison
+show video = 1
+Grace: plot type = DIx
+```
+
+This setup overrides `emission/absorption mode` and `DCpack: treatment`.
+Both solutions use the selected Compton solver, local bremsstrahlung and
+the same output redshifts. Grace overlays the two spectra as they evolve.
+With `write output = 2`, the spectra and temperature histories go into separate
+folders named `<solver>-DC-BR` and `<solver>-DCpack-BR`. Set `show video = 0`
+to run the same comparison without a display.
 
 The expert solver settings apply to the `default` run mode. Heating mode 7
 and other run modes override them, and some are adjusted internally at runtime.
