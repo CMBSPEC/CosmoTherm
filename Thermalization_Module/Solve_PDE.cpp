@@ -9,9 +9,11 @@
 // last modification   : Feb  2018
 //
 //--------------------------------------------------------------------------------------------------
-// Comment: comparing to CS2012, Tz plays the role of TCMB and Tg plays the role of Tz (i.e., the
-// background blackbody that was set initially [Tg < Tz for energy release cases]). One should
-// probably go through the code and change that...
+// Temperature conventions for thermalization (see also runfiles/Runfile_Guide.md).
+// Tz = TCMB = T0*(1+z). Tg = T_ref sets x = h nu/(k Tg) and the stored distortion.
+// In CS2012 and DCpack the grid reference is called Tz. Pass CosmoTherm's Tg in that role.
+// Tg_N = Get_Tg_eff_N() is the temperature of a blackbody with the current photon number.
+// A reset sets Tg to Tg_N. Between resets they can differ, even for a pure blackbody.
 //==================================================================================================
 // 31.03.2019: some cosmetic changes after significant improvements of ODE solver
 // 29.05.2018: tidied up code into sub-files
@@ -21,9 +23,6 @@
 // 03.04.2012: added runmode that starts with mu=const
 // 08.04.2013: added possibility to reset reference temperature
 // 14.10.2013: changed step-size setting and update function for temperature shift
-
-//TODO: Tz --> TCMB and Tg --> Tz [reference in x=hnu/kTz]. This is just to avoid confusion with
-//TODO: how things are written in recent papers. The code treats these correctly...
 
 //==================================================================================================
 // Standards
@@ -367,8 +366,8 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     double zs=inp.zs, ze=inp.ze;
 
     ASD.V.nODE=1+(startup.initial.evolve_Xe ? 3 : 0); // add three equations [HI, HeI and HeII]
-    // add one OAE at the end for DC emissivity if requested
-    ASD.V.nOAE=(!startup.initial.solve_Idc_integral);
+    // Only the built-in DC treatment uses the optional emission integral.
+    ASD.V.nOAE=(!startup.initial.solve_Idc_integral && startup.initial.emission_mode!=5);
 
     inp.npts*=nx_fac;                                 // increase number of points by some factor
                                                       // (e.g., PDE needs more points than kernel)
@@ -790,8 +789,8 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     do
     {
         //================================================================================
-        // check if the difference between Te and Tg becomes large. If so, shift to new
-        // reference blackbody and restart calculation. Reset the same for all solutions.
+        // Check whether to reset Tg to the number-matched temperature. If requested,
+        // restart all solutions at the same redshift.
         //================================================================================
         check_temperature_shift(SSD, RP, ASD0.V, TSD);
 

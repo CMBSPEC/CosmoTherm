@@ -140,9 +140,9 @@ void vars_PDE_def::update_Gaunt_factors()
 
     for(int i=0; i<nx; i++) Gdc[i]=Gbr[i]=0.0;
 
-    if(emission_mode==0 || emission_mode==2)
+    if(emission_mode==0 || emission_mode==2 || emission_mode==5)
         for(int i=nl; i<nu; i++) Gbr[i]=Gaunt_fac_BR(x[i], Tg, Te, Np, NHeII, NHeIII);
-    else if(emission_mode==4)
+    else if(emission_mode==3 || emission_mode==4)
         for(int i=nl; i<nu; i++) Gbr[i]=Gaunt_fac_BR_brpack(x[i], Tg, Te, Np, NHeII, NHeIII);
 
     if(z>2.0e+3 && (emission_mode==0 || emission_mode==1 || emission_mode==4))
@@ -151,6 +151,19 @@ void vars_PDE_def::update_Gaunt_factors()
 
         for(int i=nl; i<nu; i++) Gdc[i]=fc*Gaunt_fac_DC(x[i], Tg, Te, Np, NHeII, NHeIII);
     }
+#ifdef COSMOTHERM_HAS_DCPACK
+    else if(z>2.0e+3 && emission_mode==5)
+    {
+        // Tg sets the grid. The blackbody for DCpack has the current photon number.
+        update_DGi_Integrals();
+        const double TN_Tg=1.0+Get_DTg_Tg_eff_N();
+
+        // DCpack's Tz argument is the grid reference, i.e. Tg here. H_DC_Tz includes
+        // (TN/Tg)^5 and evaluates H_DC at y=x*Tg/TN and theta_N. Use I4_Int_pl once.
+        const double kappa=const_kappa_dc*Th_g*Th_g*I4_Int_pl;
+        for(int i=nl; i<nu; i++) Gdc[i]=kappa*DC_mixing_matrix::H_DC_Tz(x[i], Th_g, TN_Tg);
+    }
+#endif
 
     for(int i=0; i<nx; i++) Gtot[i]=Gdc[i]+Gbr[i];
 
@@ -163,6 +176,14 @@ void vars_PDE_def::update_Gaunt_factors()
 void vars_PDE_def::update_DGi_Integrals()
 {
     compute_DGi_Integrals(x, Dnx, Int_wx3, G31, DG31, G21, DG21, runflags.buf);
+
+    if(inputs.initial.emission_mode==5)
+    {
+        // Report the same blackbody moment that H_DC_Tz includes. In grid units
+        // x^4 dx gives (TN/Tg)^5. Keep the small difference from unity accurate.
+        DIdc=I4_Int_pl*special_func_photon_integrals(Get_DTg_Tg_eff_N(), 5.0);
+        Idc=I4_Int_pl+DIdc;
+    }
     
     return;
 }

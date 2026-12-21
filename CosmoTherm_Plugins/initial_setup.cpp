@@ -830,6 +830,9 @@ void convert_entries(const struct file_content &pfc,
 
     parser_read(pfc, "branching ratios", sval, found, show_params);
     if(found) vars.branching_ratios=sval;
+
+    parser_read(pfc, "DCpack: treatment", sval, found, show_params);
+    if(found) vars.set_DCpack_treatment(sval);
         
     parser_read(pfc, "solver selection", sval, found, show_params);
     if(found) inp.SPDE_pars.solver=sval;

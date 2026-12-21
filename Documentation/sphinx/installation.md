@@ -54,7 +54,10 @@ GitHub shows the recorded CSpack and DCpack commits under `Tools/`.
 CMake initializes `Tools/CSpack/` automatically for C++ and Python builds.
 To get the recorded version before going offline, run `make CSpack`.
 The optional `make DCpack` command fetches DCpack into `Tools/DCpack/`.
-The Python solver continues to use CosmoTherm's built-in double Compton rates.
+Run it before installation to enable `heating.emission_mode = 5` for
+thermalization. The default `heating.DCpack_treatment = "emissivity_only"`
+selects diagonal emissivity. The solver recognizes `emissivity_Y`, `gould`
+and `full` as pending treatments. Mode 0 keeps the built-in double Compton rates.
 
 Run `make CSpack-version DCpack-version` to compare the recorded revisions
 with any local checkouts. To change a version, run `make update-CSpack` or

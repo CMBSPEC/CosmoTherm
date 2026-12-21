@@ -64,6 +64,9 @@
 //==================================================================================================
 #include "Compton_Kernel.h"
 #include "CSpack.h"
+#ifdef COSMOTHERM_HAS_DCPACK
+#include "DC_mixing_matrix.h"
+#endif
 
 using namespace CSpack_functions;
 using namespace CSpack_kernels;
@@ -235,13 +238,15 @@ void add_photon_emission(double z,
                          const vars_PDE_def &V,
                          vector<double> &Ci, vector<double> &Di)
 {
+    // Mode 5 adds the DCpack source separately, outside the matter heat balance.
+    const vector<double> &gaunt=V.inputs.initial.emission_mode==5 ? V.Gbr : V.Gtot;
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
     for(int k=0; k<V.nx; k++)
     {
         double x=V.x[k];
-        double D_x=V.dtau_C_dz*V.Gtot[k]/pow(x, 3);
+        double D_x=V.dtau_C_dz*gaunt[k]/pow(x, 3);
 
         Ci[k]+= -D_x * one_minus_exp_mx(V.phi *x);
         Di[k]+= -D_x * one_minus_exp_mx(V.Dphi*x) * V.Fx.n_plx[k];
@@ -842,6 +847,41 @@ void compute_Xi_derivative_Dn_Te(double z, vars_PDE_def &DEF, int iX,
 }
 
 //==================================================================================================
+// DCpack emissivity_only. Express both perturbations relative to the same number-matched
+// blackbody. Hold that background fixed in the linearized Jacobian. A common temperature
+// shift cancels between Theta_e and Delta n/G. This source has no electron heating row.
+//==================================================================================================
+void fcn_jac_DCpack(const vars_PDE_def &V, double *f, int col)
+{
+    if(V.z<=2.0e+3) return;
+    int nl=V.runflags.buf, nu=V.nx-nl;
+    if(col!=-1 && col!=V.nx)
+    {
+        if(col<nl || col>=nu) return;
+        nl=col;
+        nu=col+1;
+    }
+
+    const double DTN_Tg=V.Get_DTg_Tg_eff_N(), TN_Tg=1.0+DTN_Tg;
+    const double Theta_e=(V.Drho-DTN_Tg)/TN_Tg; // Te/TN - 1
+
+    for(int i=nl; i<nu; i++)
+    {
+        if(V.Gdc[i]==0.0) continue;
+        const double x=V.x[i], y=x/TN_Tg;
+        const double rate=V.dtau_C_dz*V.Gdc[i]*y/(x*x*x*one_minus_exp_mx(y));
+        if(col==-1)
+        {
+            // temperature_shift_pre evaluates n_pl(y)-n_pl(x) accurately for small shifts.
+            const double Dn_N=V.Dnx[i]-temperature_shift_pre(x, DTN_Tg);
+            f[i]+=rate*(Theta_e-Dn_N/nG_func(y));
+        }
+        else if(col==V.nx) f[i]+=rate/TN_Tg; // solver variable is Te/Tg - 1
+        else f[i]-=rate/nG_func(y);
+    }
+}
+
+//==================================================================================================
 // evaluate integral Idc=int x^4 n(1+n) dx
 //==================================================================================================
 void fcn_jac_DC_emissivity(double z, vars_PDE_def &DEF, double *f, int col)
@@ -1372,6 +1412,9 @@ void PDE_CODE_def(int neq, double z,
         // external photon sources
         add_photon_sources(z, DEF, DEF.Csrc, DEF.Dsrc);
     }
+    // A new trial spectrum can change the photon number at fixed redshift and Te.
+    // Refresh once per right-hand side or Jacobian, which starts with column zero.
+    else if(iV.emission_mode==5 && z>2.0e+3 && col<=0) DEF.update_Gaunt_factors();
 
     //==============================================================================================
     // reset everything all the time just to be safe
@@ -1395,7 +1438,8 @@ void PDE_CODE_def(int neq, double z,
     //==============================================================================================
     // double Compton emissivity update
     //==============================================================================================
-    if(DEF.nOAE==1) fcn_jac_DC_emissivity(z, DEF, f, col);
+    if(iV.emission_mode==5 && runflags.emission) fcn_jac_DCpack(DEF, f, col);
+    else if(DEF.nOAE==1) fcn_jac_DC_emissivity(z, DEF, f, col);
 
     //==============================================================================================
     //

@@ -10,8 +10,11 @@ make CSpack-version DCpack-version
 
 The first command fills both directories at the recorded versions. The
 second shows the recorded commits and the local versions. An ordinary
-build fetches CSpack automatically. DCpack is optional and fetching it
-leaves the solver's double Compton rates unchanged.
+build fetches CSpack automatically. To use DCpack in the thermalization solver,
+run `make DCpack`, rebuild and set `emission/absorption mode = 5`.
+The default `DCpack: treatment = emissivity_only` selects diagonal emissivity
+with local BR. The [runfile guide](../runfiles/Runfile_Guide.md) lists all
+four native names and their implementation status.
 
 ## Choose a release
 

@@ -120,10 +120,26 @@ accepted by the current mode dispatch. They may appear in historical runfiles.
 
 ## Frequency grid and redshift range
 
-The frequency coordinate is `x = h nu / (k Tg)`. `Tg` is the reference
-blackbody temperature, which scales as `1+z` but need not equal the CMB
-temperature; it is lower for energy-release runs. The evolved spectrum is the
-distortion `Dn(x) = n(x) - npl(x, Tg)`, measured relative to that blackbody.
+The thermalization solver uses $x=h\nu/(k_{\rm B}T_{\rm ref})$ and stores
+$\Delta n(x)=n(\nu)-n_{\rm Pl}(x)$. **The grid temperature is `Tg`.**
+The blackbody with the same photon number as the radiation can have a different temperature.
+
+| Temperature | CosmoTherm name | Meaning |
+|---|---|---|
+| $T_z$ | `Tz` | Cosmological CMB temperature $T_0(1+z)$ |
+| $T_{\rm ref}$ | `Tg` | Internal reference for the frequency grid and the stored distortion |
+| $T_N$ | `Tg_N`, `Get_Tg_eff_N()` | Blackbody with the current photon number density |
+| $T_\rho$ | `Tg_rho`, `Get_Tg_eff_rho()` | Blackbody with the current photon energy density |
+| $T_e$ | `Te` | Electron temperature |
+
+In the notation of CS2012 and DCpack, the grid reference is called $T_z$.
+Use CosmoTherm's `Tg` for that argument. The code uses the local name `Tref`
+when setting or resetting the grid.
+
+When the solver shifts its reference, it sets `Tg` to the current $T_N$ and
+re-expresses the spectrum on the new grid. Between shifts, `Tg` scales as
+$1+z$ while photon production or absorption can change $T_N/T_{\rm ref}$.
+A change of reference alone leaves the physical spectrum unchanged.
 
 `xmin`, `xmax` and `npts` (`solver.xmin`, `solver.xmax`, `solver.npts`) set the frequency grid. The reference file keeps the
 recommended ranges and resolutions beside these settings.
@@ -157,18 +173,97 @@ inputs, use `cosmology.Omega_b = omega_b / cosmology.h100**2` and the equivalent
 which draws energy from the photons through Compton scattering. It defaults to
 `1` but is automatically disabled for heating modes 6, 7 and 9.
 
-The emission/absorption options distinguish double Compton (DC), bremsstrahlung
-(BR), and the BRpack treatment of bremsstrahlung. Ground-state collisional
+For thermalization, set `emission/absorption mode` to choose the photon processes.
+DC and BR denote the built-in double Compton and bremsstrahlung treatments.
+
+| Mode | Treatment |
+|---|---|
+| Negative | Emission and absorption off |
+| `0` | DC + BR (default) |
+| `1` | DC |
+| `2` | BR |
+| `3` | BRpack |
+| `4` | DC + BRpack |
+| `5` | DCpack + BR |
+
+For mode 5, run `make DCpack` before building CosmoTherm or installing its
+Python interface. Set `DCpack: treatment` to a native DCpack name. The names
+are case-sensitive. BR still uses the mode 0 treatment.
+
+| DCpack treatment | Double Compton physics | CosmoTherm solver |
+|---|---|---|
+| `emissivity_only` | Diagonal emission and absorption, without redistribution or electron heating | Available (default) |
+| `emissivity_Y` | Diagonal source with a compensating Y distortion | Pending |
+| `gould` | Cold photon redistribution with no electron energy exchange | Pending |
+| `full` | Thermal photon redistribution and electron energy exchange | Pending |
+
+For example, use the following settings for diagonal emissivity.
+
+```ini
+emission/absorption mode = 5
+DCpack: treatment = emissivity_only
+```
+
+The parser also accepts the older value `0` for `emissivity_only`.
+Selecting a pending treatment in mode 5 stops the solve with an explanation.
+Other emission modes ignore this setting. The frequency hierarchy has its own settings.
+
+Ground-state collisional
 processes require `evolve Xe` (`heating.evolve_Xe`) to be enabled. `branching ratios = CK4` uses the
 Chen & Kamionkowski treatment; `heating` assigns all the deposited energy to heat.
 
-Despite its name, `solve DC emission integral = 1` (`heating.solve_Idc_integral`) uses the blackbody value of
+For the built-in DC treatment, `solve DC emission integral = 1` (`heating.solve_Idc_integral`) uses the blackbody value of
 `int x^4 n(1+n) dx`, as assumed by the DC Gaunt factor. Setting it to `0` adds
 an evolution equation for the true integral.
+
+### DCpack temperature convention in mode 5
+
+In DCpack's `H_DC_Tz`, the reference temperature argument is CosmoTherm's
+`Tg`, and the thermal blackbody temperature is `Tg_N`. The existing photon
+number integral gives the ratio
+
+$$
+r=\frac{T_N}{T_{\rm ref}}
+ =\left(1+\frac{\int x^2\Delta n(x)\,dx}{2\zeta(3)}\right)^{1/3},
+\qquad y=\frac{x}{r}.
+$$
+
+With $\theta=k_{\rm B}T/(m_ec^2)$, the emission coefficient on the grid is
+
+$$
+\Lambda_{\rm DC}(x)=\frac{4\alpha}{3\pi}\theta_{\rm ref}^2
+ I_4^{\rm Pl}\,r^5 H_{\rm DC}(y,\theta_N).
+$$
+
+The factor $r^5$ comes from $x^4\,dx=r^5y^4\,dy$ and is included once by
+`H_DC_Tz`. At fixed physical frequency,
+$\theta_{\rm ref}^2 r^5/x^3=\theta_N^2/y^3$.
+Mode 5 ignores `solve DC emission integral`. It uses the number-matched
+blackbody integral $I_{\rm DC}=r^5 I_4^{\rm Pl}$, with $I_4^{\rm Pl}=4\pi^4/15$.
+
+The linearized imbalance is $\Theta_e-\Delta n_N/G(y)$, where
+$G(y)=y n_{\rm Pl}(y)[1+n_{\rm Pl}(y)]$ and
+
+$$
+\Theta_e=\frac{T_e-T_N}{T_N},\qquad
+\Delta n_N=\Delta n(x)-[n_{\rm Pl}(y)-n_{\rm Pl}(x)].
+$$
+
+The solver stores `Drho = Te/Tg - 1`. Mode 5 converts this offset and the
+stored distortion to the same $T_N$ before taking their difference. For a
+blackbody at $T_N=T_e$ the source vanishes for any grid reference. The
+diagonal Jacobian holds $T_N$ fixed during linearization.
+
+In mode 5, columns 21–23 of the `Temperatures` file give
+$\theta_{\rm ref}^2 I_4^{\rm Pl}$, $\theta_{\rm ref}^2 I_{\rm DC}$ and
+the fractional change $r^5-1$.
+
+### Common evolution settings in Python
 
 | Runfile key | Python attribute |
 |---|---|
 | `emission/absorption mode` | `heating.emission_mode` |
+| `DCpack: treatment` | `heating.DCpack_treatment` |
 | `switch off CMB background` | `heating.exclude_CMB` |
 | `include Lyc absorption` | `heating.include_Lyc_absorption` |
 | `include collisions` | `heating.include_collisions` |

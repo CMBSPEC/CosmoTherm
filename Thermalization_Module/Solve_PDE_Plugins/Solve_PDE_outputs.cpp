@@ -197,6 +197,7 @@ void output_temperature_solution(ofstream &ofile,
     double zout=SI.z, Te=SI.Te, Tg=SI.Tg, Tz=SI.Tz;
     double Tg_rho=DEF.Get_Tg_eff_rho();
     double Tg_N=DEF.Get_Tg_eff_N();
+    const bool dcpack=DEF.inputs.initial.emission_mode==5;
 
     if(write_header) {
         ofile << "########################################################################" << endl;
@@ -217,7 +218,8 @@ void output_temperature_solution(ofstream &ofile,
         // 19-20
         ofile << "| cosm->Te | cosm->TCMB ";
         // 21-23
-        ofile << "| Th_z^2*I4_Int_pl | Th_g^2*Idc | (Th_g/Th_z)^2*Idc/I4_Int_pl-1.0 " << endl;
+        if(dcpack) ofile << "| Th_g^2*I4_Int_pl | Th_g^2*Idc | (Tg_N/Tg)^5-1.0 " << endl;
+        else ofile << "| Th_z^2*I4_Int_pl | Th_g^2*Idc | (Th_g/Th_z)^2*Idc/I4_Int_pl-1.0 " << endl;
         ofile << "########################################################################" << endl;
         return;
     }
@@ -236,9 +238,10 @@ void output_temperature_solution(ofstream &ofile,
           // 19-20: individual temperatures
           << DEF.cosm->Te(zout) << " " << DEF.cosm->TCMB(zout) << " "
           // 21-23: DC emissivity info
-          << pow(DEF.Th_z, 2)*I4_Int_pl << " " << pow(DEF.Th_g, 2)*DEF.Idc << " "
-          << pow(DEF.Th_g/DEF.Th_z, 2)*DEF.Idc/I4_Int_pl-1.0 << " "
-          << endl;
+          << pow(dcpack ? DEF.Th_g : DEF.Th_z, 2)*I4_Int_pl << " "
+          << pow(DEF.Th_g, 2)*DEF.Idc << " "
+          << (dcpack ? DEF.DIdc/I4_Int_pl : pow(DEF.Th_g/DEF.Th_z, 2)*DEF.Idc/I4_Int_pl-1.0)
+          << " " << endl;
 
     return;
 }

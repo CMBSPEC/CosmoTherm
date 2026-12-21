@@ -2,11 +2,35 @@
 // Contributors: Bryce Cyr
 
 //==================================================================================================
+// The native solver and the Python interface use the same emission settings.
+//==================================================================================================
+string initial_def_PDE_vars::emission_mode_error() const
+{
+    if(emission_mode>5) return "Unknown emission/absorption mode. Choose 0 to 5 or a negative value to switch off emission.";
+    if(emission_mode!=5) return "";
+
+    if(DCpack_treatment=="emissivity_Y" || DCpack_treatment=="gould" || DCpack_treatment=="full")
+        return "DCpack: treatment = "+DCpack_treatment+" is recognized, but its thermalization solver "
+               "implementation is pending. Use emissivity_only.";
+    if(DCpack_treatment!="emissivity_only")
+        return "Unknown DCpack: treatment = "+DCpack_treatment+". Native modes are emissivity_only, "
+               "emissivity_Y, gould and full. Only emissivity_only is implemented in CosmoTherm.";
+
+#ifndef COSMOTHERM_HAS_DCPACK
+    return "Mode 5 requires DCpack. Run 'make DCpack' and rebuild CosmoTherm or reinstall the Python interface.";
+#else
+    return "";
+#endif
+}
+
+//==================================================================================================
 // setup for frequecy-dependent functions to improve performance
 //==================================================================================================
 void initialze_PDE_def_vars_x(vars_PDE_def &DEF, const vector<double> &xa, bool show_mess)
 {
-    int emission_mode=DEF.inputs.initial.emission_mode;
+    const string error=DEF.inputs.initial.emission_mode_error();
+    if(!error.empty()) throw_error("initialze_PDE_def_vars_x", error);
+    if(DEF.inputs.initial.emission_mode<0) DEF.runflags.emission=0;
 
     if(show_mess) cout << " initialze_PDE_def_vars_x:: entering x-dependent setup." << endl;
 
@@ -51,10 +75,6 @@ void initialze_PDE_def_vars_x(vars_PDE_def &DEF, const vector<double> &xa, bool 
     DEF.dDx_HI1s_Drho.resize(nx, 0.0);
     DEF.dDx_HeI1s_Drho.resize(nx, 0.0);
     DEF.dDx_HeII1s_Drho.resize(nx, 0.0);
-
-    if(emission_mode<0){ DEF.runflags.emission=0; }
-    else if(emission_mode>4)
-        throw_error("initialze_PDE_def_vars_x", "Sorry this emission mode does not exist.");
 
     return;
 }

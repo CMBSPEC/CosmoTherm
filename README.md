@@ -111,8 +111,8 @@ directories empty until you fetch them. Run `make CSpack DCpack` for both.
   into `Tools/CSpack/`. To prepare for an offline build, run `make CSpack`
   while connected.
 - **[DCpack](https://github.com/CMBSPEC/DCpack)** is optional. Run `make DCpack`
-  to download it into `Tools/DCpack/`. The solver continues to use CosmoTherm's
-  existing double Compton rates.
+  before building to enable thermalization mode `emission/absorption mode = 5`
+  (DCpack + BR). The default mode 0 keeps the built-in double Compton rates.
 
 GitHub source ZIPs omit the submodule contents. The same Make commands
 work in an extracted ZIP using the revisions in `cmake/CSpack.commit` and

@@ -125,6 +125,9 @@ void py_check_parameters(const inputs_Solve_PDE& SolverPars,
     if(HeatingPars.heating_mode < 0 || HeatingPars.heating_mode > 10)
         throw invalid_argument("Heating mode must be between 0 and 10.");
 
+    const string emission_error=HeatingPars.emission_mode_error();
+    if(!emission_error.empty()) throw invalid_argument(emission_error);
+
     // The native decay initializer exits the process on invalid lifetime/normalization.
     if(HeatingPars.heating_mode==2 &&
        (!std::isfinite(HeatingPars.z_X) || HeatingPars.z_X<=0.0 ||

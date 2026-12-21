@@ -96,7 +96,9 @@ struct initial_def_PDE_vars
     //==================================================================================
     int heating_mode;            ///< Which physical energy-release process is active; Solve_Thermalization_Problem() lists the modes.
     bool include_Hubble;         ///< Include adiabatic cooling of the electrons by the expansion. (runfile: `include Hubble cooling`)
-    int emission_mode;           ///< Which photon emission and absorption processes are on. (runfile: `emission/absorption mode`)
+    /// Photon emission and absorption. Negative switches both off. Modes 0–5 select
+    /// DC + BR, DC, BR, BRpack, DC + BRpack or DCpack + BR. (runfile: `emission/absorption mode`)
+    int emission_mode;
     /// Evolve the distortion with no CMB blackbody underneath it: zeroes the
     /// blackbody-dependent scattering functions in ::Frequency_functions_on_grid. For tests.
     /// (runfile: `switch off CMB background`)
@@ -112,6 +114,11 @@ struct initial_def_PDE_vars
     /// @note 0, not 1, switches the explicit solve on. (runfile: `solve DC emission integral`)
     bool solve_Idc_integral;
     string branching_ratios;     ///< How injected energy is split between heating, ionization and excitation.
+    string DCpack_treatment;     ///< Native DCpack mode for emission mode 5. (runfile: `DCpack: treatment`)
+    // Older runfiles and Python configurations used 0 for diagonal emissivity.
+    void set_DCpack_treatment(const string &mode)
+    { DCpack_treatment=(mode=="0" ? "emissivity_only" : mode); }
+    string emission_mode_error() const;  ///< Empty for an available combination of emission settings.
     double zlate;                ///< A copy of ::inputs_Solve_PDE::zlate.
     //==================================================================================
 
@@ -220,6 +227,7 @@ struct initial_def_PDE_vars
         solve_Idc_integral=1;
         include_hubble_change=0;
         branching_ratios="CK4";
+        DCpack_treatment="emissivity_only";
         zlate=-1.0;
         //
         DN_N=Drho_rho=0.0;
@@ -264,6 +272,7 @@ struct initial_def_PDE_vars
         str << " include collisions = " << include_collisions << endl;
         str << " solve Idc integral = " << solve_Idc_integral << endl;
         str << " branching_ratios = " << branching_ratios << endl;
+        if(emission_mode==5) str << " DCpack: treatment = " << DCpack_treatment << endl;
         str << " zlate = " << zlate << endl;
         //==============================================================================
         str << " f_h= " << f_h << " z_h= " << z_h << endl;
@@ -635,10 +644,11 @@ struct define_PDE_runflags
  *
  * @par The three temperatures
  * `Tz` is the CMB temperature the background cosmology gives, T0*(1+z). `Te` is the electron
- * temperature. `Tg` is the reference blackbody the distortion is measured against: `Dnx` is n
- * minus a blackbody at `Tg`. It scales as (1+z) between explicit reference-temperature
- * shifts, which the solver can apply when temperature shifting is enabled;
- * `Tg_Tz` is its ratio to the CMB.
+ * temperature. `Tg` is the internal reference temperature T_ref. It sets the grid and the
+ * blackbody subtracted in `Dnx`. It scales as (1+z) between reference-temperature shifts.
+ * Between shifts the photon number can change while `Tg_Tz` stays fixed. Get_Tg_eff_N()
+ * gives the temperature T_N of a blackbody with that photon number. DCpack uses T_N for
+ * its thermal spectrum and Tg as the grid reference in its reference-temperature API.
  */
 struct vars_PDE_def : Solution_Data
 {
@@ -724,8 +734,8 @@ struct vars_PDE_def : Solution_Data
     double DG21;                      ///< The distortion's share of it, int x^2 Dn dx.
     double I4;                        // no readers found
     double DI4;                       // no readers found
-    double Idc;                       ///< The double-Compton integral int x^4 n(1+n) dx, when it is solved for rather than taken at its blackbody value.
-    double DIdc;                      ///< The distortion's contribution to `Idc`.
+    double Idc;                       ///< DC integral in grid units. Mode 5 uses I4_Int_pl*(Tg_N/Tg)^5.
+    double DIdc;                      ///< Idc - I4_Int_pl, evaluated accurately for small shifts.
     double H_DCBR;                    // no readers found
     double dH_DCBR_drho;              // no readers found
     double rho_eq;                    // no readers found

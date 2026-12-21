@@ -329,7 +329,7 @@ void reset_CMB_temperature(const Solver_Run_parameters &RP,
                            ODE_Solver_data &ODE_info)
 {
     //==============================================================================================
-    // shift reference spectrum from Tg-->Te
+    // Reset the grid reference Tg to Tg_N and express the same spectrum on the new grid.
     //==============================================================================================
     bool show_mess=(RP.show_messages>=0 ? 1 : 0);
     ASD.V.reinitialize_vars_PDE_def(ASD.mode, Sz.z, Sz.y, show_mess);
@@ -346,7 +346,7 @@ void reset_CMB_temperature(const Solver_Run_parameters &RP,
 
 //==================================================================================================
 //
-// check if the difference between Te and Tg exceeds threshold
+// Check the temperature-shift contribution to the energy against the reset threshold.
 //
 //==================================================================================================
 void check_temperature_shift(const Step_Size_Data &SSD,
@@ -473,9 +473,12 @@ void show_stepper_info(double zs,
              << " DTg_Tz_N_in= " << ASD.V.Get_DTg_Tz_N_in()
              << " DN_N_i= " << settings.initial.DN_N << endl;
 
-        cout << " DIdc/Idc_pl = " << ASD.V.DIdc/I4_Int_pl
-             << " (Th_g/ThCMB)^2 Idc/Idc_pl-1 = "
-             << pow(ASD.V.Th_g/ASD.V.Th_z, 2)*ASD.V.Idc/I4_Int_pl-1.0<< endl;
+        if(settings.initial.emission_mode==5)
+            cout << " DCpack (Tg_N/Tg)^5-1 = " << ASD.V.DIdc/I4_Int_pl << endl;
+        else
+            cout << " DIdc/Idc_pl = " << ASD.V.DIdc/I4_Int_pl
+                 << " (Th_g/ThCMB)^2 Idc/Idc_pl-1 = "
+                 << pow(ASD.V.Th_g/ASD.V.Th_z, 2)*ASD.V.Idc/I4_Int_pl-1.0<< endl;
 
         cout << "\n ====================================================="
              << "===================================================== "

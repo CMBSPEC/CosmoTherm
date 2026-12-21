@@ -316,7 +316,16 @@ is configured through ``FHParameters`` instead.
 
         //COMMON PARAMETERS
         .def_readwrite("include_Hubble", &initial_def_PDE_vars::include_Hubble, "Switch to turn Hubble cooling term on / off")
-        .def_readwrite("emission_mode", &initial_def_PDE_vars::emission_mode, "Emission/absorption mode (<0 to 4)")
+        .def_readwrite("emission_mode", &initial_def_PDE_vars::emission_mode,
+                       "Negative disables emission. Modes 0 to 5 select DC + BR, DC, BR, BRpack, DC + BRpack or DCpack + BR.")
+        .def_property("DCpack_treatment",
+            [](const initial_def_PDE_vars &self) { return self.DCpack_treatment; },
+            [](initial_def_PDE_vars &self, const py::object &value) {
+                if(!py::isinstance<py::str>(value) && !py::isinstance<py::int_>(value))
+                    throw py::type_error("DCpack_treatment expects a mode name or the legacy value 0.");
+                self.set_DCpack_treatment(py::str(value).cast<string>());
+            },
+            "Mode 5 uses emissivity_only (default). Solver support for emissivity_Y, gould and full is pending.")
         .def_readwrite("exclude_CMB", &initial_def_PDE_vars::exclude_CMB, "Switch to include CMB blackbody for evolution")
         .def_readwrite("include_Lyc_absorption", &initial_def_PDE_vars::include_Lyc_absorption, "Switch to include HI, HeI and HeII Lyc absorption")
         .def_readwrite("evolve_Xe", &initial_def_PDE_vars::evolve_Xe, "0: no; 1: evolve XHI & XHeII")

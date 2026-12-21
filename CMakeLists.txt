@@ -182,7 +182,11 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CSpack.commit")
 set(CSPACK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Tools/CSpack/CSpack")
 
-# DCpack is available on request and is independent of the normal build.
+# Watch for a checkout created by make DCpack. Only the thermal coefficients
+# and mixing matrix are needed, with no dependency on the DCcalc executable.
+set(DCPACK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Tools/DCpack")
+file(GLOB DCPACK_SOURCE CONFIGURE_DEPENDS "${DCPACK_DIR}/Source/DC_mixing_matrix.cpp")
+
 foreach(package IN ITEMS CSpack DCpack)
     foreach(action IN ITEMS ${package} ${package}-version update-${package})
         add_custom_target(${action}
@@ -372,6 +376,15 @@ add_library(cosmotherm_lib STATIC
 # Recheck the checkout before incremental builds, including after a manual
 # revision change or removal of the external directory.
 add_dependencies(cosmotherm_lib CSpack)
+
+if(DCPACK_SOURCE)
+    add_dependencies(cosmotherm_lib DCpack)
+    target_sources(cosmotherm_lib PRIVATE ${DCPACK_SOURCE})
+    set_property(SOURCE Thermalization_Module/define_PDE.cpp ${DCPACK_SOURCE}
+                 APPEND PROPERTY INCLUDE_DIRECTORIES "${DCPACK_DIR}/Include")
+    set_property(SOURCE Thermalization_Module/define_PDE.cpp
+                 APPEND PROPERTY COMPILE_DEFINITIONS COSMOTHERM_HAS_DCPACK)
+endif()
 
 # Python loads this library through the _core module. Compile it so its code
 # can run at any memory address, as shared modules require on platforms like Linux.
