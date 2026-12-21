@@ -15,6 +15,8 @@
 #ifndef Gaunt_factors_H
 #define Gaunt_factors_H
 
+#include <vector>
+
 //==================================================================================================
 //
 // only Double Compton emission
@@ -36,6 +38,10 @@ double Gaunt_fac_BR_nr(double x, double Tg, double Te,
 
 double Gaunt_fac_BR(double x, double Tg, double Te,
                     double Np, double NHeII, double NHeIII);
+
+// Evaluate the active grid [nl, nu) without changing the boundary bins.
+void Gaunt_fac_BR_grid(const std::vector<double> &x, int nl, int nu, double Tg, double Te,
+                       double Np, double NHeII, double NHeIII, std::vector<double> &Gbr);
 
 double Gaunt_fac_BR_brpack(double x, double Tg, double Te,
                            double Np, double NHeII, double NHeIII);

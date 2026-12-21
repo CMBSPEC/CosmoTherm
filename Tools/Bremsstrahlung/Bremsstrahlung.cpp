@@ -151,6 +151,51 @@ double Gaunt_nr_Itoh(int Z, double xe, double Theta_e)
 }
 
 //==================================================================================================
+void Gaunt_nr_Itoh_grid(int n, double *G, double Theta_e, double N1, double N2)
+{
+    // The temperature factors are the same for the whole grid.
+    double a1[11][11], a2[11][11];
+    const double gamma1=Gamma_Itoh(1, Theta_e), gamma2=Gamma_Itoh(2, Theta_e);
+    double G1=1.0, G2=1.0;
+    for(int i=0; i<=10; i++)
+    {
+        for(int j=0; j<=10; j++)
+        {
+            a1[i][j]=Bremsstrahlung_aij[i][j]*G1;
+            a2[i][j]=Bremsstrahlung_aij[i][j]*G2;
+        }
+        G1*=gamma1;
+        G2*=gamma2;
+    }
+
+    // Sum in the scalar order, processing adjacent frequencies together.
+    const int block=32;
+    for(int k=0; k<n; k+=block)
+    {
+        const int m=min(block, n-k);
+        double U[11][block], r1[block]={}, r2[block]={};
+
+        // Both charges use the same powers of U(xe).
+        for(int l=0; l<block; l++)
+        {
+            U[0][l]=1.0;
+            U[1][l]=l<m ? U_Itoh(G[k+l]) : 0.0;
+        }
+        for(int j=2; j<=10; j++)
+            for(int l=0; l<block; l++) U[j][l]=U[j-1][l]*U[1][l];
+
+        for(int i=0; i<=10; i++)
+            for(int j=0; j<=10; j++)
+                for(int l=0; l<block; l++)
+                {
+                    r1[l]+=a1[i][j]*U[j][l];
+                    r2[l]+=a2[i][j]*U[j][l];
+                }
+        for(int l=0; l<m; l++) G[k+l]=r1[l]*N1+4.0*r2[l]*N2;
+    }
+}
+
+//==================================================================================================
 //
 // Bremsstrahlung class. This class avoids time-consuming evaluation of sums
 //

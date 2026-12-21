@@ -123,6 +123,15 @@ double Gaunt_fac_BR_nr(double x, double Tg, double Te,
     return Gaunt_kappa_br*G0*pow(phi, -3)*pow(Th_e,-3.5);
 }
 
+static bool use_Itoh(double Te, double xe)
+{
+#ifdef BR_rel
+    return Te>500.0 && xe>1.0e-4 && xe<20.0;
+#else
+    return false;
+#endif
+}
+
 double Gaunt_fac_BR(double x, double Tg, double Te,
                     double Np, double NHeII, double NHeIII)
 {
@@ -132,14 +141,41 @@ double Gaunt_fac_BR(double x, double Tg, double Te,
     double xe=x*Tg/Te;
     double Th_e=const_kb_mec2*Te, G0;
 
-#ifdef BR_rel
-    if(Te>500.0 && xe>1.0e-4 && xe<20.0) G0=Gaunt_nr_Itoh(1, xe, Th_e)*(Np+NHeII)+4.0*Gaunt_nr_Itoh(2, xe, Th_e)*NHeIII;
+    if(use_Itoh(Te, xe)) G0=Gaunt_nr_Itoh(1, xe, Th_e)*(Np+NHeII)+4.0*Gaunt_nr_Itoh(2, xe, Th_e)*NHeIII;
     else G0=Gaunt_nr(1, xe, Th_e)*(Np+NHeII)+4.0*Gaunt_nr(2, xe, Th_e)*NHeIII;
-#else // non-relativistic BR Gaunt factors from Burigana or Draine
-    G0=Gaunt_nr(1, xe, Th_e)*(Np+NHeII)+4.0*Gaunt_nr(2, xe, Th_e)*NHeIII;
-#endif
     //if(G0<0.0) cout << x << " " << x*Tg/Te << " " << Gaunt_nr(1, xe, Th_e) << " " << Gaunt_nr(2, xe, Th_e) << endl;
     return Gaunt_kappa_br*G0*pow(phi, -3)*pow(Th_e,-3.5);
+}
+
+//==================================================================================================
+void Gaunt_fac_BR_grid(const vector<double> &x, int nl, int nu, double Tg, double Te,
+                       double Np, double NHeII, double NHeIII, vector<double> &Gbr)
+{
+    const double Th_e=const_kb_mec2*Te;
+    const double phi_m3=pow(Tg/Te, -3), Th_m35=pow(Th_e, -3.5);
+
+    int i=nl;
+    while(i<nu)
+    {
+        // Use Gbr as workspace for xe over the Itoh range.
+        const int first=i;
+        for(; i<nu; i++)
+        {
+            double xe=x[i]*Tg/Te;
+            if(!use_Itoh(Te, xe)) break;
+            Gbr[i]=xe;
+        }
+        if(first<i)
+        {
+            Gaunt_nr_Itoh_grid(i-first, &Gbr[first], Th_e, Np+NHeII, NHeIII);
+            for(int k=first; k<i; k++) Gbr[k]=Gaunt_kappa_br*Gbr[k]*phi_m3*Th_m35;
+        }
+        else
+        {
+            Gbr[i]=Gaunt_fac_BR_nr(x[i], Tg, Te, Np, NHeII, NHeIII);
+            i++;
+        }
+    }
 }
 
 //==================================================================================================

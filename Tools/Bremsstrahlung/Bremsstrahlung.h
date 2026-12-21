@@ -36,6 +36,9 @@ double Gaunt_nr_Draine(int Z, double xe, double Theta_e);
 void Set_Zmax(int Zm);
 double Gaunt_nr_Itoh(int Z, double xe, double Theta_e);
 
+// Replace xe in G by the combined Gaunt factor for charges 1 and 2.
+void Gaunt_nr_Itoh_grid(int n, double *G, double Theta_e, double N1, double N2);
+
 //==================================================================================================
 //
 // Bremsstrahlung class. This class avoids time-consuming evaluation of sums
