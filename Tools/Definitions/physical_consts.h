@@ -34,7 +34,7 @@
 //-------------------------------------------------------------------------------------------------------
 //const double const_HI_A2s_1s_0 = 8.22458;       // Hydrogen 2s decay rate (old Recfast value)
 const double const_HI_A2s_1s_0 =8.2206;           ///< Hydrogen 2s decay rate in [s^-1] (Labzowsky et al. 2005)   
-extern double const_HI_A2s_1s;                    ///< used as globally accessable variable
+extern double const_HI_A2s_1s;                    ///< used as globally accessible variable
 
 //-------------------------------------------------------------------------------------------------------
 // atomic data for DI

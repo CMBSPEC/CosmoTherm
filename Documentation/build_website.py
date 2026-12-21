@@ -5,6 +5,7 @@
 
 from pathlib import Path
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -61,8 +62,17 @@ def main():
         "sphinx/documentation.rst": "documentation.html",
     }
     notebook_links = copy_notebooks(root, site)
+
+    # Doxygen links "More..." to #details even for types with only a brief description.
+    def details_link(match):
+        target = site / match[1]
+        if 'id="details"' in target.read_text(encoding="utf-8"):
+            return match[0]
+        return f'href="{target.name}"'
+
     for page in site.glob("*.html"):
         html = page.read_text(encoding="utf-8")
+        html = re.sub(r'href="((?:class|struct)\w+\.html)#details"', details_link, html)
         for source, destination in python_pages.items():
             target = os.path.relpath(site / "python" / destination, page.parent)
             html = html.replace(f'href="{source}"', f'href="{target}"')

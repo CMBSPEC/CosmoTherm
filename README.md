@@ -12,10 +12,10 @@ physical and numerical settings. In Python, you can set the parameters directly
 or read them from an `.ini` file, then call the solver for the module you want to use.
 
 For the current official release, read the
-[stable documentation](https://cosmotherm.readthedocs.io/en/stable/), or go
-directly to the [Python documentation](https://cosmotherm.readthedocs.io/en/stable/python/index.html).
+<a href="https://cosmotherm.readthedocs.io/en/stable/" target="_blank" rel="noopener noreferrer">stable documentation</a>, or go
+directly to the <a href="https://cosmotherm.readthedocs.io/en/stable/python/index.html" target="_blank" rel="noopener noreferrer">Python documentation</a>.
 For code from the `main` branch, use the
-[development documentation](https://cosmotherm.readthedocs.io/en/latest/).
+<a href="https://cosmotherm.readthedocs.io/en/latest/" target="_blank" rel="noopener noreferrer">development documentation</a>.
 
 If you use CosmoTherm in published work, please follow the [citation guidance](#citation).
 
@@ -335,7 +335,7 @@ from the software licence.
 ## Licensing
 
 CosmoTherm is licensed under the GNU General Public License, version 3 or later.
-See [LICENSE](LICENSE) for the terms and [COPYRIGHT](COPYRIGHT) for the copyright
+See [LICENSE](./LICENSE) for the terms and [COPYRIGHT](./COPYRIGHT) for the copyright
 statement.
 
 ## Authors
@@ -344,7 +344,7 @@ CosmoTherm was first developed by Jens Chluba at CITA in 2011, building on work
 from his PhD at MPA. It was subsequently extended by the ERC-funded CMBSPEC team
 and other contributors.
 
-List of main contributors to CosmoTherm through the yearss
+List of main contributors to CosmoTherm through the years
 (in alphabetical order by surname):
 
 - Sandeep Acharya

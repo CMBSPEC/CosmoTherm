@@ -44,7 +44,8 @@ EXCLUDE                = ./Tools/Cosmology/Recfast++ \
                          ./old_README.md
 
 # Internal planning notes are not part of the public documentation.
-EXCLUDE_PATTERNS       = */TIDY.md \
+EXCLUDE_PATTERNS       = */outputs*/* \
+                         */TIDY.md \
                          */CosmoTherm_Roadmap.md \
                          */Git_Migration_Plan.md \
                          */Python_Interface_Plan.md \
@@ -52,6 +53,9 @@ EXCLUDE_PATTERNS       = */TIDY.md \
 
 # Use the repository README as the site's front page.
 USE_MDFILE_AS_MAINPAGE = ./README.md
+
+# Resolve repository-relative section and header links in the C++ pages.
+FILTER_PATTERNS        = "*.md=python3 Documentation/doxygen_links.py"
 
 #---------------------------------------------------------------------------
 # What to show
@@ -126,7 +130,9 @@ FULL_SIDEBAR           = NO
 HTML_COLORSTYLE        = LIGHT
 HTML_EXTRA_STYLESHEET  = ./Documentation/doxygen-awesome.css
 HTML_HEADER            = ./Documentation/header.html
-HTML_EXTRA_FILES       = ./Documentation/doxygen-awesome-darkmode-toggle.js
+HTML_EXTRA_FILES       = ./Documentation/doxygen-awesome-darkmode-toggle.js \
+                         ./LICENSE \
+                         ./COPYRIGHT
 
 #---------------------------------------------------------------------------
 # Diagrams (needs Graphviz installed)
