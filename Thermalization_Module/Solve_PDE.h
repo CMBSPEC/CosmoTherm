@@ -39,6 +39,7 @@
 #ifndef Solve_PDE_H
 #define Solve_PDE_H
 
+#include <algorithm>
 #include <sstream>
 #include <iomanip>
 #include <cmath>
@@ -68,6 +69,7 @@ struct Solver_Run_parameters
     bool do_fine_start;             ///< Sample the first ~2% of the redshift range very finely, for high accuracy (default off). (runfile: `solver careful initial part`)
     bool num_jac_PDE;               ///< Use a numerical Jacobian instead of the analytic one, for testing only.
     bool overshoot;                 ///< Allow the stepper to overshoot an output redshift and interpolate back. (runfile: `solver overshooting`)
+    int implicit_solver_order;      ///< Requested maximum order of the adaptive implicit scheme (runfile: `solver implicit order`).
     bool solve_g_energetics;        ///< Estimate the run's energetics via an auxiliary ODE solve (default on).
 
     // verbosity
@@ -86,12 +88,18 @@ struct Solver_Run_parameters
         eps_dis=0.0;
         do_fine_start=0;
         overshoot=0;
+        implicit_solver_order=5;
         solve_g_energetics=1;
         show_messages=0;
         glob_message_injection=0;
         num_jac_PDE=0;
         output_count=0;
     }
+
+    //--------------------------------------------------------------------------------------------------
+    // The integration scheme accepts orders 1 to 6. The thermalization solver can lower this limit.
+    //--------------------------------------------------------------------------------------------------
+    void set_implicit_solver_order(int order) { implicit_solver_order=clamp(order, 1, 6); }
 
     //--------------------------------------------------------------------------------------------------
     // settings for output steps
@@ -210,6 +218,7 @@ struct inputs_Solve_PDE
             << " save Grace files= " << Grace_file_save
             << " save Grace JPEG= " << Grace_JPEG_save << endl;
         str << " solver = " << solver << endl;
+        str << " solver implicit order = " << RP.implicit_solver_order << endl;
         if(setup=="DC_comparison") str << " solver setup = " << setup << endl;
         str << endl;
         

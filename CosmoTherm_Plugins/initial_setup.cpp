@@ -878,6 +878,9 @@ void convert_entries(const struct file_content &pfc,
         parser_read(pfc, "solver overshooting", ival, found, show_params);
         if(found) inp.SPDE_pars.RP.overshoot=ival;
 
+        parser_read(pfc, "solver implicit order", ival, found, show_params);
+        if(found) inp.SPDE_pars.RP.set_implicit_solver_order(ival);
+
         //-----------------------------------------------------------------------------------------
         // annihilation cases
         //-----------------------------------------------------------------------------------------

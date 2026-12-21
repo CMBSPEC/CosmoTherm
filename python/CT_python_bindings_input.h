@@ -202,6 +202,10 @@ output. It does not disable the returned Python result.
                 self.RP.overshoot = value;
             },
              "Switch to allow overshooting at each time-step (solves faster but can become less accurate)")
+        .def_property("implicit_solver_order",
+            [](const inputs_Solve_PDE &self) { return self.RP.implicit_solver_order; },
+            [](inputs_Solve_PDE &self, int order) { self.RP.set_implicit_solver_order(order); },
+            "Maximum adaptive implicit order (1 to 6, default 5). Lyman-continuum absorption can lower this limit.")
         
          .def(py::init([](const py::kwargs& kwargs) {
             // Defaults come from inputs_Solve_PDE() and its nested

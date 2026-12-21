@@ -425,20 +425,16 @@ void show_message_temperature_shift(double zs, double zout,
 // maximal order of ODE solver
 //
 //==================================================================================================
-int Set_maxorder_ODE(double zin, const initial_def_PDE_vars &inp_dPDE, string mode)
+int Set_maxorder_ODE(double zin, const initial_def_PDE_vars &inp_dPDE)
 {
-    int maxorder=(mode.compare(0, 3, "PDE")==0 ? 5 : 5);         // maximal order of implicit scheme
-
-    if(inp_dPDE.include_Lyc_absorption && zin<1.0e+5) maxorder=4;
-    if(inp_dPDE.include_Lyc_absorption && zin<1.0e+4) maxorder=3;
-    if(inp_dPDE.include_Lyc_absorption && zin<5.0e+3) maxorder=2;
-//    if(inp_dPDE.include_photon_injection_decay && zin<1.0e+5) maxorder=4;
-//    if(inp_dPDE.include_photon_injection_decay && zin<1.5e+4) maxorder=3;
-//    //if(inp_dPDE.include_photon_injection_decay && zin<2.0e+3) maxorder=2;
-
-//    if(zin<8.0e+2) maxorder=4;
-    
-    return maxorder;
+    // The implicit solver supports six orders. Keep the lower limits for Lyman-continuum absorption.
+    if(inp_dPDE.include_Lyc_absorption)
+    {
+        if(zin<5.0e+3) return 2;
+        if(zin<1.0e+4) return 3;
+        if(zin<1.0e+5) return 4;
+    }
+    return 6;
 }
 
 //==================================================================================================

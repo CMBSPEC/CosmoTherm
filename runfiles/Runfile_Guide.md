@@ -434,6 +434,18 @@ initial evolution (`solver careful initial part`: `solver.do_fine_start`).
 Overshooting can speed up stepping at the cost of accuracy
 (`solver overshooting`: `solver.overshoot`).
 
+`solver implicit order` (Python `solver.implicit_solver_order`) sets the
+**maximum time integration order** of the adaptive implicit scheme.
+The default is 5. For example, `solver implicit order = 3` lets the solver
+use orders 1 through 3. This setting leaves the frequency discretization
+unchanged.
+
+The runfile reader and Python setter clamp the requested value to 1–6.
+Set `solver implicit order = 6` to allow sixth-order steps once the solver
+has enough history. With Lyman-continuum absorption enabled, the maximum
+drops to 4 below redshift 100,000, to 3 below 10,000 and to 2 below 5,000.
+A lower user setting still applies.
+
 ## Heating mechanisms
 
 `Heating mode` (`heating.heating_mode`) selects the thermalization heating mechanism. Parameters for

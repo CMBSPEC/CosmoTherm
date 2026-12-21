@@ -486,9 +486,9 @@ void All_Runtime_Data::advance_solution(const Solver_Run_parameters &RP,
     int nODE_S=ASD.V.nODE+((ASD.mode.compare(0, 5, "exact")==0 || ASD.mode=="SS_C") ? ASD.V.nx : 0);
 
     //================================================================================
-    // maximal order of implicit scheme [usually 6 but depends on mode]
+    // Respect the requested maximum and the redshift-dependent stability limit.
     //================================================================================
-    int maxorder=Set_maxorder_ODE(SSD.zin, inp_dPDE, ASD.mode);
+    const int maxorder=clamp(RP.implicit_solver_order, 1, Set_maxorder_ODE(SSD.zin, inp_dPDE));
 
     //================================================================================
     //
