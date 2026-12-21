@@ -426,8 +426,11 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
         //ODE_info.LA_solver="Gaussian";
         ODE_info.LA_solver="BICG";
         //ODE_info.LA_solver="Gaussian-GSL";
-        // The DC temperature columns can vanish initially and become nonzero during evolution.
-        ODE_info.do_check_nonzero_ODE=!startup.initial.uses_DCpack();
+        // Follow the kernel width even within an output step. DC pair redistribution
+        // couples distant frequencies, so it still needs the full photon block.
+        if(ASD.mode=="exact-Msc" && !inp.RP.num_jac_PDE && !startup.initial.DCpack_pairs())
+            ODE_info.Jacobian_ranges=&ASD.SD.Msc_cols;
+        else ODE_info.do_check_nonzero_ODE=!startup.initial.uses_DCpack();
     }
     else throw_error("initialize_all", "no valid mode chosen", 3);
 

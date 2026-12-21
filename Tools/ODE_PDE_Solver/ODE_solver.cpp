@@ -1695,6 +1695,28 @@ namespace ODE_solver
                                                         ODE_solver_matrix &Jac,
                                                         ODE_Solver_data &SD, int mess=0)
     {
+        // The preceding RHS evaluation sets the active ranges at the current trial state.
+        // Rebuild only when these change. Keep structural zeros which can become nonzero
+        // during the solve, in particular the temperature and algebraic constraint columns.
+        if(SD.Jacobian_ranges && !SD.num_jac && !SD.check_jacobian)
+        {
+            const auto &ranges=*SD.Jacobian_ranges;
+            if(Jac.A.empty() || SD.saved_ranges!=ranges)
+            {
+                Jac.clear();
+                const int n=ranges.size();
+                for(int J=0; J<n; J++)
+                {
+                    const auto [first,last]=ranges[J];
+                    for(int i=first; i<last; i++) Jac.save_info(neq,J,i,0.0);
+                    for(int i=n; i<neq; i++) Jac.save_info(neq,J,i,0.0);
+                }
+                for(int J=n; J<neq; J++)
+                    for(int i=0; i<neq; i++) Jac.save_info(neq,J,i,0.0);
+                SD.saved_ranges=ranges;
+            }
+        }
+
         if(Jac.A.size()==0)
         {
             ODE_solver_compute_Jacobian_Matrix_PDE_ODE_OAE_full(z, Dz, neq, y, Jac, SD, mess);

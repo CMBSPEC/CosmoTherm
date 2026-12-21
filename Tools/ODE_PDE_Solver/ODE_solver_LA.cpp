@@ -64,8 +64,10 @@ namespace ODE_solver_LA
 //        for(unsigned int i=0; i<Jac.A.size(); i++)
 //            c[Jac.row[i]]+= Jac.A[i] * b[Jac.col[i]];
 
+        // Adjacent kernel rows have similar widths. Keep them on the same thread
+        // throughout the repeated matrix-vector products in BiCGSTAB.
 #ifdef OPENMP_ACTIVATED
-#pragma omp parallel for default(shared) schedule(dynamic)
+#pragma omp parallel for default(shared) schedule(static)
 #endif
         for(int r=0; r<Jac.dim; r++)
         {

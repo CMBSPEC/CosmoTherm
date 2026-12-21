@@ -121,7 +121,7 @@ help:
 	@echo "  make CSpack           get Tools/CSpack (automatic at configure)"
 	@echo "  make CSpack-version   show pinned and local versions"
 	@echo "  make update-CSpack    pin the latest CSpack master"
-	@echo "  make update-CSpack CSPACK_VERSION=v1.2   select a tag or full commit ID"
+	@echo "  make update-CSpack CSPACK_VERSION=v1.2.1   select a tag or full commit ID"
 	@echo ""
 	@echo "  make DCpack           get Tools/DCpack (automatic at configure)"
 	@echo "  make DCpack-version   show pinned and local versions"

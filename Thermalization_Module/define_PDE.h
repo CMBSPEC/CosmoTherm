@@ -61,6 +61,7 @@
 #define DEFINE_PDE_H
 
 #include <memory>
+#include <utility>
 #include <sstream>
 #include <iomanip>
 #include "PDE_solver.h"
@@ -1266,9 +1267,9 @@ struct Distortion_solution
  *
  * The `PDE` solvers approximate scattering by the diffusion operator A...F above. The `exact`
  * and `exact-Msc` solvers instead move photons between every pair of frequency bins according
- * to the scattering kernel from CSpack, which means a dense npx-by-npx matrix rather than a
- * banded one. This holds that matrix and the frequency-pair quantities it is built from, all
- * of which depend only on the grid and so are worked out once by init().
+ * to the scattering kernel from CSpack. The frequency-pair factors depend only on the grid.
+ * The active scattering matrix depends on temperature. For exact-Msc its cached temperature
+ * samples have compact rows, and the working matrix is accessed only within its active ranges.
  *
  * An ordinary PDE run still creates one of these, but leaves it empty.
  */
@@ -1295,6 +1296,10 @@ struct Solver_data_setup
     vector<vector<double> > Msc;
     vector<Kernel_representation> KR;
 
+    // Half-open ranges on the current temperature stencil. Other kernels use the whole matrix.
+    int Msc_iT=-1, Msc_iR=-1;
+    vector<pair<int,int> > Msc_rows, Msc_cols;
+
     /// Size every array for a grid of @p npx points and set the accuracy defaults.
     void allocate(int npx)
     {
@@ -1310,7 +1315,10 @@ struct Solver_data_setup
         expf.resize(npx, vector<double>(npx, 0.0));
         B.resize(npx, vector<double>(npx, 0.0));
         sigarr.resize(npx);
-        Msc.resize(npx, vector<double>(npx, 0.0));
+        Msc.assign(npx, vector<double>(npx, 0.0));
+        Msc_iT=Msc_iR=-1;
+        Msc_rows.assign(npx, {0,npx});
+        Msc_cols.assign(npx, {0,npx});
 
         Th_old=Thg_old=1.0e+30;
         kernel_eps=1.0e-8;

@@ -242,7 +242,9 @@ void df_dDrho_CSpack_num(double z,
 //    for(int k=0; k<DEF.neq; k++) f[k]=(8.0*(fp[k]-fm[k])+fm2[k]-fp2[k])/(12.0*dDrho);
     f[ind_Te]/=DEF.convert_drhog_dz;
 
-    // exactly restore state
+    // The scattering source is additive. Restore the unperturbed rates for the
+    // population columns without carrying over the positive temperature probe.
+    fill(fp.begin(), fp.end(), 0.0);
     fcn_jac_electron_scattering_CSpack_full(z, DEF, SD, &fp[0], -1);
     CSpack_Thg_thresh=CSpack_Thg_thresh_save;
 
@@ -308,153 +310,184 @@ void df_dDrho_CSpack_approx(double z,
 //==================================================================================================
 struct Msc_interpolation
 {
-    int logdens_T, logdens_R, npol, ncomputed;
-    double dlnT, dlnR;
+    static constexpr int npol=4;
+    int ncomputed=0;
+    double dlnT, dlnR, kernel_eps=0.0;
+    vector<double> x, Ta, Ra, lTa, lRa;
 
-    vector<double> Ta, Ra, ya;
-    vector<double> lTa, lRa;
-    vector<vector<vector<double> > > MintT;
-    vector<vector<vector<vector<double> > > > Msc_data;
+    // CSpack already truncates the wings. Keep the original values, including any
+    // internal zeros and small negative interpolation weights, between the two ends.
+    struct Row
+    {
+        int first=0;
+        vector<double> value;
+
+        int end() const { return first+(int)value.size(); }
+
+        void store(const vector<double> &row)
+        {
+            int last=row.size();
+            first=0;
+            while(first<last && row[first]==0.0) first++;
+            while(first<last && row[last-1]==0.0) last--;
+            value.assign(row.begin()+first, row.begin()+last);
+            for(double v : value)
+                if(!isfinite(v)) throw domain_error("Non-finite CSpack matrix entry.");
+        }
+    };
+
+    typedef vector<Row> Matrix;
+    vector<vector<Matrix> > Msc_data;
 
     Msc_interpolation()
     {
-        logdens_T=20;
-        logdens_R=20;
-        npol=4;
-        ncomputed=0;
-
-        // create grid
-        init_xarr_dens(1.0e-15, 1.0e+1, Ta, logdens_T, 0);
-        init_xarr_dens(1.0e-6 , 1.0e+4, Ra, logdens_R, 0);
+        init_xarr_dens(1.0e-15, 1.0e+1, Ta, 20, 0);
+        init_xarr_dens(1.0e-6 , 1.0e+4, Ra, 20, 0);
 
         lTa=Ta; lRa=Ra;
-        for(int l=0; l<(int)lTa.size(); l++) lTa[l]=log10(lTa[l]);
-        for(int l=0; l<(int)lRa.size(); l++) lRa[l]=log10(lRa[l]);
-
+        for(double &T : lTa) T=log10(T);
+        for(double &R : lRa) R=log10(R);
         dlnT=lTa[1]-lTa[0];
         dlnR=lRa[1]-lRa[0];
-
-        // create empty matrix arrays
-        MintT.resize(npol); ya.resize(npol);
-        vector<vector<vector<double> > > dumM(Ra.size());
-        Msc_data.resize(Ta.size(), dumM);
     }
 
-    // log grid assumed
-    unsigned int get_start_index(double lx, vector<double> lxa, double dlnx)
+    //==============================================================================================
+    // Four-point interpolation on a uniform log grid. The weights are common to all frequencies.
+    //==============================================================================================
+    int get_start_index(double lx, const vector<double> &lxa, double dlnx) const
     {
-        double DD=lx-lxa[0];
-        unsigned int nx=lxa.size(), ix=floor(DD/dlnx);
-
+        int ix=floor((lx-lxa[0])/dlnx);
         if(ix>1) ix--;
-        if(ix>nx-npol) ix=nx-npol;
-
-        return ix;
+        return clamp(ix, 0, (int)lxa.size()-npol);
     }
 
-    unsigned int get_start_index_T(double lT)
-    { return get_start_index(lT, lTa, dlnT); }
-
-    unsigned int get_start_index_R(double lR)
-    { return get_start_index(lR, lRa, dlnR); }
-
-    double do_interpol(double lgx, const double *lgxa, const double *ya)
+    struct Weights
     {
-        if(ya[0]*ya[1]*ya[2]*ya[3]==0.0) return 0.0;
+        double a[npol];
 
-        //===========================================================================
-        // output with 4 point interpolation
-        //===========================================================================
-        double D[4], a[4], DD3=pow(lgxa[1]-lgxa[0], 3), r=0.0;
-
-        for(int m=0; m<4; m++) D[m]=lgx-lgxa[m];
-
-        a[0]= D[1]*D[2]*D[3]/(-6.0*DD3);
-        a[1]= D[0]*D[2]*D[3]/( 2.0*DD3);
-        a[2]= D[0]*D[1]*D[3]/(-2.0*DD3);
-        a[3]= D[0]*D[1]*D[2]/( 6.0*DD3);
-
-        for(int m=0; m<4; m++)
+        Weights(double lgx, const double *lgxa)
         {
-            r+=a[m]*ya[m];
-            if(std::isinf(ya[m]) || std::isnan(ya[m]))
-            {
-                cout << "bad!" << ya[m] << " " << pow(10.0, lgx) << endl;
-                wait_f_r();
-            }
+            double D[npol], DD3=pow(lgxa[1]-lgxa[0], 3);
+            for(int m=0; m<npol; m++) D[m]=lgx-lgxa[m];
+
+            a[0]= D[1]*D[2]*D[3]/(-6.0*DD3);
+            a[1]= D[0]*D[2]*D[3]/( 2.0*DD3);
+            a[2]= D[0]*D[1]*D[3]/(-2.0*DD3);
+            a[3]= D[0]*D[1]*D[2]/( 6.0*DD3);
         }
 
-        return r;
+        double operator()(const double *y) const
+        {
+            // Keep the original test, including underflow in the very far wings.
+            if(y[0]*y[1]*y[2]*y[3]==0.0) return 0.0;
+            double r=0.0;
+            for(int m=0; m<npol; m++) r+=a[m]*y[m];
+            return r;
+        }
+    };
+
+    //==============================================================================================
+    // Set up the 4 x 4 temperature stencil. Repeated solves can share it on the same grid.
+    //==============================================================================================
+    void prepare_stencil(int iT, int iR, Solver_data_setup &SD)
+    {
+        if(x!=SD.x || kernel_eps!=SD.kernel_eps)
+        {
+            x=SD.x;
+            kernel_eps=SD.kernel_eps;
+            Msc_data.assign(Ta.size(), vector<Matrix>(Ra.size()));
+            ncomputed=0;
+        }
+
+        bool updated=false;
+        for(int s=iT; s<iT+npol; s++)
+            for(int p=iR; p<iR+npol; p++)
+            {
+                Matrix &M=Msc_data[s][p];
+                if(!M.empty()) continue;
+
+                if(!updated)
+                    cout << " compute_Msc_interpol :: updating matrices at Th_e= " << Ta[s]*Ra[p]
+                         << " and Th_g= " << Ta[s] << ". Number of evaluations so far: " << ncomputed << endl;
+
+                compute_CSpack_matrix(Ta[s]*Ra[p], Ta[s], SD);
+                Matrix rows(SD.npx);
+                for(int i=0; i<SD.npx; i++) rows[i].store(SD.Msc[i]);
+                M.swap(rows);
+                ncomputed++;
+                updated=true;
+            }
+
+        if(!updated && SD.Msc_iT==iT && SD.Msc_iR==iR) return;
+        SD.Msc_iT=iT;
+        SD.Msc_iR=iR;
+
+        //------------------------------------------------------------------------------------------
+        // A zero at any of the 16 nodes gives zero after both interpolations. Intersect the row
+        // ranges and build the corresponding column ranges for the Jacobian, including its diagonal.
+        //------------------------------------------------------------------------------------------
+        for(int j=0; j<SD.npx; j++) SD.Msc_cols[j]={j,j+1};
+        for(int i=0; i<SD.npx; i++)
+        {
+            int first=0, last=SD.npx;
+            for(int s=iT; s<iT+npol; s++)
+                for(int p=iR; p<iR+npol; p++)
+                {
+                    const Row &row=Msc_data[s][p][i];
+                    first=max(first,row.first);
+                    last=min(last,row.end());
+                }
+
+            // Clear the previous wings and any values left by matrix construction.
+            fill(SD.Msc[i].begin(), SD.Msc[i].end(), 0.0);
+            SD.Msc_rows[i]={first,max(first,last)};
+            for(int j=first; j<last; j++)
+            {
+                SD.Msc_cols[j].first=min(SD.Msc_cols[j].first,i);
+                SD.Msc_cols[j].second=max(SD.Msc_cols[j].second,i+1);
+            }
+        }
     }
 
+    //==============================================================================================
+    // Interpolate first in Te/Tg and then in Tg. Only four intermediate values per entry are needed.
+    //==============================================================================================
     void compute_Msc_interpol(double Thg, double The, Solver_data_setup &SD)
     {
-        double lTg=log10(Thg), lrho=log10(The/Thg);
-        int iT=get_start_index_T(lTg);
-        int iR=get_start_index_R(lrho);
-        bool update_matrix_done=0;
+        const double lTg=log10(Thg), lrho=log10(The/Thg);
+        const int iT=get_start_index(lTg, lTa, dlnT);
+        const int iR=get_start_index(lrho, lRa, dlnR);
+        prepare_stencil(iT, iR, SD);
 
-        // interpolate along rho direction first
-        for(int s=0; s<npol; s++)
+        const Weights wR(lrho, &lRa[iR]), wT(lTg, &lTa[iT]);
+#ifdef OPENMP_ACTIVATED
+#pragma omp parallel for schedule(static)
+#endif
+        for(int i=0; i<SD.npx; i++)
         {
-            int T_index=iT+s;
-            double T=Ta[T_index];
+            const auto [first,last]=SD.Msc_rows[i];
+            if(first>=last) continue;
 
-            // check if matrix entry exists and create as needed
-            for(int p=0; p<npol; p++)
+            const double *values[npol][npol];
+            for(int s=0; s<npol; s++)
+                for(int p=0; p<npol; p++)
+                {
+                    const Row &row=Msc_data[iT+s][iR+p][i];
+                    values[s][p]=&row.value[first-row.first];
+                }
+
+            for(int j=first; j<last; j++)
             {
-                int R_index=iR+p;
-
-                if(Msc_data[T_index][R_index].size()==0)
+                double T[npol];
+                for(int s=0; s<npol; s++)
                 {
-                    double R=Ra[R_index];
-
-                    compute_CSpack_matrix(T*R, T, SD);
-
-                    Msc_data[T_index][R_index]=SD.Msc;
-
-                    if(!update_matrix_done)
-                        cout << " compute_Msc_interpol :: updating matrices at Th_e= " << T*R
-                             << " and Th_g= " << T
-                             << ". Number of evaluations so far: " << ncomputed << endl;
-                    
-                    ncomputed++;
-                    update_matrix_done=1;
+                    double R[npol];
+                    for(int p=0; p<npol; p++) R[p]=values[s][p][j-first];
+                    T[s]=wR(R);
                 }
+                SD.Msc[i][j]=wT(T);
             }
-
-            // interpolate across rho element by element
-            int nM=Msc_data[iT][iR].size();
-
-            // create memory for interpolation [not repeated]
-            if(MintT[s].size()==0) MintT[s]=Msc_data[iT][iR];
-
-            for(int row=0; row<nM; row++)
-                for(int col=0; col<nM; col++)
-                {
-                    for(int p=0; p<npol; p++)
-                    {
-                        int R_index=iR+p;
-
-                        ya[p]=Msc_data[T_index][R_index][row][col];
-                    }
-
-                    MintT[s][row][col]=do_interpol(lrho, &lRa[iR], &ya[0]);
-                }
         }
-
-        // interpolate across Thg element by element
-        int nM=MintT[0].size();
-
-        for(int row=0; row<nM; row++)
-            for(int col=0; col<nM; col++)
-            {
-                for(int s=0; s<npol; s++) ya[s]=MintT[s][row][col];
-
-                SD.Msc[row][col]=do_interpol(lTg, &lTa[iT], &ya[0]);
-            }
-
-        return;
     }
 
     void test_matrix_moments(double Thg, double The, double xv, Solver_data_setup &SD);
@@ -588,7 +621,8 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
 #endif
         for(int i=0; i<npx; i++)
         {
-            for(int j=0; j<npx; j++)
+            const auto [first,last]=SD.Msc_rows[i];
+            for(int j=first; j<last; j++)
             {
                 if(SD.Msc[i][j]!=0.0)
                 {
@@ -638,7 +672,9 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
     //===================================================================================
     else if(0<=col && col<npx)
     {
-        for(int row=0; row<npx; row++)
+        // PDE_CODE_def has cleared the column, including both wings.
+        const auto [first,last]=SD.Msc_cols[col];
+        for(int row=first; row<last; row++)
         {
             if(SD.Msc[row][col]!=0.0)
             {
@@ -655,7 +691,8 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
             if(row==col)
             {
                 double dum=0.0;
-                for(int k=0; k<npx; k++)
+                const auto [lo,hi]=SD.Msc_rows[row];
+                for(int k=lo; k<hi; k++)
                 {
                     if(SD.Msc[row][k]!=0.0)
                     {
@@ -704,6 +741,7 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
     }
 
     f[ind_Te]*=DEF.convert_drhog_dz;
+    if(col==-1) DEF.drhodz_CS=f[ind_Te]; // same heating rate as in the electron equation
 
     return;
 }

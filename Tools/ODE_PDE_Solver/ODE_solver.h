@@ -37,6 +37,7 @@
 #define _ODE_SOLVER_REC_H_
 
 #include <vector>
+#include <utility>
 #include <string>
 #include "ODE_solver_LA.h"
 
@@ -94,6 +95,11 @@ namespace ODE_solver
         ODE_solver_accuracies tols;
 
         ODE_solver_matrix *Jacobian_ptr;
+
+        // Optional [first,last) rows per column in a leading square block of the analytic
+        // Jacobian. The remaining equations can couple to every variable.
+        const vector<pair<int,int> > *Jacobian_ranges=nullptr;
+        vector<pair<int,int> > saved_ranges;
 
         vector<double> F, dY, Fcorr1, Fcorr2;
 

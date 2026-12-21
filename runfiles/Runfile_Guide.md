@@ -167,8 +167,11 @@ with `xmin = 1e-5`, `xmax = 150` and `npts = 6000`, the smooth grid has
 5,464 points and the original has 5,190. Use the frequencies in the output
 or `result.get_x()` when comparing spectra.
 
-The exact scattering solvers and monochromatic injection (`Heating mode = 7`)
-keep their own grids. For continuous photon injection from decays,
+Both `exact` and `exact-Msc` use a fixed grid uniformly spaced in $\ln x$,
+independently of `solver smooth frequency grid`. A temperature reset remaps the
+spectrum onto the same dimensionless frequencies. Monochromatic injection
+(`Heating mode = 7`) adds points around the injected line.
+For continuous photon injection from decays,
 `photon injection: HFdens` still controls the extension above $x=150$.
 
 `zstart` and `zend` (`solver.zs`  and `solver.ze`) are the boundaries of the evolution.
@@ -529,7 +532,13 @@ the effective treatment. Assign `""` to restore that process to the legacy prese
 | `PDE` | Linear Kompaneets operator. |
 | `PDE-non-linear` | Includes the Bose-stimulated nonlinear terms. |
 | `exact` | Full CSpack Compton kernel (Sarkar, Chluba & Lee 2019). |
-| `exact-Msc` | CSpack kernel interpolated over electron and reference photon temperatures; cheaper than `exact`. |
+| `exact-Msc` | CSpack matrices interpolated in the reference photon temperature and the ratio of electron to reference photon temperature. |
+
+With `exact-Msc`, each temperature sample stores only the occupied part of
+each row. The photon block of the Jacobian follows the current kernel width
+as the plasma cools or heats. Electron and other coupled equations retain
+their full frequency coverage. DCpack pair redistribution can couple distant
+frequencies and keeps the full photon block. No extra solver setting is required.
 
 `solver setup` determines whether to perform one solve or compare several
 (Python currently supports only `single`):

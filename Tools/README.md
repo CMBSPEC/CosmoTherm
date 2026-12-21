@@ -22,7 +22,7 @@ Each command accepts a tag or a full commit ID. Omit the version to select
 the latest commit on that package's `master` branch.
 
 ```sh
-make update-CSpack CSPACK_VERSION=v1.2
+make update-CSpack CSPACK_VERSION=v1.2.1
 make update-DCpack DCPACK_VERSION=v2.0
 ```
 
