@@ -113,6 +113,7 @@ struct initial_def_PDE_vars
     /// int x^4 n(1+n) dx, or an extra algebraic equation following the true one.
     /// @note 0, not 1, switches the explicit solve on. (runfile: `solve DC emission integral`)
     bool solve_Idc_integral;
+    bool smooth_PDE_grid;        ///< Smooth the logarithmic wings while preserving the linear grid from x=0.1 to 15.
     string branching_ratios;     ///< How injected energy is split between heating, ionization and excitation.
     /// Mode 5 defaults to DC-equivalent, the closest match to built-in DC.
     /// Only the DC emission coefficient comes from DCpack. Detailed balance uses Te.
@@ -244,6 +245,7 @@ struct initial_def_PDE_vars
         evolve_Xe=0;
         include_collisions=0;
         solve_Idc_integral=1;
+        smooth_PDE_grid=1;
         include_hubble_change=0;
         branching_ratios="CK4";
         DCpack_treatment="DC-equivalent";
@@ -290,6 +292,7 @@ struct initial_def_PDE_vars
         str << " evolve Xe = " << evolve_Xe << endl;
         str << " include collisions = " << include_collisions << endl;
         str << " solve Idc integral = " << solve_Idc_integral << endl;
+        str << " solver smooth frequency grid = " << smooth_PDE_grid << endl;
         str << " branching_ratios = " << branching_ratios << endl;
         if(emission_mode==5) str << " DCpack: treatment = " << DCpack_treatment << endl;
         str << " zlate = " << zlate << endl;

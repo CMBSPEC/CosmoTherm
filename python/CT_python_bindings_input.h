@@ -318,6 +318,8 @@ is configured through ``FHParameters`` instead.
         .def_readwrite("include_Hubble", &initial_def_PDE_vars::include_Hubble, "Switch to turn Hubble cooling term on / off")
         .def_readwrite("emission_mode", &initial_def_PDE_vars::emission_mode,
                        "Negative disables emission. Modes 0 to 5 select DC + BR, DC, BR, BRpack, DC + BRpack or DCpack + BR.")
+        .def_readwrite("smooth_PDE_grid", &initial_def_PDE_vars::smooth_PDE_grid,
+                       "Smooth the logarithmic wings of the thermalization PDE grid by default. Set False for the original grid.")
         .def_property("DCpack_treatment",
             [](const initial_def_PDE_vars &self) { return self.DCpack_treatment; },
             [](initial_def_PDE_vars &self, const py::object &value) {

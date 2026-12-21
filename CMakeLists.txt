@@ -302,6 +302,7 @@ set(CSPACK_SOURCES
 set(THERMALIZATION_SOURCES
     Thermalization_Module/Solution_handling.cpp
     Thermalization_Module/Solve_PDE.cpp
+    Thermalization_Module/Solve_PDE_Plugins/Solve_PDE_smooth_grid.cpp
     Thermalization_Module/Thermalization_Tools/Greens_function_nu.cpp
     Thermalization_Module/Thermalization_Tools/Spectral_functions.cpp
     Thermalization_Module/Thermalization_Tools/analytic_solutions.cpp

@@ -15,6 +15,8 @@
 // various grids
 //
 //==================================================================================================
+#include "Solve_PDE_smooth_grid.h"
+
 void init_PDE_xarr_log(vector<double> &xarr, double xmin, double xmax, int npts, int verbosity=0)
 {
     xarr.resize(npts, 0.0);
@@ -124,12 +126,13 @@ void init_PDE_xarr_log_linear_dens(vector<double> &xarr, double xmin, double xma
 
 //==================================================================================================
 void init_PDE_xarr_log_linear_linear_log(vector<double> &xarr, double xmin, double xmax,
-                                         int npts, int HFdens, int verbosity=0)
+                                         int npts, int HFdens, bool smooth, int verbosity=0)
 {
-    double xhigh = 150.0; // >15.0
-    // standard setup at x<=xhigh
-    //init_PDE_xarr_log_linear_linear(xarr, xmin, xhigh, npts);
-    init_PDE_xarr_log_linear_log(xarr, xmin, xhigh, npts, 300*max(1.0, sqrt(npts/2000)), 15.0, verbosity);
+    // Keep the decay-specific density above x=150 for either choice of the main grid.
+    const double xhigh=150.0;
+    const int density=300*max(1.0, sqrt(npts/2000));
+    if(smooth) init_PDE_xarr_log_linear_log_smooth(xarr, xmin, xhigh, npts, density, 15.0, verbosity);
+    else init_PDE_xarr_log_linear_log(xarr, xmin, xhigh, npts, density, 15.0, verbosity);
     npts=xarr.size();
 
     // add points above x=xhigh
@@ -176,18 +179,14 @@ void init_PDE_memory_and_grid(vars_PDE_def &V, const inputs_Solve_PDE &inp, int 
     //==============================================================
     // prepare grid
     //==============================================================
+    const bool smooth=inp.def_PDE_vars.smooth_PDE_grid;
     if(xmax>150.0 && inp.def_PDE_vars.include_photon_injection_decay)
-        init_PDE_xarr_log_linear_linear_log(xa, xmin, xmax, npts, HFdens, verbosity);
+        init_PDE_xarr_log_linear_linear_log(xa, xmin, xmax, npts, HFdens, smooth, verbosity);
+    else if(smooth)
+        init_PDE_xarr_log_linear_log_smooth(xa, xmin, xmax, npts, 300, 15.0, verbosity);
     else
-    {
-        //wait_f_r("here");
-        //init_PDE_xarr_log(xa, xmin, xmax, npts);
-        //init_PDE_xarr_log_linear_dens(xa, xmin, xmax, npts);
-        //init_PDE_xarr_log_linear(xa, xmin, xmax, npts);
-        //init_PDE_xarr_log_linear_linear(xa, xmin, xmax, npts);
         init_PDE_xarr_log_linear_log(xa, xmin, xmax, npts, 300, 15.0, verbosity);
-    }
-    
+
     //==============================================================
     // allocate solution memory
     //==============================================================
@@ -200,6 +199,7 @@ void init_PDE_memory_and_grid(vars_PDE_def &V, const inputs_Solve_PDE &inp, int 
 void init_PDE_memory_and_grid_phot_inj(vars_PDE_def &V, const inputs_Solve_PDE &inp,
                                        bool exact=0, int verbosity=0)
 {
+    // Monochromatic injection uses its own grid with extra points around the line.
     int npts=inp.npts;
     double xmin=inp.xmin, xmax=inp.xmax, x0=inp.def_PDE_vars.xinj;
     vector<double> xa(npts);

@@ -145,6 +145,32 @@ A change of reference alone leaves the physical spectrum unchanged.
 `xmin`, `xmax` and `npts` (`solver.xmin`, `solver.xmax`, `solver.npts`) set the frequency grid. The reference file keeps the
 recommended ranges and resolutions beside these settings.
 
+For `PDE` and `PDE-non-linear`, the **Solver** section of the runfile selects
+how the logarithmic wings join the uniformly spaced interval from
+$x=0.1$ to $x=15$.
+
+| Runfile setting | Python setting | Grid |
+|---|---|---|
+| `solver smooth frequency grid = 1` | `heating.smooth_PDE_grid = True` | Smooth transitions (default, also when omitted) |
+| `solver smooth frequency grid = 0` | `heating.smooth_PDE_grid = False` | Original abrupt transitions for reproducing earlier calculations |
+
+The smooth grid gradually changes the density of points below $x=0.1$ and
+above $x=15$. For the standard range, the transitions span $0.02$ to $0.1$
+and $15$ to $18$. The spacing in the linear interval stays the same.
+This reduces abrupt changes in the spacing that can give negative integration
+weights. Very coarse grids can still have negative weights.
+
+Use `0 < xmin < 0.1` and `xmax > 15` for the smooth grid. The grid builder
+requires `npts >= 16`. For PDE calculations we recommend at least 2,000.
+The final point count depends on the high-frequency wing. For example,
+with `xmin = 1e-5`, `xmax = 150` and `npts = 6000`, the smooth grid has
+5,464 points and the original has 5,190. Use the frequencies in the output
+or `result.get_x()` when comparing spectra.
+
+The exact scattering solvers and monochromatic injection (`Heating mode = 7`)
+keep their own grids. For continuous photon injection from decays,
+`photon injection: HFdens` still controls the extension above $x=150$.
+
 `zstart` and `zend` (`solver.zs`  and `solver.ze`) are the boundaries of the evolution.
 Below `zlate`, the low-redshift Compton approximation drops the costly frequency-redistribution part of the
 operator and retains the source from the electron–photon temperature difference,

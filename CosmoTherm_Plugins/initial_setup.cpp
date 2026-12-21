@@ -786,6 +786,9 @@ void convert_entries(const struct file_content &pfc,
     parser_read(pfc, "npts", ival, found, show_params);
     if(found) inp.SPDE_pars.npts=ival;
 
+    parser_read(pfc, "solver smooth frequency grid", ival, found, show_params);
+    if(found) vars.smooth_PDE_grid=(bool)ival;
+
     parser_read(pfc, "zstart", dval, found, show_params);
     if(found) inp.SPDE_pars.zs=dval;
 
