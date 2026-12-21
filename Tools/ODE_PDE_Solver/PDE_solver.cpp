@@ -1332,9 +1332,9 @@ void compute_derivatives(const vector<double> &yi,
 //==================================================================================================
 // compute derivatives of dy and ddy with respect to yj
 //==================================================================================================
-vector<int> compute_derivatives_yj(int j, const vector<double> &yi,
-                                   PDE_Stepper_Data &PDE_D,
-                                   vector<double> &dy_y, vector<double> &ddy_y)
+array<int, 2> compute_derivatives_yj(int j, const vector<double> &yi,
+                                     PDE_Stepper_Data &PDE_D,
+                                     vector<double> &dy_y, vector<double> &ddy_y)
 {
     int nx=PDE_D.npts;
     // Only the returned range is read, so skip the full reset.

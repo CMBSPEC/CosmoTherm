@@ -1057,7 +1057,7 @@ void fcn_jac_electron_scattering_PDE_new(double z,
     compute_boundary_condition_switch(z, DEF, f, nx, col);
 
     // setup required derivative terms
-    vector<int> range; // index range that has non-zero terms in dyi_dyj and ddyi_dyj;
+    array<int, 2> range={0, -1}; // Nonzero rows of this photon column.
     
     if(col==-1) compute_derivatives(DEF.Dnx, PDE_D, PDE_D.dyi, PDE_D.ddyi);
     else if(col<=nx-1) range=compute_derivatives_yj(col, DEF.Dnx, PDE_D, PDE_D.dyi_dyj, PDE_D.ddyi_dyj);
@@ -1229,7 +1229,7 @@ void fcn_jac_electron_scattering_PDE(double z,
     //----------------------------------------------------------------------------------------------
     // setup required derivative terms
     //----------------------------------------------------------------------------------------------
-    vector<int> range; // index range that has non-zero terms in dyi_dyj and ddyi_dyj;
+    array<int, 2> range={0, -1}; // Nonzero rows of this photon column.
     
     if(col==-1) compute_derivatives(DEF.Dnx, PDE_D, PDE_D.dyi, PDE_D.ddyi);
     else if(col<=nx-1) range=compute_derivatives_yj(col, DEF.Dnx, PDE_D, PDE_D.dyi_dyj, PDE_D.ddyi_dyj);
@@ -1470,7 +1470,7 @@ void fcn_jac_electron_scattering_PDE_late(double z,
 //==================================================================================================
 void PDE_CODE_def(int neq, double z,
                   vars_PDE_def &DEF, Solver_data_setup &SD,
-                  double *f, int col, string mode, int band)
+                  double *f, int col, const string &mode, int band)
 {
     const define_PDE_runflags &runflags=DEF.runflags;
     const initial_def_PDE_vars &iV=DEF.inputs.initial;

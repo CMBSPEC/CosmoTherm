@@ -1373,7 +1373,7 @@ struct Solver_data_setup
 /// buffer, starting at column zero. Leave it at zero for individual calls.
 void PDE_CODE_def(int neq, double z,
                   vars_PDE_def &DEF, Solver_data_setup &SD,
-                  double *f, int col, string mode="PDE", int band=0);
+                  double *f, int col, const string &mode="PDE", int band=0);
 
 /// Frequency below which cosmic-string photons are absorbed again, at redshift @p z.
 double Cosmic_Strings_xabs(double z);
