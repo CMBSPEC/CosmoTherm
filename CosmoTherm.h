@@ -12,7 +12,7 @@
 #ifndef COSMOTHERM_H
 #define COSMOTHERM_H
 
-#define CosmoThermVersion "CosmoTherm v4.1"
+#define CosmoThermVersion "CosmoTherm v4.1.1"
 
 #endif
 
