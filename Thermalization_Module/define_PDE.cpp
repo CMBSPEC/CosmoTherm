@@ -1470,7 +1470,7 @@ void fcn_jac_electron_scattering_PDE_late(double z,
 //==================================================================================================
 void PDE_CODE_def(int neq, double z,
                   vars_PDE_def &DEF, Solver_data_setup &SD,
-                  double *f, int col, string mode)
+                  double *f, int col, string mode, int band)
 {
     const define_PDE_runflags &runflags=DEF.runflags;
     const initial_def_PDE_vars &iV=DEF.inputs.initial;
@@ -1514,9 +1514,14 @@ void PDE_CODE_def(int neq, double z,
 #endif
 
     //==============================================================================================
-    // reset everything all the time just to be safe
+    // Clear both stencils since consecutive columns share f.
     //==============================================================================================
-    for(int i=0; i<neq; i++) f[i]=0.0;
+    if(band && col>0 && col<nx)
+    {
+        for(int i=max(0, col-1-band); i<=min(nx-1, col+band); i++) f[i]=0.0;
+        for(int i=nx; i<neq; i++) f[i]=0.0; // These rows can be dense.
+    }
+    else for(int i=0; i<neq; i++) f[i]=0.0;
     
     // reset heating rates for outputs
     DEF.drhodz_low=DEF.drhodz_high_heat=0.0;

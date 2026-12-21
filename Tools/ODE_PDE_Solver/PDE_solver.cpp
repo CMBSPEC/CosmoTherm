@@ -1337,9 +1337,8 @@ vector<int> compute_derivatives_yj(int j, const vector<double> &yi,
                                    vector<double> &dy_y, vector<double> &ddy_y)
 {
     int nx=PDE_D.npts;
-    // reset vectors
-    for(int k=0; k<nx; k++) dy_y[k]=ddy_y[k]=0.0;
-    
+    // Only the returned range is read, so skip the full reset.
+
     //==========================================================================
     // lower boundary points [which are off-centered]
     //==========================================================================
@@ -1375,9 +1374,8 @@ vector<int> compute_derivatives_yj(int j, const vector<double> &yi,
         }
     }
 
-    // at the boundaries there is a bit of waste but that is minor...
-    if(4<j && j<nx-5) return {j-2, j+2};
-    return {max(0, j-3), min(nx-1, j+3)};
+    // Include the off-centred boundary stencils.
+    return {j<=4 ? 0 : j-2, j>=nx-5 ? nx-1 : j+2};
 }
 
 //==================================================================================================

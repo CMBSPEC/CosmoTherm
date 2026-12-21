@@ -82,6 +82,7 @@ struct ODE_PDE_info
 {
     string mode;
     double mu_x10;   // initial value of mu(x=10)
+    int PDE_half_bandwidth; // 0 for full columns
     vars_PDE_def V;
     Solver_data_setup SD;
     void (*fcn)(int *neq, double *z, double *y, double *f, int col, void *p);
@@ -89,6 +90,7 @@ struct ODE_PDE_info
     ODE_PDE_info()
     {
         fcn=NULL;
+        PDE_half_bandwidth=0;
         mode="PDE"; // Available modes:
                     // "PDE"      : PDE setup with Kompaneets equation
                     // "PDE-corr" : PDE setup with iterative exact kernel correction
@@ -223,7 +225,8 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
 {
     ODE_PDE_info &d=*(ODE_PDE_info *)p;
 
-    d.V.update_Solution(*z, y);
+    // Photon columns share the same trial spectrum.
+    if(!d.PDE_half_bandwidth || col<=0 || col>=d.V.nx) d.V.update_Solution(*z, y);
 
     //    if(d.V->runflags.use_Xi_solutions)
     //    {
@@ -238,7 +241,7 @@ void fcn_jac_PDE(int *neq, double *z, double *y, double *f, int col, void *p)
 
     //PDE_CODE_def(*neq, *z, d.V, f, col);
 
-    if(d.mode!="PDE-corr") PDE_CODE_def(*neq, *z, d.V, d.SD, f, col, d.mode);
+    if(d.mode!="PDE-corr") PDE_CODE_def(*neq, *z, d.V, d.SD, f, col, d.mode, d.PDE_half_bandwidth);
 
 //    // attempt to set up perturbative treatment. It is not working...
 //    else
@@ -400,6 +403,10 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
             ODE_info.max_it=1;
             ASD.SD.init(ASD.V.x, "exact", "CSpack");
         }
+
+        // One-sided stencils reach four bins at the edges.
+        if(!inp.RP.num_jac_PDE && (ASD.mode=="PDE" || ASD.mode=="PDE-non-linear"))
+            ODE_info.PDE_half_bandwidth=ASD.PDE_half_bandwidth=4;
 
         ODE_info.LA_solver="Gaussian";
         //ODE_info.do_check_nonzero_ODE=1;

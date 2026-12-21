@@ -115,7 +115,14 @@ namespace ODE_solver
     void ODE_solver_convert_jac(int col, double Dz, double *r, ODE_Solver_data &SD)
     {
         // PDE + ODE part; for OAE part and boundary conditions nothing needs to be done
-        for(int k=1; k<SD.index_ODE-1; k++) r[k]=-Dz*r[k];
+        // Skip scaling zeros outside the PDE stencil.
+        int nl=1, nu=SD.index_ODE-1;
+        if(SD.PDE_half_bandwidth && col<SD.index_ODE && !SD.num_jac && !SD.check_jacobian)
+        {
+            nl=max(nl, col-SD.PDE_half_bandwidth);
+            nu=min(nu, col+SD.PDE_half_bandwidth+1);
+        }
+        for(int k=nl; k<nu; k++) r[k]=-Dz*r[k];
         for(int k=SD.index_ODE; k<SD.index_OAE; k++) r[k]=-Dz*r[k];
 
         //===========================================================================
@@ -1621,6 +1628,10 @@ namespace ODE_solver
         if(SD.num_jac) Jac_func=ODE_solver_jac_2p;
         else Jac_func=ODE_solver_jac_user;
 
+        // Avoid scanning the full column for nonzero entries.
+        int band=SD.index_ODE;
+        if(SD.PDE_half_bandwidth && !SD.num_jac && !SD.check_jacobian) band=SD.PDE_half_bandwidth;
+
         for(int J=0; J<SD.index_ODE; J++)
         {
             Jac_func(neq, J, z, Dz, y, &Jij[0], SD);
@@ -1628,7 +1639,7 @@ namespace ODE_solver
             if(SD.check_jacobian && !SD.num_jac && z<=SD.check_z)
                 check_Jacobian_setup(neq, J, z, Dz, y, Jij, SD);
 
-            for(int row=0; row<SD.index_ODE; row++)
+            for(int row=max(0, J-band); row<min(SD.index_ODE, J+band+1); row++)
                 if(Jij[row]!=0.0
                    // always save lower boundary condition
                    || (row<=2 && J<=4)

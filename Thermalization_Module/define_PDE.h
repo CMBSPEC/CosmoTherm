@@ -1369,9 +1369,11 @@ struct Solver_data_setup
 /// @p mode picks how scattering is treated: anything starting with `"PDE"` uses the diffusion
 /// operator and ignores @p SD, while `"exact"` and `"exact-Msc"` use the full scattering kernel
 /// held in @p SD. The overload above is this one with @p mode fixed to `"PDE"`.
+/// A positive @p band gives the half-bandwidth for consecutive PDE columns using the same
+/// buffer, starting at column zero. Leave it at zero for individual calls.
 void PDE_CODE_def(int neq, double z,
                   vars_PDE_def &DEF, Solver_data_setup &SD,
-                  double *f, int col, string mode="PDE");
+                  double *f, int col, string mode="PDE", int band=0);
 
 /// Frequency below which cosmic-string photons are absorbed again, at redshift @p z.
 double Cosmic_Strings_xabs(double z);

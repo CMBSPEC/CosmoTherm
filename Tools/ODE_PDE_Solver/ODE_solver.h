@@ -115,6 +115,7 @@ namespace ODE_solver
         // to pass on parameters for the setup
         void *p;
         int max_it; // for iterative solution of full matrix problem
+        int PDE_half_bandwidth; // analytic PDE block only (0: use all rows)
 
         void reset_Solver_Info()
         {
@@ -136,6 +137,7 @@ namespace ODE_solver
             check_Jacobian_eps=0.0;
             do_check_nonzero_ODE=0;
             max_it=0;
+            PDE_half_bandwidth=0;
 
             LA_solver="default"; // uses pre-selected default
                                  // other options (availability depends on selected ODE solver)

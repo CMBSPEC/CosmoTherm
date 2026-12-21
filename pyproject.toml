@@ -13,7 +13,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "cosmotherm"
-version = "4.0"
+version = "4.1"
 # dynamic = ["version"] to set up in the future
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE", "COPYRIGHT"]
