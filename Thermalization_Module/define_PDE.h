@@ -490,6 +490,7 @@ struct inputs_def_PDE
  */
 struct Frequency_functions_on_grid
 {
+    vector<double> x3;             // Reuse x^3 in the weights and emission terms.
     vector<double> exp_mx;         // == exp(-x)
     vector<double> one_m_exp_mx;   // == 1 - exp(-x)
     vector<double> n_plx;          // == n_pl(x) = 1/[exp(x)-1]
@@ -512,6 +513,7 @@ struct Frequency_functions_on_grid
     Frequency_functions_on_grid(const vector<double> &xa, bool exclude_CMB=0)
     {
         int np=xa.size();
+        x3      .resize(np);
         exp_mx  .resize(np);
         one_m_exp_mx.resize(np);
         n_plx   .resize(np);
@@ -529,6 +531,7 @@ struct Frequency_functions_on_grid
         //==========================================================================================
         for(int i=0; i<np; i++)
         {
+            x3      [i]=pow(xa[i], 3);
             exp_mx  [i]=exp(-xa[i]);
             one_m_exp_mx[i]=one_minus_exp_mx(xa[i]);
             n_plx   [i]= exp_mx[i]/one_m_exp_mx[i];

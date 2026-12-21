@@ -300,7 +300,7 @@ void init_ODE_Solver(double z,
 
         // absolute errors
         if(x<40.0) tols.abs[i]=max(eps_fac_abs*nbb_func(x), Sz.y[i]*tols.rel[i]/10.0);
-        else tols.abs[i]=abs_DI_Jy_sr/(270.0e+6*pow(x, 3));
+        else tols.abs[i]=abs_DI_Jy_sr/(270.0e+6*V.Fx.x3[i]);
 
         // set minimal absolute error
         tols.abs[i]=max(tols.abs[i], abs_tol_min);
@@ -368,6 +368,7 @@ void update_errors_Lyc_all(const vector<double> &xa,
 
 //==================================================================================================
 void update_errors_photon_inject(const vector<double> &xa,
+                                 const vector<double> &x3,
                                  const vector<double> &ya,
                                  double z, double xinj,
                                  ODE_solver_accuracies &tols,
@@ -382,17 +383,17 @@ void update_errors_photon_inject(const vector<double> &xa,
 
         // absolute errors starting point
         if(xa[i]<40.0) tols.abs[i]=max(eps_fac_abs*nbb_func(xa[i]), ya[i]*tols.rel[i]/10.0);
-        else tols.abs[i]=abs_DI_Jy_sr/(270.0e+6*pow(xa[i], 3));
+        else tols.abs[i]=abs_DI_Jy_sr/(270.0e+6*x3[i]);
         
         // absolute error around injection region
         if(xa[i]>xav/up_down_factor && xa[i]<xav*up_down_factor)
         {
-            Syinj=fabs(ya[i])*pow(xa[i], 3);
-            tols.abs[i]=Syinj/pow(xa[i], 3)*tols.rel[i]/10.0;
+            Syinj=fabs(ya[i])*x3[i];
+            tols.abs[i]=Syinj/x3[i]*tols.rel[i]/10.0;
         }
         // absolute error above injection region
         else if(xa[i]>=xav*up_down_factor && Syinj!=0.0)
-            tols.abs[i]=Syinj/pow(xa[i], 3)*tols.rel[i]/10.0;
+            tols.abs[i]=Syinj/x3[i]*tols.rel[i]/10.0;
 
         // set minimal absolute error
         tols.abs[i]=max(tols.abs[i], abs_tol_min);
@@ -421,7 +422,7 @@ void update_errors(double zin,
 
     if(inp_dPDE.include_photon_injection_decay)
 
-        update_errors_photon_inject(DEF.x, DEF.Dnx, zin, inp_dPDE.PIpars.x_dec, tols, ODE_info);
+        update_errors_photon_inject(DEF.x, DEF.Fx.x3, DEF.Dnx, zin, inp_dPDE.PIpars.x_dec, tols, ODE_info);
 
     return;
 }

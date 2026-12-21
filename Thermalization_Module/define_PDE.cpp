@@ -259,7 +259,7 @@ void add_photon_emission(double z,
         double x=V.x[k];
         double g=V.Gtot[k];
         if(equivalent) g+=DCpack_gaunt(V.Gdc[k], V.phi*x);
-        double D_x=V.dtau_C_dz*g/pow(x, 3);
+        double D_x=V.dtau_C_dz*g/V.Fx.x3[k];
 
         Ci[k]+= -D_x * one_minus_exp_mx(V.phi *x);
         Di[k]+= -D_x * one_minus_exp_mx(V.Dphi*x) * V.Fx.n_plx[k];
@@ -967,7 +967,7 @@ void fcn_jac_DCpack(vars_PDE_def &V, double *f, int col)
             if(equivalent)
             {
                 const double dg=DCpack_gaunt(kappa*dH/(hi-lo), V.phi*x);
-                const double df=-V.dtau_C_dz*dg/pow(x, 3)
+                const double df=-V.dtau_C_dz*dg/V.Fx.x3[i]
                                *(one_minus_exp_mx(V.phi*x)*V.Dnx[i]
                                 +one_minus_exp_mx(V.Dphi*x)*V.Fx.n_plx[i]);
                 f[i]+=df;
@@ -1016,7 +1016,7 @@ void fcn_jac_DC_emissivity(double z, vars_PDE_def &DEF, double *f, int col)
         for(int i=nl; i<nu; i++)
         {
             double x=DEF.x[i];
-            double D_x=DEF.dtau_C_dz * (DEF.Gdc[i]/DEF.Idc) /pow(x, 3);
+            double D_x=DEF.dtau_C_dz * (DEF.Gdc[i]/DEF.Idc) /DEF.Fx.x3[i];
 
             double Delta=-D_x * ( one_minus_exp_mx(DEF.phi *x)*DEF.Dnx[i]
                                  +one_minus_exp_mx(DEF.Dphi*x)*DEF.Fx.n_plx[i] );

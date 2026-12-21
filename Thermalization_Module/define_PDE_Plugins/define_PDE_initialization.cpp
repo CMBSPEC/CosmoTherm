@@ -37,8 +37,7 @@ void initialze_PDE_def_vars_x(vars_PDE_def &DEF, const vector<double> &xa, bool 
     //==============================================================================================
     // set exp(-x) and n_lp(x) etc
     //==============================================================================================
-    Frequency_functions_on_grid F(xa, DEF.inputs.initial.exclude_CMB);
-    DEF.Fx=F;
+    DEF.Fx=Frequency_functions_on_grid(xa, DEF.inputs.initial.exclude_CMB);
 
     //==============================================================================================
     // add Ci, Di for matter-photon emission processes to handle derivatives and integrals better
@@ -661,7 +660,7 @@ void initialze_PDE_Integral_weights(vars_PDE_def &DEF,
     for(int i=0; i<(int)DEF.Int_w.size(); i++)
     {
         DEF.Int_wx2[i]*=pow(xa[i], 2);
-        DEF.Int_wx3[i]*=pow(xa[i], 3);
+        DEF.Int_wx3[i]*=DEF.Fx.x3[i];
     }
 
     return;
