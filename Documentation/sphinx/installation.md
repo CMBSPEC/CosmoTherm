@@ -55,9 +55,14 @@ CMake initializes `Tools/CSpack/` automatically for C++ and Python builds.
 To get the recorded version before going offline, run `make CSpack`.
 The optional `make DCpack` command fetches DCpack into `Tools/DCpack/`.
 Run it before installation to enable `heating.emission_mode = 5` for
-thermalization. The default `heating.DCpack_treatment = "emissivity_only"`
-selects diagonal emissivity. The solver recognizes `emissivity_Y`, `gould`
-and `full` as pending treatments. Mode 0 keeps the built-in double Compton rates.
+thermalization. The default `heating.DCpack_treatment = "DC-equivalent"`
+is the closest match to built-in DC. DCpack supplies only the
+DC emission coefficient. Detailed balance uses the electron temperature.
+DC emission takes energy from the electrons and DC absorption returns it.
+
+Choose `"emissivity_only"` for Compton-temperature balance without DC
+electron heating. The solver recognizes `emissivity_Y`, `gould` and `full`
+as pending treatments.
 
 Run `make CSpack-version DCpack-version` to compare the recorded revisions
 with any local checkouts. To change a version, run `make update-CSpack` or

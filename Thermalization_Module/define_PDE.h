@@ -114,10 +114,22 @@ struct initial_def_PDE_vars
     /// @note 0, not 1, switches the explicit solve on. (runfile: `solve DC emission integral`)
     bool solve_Idc_integral;
     string branching_ratios;     ///< How injected energy is split between heating, ionization and excitation.
-    string DCpack_treatment;     ///< Native DCpack mode for emission mode 5. (runfile: `DCpack: treatment`)
+    /// Mode 5 defaults to DC-equivalent, the closest match to built-in DC.
+    /// Only the DC emission coefficient comes from DCpack. Detailed balance uses Te.
+    /// Electrons supply the energy for DC emission and recover it in DC absorption.
+    string DCpack_treatment;     ///< Runfile setting `DCpack: treatment`.
     // Older runfiles and Python configurations used 0 for diagonal emissivity.
     void set_DCpack_treatment(const string &mode)
-    { DCpack_treatment=(mode=="0" ? "emissivity_only" : mode); }
+    {
+        if(mode=="0") DCpack_treatment="emissivity_only";
+        else DCpack_treatment=(mode=="DC_equivalent" ? "DC-equivalent" : mode);
+    }
+
+    bool DCpack_equivalent() const
+    { return emission_mode==5 && DCpack_treatment=="DC-equivalent"; }
+
+    bool DCpack_emissivity_only() const
+    { return emission_mode==5 && DCpack_treatment=="emissivity_only"; }
     string emission_mode_error() const;  ///< Empty for an available combination of emission settings.
     double zlate;                ///< A copy of ::inputs_Solve_PDE::zlate.
     //==================================================================================
@@ -227,7 +239,7 @@ struct initial_def_PDE_vars
         solve_Idc_integral=1;
         include_hubble_change=0;
         branching_ratios="CK4";
-        DCpack_treatment="emissivity_only";
+        DCpack_treatment="DC-equivalent";
         zlate=-1.0;
         //
         DN_N=Drho_rho=0.0;
@@ -648,7 +660,8 @@ struct define_PDE_runflags
  * blackbody subtracted in `Dnx`. It scales as (1+z) between reference-temperature shifts.
  * Between shifts the photon number can change while `Tg_Tz` stays fixed. Get_Tg_eff_N()
  * gives the temperature T_N of a blackbody with that photon number. DCpack uses T_N for
- * its thermal spectrum and Tg as the grid reference in its reference-temperature API.
+ * the emissivity. Balance is set by Te in DC-equivalent and by the Compton equilibrium
+ * temperature T_C in emissivity_only. All temperature perturbations are relative to Tg.
  */
 struct vars_PDE_def : Solution_Data
 {
@@ -667,7 +680,7 @@ struct vars_PDE_def : Solution_Data
     // information about state of the solution
     //==============================================================================================
     int nODE;                         ///< number of ODEs. Usually this is 1 or 4: the electron temperature, plus XHI, XHeI and XHeII when those are solved for.
-    int nOAE;                         ///< Number of extra algebraic equations: 1 if the double-Compton integral is solved for, else 0. @see initial_def_PDE_vars::solve_Idc_integral
+    int nOAE;                         ///< Algebraic constraints. Mode 5 has one or two photon moments. Built-in DC has zero or one.
     int neq;                          ///< Total size of the system, nx + nODE + nOAE.
     double Hz;                        ///< Hubble rate at the current redshift, in 1/s.
     double Ne;
@@ -736,6 +749,10 @@ struct vars_PDE_def : Solution_Data
     double DI4;                       // no readers found
     double Idc;                       ///< DC integral in grid units. Mode 5 uses I4_Int_pl*(Tg_N/Tg)^5.
     double DIdc;                      ///< Idc - I4_Int_pl, evaluated accurately for small shifts.
+    // Mode 5 appends Theta_N to the ODEs. Only emissivity_only also needs Theta_C.
+    double Theta_C=0.0, Theta_N=0.0;  ///< Trial values of T_C/Tg-1 and T_N/Tg-1.
+    double Theta_C_spectrum=0.0;      ///< Linear photon moment shared with the Compton heating integral.
+    void init_DCpack_temperatures(vector<double> &y) const;
     double H_DCBR;                    // no readers found
     double dH_DCBR_drho;              // no readers found
     double rho_eq;                    // no readers found
@@ -783,9 +800,9 @@ struct vars_PDE_def : Solution_Data
     vector<double> fsc;               ///< The assembled scattering term, kept from the last evaluation for reuse in the Jacobian.
     vector<double> Csrc;              ///< C term from external photon sources (injection, conversion, cosmic strings).
     vector<double> Dsrc;              ///< D term from the same sources.
-    vector<double> Gdc;               ///< Double-Compton Gaunt factor on the grid.
+    vector<double> Gdc;               ///< DC Gaunt factor, or the physical emission coefficient in mode 5.
     vector<double> Gbr;               ///< Bremsstrahlung Gaunt factor on the grid.
-    vector<double> Gtot;              ///< The two added together, which is what the emission term uses.
+    vector<double> Gtot;              ///< Built-in Gaunt factors. In mode 5 this contains only BR.
     vector<double> Cem;               ///< C term from photon emission and absorption.
     vector<double> Dem;               ///< D term from photon emission and absorption.
     vector<double> dCem_drho;         ///< Derivative of `Cem` with respect to the electron-temperature offset Drho.

@@ -11,10 +11,10 @@ string initial_def_PDE_vars::emission_mode_error() const
 
     if(DCpack_treatment=="emissivity_Y" || DCpack_treatment=="gould" || DCpack_treatment=="full")
         return "DCpack: treatment = "+DCpack_treatment+" is recognized, but its thermalization solver "
-               "implementation is pending. Use emissivity_only.";
-    if(DCpack_treatment!="emissivity_only")
-        return "Unknown DCpack: treatment = "+DCpack_treatment+". Native modes are emissivity_only, "
-               "emissivity_Y, gould and full. Only emissivity_only is implemented in CosmoTherm.";
+               "implementation is pending. Use DC-equivalent or emissivity_only.";
+    if(!DCpack_equivalent() && !DCpack_emissivity_only())
+        return "Unknown DCpack: treatment = "+DCpack_treatment+". Choose DC-equivalent or emissivity_only. "
+               "Solver support for emissivity_Y, gould and full is pending.";
 
 #ifndef COSMOTHERM_HAS_DCPACK
     return "Mode 5 requires DCpack. Run 'make DCpack' and rebuild CosmoTherm or reinstall the Python interface.";
@@ -559,6 +559,21 @@ void vars_PDE_def::init(double zs, double ze,
     return;
 }
 
+// Initialise the active constraints from the actual spectrum, also after a change of reference.
+void vars_PDE_def::init_DCpack_temperatures(vector<double> &y) const
+{
+    const bool use_TC=inputs.initial.DCpack_emissivity_only();
+    double dTC=0.0, dN=0.0;
+    for(int i=runflags.buf; i<nx-runflags.buf; i++)
+    {
+        const double dn=Int_wx3[i]*y[i];
+        if(use_TC) dTC+=dn*Fx.nY[i];
+        dN+=dn/x[i];
+    }
+    if(use_TC) y[neq-2]=dTC/I4_Int_pl;
+    y[neq-1]=special_func_photon_integrals(dN/G21_Int_pl, 1.0/3.0);
+}
+
 void vars_PDE_def::update_Solution(double z, const double *y)
 {
     Solution_Data::update_Solution(z, y, nx+nODE);
@@ -571,7 +586,12 @@ void vars_PDE_def::update_Solution(double z, const double *y)
         XHeII =cosm->XHeII1s(z);
     }
 
-    if(nOAE==1) Idc=y[neq-1];
+    if(inputs.initial.emission_mode==5)
+    {
+        if(inputs.initial.DCpack_emissivity_only()) Theta_C=y[neq-2];
+        Theta_N=y[neq-1];
+    }
+    else if(nOAE==1) Idc=y[neq-1];
 
     return;
 }
@@ -708,6 +728,7 @@ void vars_PDE_def::reinitialize_vars_PDE_def(string mode, double zrein,
     //==============================================================================================
     // update simple functions
     //==============================================================================================
+    if(inputs.initial.emission_mode==5) init_DCpack_temperatures(ya);
     update_Solution(zrein, &ya[0]);
     update_densities(zrein);
     update_temperatures(zrein);

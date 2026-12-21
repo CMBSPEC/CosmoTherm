@@ -154,9 +154,8 @@ void vars_PDE_def::update_Gaunt_factors()
 #ifdef COSMOTHERM_HAS_DCPACK
     else if(z>2.0e+3 && emission_mode==5)
     {
-        // Tg sets the grid. The blackbody for DCpack has the current photon number.
-        update_DGi_Integrals();
-        const double TN_Tg=1.0+Get_DTg_Tg_eff_N();
+        // During the implicit solve the number constraint supplies T_N/Tg.
+        const double TN_Tg=1.0+Theta_N;
 
         // DCpack's Tz argument is the grid reference, i.e. Tg here. H_DC_Tz includes
         // (TN/Tg)^5 and evaluates H_DC at y=x*Tg/TN and theta_N. Use I4_Int_pl once.
@@ -165,7 +164,10 @@ void vars_PDE_def::update_Gaunt_factors()
     }
 #endif
 
-    for(int i=0; i<nx; i++) Gtot[i]=Gdc[i]+Gbr[i];
+    // In mode 5 Gdc is a physical emissivity. Convert it to a Gaunt factor
+    // at the trial electron temperature only when computing DC-equivalent.
+    if(emission_mode==5) Gtot=Gbr;
+    else for(int i=0; i<nx; i++) Gtot[i]=Gdc[i]+Gbr[i];
 
     return;
 }

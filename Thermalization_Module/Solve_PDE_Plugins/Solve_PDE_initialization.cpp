@@ -287,7 +287,8 @@ void init_ODE_Solver(double z,
         Sz.y[nx+3]=V.XHeII;
     }
 
-    if(V.nOAE==1) Sz.y[neq-1]=(V.inputs.initial.exclude_CMB ? 0.0 : I4_Int_pl);
+    if(V.inputs.initial.emission_mode==5) V.init_DCpack_temperatures(Sz.y);
+    else if(V.nOAE==1) Sz.y[neq-1]=(V.inputs.initial.exclude_CMB ? 0.0 : I4_Int_pl);
 
     //==============================================================================================
     // error settings
@@ -309,6 +310,8 @@ void init_ODE_Solver(double z,
     for(int i=nx; i<neq; i++) tols.rel[i]=rel_tol/2.0;
 
     tols.abs[nx]=1.0e-12;
+    if(V.inputs.initial.emission_mode==5)
+        for(int i=neq-V.nOAE; i<neq; i++) tols.abs[i]=tols.abs[nx];
     if(V.nODE>1) update_errors_Lyc(*V.cosm, z, nx, tols);
 
     return;

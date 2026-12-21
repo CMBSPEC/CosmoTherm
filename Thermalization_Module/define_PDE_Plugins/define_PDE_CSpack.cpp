@@ -616,20 +616,19 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
 #pragma omp barrier
 #endif
 
-        // temperature equation [do in serial!]
-        for(int i=0; i<npx; i++)
+        // The full kernel supplies the energy exchange instead of the Kompaneets integral.
+        if(z>=SD.znonrel)
         {
-            if(z>=SD.znonrel) f[ind_Te]+=DEF.Int_wx3[i]*f[i];
-            // non-relativistic limit of temperature equation
-            else
+            const bool use_TC=DEF.inputs.initial.DCpack_emissivity_only();
+            double dTC=0.0;
+            for(int i=0; i<npx; i++)
             {
-                double dum=DEF.Drho*(4.0*DEF.Dnx[i]+SD.G[i])-SD.Y[i]*DEF.Dnx[i];
-                // add non-linear term
-                dum+=-DEF.x[i]*DEF.Dnx[i]*DEF.Dnx[i];
-                // add to temperature equation integral
-                f[ind_Te]+=dyg_dz*DEF.Int_wx3[i]*dum;
+                f[ind_Te]+=DEF.Int_wx3[i]*f[i];
+                if(use_TC) dTC+=DEF.Int_wx3[i]*SD.Y[i]*DEF.Dnx[i];
             }
+            DEF.Theta_C_spectrum=dTC/I4_Int_pl;
         }
+        else add_Compton_heating(DEF, f[ind_Te], dyg_dz, &SD);
 
         SD.fe=f[ind_Te]; // save Compton term to evaluate dfe/dXi below
     }

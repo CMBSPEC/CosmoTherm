@@ -130,6 +130,7 @@ The blackbody with the same photon number as the radiation can have a different 
 | $T_{\rm ref}$ | `Tg` | Internal reference for the frequency grid and the stored distortion |
 | $T_N$ | `Tg_N`, `Get_Tg_eff_N()` | Blackbody with the current photon number density |
 | $T_\rho$ | `Tg_rho`, `Get_Tg_eff_rho()` | Blackbody with the current photon energy density |
+| $T_C$ | `Theta_C` gives $T_C/T_{\rm ref}-1$ | Compton equilibrium temperature of the photon spectrum, to first order |
 | $T_e$ | `Te` | Electron temperature |
 
 In the notation of CS2012 and DCpack, the grid reference is called $T_z$.
@@ -187,24 +188,32 @@ DC and BR denote the built-in double Compton and bremsstrahlung treatments.
 | `5` | DCpack + BR |
 
 For mode 5, run `make DCpack` before building CosmoTherm or installing its
-Python interface. Set `DCpack: treatment` to a native DCpack name. The names
-are case-sensitive. BR still uses the mode 0 treatment.
+Python interface. **`DC-equivalent` is the default for mode 5 and the closest
+match to built-in DC.** DCpack replaces only the DC emission coefficient.
+Detailed balance uses the electron temperature $T_e$. The electrons supply
+the energy for DC emission and regain energy through DC absorption.
+
+The DCpack treatment does not change the bremsstrahlung setting. Both
+available treatments omit redistribution of the hard photons. The names
+are case-sensitive.
 
 | DCpack treatment | Double Compton physics | CosmoTherm solver |
 |---|---|---|
-| `emissivity_only` | Diagonal emission and absorption, without redistribution or electron heating | Available (default) |
+| `DC-equivalent` | Balance at $T_e$ with DC heating and cooling of the electrons | Available (default) |
+| `emissivity_only` | Balance at $T_C$ without DC heating or cooling of the electrons | Available |
 | `emissivity_Y` | Diagonal source with a compensating Y distortion | Pending |
 | `gould` | Cold photon redistribution with no electron energy exchange | Pending |
 | `full` | Thermal photon redistribution and electron energy exchange | Pending |
 
-For example, use the following settings for diagonal emissivity.
+These settings select the DCpack coefficient with the usual electron balance.
 
 ```ini
 emission/absorption mode = 5
-DCpack: treatment = emissivity_only
+DCpack: treatment = DC-equivalent
 ```
 
-The parser also accepts the older value `0` for `emissivity_only`.
+The parser also accepts `DC_equivalent` for `DC-equivalent` and the older
+value `0` for `emissivity_only`.
 Selecting a pending treatment in mode 5 stops the solve with an explanation.
 Other emission modes ignore this setting. The frequency hierarchy has its own settings.
 
@@ -241,18 +250,57 @@ $\theta_{\rm ref}^2 r^5/x^3=\theta_N^2/y^3$.
 Mode 5 ignores `solve DC emission integral`. It uses the number-matched
 blackbody integral $I_{\rm DC}=r^5 I_4^{\rm Pl}$, with $I_4^{\rm Pl}=4\pi^4/15$.
 
-The linearized imbalance is $\Theta_e-\Delta n_N/G(y)$, where
-$G(y)=y n_{\rm Pl}(y)[1+n_{\rm Pl}(y)]$ and
+#### Electron balance in `DC-equivalent`
+
+With $x_e=xT_{\rm ref}/T_e$ and $n_i=n_{\rm Pl}(x_i)+\Delta n_i$, the DC rate is
 
 $$
-\Theta_e=\frac{T_e-T_N}{T_N},\qquad
-\Delta n_N=\Delta n(x)-[n_{\rm Pl}(y)-n_{\rm Pl}(x)].
+\left.\frac{\partial n_i}{\partial\tau}\right|_{\rm DC}
+=\frac{\Lambda_{\rm DC}(x_i)}{x_i^3}
+ \left[1-n_i\left(e^{x_{e,i}}-1\right)\right].
 $$
 
-The solver stores `Drho = Te/Tg - 1`. Mode 5 converts this offset and the
-stored distortion to the same $T_N$ before taking their difference. For a
-blackbody at $T_N=T_e$ the source vanishes for any grid reference. The
-diagonal Jacobian holds $T_N$ fixed during linearization.
+The built-in Gaunt convention factors out $e^{-x_e}$. The solver passes
+$e^{x_e}\Lambda_{\rm DC}$ into that expression because `H_DC_Tz` already
+contains the spectral suppression. A Planck spectrum at $T_e$ gives zero
+net emission. The electron equation uses the same energy integral as in
+mode 0, including the DC term with the opposite energy change.
+
+#### Soft photon balance in `emissivity_only`
+
+For `emissivity_only`, $T_N$ sets the blackbody emissivity. The soft photons
+approach the **Compton equilibrium temperature** $T_C$ of the radiation.
+The solver uses the stored distortion $\Delta n(x)=n-n_{\rm Pl}(x)$ on the
+reference grid, with $G(x)=x n_{\rm Pl}(x)[1+n_{\rm Pl}(x)]$.
+
+$$
+\Theta_C=\frac{T_C-T_{\rm ref}}{T_{\rm ref}}
+=\frac{1}{I_4^{\rm Pl}}\int x^3
+  [x\coth(x/2)-4]\,\Delta n(x)\,dx ,
+$$
+
+$$
+\left.\frac{\partial n_i}{\partial\tau}\right|_{\rm DC}
+=\frac{\Lambda_{\rm DC}(x_i)}{x_i^2(1-e^{-x_i})}
+  \left[\Theta_C-\frac{\Delta n_i}{G_i}\right].
+$$
+
+These equations are linear in the imbalance. A pure temperature shift
+$\Delta n_i=G_i\Theta_C$ cancels. This approximation uses the soft limit
+for the effect of the hard photons. It omits their redistribution and
+the direct DC contribution to electron heating. Bremsstrahlung still
+uses $T_e$ and contributes to the electron equation.
+
+#### Coupling to the spectrum
+
+Both treatments use an algebraic constraint for $T_N/T_{\rm ref}-1$.
+Only `emissivity_only` needs a second constraint for $\Theta_C$, whose
+moment is accumulated in the Compton heating loop. These constraints keep
+the DC part of the photon block diagonal while retaining the response
+of every frequency to a change in any photon bin. The Jacobian includes
+the variation of $r^5 H_{\rm DC}(x/r,r\theta_{\rm ref})$ in the photon
+equation and, for `DC-equivalent`, in the electron equation. The solver
+reinitializes the active constraints after each reference temperature shift.
 
 In mode 5, columns 21–23 of the `Temperatures` file give
 $\theta_{\rm ref}^2 I_4^{\rm Pl}$, $\theta_{\rm ref}^2 I_{\rm DC}$ and
@@ -290,7 +338,7 @@ the fractional change $r^5-1$.
 | `PDE_kernel` | Compares `PDE` and `exact-Msc`. |
 | `PDE_treatments` | The linear/nonlinear comparison at four times the frequency resolution. |
 | `convergence` | Repeats the selected solver at 1, 2 and 4 times the frequency resolution. |
-| `DC_comparison` | Compares DC + BR (mode 0) with DCpack + BR (mode 5, `emissivity_only`) on the same grid. |
+| `DC_comparison` | Compares DC + BR (mode 0) with DCpack + BR (mode 5) on the same grid. |
 
 For a live double Compton comparison, build with DCpack and Grace and use
 the following settings in a thermalization runfile.
@@ -301,7 +349,9 @@ show video = 1
 Grace: plot type = DIx
 ```
 
-This setup overrides `emission/absorption mode` and `DCpack: treatment`.
+This setup overrides `emission/absorption mode`. The mode 5 run uses
+`DCpack: treatment`, which defaults to `DC-equivalent`. Set it to
+`emissivity_only` to reproduce the earlier comparison.
 Both solutions use the selected Compton solver, local bremsstrahlung and
 the same output redshifts. Grace overlays the two spectra as they evolve.
 With `write output = 2`, the spectra and temperature histories go into separate

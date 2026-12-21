@@ -234,19 +234,32 @@ void add_electron_scattering_GY_linear(double z,
 // photon emission and absorption term
 //
 //==================================================================================================
+// The built-in Gaunt convention factors exp(-x_e) out of the emissivity.
+// DCpack already includes the full suppression in K. Undo the convention here
+// using the current trial Te, including during temperature differentiation.
+static double DCpack_gaunt(double K, double xe)
+{
+    if(K==0.0) return 0.0;
+    if(xe>700.0) return copysign(exp(log(fabs(K))+xe), K);
+    return K*exp(xe);
+}
+
 void add_photon_emission(double z,
                          const vars_PDE_def &V,
                          vector<double> &Ci, vector<double> &Di)
 {
-    // Mode 5 adds the DCpack source separately, outside the matter heat balance.
-    const vector<double> &gaunt=V.inputs.initial.emission_mode==5 ? V.Gbr : V.Gtot;
+    // DC-equivalent shares the built-in electron balance and heating integral.
+    // With emissivity_only, BR is the sole contribution here.
+    const bool equivalent=V.inputs.initial.DCpack_equivalent();
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
 #endif
     for(int k=0; k<V.nx; k++)
     {
         double x=V.x[k];
-        double D_x=V.dtau_C_dz*gaunt[k]/pow(x, 3);
+        double g=V.Gtot[k];
+        if(equivalent) g+=DCpack_gaunt(V.Gdc[k], V.phi*x);
+        double D_x=V.dtau_C_dz*g/pow(x, 3);
 
         Ci[k]+= -D_x * one_minus_exp_mx(V.phi *x);
         Di[k]+= -D_x * one_minus_exp_mx(V.Dphi*x) * V.Fx.n_plx[k];
@@ -847,41 +860,102 @@ void compute_Xi_derivative_Dn_Te(double z, vars_PDE_def &DEF, int iX,
 }
 
 //==================================================================================================
-// DCpack emissivity_only. Express both perturbations relative to the same number-matched
-// blackbody. Hold that background fixed in the linearized Jacobian. A common temperature
-// shift cancels between Theta_e and Delta n/G. This source has no electron heating row.
+// The term nY * Dnx in the Kompaneets energy integral also sets the linear shift of T_C.
+// Accumulate that moment in the same loop. The nonlinear part still belongs to the electron equation.
 //==================================================================================================
-void fcn_jac_DCpack(const vars_PDE_def &V, double *f, int col)
+void add_Compton_heating(vars_PDE_def &V, double &heating, double dyg_dz,
+                         const Solver_data_setup *SD=nullptr)
 {
-    if(V.z<=2.0e+3) return;
-    int nl=V.runflags.buf, nu=V.nx-nl;
-    if(col!=-1 && col!=V.nx)
+    const bool use_TC=V.inputs.initial.DCpack_emissivity_only();
+    const bool nonlinear=SD || V.runflags.add_nonlinear_terms;
+    const vector<double> &G=SD ? SD->G : V.Fx.G;
+    const vector<double> &nY=SD ? SD->Y : V.Fx.nY;
+
+    double dTC=0.0;
+    for(int i=V.runflags.buf; i<V.nx-V.runflags.buf; i++)
     {
-        if(col<nl || col>=nu) return;
+        const double nY_Dn=nY[i]*V.Dnx[i];
+        if(use_TC) dTC+=V.Int_wx3[i]*nY_Dn;
+
+        double dum=V.Drho*(4.0*V.Dnx[i]+G[i])-nY_Dn;
+        if(nonlinear) dum-=V.x[i]*V.Dnx[i]*V.Dnx[i];
+        heating+=dyg_dz*V.Int_wx3[i]*dum;
+    }
+    if(use_TC) V.Theta_C_spectrum=dTC/I4_Int_pl;
+}
+
+//==================================================================================================
+// T_N sets the DCpack coefficient in both treatments. In emissivity_only the second
+// constraint supplies the Compton temperature for balance. Both shifts refer to Tg.
+// Scalar constraints keep the photon block diagonal for double Compton.
+//==================================================================================================
+void fcn_jac_DCpack(vars_PDE_def &V, double *f, int col)
+{
+    const bool equivalent=V.inputs.initial.DCpack_equivalent();
+    const int iC=V.neq-2, iN=V.neq-1;
+    int nl=V.runflags.buf, nu=V.nx-nl;
+    if(col==-1)
+    {
+        V.update_DGi_Integrals();
+        if(!equivalent) f[iC]=V.Theta_C-V.Theta_C_spectrum;
+        // ((1+Theta_N)^3 - 1 - Delta N/N_pl)/3, accurate also near zero.
+        f[iN]=V.Theta_N*(1.0+V.Theta_N*(1.0+V.Theta_N/3.0))-V.Get_DG21_G21()/3.0;
+    }
+    else if(!equivalent && col==iC) f[iC]=1.0;
+    else if(col==iN) f[iN]=(1.0+V.Theta_N)*(1.0+V.Theta_N);
+    else if(nl<=col && col<nu)
+    {
+        if(!equivalent) f[iC]=-V.Int_wx3[col]*V.Fx.nY[col]/I4_Int_pl;
+        f[iN]=-V.Int_wx3[col]/(V.x[col]*3.0*G21_Int_pl);
         nl=col;
         nu=col+1;
     }
+    else return;
 
-    const double DTN_Tg=V.Get_DTg_Tg_eff_N(), TN_Tg=1.0+DTN_Tg;
-    const double Theta_e=(V.Drho-DTN_Tg)/TN_Tg; // Te/TN - 1
-
+    // In DC-equivalent the ordinary emission terms already supply the rates and
+    // their photon and Te derivatives. Only the dependence on T_N remains here.
+    if(equivalent && col!=iN) return;
+    if(!V.runflags.emission || V.z<=2.0e+3) return;
     for(int i=nl; i<nu; i++)
     {
         if(V.Gdc[i]==0.0) continue;
-        const double x=V.x[i], y=x/TN_Tg;
-        const double rate=V.dtau_C_dz*V.Gdc[i]*y/(x*x*x*one_minus_exp_mx(y));
+        const double x=V.x[i];
+        const double rate=V.dtau_C_dz/(x*x*V.Fx.one_m_exp_mx[i]);
         if(col==-1)
+            f[i]+=rate*V.Gdc[i]*(V.Theta_C-V.Dnx[i]/V.Fx.G[i]);
+        else if(col==iC)
+            f[i]+=rate*V.Gdc[i];
+#ifdef COSMOTHERM_HAS_DCPACK
+        else if(col==iN)
         {
-            // temperature_shift_pre evaluates n_pl(y)-n_pl(x) accurately for small shifts.
-            const double Dn_N=V.Dnx[i]-temperature_shift_pre(x, DTN_Tg);
-            f[i]+=rate*(Theta_e-Dn_N/nG_func(y));
+            // Differentiate the complete fit, including r^5, y=x/r and theta_N=r*theta_ref.
+            // Use a one-sided difference at the edges of the DCpack fit.
+            const double r=1.0+V.Theta_N, h=1.0e-6*r;
+            const double lo=(x/(r-h)>DC_mixing_matrix::y_cutoff ? r : r-h);
+            const double hi=(V.Th_g*(r+h)>0.03 ? r : r+h);
+            const double kappa=const_kappa_dc*V.Th_g*V.Th_g*I4_Int_pl;
+            const double dH=DC_mixing_matrix::H_DC_Tz(x,V.Th_g,hi)
+                           -DC_mixing_matrix::H_DC_Tz(x,V.Th_g,lo);
+            if(hi<=lo) continue;
+            if(equivalent)
+            {
+                const double dg=DCpack_gaunt(kappa*dH/(hi-lo), V.phi*x);
+                const double df=-V.dtau_C_dz*dg/pow(x, 3)
+                               *(one_minus_exp_mx(V.phi*x)*V.Dnx[i]
+                                +one_minus_exp_mx(V.Dphi*x)*V.Fx.n_plx[i]);
+                f[i]+=df;
+                if(V.runflags.include_H_DCBR)
+                    f[V.nx]+=V.convert_drhog_dz*V.Int_wx3[i]*df;
+            }
+            else f[i]+=rate*kappa*dH/(hi-lo)*(V.Theta_C-V.Dnx[i]/V.Fx.G[i]);
         }
-        else if(col==V.nx) f[i]+=rate/TN_Tg; // solver variable is Te/Tg - 1
-        else f[i]-=rate/nG_func(y);
+#endif
+        else f[i]-=rate*V.Gdc[i]/V.Fx.G[i];
     }
 }
 
 //==================================================================================================
+
 // evaluate integral Idc=int x^4 n(1+n) dx
 //==================================================================================================
 void fcn_jac_DC_emissivity(double z, vars_PDE_def &DEF, double *f, int col)
@@ -1154,16 +1228,7 @@ void fcn_jac_electron_scattering_PDE(double z,
             f[i]=DEF.fsc[i];  // save Compton terms to evaluate dfe/dXi below
         }
 
-        // electron temperature equation [do in serial!]
-        for(int i=nl; i<nu; i++)
-        {
-            double dum=DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i])-DEF.Fx.nY[i]*DEF.Dnx[i];
-            //double dum=4.0*DEF.Drho*(DEF.Dnx[i]+DEF.Fx.n_plx[i])-DEF.Fx.nY[i]*DEF.Dnx[i];
-            // add non-linear term, if requested [SKA]
-            if(runflags.add_nonlinear_terms) dum+=-DEF.x[i]*DEF.Dnx[i]*DEF.Dnx[i];
-            // add to temperature equation integral
-            f[ind_Te]+=dyg_dz*DEF.Int_wx3[i]*dum;
-        }
+        add_Compton_heating(DEF, f[ind_Te], dyg_dz);
 
         DEF.fe=f[ind_Te];     // save Compton term to evaluate dfe/dXi below
     }
@@ -1289,16 +1354,7 @@ void fcn_jac_electron_scattering_PDE_late(double z,
         // source term from difference in electron to photon temperature
         for(int i=nl; i<nu; i++) DEF.fsc[i]=f[i]=DEF.Dsc[i];
 
-        // electron temperature equation [do in serial!]
-        for(int i=nl; i<nu; i++)
-        {
-            double dum=DEF.Drho*(4.0*DEF.Dnx[i]+DEF.Fx.G[i])-DEF.Fx.nY[i]*DEF.Dnx[i];
-            //double dum=4.0*DEF.Drho*(DEF.Dnx[i]+DEF.Fx.n_plx[i])-DEF.Fx.nY[i]*DEF.Dnx[i];
-            // add non-linear term, if requested [SKA]
-            if(runflags.add_nonlinear_terms) dum+=-DEF.x[i]*DEF.Dnx[i]*DEF.Dnx[i];
-            // add to temperature equation integral
-            f[ind_Te]+=dyg_dz*DEF.Int_wx3[i]*dum;
-        }
+        add_Compton_heating(DEF, f[ind_Te], dyg_dz);
 
         DEF.fe=f[ind_Te];     // save Compton term to evaluate dfe/dXi below
     }
@@ -1412,9 +1468,13 @@ void PDE_CODE_def(int neq, double z,
         // external photon sources
         add_photon_sources(z, DEF, DEF.Csrc, DEF.Dsrc);
     }
-    // A new trial spectrum can change the photon number at fixed redshift and Te.
+    // The trial number temperature can change at fixed redshift and Te.
     // Refresh once per right-hand side or Jacobian, which starts with column zero.
-    else if(iV.emission_mode==5 && z>2.0e+3 && col<=0) DEF.update_Gaunt_factors();
+    else if(iV.emission_mode==5 && z>2.0e+3 && col<=0)
+    {
+        DEF.update_Gaunt_factors();
+        if(iV.DCpack_equivalent()) def_thermalization_matter_emission(z, DEF, DEF.Cem, DEF.Dem);
+    }
 
     //==============================================================================================
     // reset everything all the time just to be safe
@@ -1438,7 +1498,7 @@ void PDE_CODE_def(int neq, double z,
     //==============================================================================================
     // double Compton emissivity update
     //==============================================================================================
-    if(iV.emission_mode==5 && runflags.emission) fcn_jac_DCpack(DEF, f, col);
+    if(iV.emission_mode==5) fcn_jac_DCpack(DEF, f, col);
     else if(DEF.nOAE==1) fcn_jac_DC_emissivity(z, DEF, f, col);
 
     //==============================================================================================

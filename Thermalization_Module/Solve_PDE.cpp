@@ -374,8 +374,10 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     double zs=inp.zs, ze=inp.ze;
 
     ASD.V.nODE=1+(startup.initial.evolve_Xe ? 3 : 0); // add three equations [HI, HeI and HeII]
-    // Only the built-in DC treatment uses the optional emission integral.
-    ASD.V.nOAE=(!startup.initial.solve_Idc_integral && startup.initial.emission_mode!=5);
+    // Both DCpack treatments need T_N. Only emissivity_only also needs T_C.
+    if(startup.initial.emission_mode==5)
+        ASD.V.nOAE=startup.initial.DCpack_emissivity_only() ? 2 : 1;
+    else ASD.V.nOAE=!startup.initial.solve_Idc_integral;
 
     inp.npts*=nx_fac;                                 // increase number of points by some factor
                                                       // (e.g., PDE needs more points than kernel)
@@ -418,7 +420,8 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
         //ODE_info.LA_solver="Gaussian";
         ODE_info.LA_solver="BICG";
         //ODE_info.LA_solver="Gaussian-GSL";
-        ODE_info.do_check_nonzero_ODE=1;
+        // The DC temperature columns can vanish initially and become nonzero during evolution.
+        ODE_info.do_check_nonzero_ODE=(startup.initial.emission_mode!=5);
     }
     else throw_error("initialize_all", "no valid mode chosen", 3);
 
@@ -571,7 +574,6 @@ void Solve_Thermalization_Problem(const inputs_Solve_PDE &inp_SPDE,
     {
         // Check availability before the common energetics calculation or either solve.
         startup.initial.emission_mode=5;
-        startup.initial.set_DCpack_treatment("emissivity_only");
         const string error=startup.initial.emission_mode_error();
         if(!error.empty()) throw_error("DC_comparison", error, 1);
         startup.initial.emission_mode=0;
