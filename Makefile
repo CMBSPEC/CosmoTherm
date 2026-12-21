@@ -123,7 +123,7 @@ help:
 	@echo "  make update-CSpack    pin the latest CSpack master"
 	@echo "  make update-CSpack CSPACK_VERSION=v1.2   select a tag or full commit ID"
 	@echo ""
-	@echo "  make DCpack           get the pinned checkout in Tools/DCpack"
+	@echo "  make DCpack           get Tools/DCpack (automatic at configure)"
 	@echo "  make DCpack-version   show pinned and local versions"
 	@echo "  make update-DCpack    pin the latest DCpack master"
 	@echo "  make update-DCpack DCPACK_VERSION=v2.0   select a tag or full commit ID"

@@ -45,17 +45,18 @@ CosmoTherm folder instead:
 git submodule update --init python/pybind11
 ```
 
-To fetch all three submodules, including optional DCpack, use
+To fetch all three submodules in advance, use
 `git submodule update --init --recursive` instead.
 
 ## Scattering packages
 
 GitHub shows the recorded CSpack and DCpack commits under `Tools/`.
-CMake initializes `Tools/CSpack/` automatically for C++ and Python builds.
-To get the recorded version before going offline, run `make CSpack`.
-The optional `make DCpack` command fetches DCpack into `Tools/DCpack/`.
-Run it before installation to enable `heating.emission_mode = 5` for
-thermalization. The default `heating.DCpack_treatment = "DC-equivalent"`
+CMake initializes both `Tools/CSpack/` and `Tools/DCpack/` automatically for
+C++ and Python builds. To get the recorded versions before going offline,
+run `make CSpack DCpack`.
+
+Set `heating.emission_mode = 5` to use DCpack in the thermalization solver.
+The default `heating.DCpack_treatment = "DC-equivalent"`
 is the closest match to built-in DC. DCpack supplies only the
 DC emission coefficient. Detailed balance uses the electron temperature.
 DC emission takes energy from the electrons and DC absorption returns it.
@@ -63,8 +64,14 @@ DC emission takes energy from the electrons and DC absorption returns it.
 Choose `"emissivity_only"` for Compton-temperature balance without DC
 electron heating. With `"emissivity_Y"`, a compensating Y distortion
 supplies the soft photons' net energy from the radiation while preserving
-the soft source's photon production rate. Solver support for `gould` and
-`full` is pending.
+the soft source's photon production rate. Choose `"gould"` for DCpack's
+cold pair redistribution with the thermal emissivity. The photons supply
+all the DC energy in this case.
+
+Choose `"full_Y"` or `"full"` to include energy exchange with the electrons.
+Both use the thermal pair kernel for photon production and the same
+integrated electron heating or cooling. The hard photon response is a
+compensating Y distortion in `"full_Y"` and the thermal pair matrix in `"full"`.
 
 Run `make CSpack-version DCpack-version` to compare the recorded revisions
 with any local checkouts. To change a version, run `make update-CSpack` or
@@ -74,7 +81,7 @@ file and switches the submodule to that revision. Commit both changes
 together to share an update. To select a tag or full commit ID, set `CSPACK_VERSION` or
 `DCPACK_VERSION` on the command line, as in `make update-DCpack DCPACK_VERSION=v2.0`.
 
-After changing CSpack, rebuild an existing Python installation with
+After changing either package, rebuild an existing Python installation with
 `python -m pip install --force-reinstall --no-deps .`.
 
 ## Install the Python interface locally

@@ -336,7 +336,9 @@ is configured through ``FHParameters`` instead.
             "temperature. Electrons supply the energy for DC emission and regain it in absorption. "
             "Choose emissivity_only for Compton-temperature balance without DC electron heating. "
             "Choose emissivity_Y to add a compensating Y distortion that conserves photon energy. "
-            "Solver support for gould and full is pending.")
+            "Choose gould for cold pair redistribution with all DC energy supplied by photons. "
+            "Choose full_Y or full for thermal DC electron exchange with a compensating Y "
+            "distortion or the thermal pair redistribution matrix, respectively.")
         .def_readwrite("exclude_CMB", &initial_def_PDE_vars::exclude_CMB, "Switch to include CMB blackbody for evolution")
         .def_readwrite("include_Lyc_absorption", &initial_def_PDE_vars::include_Lyc_absorption, "Switch to include HI, HeI and HeII Lyc absorption")
         .def_readwrite("evolve_Xe", &initial_def_PDE_vars::evolve_Xe, "0: no; 1: evolve XHI & XHeII")

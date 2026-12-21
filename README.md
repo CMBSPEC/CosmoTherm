@@ -95,7 +95,7 @@ For Python, also initialize pybind11 from the CosmoTherm folder.
 git submodule update --init python/pybind11
 ```
 
-To download **all** submodules, including the optional DCpack package, add
+To download **all** submodules, add
 `--recurse-submodules` when cloning or run `git submodule update --init --recursive`
 in an existing clone.
 
@@ -104,15 +104,16 @@ in an existing clone.
 The [Tools directory](Tools/README.md) lists CSpack and DCpack as Git submodules.
 On GitHub, click the commit next to either package to see the exact source
 used by this revision of CosmoTherm. An ordinary clone leaves the two
-directories empty until you fetch them. Run `make CSpack DCpack` for both.
+directories empty. CMake fetches both recorded revisions automatically
+on the first build. To prepare for an offline build, run
+`make CSpack DCpack` while connected.
 
 - **[CSpack](https://github.com/CMBSPEC/CSpack)** supplies the Compton
-  scattering kernels for both C++ and Python. CMake fetches it automatically
-  into `Tools/CSpack/`. To prepare for an offline build, run `make CSpack`
-  while connected.
-- **[DCpack](https://github.com/CMBSPEC/DCpack)** is optional. Run `make DCpack`
-  before building to enable thermalization mode `emission/absorption mode = 5`
-  (DCpack + BR). The default mode 0 keeps the built-in double Compton rates.
+  scattering kernels for both C++ and Python.
+- **[DCpack](https://github.com/CMBSPEC/DCpack)** supplies the thermal
+  double Compton coefficients and pair redistribution for
+  [thermalization mode 5](runfiles/Runfile_Guide.md#dcpack-temperature-convention-in-mode-5).
+  The default mode 0 keeps the built-in double Compton rates.
 
 GitHub source ZIPs omit the submodule contents. The same Make commands
 work in an extracted ZIP using the revisions in `cmake/CSpack.commit` and
@@ -136,7 +137,7 @@ make update-DCpack DCPACK_VERSION=v2.0
 
 The update commands switch the checkout and record the selected commit in
 the corresponding `cmake/*.commit` file. Save local edits in the package
-first. After changing CSpack, run `make` to rebuild the executable or
+first. After changing either package, run `make` to rebuild the executable or
 `python -m pip install --force-reinstall --no-deps .` to rebuild the Python
 interface. To share an update, commit the submodule pointer and its matching
 `.commit` file together in CosmoTherm. For CSpack, stage both with

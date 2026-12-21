@@ -60,6 +60,7 @@
 #ifndef DEFINE_PDE_H
 #define DEFINE_PDE_H
 
+#include <memory>
 #include <sstream>
 #include <iomanip>
 #include "PDE_solver.h"
@@ -134,6 +135,12 @@ struct initial_def_PDE_vars
 
     bool DCpack_emissivity_Y() const
     { return emission_mode==5 && DCpack_treatment=="emissivity_Y"; }
+
+    bool DCpack_exchange() const
+    { return emission_mode==5 && (DCpack_treatment=="full_Y" || DCpack_treatment=="full"); }
+
+    bool DCpack_pairs() const
+    { return (emission_mode==5 && DCpack_treatment=="gould") || DCpack_exchange(); }
 
     bool DCpack_uses_TC() const
     { return DCpack_emissivity_only() || DCpack_emissivity_Y(); }
@@ -674,7 +681,9 @@ struct define_PDE_runflags
  * Between shifts the photon number can change while `Tg_Tz` stays fixed. Get_Tg_eff_N()
  * gives the temperature T_N of a blackbody with that photon number. DCpack uses T_N for
  * the emissivity. Balance is set by Te in DC-equivalent and by the Compton equilibrium
- * temperature T_C in emissivity_only and emissivity_Y. All temperature perturbations are relative to Tg.
+ * temperature T_C in emissivity_only and emissivity_Y. In gould the photon pairs determine
+ * the imbalance and supply all the energy. In full_Y and full, DCpack also computes the
+ * energy exchanged with the electrons. The grid reference temperature is Tg.
  */
 struct vars_PDE_def : Solution_Data
 {
@@ -768,6 +777,7 @@ struct vars_PDE_def : Solution_Data
     double Theta_C_spectrum=0.0;      ///< Linear photon moment shared with the Compton heating integral.
     double DC_soft_energy=0.0;        ///< Net soft energy integral per unit optical depth, divided by kappa_DC.
     vector<double> DC_Y;              ///< Y in occupation units with zero photon number and unit energy.
+    shared_ptr<class DCpack_pairs> DC_pairs;  ///< Pair response on this grid for gould, full_Y and full.
     void init_DCpack_Y();
     void init_DCpack_temperatures(vector<double> &y);
     double H_DCBR;                    // no readers found

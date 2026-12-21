@@ -64,9 +64,7 @@
 //==================================================================================================
 #include "Compton_Kernel.h"
 #include "CSpack.h"
-#ifdef COSMOTHERM_HAS_DCPACK
 #include "DC_mixing_matrix.h"
-#endif
 
 using namespace CSpack_functions;
 using namespace CSpack_kernels;
@@ -109,6 +107,13 @@ using namespace std;
 //
 //==================================================================================================
 #include "./define_PDE_Plugins/define_PDE_variable_access_and_update.cpp"
+
+//==================================================================================================
+//
+// DCpack pair redistribution and electron energy exchange
+//
+//==================================================================================================
+#include "./define_PDE_Plugins/define_PDE_DCpack.cpp"
 
 //==================================================================================================
 //
@@ -249,7 +254,7 @@ void add_photon_emission(double z,
                          vector<double> &Ci, vector<double> &Di)
 {
     // DC-equivalent shares the built-in electron balance and heating integral.
-    // With emissivity_only, BR is the sole contribution here.
+    // The pair module adds thermal DC exchange separately in full_Y and full.
     const bool equivalent=V.inputs.initial.DCpack_equivalent();
 #ifdef OPENMP_ACTIVATED_DEFPDE
 #pragma omp parallel for default(shared)
@@ -889,32 +894,49 @@ void add_Compton_heating(vars_PDE_def &V, double &heating, double dyg_dz,
 // In emissivity_Y the integral of the net soft source supplies one additional
 // scalar constraint. This keeps the photon block diagonal for double Compton.
 //==================================================================================================
-void fcn_jac_DCpack(vars_PDE_def &V, double *f, int col)
+void fcn_jac_DCpack(vars_PDE_def &V, double *f, int col, int band)
 {
+    const bool use_TC=V.inputs.initial.DCpack_uses_TC();
     const bool equivalent=V.inputs.initial.DCpack_equivalent();
     const bool compensate=V.inputs.initial.DCpack_emissivity_Y();
     const int iE=V.neq-3, iC=V.neq-2, iN=V.neq-1;
     int nl=V.runflags.buf, nu=V.nx-nl;
+
+    //----------------------------------------------------------------------------------------------
+    // Algebraic temperature and energy constraints
+    //----------------------------------------------------------------------------------------------
     if(col==-1)
     {
         V.update_DGi_Integrals();
         if(compensate) f[iE]=V.DC_soft_energy;
-        if(!equivalent) f[iC]=V.Theta_C-V.Theta_C_spectrum;
+        if(use_TC) f[iC]=V.Theta_C-V.Theta_C_spectrum;
         // ((1+Theta_N)^3 - 1 - Delta N/N_pl)/3, accurate also near zero.
         f[iN]=V.Theta_N*(1.0+V.Theta_N*(1.0+V.Theta_N/3.0))-V.Get_DG21_G21()/3.0;
     }
     else if(compensate && col==iE) f[iE]=1.0;
-    else if(!equivalent && col==iC) f[iC]=1.0;
+    else if(use_TC && col==iC) f[iC]=1.0;
     else if(col==iN) f[iN]=(1.0+V.Theta_N)*(1.0+V.Theta_N);
     else if(nl<=col && col<nu)
     {
-        if(!equivalent) f[iC]=-V.Int_wx3[col]*V.Fx.nY[col]/I4_Int_pl;
+        if(use_TC) f[iC]=-V.Int_wx3[col]*V.Fx.nY[col]/I4_Int_pl;
         f[iN]=-V.Int_wx3[col]/(V.x[col]*3.0*G21_Int_pl);
         nl=col;
         nu=col+1;
     }
-    else return;
+    else if(!V.DC_pairs || col<V.nx || col>=V.nx+V.nODE) return;
 
+    //----------------------------------------------------------------------------------------------
+    // The pair treatments need only the number-temperature constraint.
+    //----------------------------------------------------------------------------------------------
+    if(V.DC_pairs)
+    {
+        if(V.runflags.emission && V.z>2.0e+3) V.DC_pairs->add_source(V, f, col, band);
+        return;
+    }
+
+    //----------------------------------------------------------------------------------------------
+    // Diagonal emissivity and optional Y compensation
+    //----------------------------------------------------------------------------------------------
     // In DC-equivalent the ordinary emission terms already supply the rates and
     // their photon and Te derivatives. Only the dependence on T_N remains here.
     if(equivalent && col!=iN) return;
@@ -932,7 +954,6 @@ void fcn_jac_DCpack(vars_PDE_def &V, double *f, int col)
         if(col==iE) return;
     }
 
-#ifdef COSMOTHERM_HAS_DCPACK
     // Only the number-temperature column needs derivatives of the fit.
     const double r=1.0+V.Theta_N, h=1.0e-6*r;
     const double hi=(V.Th_g*(r+h)>0.03 ? r : r+h);
@@ -942,7 +963,6 @@ void fcn_jac_DCpack(vars_PDE_def &V, double *f, int col)
         DCpack_H_grid(V, r-h, Hlo);
         DCpack_H_grid(V, hi, Hhi);
     }
-#endif
     double soft_energy=0.0;
     for(int i=nl; i<nu; i++)
     {
@@ -956,7 +976,6 @@ void fcn_jac_DCpack(vars_PDE_def &V, double *f, int col)
             source+=rate*V.Gdc[i]*(V.Theta_C-V.Dnx[i]/V.Fx.G[i]);
         else if(col==iC)
             source+=rate*V.Gdc[i];
-#ifdef COSMOTHERM_HAS_DCPACK
         else if(col==iN)
         {
             // Differentiate the complete fit, including r^5, y=x/r and theta_N=r*theta_ref.
@@ -977,7 +996,6 @@ void fcn_jac_DCpack(vars_PDE_def &V, double *f, int col)
             }
             source+=rate*kappa*dH/(hi-lo)*(V.Theta_C-V.Dnx[i]/V.Fx.G[i]);
         }
-#endif
         else source-=rate*V.Gdc[i]/V.Fx.G[i];
 
         if(compensate)
@@ -1504,14 +1522,12 @@ void PDE_CODE_def(int neq, double z,
         // external photon sources
         add_photon_sources(z, DEF, DEF.Csrc, DEF.Dsrc);
     }
-#ifdef COSMOTHERM_HAS_DCPACK
     // A change in T_N alone affects the DC coefficient, leaving BR unchanged.
     else if(iV.emission_mode==5 && z>2.0e+3 && DEF.DCpack_TN_Tg!=1.0+DEF.Theta_N)
     {
         update_DCpack_emissivity(DEF, 1.0+DEF.Theta_N);
         if(iV.DCpack_equivalent()) def_thermalization_matter_emission(z, DEF, DEF.Cem, DEF.Dem);
     }
-#endif
 
     //==============================================================================================
     // Clear both stencils since consecutive columns share f.
@@ -1538,9 +1554,12 @@ void PDE_CODE_def(int neq, double z,
     //else fcn_jac_electron_scattering_CSpack(z, DEF, SD, f, col);
 
     //==============================================================================================
-    // double Compton emissivity update
+    // Double Compton emissivity without a pair matrix
     //==============================================================================================
-    if(iV.emission_mode==5) fcn_jac_DCpack(DEF, f, col);
+    if(iV.emission_mode==5)
+    {
+        if(!DEF.DC_pairs) fcn_jac_DCpack(DEF, f, col, band);
+    }
     else if(DEF.nOAE==1) fcn_jac_DC_emissivity(z, DEF, f, col);
 
     //==============================================================================================
@@ -1709,6 +1728,12 @@ void PDE_CODE_def(int neq, double z,
             f[ind_Te+3]+=(DEF.Cx_HeII1s[col]-DEF.Cx_HeI1s[col]) * fac;
         }
     }
+
+    //==============================================================================================
+    // Add the pair terms last. The ordinary heating calculation resets drhodz_em and the
+    // ionization derivatives above initialize the electron row for each population column.
+    //==============================================================================================
+    if(DEF.DC_pairs) fcn_jac_DCpack(DEF, f, col, band);
 
     return;
 }

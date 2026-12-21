@@ -1,4 +1,4 @@
-# CSpack is required by the solver. DCpack has the same controls but is optional.
+# Initialize and update the two required scattering packages.
 cmake_minimum_required(VERSION 3.15...4.0)
 
 string(REGEX MATCH "CSpack|DCpack" package "${PACKAGE_ACTION}")

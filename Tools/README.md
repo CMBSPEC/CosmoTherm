@@ -10,11 +10,11 @@ make CSpack-version DCpack-version
 
 The first command fills both directories at the recorded versions. The
 second shows the recorded commits and the local versions. An ordinary
-build fetches CSpack automatically. To use DCpack in the thermalization solver,
-run `make DCpack`, rebuild and set `emission/absorption mode = 5`.
-The default `DCpack: treatment = emissivity_only` selects diagonal emissivity
-with local BR. The [runfile guide](../runfiles/Runfile_Guide.md) lists all
-four native names and their implementation status.
+build fetches both packages automatically. To use DCpack in the thermalization
+solver, set `emission/absorption mode = 5`. This retains local bremsstrahlung.
+The default `DCpack: treatment = DC-equivalent` is the closest match to
+built-in DC. The [runfile guide](../runfiles/Runfile_Guide.md#dcpack-temperature-convention-in-mode-5)
+describes the emissivity, pair redistribution and electron exchange settings.
 
 ## Choose a release
 
@@ -26,7 +26,7 @@ make update-CSpack CSPACK_VERSION=v1.2
 make update-DCpack DCPACK_VERSION=v2.0
 ```
 
-After changing CSpack, rebuild with `make` or reinstall the Python interface.
+After changing either package, rebuild with `make` or reinstall the Python interface.
 Save any local changes in the package before switching versions.
 
 ## Share a version change

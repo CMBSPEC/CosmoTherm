@@ -213,23 +213,24 @@ DC and BR denote the built-in double Compton and bremsstrahlung treatments.
 | `4` | DC + BRpack |
 | `5` | DCpack + BR |
 
-For mode 5, run `make DCpack` before building CosmoTherm or installing its
-Python interface. **`DC-equivalent` is the default for mode 5 and the closest
+CMake fetches DCpack automatically. **`DC-equivalent` is the default for mode 5 and the closest
 match to built-in DC.** DCpack replaces only the DC emission coefficient.
 Detailed balance uses the electron temperature $T_e$. The electrons supply
 the energy for DC emission and regain energy through DC absorption.
 
 The DCpack treatment leaves bremsstrahlung unchanged. The names are
-case-sensitive. Only `emissivity_Y` currently redistributes energy among
-photons, using a Y distortion to approximate the response of the hard photons.
+case-sensitive. Both `emissivity_Y` and `gould` draw energy from the radiation.
+The former approximates the hard photon response with a Y distortion.
+The latter follows photon pairs using DCpack's mixing matrix.
 
-| DCpack treatment | Double Compton physics | CosmoTherm solver |
+| DCpack treatment | Soft source and hard photon redistribution | DC energy exchange with electrons |
 |---|---|---|
-| `DC-equivalent` | Balance at $T_e$ with DC heating and cooling of the electrons | Available (default) |
-| `emissivity_only` | Balance at $T_C$ without DC heating or cooling of the electrons | Available |
-| `emissivity_Y` | Same soft source as `emissivity_only` with a compensating Y distortion and zero net DC energy transfer | Available |
-| `gould` | Cold photon redistribution with no electron energy exchange | Pending |
-| `full` | Thermal photon redistribution and electron energy exchange | Pending |
+| `DC-equivalent` (default) | Diagonal emissivity with balance at $T_e$ | Electrons supply all net emission energy |
+| `emissivity_only` | Diagonal emissivity with balance at $T_C$ | None |
+| `emissivity_Y` | Same soft source as `emissivity_only` with a compensating Y distortion | None |
+| `gould` | Cold pair redistribution with thermal emissivity | None |
+| `full_Y` | Thermal DC emission with a compensating Y distortion | Integrated thermal pair exchange |
+| `full` | Thermal DC emission and redistribution with the pair matrix | Integrated thermal pair exchange |
 
 These settings select the DCpack coefficient with the usual electron balance.
 
@@ -240,7 +241,6 @@ DCpack: treatment = DC-equivalent
 
 The parser also accepts `DC_equivalent` for `DC-equivalent` and the older
 value `0` for `emissivity_only`.
-Selecting a pending treatment in mode 5 stops the solve with an explanation.
 Other emission modes ignore this setting. The frequency hierarchy has its own settings.
 
 Ground-state collisional
@@ -353,17 +353,111 @@ by exactly the amount from the soft source. The frequency grid should
 cover both lobes of the Y distortion. This treatment omits the full
 two-photon redistribution kernel.
 
+#### Photon pair redistribution in `gould`
+
+```ini
+emission/absorption mode = 5
+DCpack: treatment = gould
+```
+
+DCpack uses the cold Gould distribution for the two hard frequencies
+$v$ and $u=v+s$, with $s\le v$. It retains the thermal emission coefficient
+at $T_N$. A net emission moves a hard photon from $u$ to $v$ and creates
+a photon at $s$. Absorption reverses the transfer. The hard photons
+supply all the energy. There is no direct DC term in the electron
+equation. Ordinary Compton scattering and bremsstrahlung are unchanged.
+
+Both hard frequencies enter the imbalance, so there is no prescribed
+$T_C$ or $T_e$ in the pair term. On the thermal grid $y_i=x_i/r$,
+use the residual relative to the number-matched blackbody,
+
+$$
+\Delta n_{N,i}=\Delta n(x_i)-[n_{\rm Pl}(y_i)-n_{\rm Pl}(x_i)].
+$$
+
+For DCpack's thermal-grid Gould matrix $M$, the rate is
+
+$$
+\left.\frac{\partial n_i}{\partial\tau}\right|_{\rm DC}
+=\frac{4\alpha}{3\pi}\frac{\theta_{\rm ref}^2 I_4^{\rm Pl} r^5}{x_i^3}
+\sum_{j\ne i} M_{ij}
+\left[\frac{\Delta n_{N,j}}{G(y_j)}-\frac{\Delta n_{N,i}}{G(y_i)}\right].
+$$
+
+A common perturbation $\Delta n_{N,i}/G(y_i)$ cancels. The net rates
+on the active solver grid obey
+$\sum_i w_i x_i^3\,\partial_\tau n_i|_{\rm DC}=0$ and
+$\sum_i w_i x_i^2\,\partial_\tau n_i|_{\rm hard}=0$.
+Only the soft term changes photon number.
+
+#### Electron exchange in `full_Y` and `full`
+
+```ini
+emission/absorption mode = 5
+DCpack: treatment = full_Y
+```
+
+Switch to `full` to resolve the hard photon response with DCpack's thermal
+pair matrix. Both settings use the same thermal soft source. They also
+give the same electron heating or cooling for a given spectrum and electron
+temperature. The ordinary Compton solver is selected independently.
+
+Write $r=T_N/T_{\rm ref}$ and
+$\Theta_e=(T_e-T_N)/T_N=(\mathrm{Drho}-\Theta_N)/r$.
+In the expression for the Gould rate above, use the thermal matrix and
+add $E_i[\Theta_e-\Delta n_{N,i}/G(y_i)]$ to the matrix sum before multiplying by the prefactor.
+Here $E_i$ is DCpack's temperature column for the complete photon response.
+With $w_i$ integrating $dx$ and
+$\kappa_{\rm ref}=4\alpha\theta_{\rm ref}^2 I_4^{\rm Pl}/(3\pi)$,
+the total photon energy gain per unit Thomson depth is
+
+$$
+Q_\gamma=\sum_i w_i x_i^3\left.\frac{\partial n_i}{\partial\tau}\right|_{\rm DC}
+=\kappa_{\rm ref}r^5\sum_i w_i E_i
+\left[\Theta_e-\frac{\Delta n_{N,i}}{G(y_i)}\right].
+$$
+
+The electron equation receives the opposite energy change, converted to
+temperature using the matter heat capacity. The heating output includes
+this contribution. If $Q_{\rm soft}$ is the energy moment of the soft
+source, the hard response must supply $Q_\gamma-Q_{\rm soft}$.
+In `full_Y` this multiplies the number-conserving Y shape of unit energy.
+In `full` DCpack supplies the frequency dependence directly. In both cases
+only the soft source changes photon number. The net DC source vanishes for
+a blackbody at $T_N=T_e$, including after a reference temperature shift.
+
+#### Numerical treatment of the three pair settings
+
+CosmoTherm evaluates local absorption and the thermal $H_{\rm DC}$
+at every active solver frequency. For up to 512 active bins with positive
+weights it uses those bins directly for DCpack. Otherwise it interpolates
+the nonlocal response on a logarithmic grid of at most 512 bins. Both
+transfers use cubic interpolation in $\ln x$. For `gould` and `full` the
+solver uses $G$ and $Y$ to correct residual number and energy errors
+from interpolation on its own quadrature. The energy target is zero in
+`gould` and $Q_\gamma$ in `full`.
+
+The solver caches four neighboring matrices and interpolates their
+response in $\theta_N$ and $\ln r$. The banded PDE solver keeps local
+absorption in its Newton matrix and evaluates the full pair response
+at each trial spectrum. The thermal settings retain the complete electron
+row in the banded solve. This row is integrated once per temperature update.
+A full photon Jacobian also includes the off-diagonal derivatives. This treatment targets smooth,
+nearly thermal spectra. Check the pair resolution before using it for
+narrow injection lines.
+
 #### Coupling to the spectrum
 
-All three treatments use an algebraic constraint for $T_N/T_{\rm ref}-1$.
+All six treatments use an algebraic constraint for $T_N/T_{\rm ref}-1$.
 Both emissivity treatments also use $\Theta_C$ from the Compton heating
 loop. For `emissivity_Y` a third scalar constraint tracks $E_{\rm soft}$
 in units of the DC prefactor. Its derivatives include the local photon
-imbalance and both temperature moments. These constraints keep
-the DC part of the photon block diagonal while retaining the response
-of every frequency to a change in any photon bin. The Jacobian includes
+imbalance and both temperature moments. The three treatments without pair
+redistribution keep the DC photon block diagonal through these constraints.
+The three pair treatments use only the number constraint. The Jacobian includes
 the variation of $r^5 H_{\rm DC}(x/r,r\theta_{\rm ref})$ in the photon
-equation and, for `DC-equivalent`, in the electron equation. The solver
+equation. In `DC-equivalent`, `full_Y` and `full` it also includes the
+dependence of the electron heating rate on the number temperature. The solver
 reinitializes the active constraints after each reference temperature shift.
 
 In mode 5, columns 21–23 of the `Temperatures` file give
@@ -404,7 +498,7 @@ the fractional change $r^5-1$.
 | `convergence` | Repeats the selected solver at 1, 2 and 4 times the frequency resolution. |
 | `DC_comparison` | Compares DC + BR (mode 0) with DCpack + BR (mode 5) on the same grid. |
 
-For a live double Compton comparison, build with DCpack and Grace and use
+For a live double Compton comparison, build with Grace and use
 the following settings in a thermalization runfile.
 
 ```ini
@@ -415,7 +509,8 @@ Grace: plot type = DIx
 
 This setup overrides `emission/absorption mode`. The mode 5 run uses
 `DCpack: treatment`, which defaults to `DC-equivalent`. Set it to
-`emissivity_only` to reproduce the earlier comparison.
+`gould` for cold pair redistribution, `full_Y` or `full` for thermal exchange
+with electrons, or `emissivity_only` to reproduce the earlier comparison.
 Both solutions use the selected Compton solver, local bremsstrahlung and
 the same output redshifts. Grace overlays the two spectra as they evolve.
 With `write output = 2`, the spectra and temperature histories go into separate

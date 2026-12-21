@@ -171,23 +171,18 @@ set(RECFASTPP_PATH         "${CMAKE_SOURCE_DIR}/Tools/Cosmology/Recfast++/")
 #============================================================================//
 # Scattering packages
 #============================================================================//
-# CSpack supplies sources for cosmotherm_lib, so fetch its pin before CMake
-# inspects the source list. Changing the pin also updates an existing build.
-function(prepare_cspack)
-    set(PACKAGE_ACTION CSpack)
+# Fetch the pinned sources before CMake inspects the library source list.
+function(prepare_scattering_package PACKAGE_ACTION)
     include(cmake/ScatteringPackage.cmake)
 endfunction()
-prepare_cspack()
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CSpack.commit")
-set(CSPACK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Tools/CSpack/CSpack")
 
-# Watch for a checkout created by make DCpack. Only the thermal coefficients
-# and mixing matrix are needed, with no dependency on the DCcalc executable.
+set(CSPACK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Tools/CSpack/CSpack")
 set(DCPACK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Tools/DCpack")
-file(GLOB DCPACK_SOURCE CONFIGURE_DEPENDS "${DCPACK_DIR}/Source/DC_mixing_matrix.cpp")
 
 foreach(package IN ITEMS CSpack DCpack)
+    prepare_scattering_package(${package})
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/${package}.commit")
     foreach(action IN ITEMS ${package} ${package}-version update-${package})
         add_custom_target(${action}
             COMMAND "${CMAKE_COMMAND}" "-DPACKAGE_ACTION=${action}"
@@ -367,6 +362,7 @@ add_library(cosmotherm_lib STATIC
     ${RECFASTPP_SOURCES}
     ${TOOLS_SOURCES}
     ${CSPACK_SOURCES}
+    ${DCPACK_DIR}/Source/DC_mixing_matrix.cpp
     ${THERMALIZATION_SOURCES}
     ${ANISOTROPY_SOURCES}
     ${FREQUENCY_HIERARCHY_SOURCES}
@@ -376,16 +372,9 @@ add_library(cosmotherm_lib STATIC
 
 # Recheck the checkout before incremental builds, including after a manual
 # revision change or removal of the external directory.
-add_dependencies(cosmotherm_lib CSpack)
-
-if(DCPACK_SOURCE)
-    add_dependencies(cosmotherm_lib DCpack)
-    target_sources(cosmotherm_lib PRIVATE ${DCPACK_SOURCE})
-    set_property(SOURCE Thermalization_Module/define_PDE.cpp ${DCPACK_SOURCE}
-                 APPEND PROPERTY INCLUDE_DIRECTORIES "${DCPACK_DIR}/Include")
-    set_property(SOURCE Thermalization_Module/define_PDE.cpp
-                 APPEND PROPERTY COMPILE_DEFINITIONS COSMOTHERM_HAS_DCPACK)
-endif()
+add_dependencies(cosmotherm_lib CSpack DCpack)
+set_property(SOURCE Thermalization_Module/define_PDE.cpp ${DCPACK_DIR}/Source/DC_mixing_matrix.cpp
+             APPEND PROPERTY INCLUDE_DIRECTORIES "${DCPACK_DIR}/Include")
 
 # Python loads this library through the _core module. Compile it so its code
 # can run at any memory address, as shared modules require on platforms like Linux.

@@ -75,7 +75,7 @@ the chart's package names describe their physical roles.
 |---|---|---|
 | **CSpack: Compton scattering** | `Tools/CSpack/CSpack/` (external checkout), built on `Tools/Compton_Kernel/` | Redistributes photons through scattering with electrons, using an exact kernel formulation with approximations available for extreme regimes. |
 | **BRpack: bremsstrahlung** | `Tools/Bremsstrahlung/` | Supplies free-free emission and absorption, including interpolated thermal Gaunt factors. |
-| **DCpack: double Compton** | `Tools/Bremsstrahlung/Gaunt_factors.cpp`, `Tools/DCpack/` | The default uses the built-in rates. Thermalization mode 5 combines DCpack diagonal emissivity with local bremsstrahlung. |
+| **DCpack: double Compton** | `Thermalization_Module/define_PDE.cpp`, `Thermalization_Module/define_PDE_Plugins/define_PDE_DCpack.cpp`, `Tools/DCpack/` | Mode 0 uses built-in rates. Mode 5 combines local bremsstrahlung with DCpack. The pair module handles `gould`, `full_Y` and `full`, including the thermal electron exchange and Jacobian. |
 | **H and He atoms** | `Tools/Hydrogenic/`, `Tools/Line_profiles/` | Provides atomic levels, transition rates and line physics. |
 
 ## Energy release, photon sources and perturbations

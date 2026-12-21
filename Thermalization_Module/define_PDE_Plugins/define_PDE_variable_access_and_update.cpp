@@ -133,7 +133,6 @@ void vars_PDE_def::update_ye(double z, double Dz)
 //==================================================================================================
 // DCpack emissivity on the grid
 //==================================================================================================
-#ifdef COSMOTHERM_HAS_DCPACK
 // Evaluate H_DC_Tz across the active grid. DCpack projects the Wien fit once
 // at this temperature and reuses it at every frequency.
 static void DCpack_H_grid(const vars_PDE_def &V, double r, vector<double> &H)
@@ -162,7 +161,6 @@ static void update_DCpack_emissivity(vars_PDE_def &V, double TN_Tg)
     V.DCpack_Th_g=V.Th_g;
     V.DCpack_TN_Tg=TN_Tg;
 }
-#endif
 
 //==================================================================================================
 // update Gaunt factors
@@ -190,9 +188,7 @@ void vars_PDE_def::update_Gaunt_factors()
 
         for(int i=nl; i<nu; i++) Gdc[i]=fc*Gaunt_fac_DC(x[i], Tg, Te, Np, NHeII, NHeIII);
     }
-#ifdef COSMOTHERM_HAS_DCPACK
     else if(z>2.0e+3 && emission_mode==5) update_DCpack_emissivity(*this, 1.0+Theta_N);
-#endif
 
     // In mode 5 Gdc is a physical emissivity. Convert it to a Gaunt factor
     // at the trial electron temperature only when computing DC-equivalent.

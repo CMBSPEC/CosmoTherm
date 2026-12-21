@@ -9,18 +9,11 @@ string initial_def_PDE_vars::emission_mode_error() const
     if(emission_mode>5) return "Unknown emission/absorption mode. Choose 0 to 5 or a negative value to switch off emission.";
     if(emission_mode!=5) return "";
 
-    if(DCpack_treatment=="gould" || DCpack_treatment=="full")
-        return "DCpack: treatment = "+DCpack_treatment+" is recognized, but its thermalization solver "
-               "implementation is pending. Use DC-equivalent, emissivity_only or emissivity_Y.";
-    if(!DCpack_equivalent() && !DCpack_uses_TC())
-        return "Unknown DCpack: treatment = "+DCpack_treatment+". Choose DC-equivalent, emissivity_only "
-               "or emissivity_Y. Solver support for gould and full is pending.";
+    if(!DCpack_equivalent() && !DCpack_uses_TC() && !DCpack_pairs())
+        return "Unknown DCpack: treatment = "+DCpack_treatment+". Choose DC-equivalent, emissivity_only, "
+               "emissivity_Y, gould, full_Y or full.";
 
-#ifndef COSMOTHERM_HAS_DCPACK
-    return "Mode 5 requires DCpack. Run 'make DCpack' and rebuild CosmoTherm or reinstall the Python interface.";
-#else
     return "";
-#endif
 }
 
 //==================================================================================================
@@ -599,7 +592,6 @@ void vars_PDE_def::init_DCpack_temperatures(vector<double> &y)
     if(use_TC) y[neq-2]=dTC/I4_Int_pl;
     y[neq-1]=special_func_photon_integrals(dN/G21_Int_pl, 1.0/3.0);
 
-#ifdef COSMOTHERM_HAS_DCPACK
     if(inputs.initial.DCpack_emissivity_Y())
     {
         y[neq-3]=0.0;
@@ -613,7 +605,6 @@ void vars_PDE_def::init_DCpack_temperatures(vector<double> &y)
         }
         y[neq-3]/=const_kappa_dc*Th_g*Th_g*I4_Int_pl;
     }
-#endif
 }
 
 void vars_PDE_def::update_Solution(double z, const double *y)
@@ -719,7 +710,9 @@ void vars_PDE_def::initialize_x_vars(string mode, bool show_mess)
     }
 
     initialze_PDE_Integral_weights(*this, x, PDE_D.LG.Int_li);
-    if(inputs.initial.DCpack_emissivity_Y()) init_DCpack_Y();
+    if(inputs.initial.DCpack_emissivity_Y() || inputs.initial.DCpack_pairs()) init_DCpack_Y();
+    DC_pairs.reset();
+    if(inputs.initial.DCpack_pairs()) DC_pairs=make_shared<DCpack_pairs>(*this);
 
     return;
 }
