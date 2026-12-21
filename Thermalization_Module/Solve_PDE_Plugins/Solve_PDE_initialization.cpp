@@ -265,7 +265,7 @@ void update_errors_Lyc(Cosmos &cosm, double z, int nx, ODE_solver_accuracies &to
 
 //==================================================================================================
 void init_ODE_Solver(double z,
-                     const vars_PDE_def &V,
+                     vars_PDE_def &V,
                      ODE_solver_Solution &Sz,
                      ODE_solver_accuracies &tols)
 {

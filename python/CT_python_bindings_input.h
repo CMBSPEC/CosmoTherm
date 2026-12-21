@@ -329,7 +329,8 @@ is configured through ``FHParameters`` instead.
             "DCpack supplies only the DC emission coefficient. Detailed balance uses the electron "
             "temperature. Electrons supply the energy for DC emission and regain it in absorption. "
             "Choose emissivity_only for Compton-temperature balance without DC electron heating. "
-            "Solver support for emissivity_Y, gould and full is pending.")
+            "Choose emissivity_Y to add a compensating Y distortion that conserves photon energy. "
+            "Solver support for gould and full is pending.")
         .def_readwrite("exclude_CMB", &initial_def_PDE_vars::exclude_CMB, "Switch to include CMB blackbody for evolution")
         .def_readwrite("include_Lyc_absorption", &initial_def_PDE_vars::include_Lyc_absorption, "Switch to include HI, HeI and HeII Lyc absorption")
         .def_readwrite("evolve_Xe", &initial_def_PDE_vars::evolve_Xe, "0: no; 1: evolve XHI & XHeII")

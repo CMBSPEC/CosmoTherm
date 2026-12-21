@@ -374,9 +374,9 @@ void All_Runtime_Data::initialize_all(double Drho_rho, int hmode,
     double zs=inp.zs, ze=inp.ze;
 
     ASD.V.nODE=1+(startup.initial.evolve_Xe ? 3 : 0); // add three equations [HI, HeI and HeII]
-    // Both DCpack treatments need T_N. Only emissivity_only also needs T_C.
+    // T_N, optionally T_C, and the net soft energy for the compensating Y source.
     if(startup.initial.emission_mode==5)
-        ASD.V.nOAE=startup.initial.DCpack_emissivity_only() ? 2 : 1;
+        ASD.V.nOAE=1+startup.initial.DCpack_uses_TC()+startup.initial.DCpack_emissivity_Y();
     else ASD.V.nOAE=!startup.initial.solve_Idc_integral;
 
     inp.npts*=nx_fac;                                 // increase number of points by some factor

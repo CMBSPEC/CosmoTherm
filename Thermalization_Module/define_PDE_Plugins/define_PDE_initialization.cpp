@@ -9,12 +9,12 @@ string initial_def_PDE_vars::emission_mode_error() const
     if(emission_mode>5) return "Unknown emission/absorption mode. Choose 0 to 5 or a negative value to switch off emission.";
     if(emission_mode!=5) return "";
 
-    if(DCpack_treatment=="emissivity_Y" || DCpack_treatment=="gould" || DCpack_treatment=="full")
+    if(DCpack_treatment=="gould" || DCpack_treatment=="full")
         return "DCpack: treatment = "+DCpack_treatment+" is recognized, but its thermalization solver "
-               "implementation is pending. Use DC-equivalent or emissivity_only.";
-    if(!DCpack_equivalent() && !DCpack_emissivity_only())
-        return "Unknown DCpack: treatment = "+DCpack_treatment+". Choose DC-equivalent or emissivity_only. "
-               "Solver support for emissivity_Y, gould and full is pending.";
+               "implementation is pending. Use DC-equivalent, emissivity_only or emissivity_Y.";
+    if(!DCpack_equivalent() && !DCpack_uses_TC())
+        return "Unknown DCpack: treatment = "+DCpack_treatment+". Choose DC-equivalent, emissivity_only "
+               "or emissivity_Y. Solver support for gould and full is pending.";
 
 #ifndef COSMOTHERM_HAS_DCPACK
     return "Mode 5 requires DCpack. Run 'make DCpack' and rebuild CosmoTherm or reinstall the Python interface.";
@@ -49,6 +49,7 @@ void initialze_PDE_def_vars_x(vars_PDE_def &DEF, const vector<double> &xa, bool 
     DEF.Esc.resize(nx, 0.0); DEF.Fsc.resize(nx, 0.0);  // for non-linear terms [SKA]
     DEF.fsc.resize(nx, 0.0);
     DEF.Gdc.resize(nx, 0.0); DEF.Gbr.resize(nx, 0.0); DEF.Gtot.resize(nx, 0.0);
+    DEF.DCpack_Th_g=-1.0;  // A new grid needs a new emissivity even at the same temperature.
     DEF.Cem.resize(nx, 0.0); DEF.Dem.resize(nx, 0.0);
     DEF.dCem_drho.resize(nx, 0.0); DEF.dDem_drho.resize(nx, 0.0);
     DEF.dCem_dXi.resize(nx, 0.0); DEF.dDem_dXi.resize(nx, 0.0);
@@ -559,10 +560,36 @@ void vars_PDE_def::init(double zs, double ze,
     return;
 }
 
-// Initialise the active constraints from the actual spectrum, also after a change of reference.
-void vars_PDE_def::init_DCpack_temperatures(vector<double> &y) const
+// Normalise the linear Y shape on the same active grid as the soft DC source.
+// Subtract the small residual photon number along G before fixing the energy.
+void vars_PDE_def::init_DCpack_Y()
 {
-    const bool use_TC=inputs.initial.DCpack_emissivity_only();
+    const int nl=runflags.buf, nu=nx-nl;
+    long double number_G=0.0, number_Y=0.0;
+    for(int i=nl; i<nu; i++)
+    {
+        number_G+=Int_wx2[i]*Fx.G[i];
+        number_Y+=Int_wx2[i]*Fx.Y[i];
+    }
+    if(!(number_G>0.0)) throw_error("init_DCpack_Y", "Frequency grid does not resolve the blackbody.");
+
+    const double shift=number_Y/number_G;
+    DC_Y.assign(nx, 0.0);
+    long double energy=0.0;
+    for(int i=nl; i<nu; i++)
+    {
+        DC_Y[i]=Fx.Y[i]-shift*Fx.G[i];
+        energy+=Int_wx3[i]*DC_Y[i];
+    }
+    if(!(energy>0.0 && isfinite(energy)))
+        throw_error("init_DCpack_Y", "Frequency grid does not resolve the Y energy integral.");
+    for(int i=nl; i<nu; i++) DC_Y[i]/=energy;
+}
+
+// Initialise the active constraints from the actual spectrum, also after a change of reference.
+void vars_PDE_def::init_DCpack_temperatures(vector<double> &y)
+{
+    const bool use_TC=inputs.initial.DCpack_uses_TC();
     double dTC=0.0, dN=0.0;
     for(int i=runflags.buf; i<nx-runflags.buf; i++)
     {
@@ -572,6 +599,22 @@ void vars_PDE_def::init_DCpack_temperatures(vector<double> &y) const
     }
     if(use_TC) y[neq-2]=dTC/I4_Int_pl;
     y[neq-1]=special_func_photon_integrals(dN/G21_Int_pl, 1.0/3.0);
+
+#ifdef COSMOTHERM_HAS_DCPACK
+    if(inputs.initial.DCpack_emissivity_Y())
+    {
+        y[neq-3]=0.0;
+        if(!runflags.emission || z<=2.0e+3) return;
+        update_DCpack_emissivity(*this, 1.0+y[neq-1]);
+        for(int i=runflags.buf; i<nx-runflags.buf; i++)
+        {
+            if(Gdc[i]==0.0) continue;
+            const double rate=Gdc[i]/(x[i]*x[i]*Fx.one_m_exp_mx[i]);
+            y[neq-3]+=Int_wx3[i]*rate*(y[neq-2]-y[i]/Fx.G[i]);
+        }
+        y[neq-3]/=const_kappa_dc*Th_g*Th_g*I4_Int_pl;
+    }
+#endif
 }
 
 void vars_PDE_def::update_Solution(double z, const double *y)
@@ -588,7 +631,8 @@ void vars_PDE_def::update_Solution(double z, const double *y)
 
     if(inputs.initial.emission_mode==5)
     {
-        if(inputs.initial.DCpack_emissivity_only()) Theta_C=y[neq-2];
+        if(inputs.initial.DCpack_emissivity_Y()) DC_soft_energy=y[neq-3];
+        if(inputs.initial.DCpack_uses_TC()) Theta_C=y[neq-2];
         Theta_N=y[neq-1];
     }
     else if(nOAE==1) Idc=y[neq-1];
@@ -676,6 +720,7 @@ void vars_PDE_def::initialize_x_vars(string mode, bool show_mess)
     }
 
     initialze_PDE_Integral_weights(*this, x, PDE_D.LG.Int_li);
+    if(inputs.initial.DCpack_emissivity_Y()) init_DCpack_Y();
 
     return;
 }
@@ -693,6 +738,7 @@ void vars_PDE_def::reinitialize_vars_PDE_def(string mode, double zrein,
 
     Tg_Tz=Tref/Tz;
     Tg=Tref;
+    Th_g=const_kb_mec2*Tg;  // The DC energy constraint already needs the shifted reference.
 
     //----------------------------------------------------------------------------------------------
     // starting point is current DT_Tg_shift_tot = Ts/Tin-1 --> 1/Tin == (1+DT_Tg_shift_tot)/Ts

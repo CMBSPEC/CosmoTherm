@@ -130,6 +130,13 @@ struct initial_def_PDE_vars
 
     bool DCpack_emissivity_only() const
     { return emission_mode==5 && DCpack_treatment=="emissivity_only"; }
+
+    bool DCpack_emissivity_Y() const
+    { return emission_mode==5 && DCpack_treatment=="emissivity_Y"; }
+
+    bool DCpack_uses_TC() const
+    { return DCpack_emissivity_only() || DCpack_emissivity_Y(); }
+
     string emission_mode_error() const;  ///< Empty for an available combination of emission settings.
     double zlate;                ///< A copy of ::inputs_Solve_PDE::zlate.
     //==================================================================================
@@ -661,7 +668,7 @@ struct define_PDE_runflags
  * Between shifts the photon number can change while `Tg_Tz` stays fixed. Get_Tg_eff_N()
  * gives the temperature T_N of a blackbody with that photon number. DCpack uses T_N for
  * the emissivity. Balance is set by Te in DC-equivalent and by the Compton equilibrium
- * temperature T_C in emissivity_only. All temperature perturbations are relative to Tg.
+ * temperature T_C in emissivity_only and emissivity_Y. All temperature perturbations are relative to Tg.
  */
 struct vars_PDE_def : Solution_Data
 {
@@ -680,7 +687,7 @@ struct vars_PDE_def : Solution_Data
     // information about state of the solution
     //==============================================================================================
     int nODE;                         ///< number of ODEs. Usually this is 1 or 4: the electron temperature, plus XHI, XHeI and XHeII when those are solved for.
-    int nOAE;                         ///< Algebraic constraints. Mode 5 has one or two photon moments. Built-in DC has zero or one.
+    int nOAE;                         ///< Algebraic constraints. Mode 5 has one to three photon moments. Built-in DC has zero or one.
     int neq;                          ///< Total size of the system, nx + nODE + nOAE.
     double Hz;                        ///< Hubble rate at the current redshift, in 1/s.
     double Ne;
@@ -749,10 +756,14 @@ struct vars_PDE_def : Solution_Data
     double DI4;                       // no readers found
     double Idc;                       ///< DC integral in grid units. Mode 5 uses I4_Int_pl*(Tg_N/Tg)^5.
     double DIdc;                      ///< Idc - I4_Int_pl, evaluated accurately for small shifts.
-    // Mode 5 appends Theta_N to the ODEs. Only emissivity_only also needs Theta_C.
+    // Mode 5 ends with Theta_N. The emissivity treatments also use Theta_C.
+    // In emissivity_Y a third constraint supplies the energy for the compensating Y source.
     double Theta_C=0.0, Theta_N=0.0;  ///< Trial values of T_C/Tg-1 and T_N/Tg-1.
     double Theta_C_spectrum=0.0;      ///< Linear photon moment shared with the Compton heating integral.
-    void init_DCpack_temperatures(vector<double> &y) const;
+    double DC_soft_energy=0.0;        ///< Net soft energy integral per unit optical depth, divided by kappa_DC.
+    vector<double> DC_Y;              ///< Y in occupation units with zero photon number and unit energy.
+    void init_DCpack_Y();
+    void init_DCpack_temperatures(vector<double> &y);
     double H_DCBR;                    // no readers found
     double dH_DCBR_drho;              // no readers found
     double rho_eq;                    // no readers found
@@ -850,6 +861,8 @@ struct vars_PDE_def : Solution_Data
      *  when something has changed.
      */
     ///@{
+    double DCpack_Th_g=-1.0;          ///< Reference temperature used for Gdc.
+    double DCpack_TN_Tg=0.0;          ///< Number temperature ratio used for Gdc.
     double rho_pre;
     double z_pre;
     double zdum;                      // no readers found; retained in its original member order

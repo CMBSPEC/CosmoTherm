@@ -866,7 +866,7 @@ void compute_Xi_derivative_Dn_Te(double z, vars_PDE_def &DEF, int iX,
 void add_Compton_heating(vars_PDE_def &V, double &heating, double dyg_dz,
                          const Solver_data_setup *SD=nullptr)
 {
-    const bool use_TC=V.inputs.initial.DCpack_emissivity_only();
+    const bool use_TC=V.inputs.initial.DCpack_uses_TC();
     const bool nonlinear=SD || V.runflags.add_nonlinear_terms;
     const vector<double> &G=SD ? SD->G : V.Fx.G;
     const vector<double> &nY=SD ? SD->Y : V.Fx.nY;
@@ -885,22 +885,25 @@ void add_Compton_heating(vars_PDE_def &V, double &heating, double dyg_dz,
 }
 
 //==================================================================================================
-// T_N sets the DCpack coefficient in both treatments. In emissivity_only the second
-// constraint supplies the Compton temperature for balance. Both shifts refer to Tg.
-// Scalar constraints keep the photon block diagonal for double Compton.
+// The last two constraints set T_N and, when needed, T_C relative to Tg.
+// In emissivity_Y the integral of the net soft source supplies one additional
+// scalar constraint. This keeps the photon block diagonal for double Compton.
 //==================================================================================================
 void fcn_jac_DCpack(vars_PDE_def &V, double *f, int col)
 {
     const bool equivalent=V.inputs.initial.DCpack_equivalent();
-    const int iC=V.neq-2, iN=V.neq-1;
+    const bool compensate=V.inputs.initial.DCpack_emissivity_Y();
+    const int iE=V.neq-3, iC=V.neq-2, iN=V.neq-1;
     int nl=V.runflags.buf, nu=V.nx-nl;
     if(col==-1)
     {
         V.update_DGi_Integrals();
+        if(compensate) f[iE]=V.DC_soft_energy;
         if(!equivalent) f[iC]=V.Theta_C-V.Theta_C_spectrum;
         // ((1+Theta_N)^3 - 1 - Delta N/N_pl)/3, accurate also near zero.
         f[iN]=V.Theta_N*(1.0+V.Theta_N*(1.0+V.Theta_N/3.0))-V.Get_DG21_G21()/3.0;
     }
+    else if(compensate && col==iE) f[iE]=1.0;
     else if(!equivalent && col==iC) f[iC]=1.0;
     else if(col==iN) f[iN]=(1.0+V.Theta_N)*(1.0+V.Theta_N);
     else if(nl<=col && col<nu)
@@ -916,6 +919,19 @@ void fcn_jac_DCpack(vars_PDE_def &V, double *f, int col)
     // their photon and Te derivatives. Only the dependence on T_N remains here.
     if(equivalent && col!=iN) return;
     if(!V.runflags.emission || V.z<=2.0e+3) return;
+
+    // Keep the energy unknown in units of kappa_DC, independent of the redshift
+    // step variable. Only the photons supply the energy of the net soft source.
+    const double kappa=const_kappa_dc*V.Th_g*V.Th_g*I4_Int_pl;
+    const double scale=V.dtau_C_dz*kappa;
+    if(compensate && scale==0.0) return;
+    if(compensate && (col==-1 || col==iE))
+    {
+        const double energy=scale*(col==-1 ? V.DC_soft_energy : 1.0);
+        for(int i=nl; i<nu; i++) f[i]-=V.DC_Y[i]*energy;
+        if(col==iE) return;
+    }
+
 #ifdef COSMOTHERM_HAS_DCPACK
     // Only the number-temperature column needs derivatives of the fit.
     const double r=1.0+V.Theta_N, h=1.0e-6*r;
@@ -927,15 +943,19 @@ void fcn_jac_DCpack(vars_PDE_def &V, double *f, int col)
         DCpack_H_grid(V, hi, Hhi);
     }
 #endif
+    double soft_energy=0.0;
     for(int i=nl; i<nu; i++)
     {
         if(V.Gdc[i]==0.0) continue;
         const double x=V.x[i];
         const double rate=V.dtau_C_dz/(x*x*V.Fx.one_m_exp_mx[i]);
+        // Accumulate the DC contribution separately only when its integral is needed.
+        double soft=0.0;
+        double &source=compensate ? soft : f[i];
         if(col==-1)
-            f[i]+=rate*V.Gdc[i]*(V.Theta_C-V.Dnx[i]/V.Fx.G[i]);
+            source+=rate*V.Gdc[i]*(V.Theta_C-V.Dnx[i]/V.Fx.G[i]);
         else if(col==iC)
-            f[i]+=rate*V.Gdc[i];
+            source+=rate*V.Gdc[i];
 #ifdef COSMOTHERM_HAS_DCPACK
         else if(col==iN)
         {
@@ -943,7 +963,6 @@ void fcn_jac_DCpack(vars_PDE_def &V, double *f, int col)
             // Use a one-sided difference at the edges of the DCpack fit.
             const double lo=(x/(r-h)>DC_mixing_matrix::y_cutoff ? r : r-h);
             if(hi<=lo) continue;
-            const double kappa=const_kappa_dc*V.Th_g*V.Th_g*I4_Int_pl;
             const double dH=Hhi[i]-(lo==r ? DC_mixing_matrix::H_DC_Tz(x,V.Th_g,r) : Hlo[i]);
             if(equivalent)
             {
@@ -954,12 +973,21 @@ void fcn_jac_DCpack(vars_PDE_def &V, double *f, int col)
                 f[i]+=df;
                 if(V.runflags.include_H_DCBR)
                     f[V.nx]+=V.convert_drhog_dz*V.Int_wx3[i]*df;
+                continue;
             }
-            else f[i]+=rate*kappa*dH/(hi-lo)*(V.Theta_C-V.Dnx[i]/V.Fx.G[i]);
+            source+=rate*kappa*dH/(hi-lo)*(V.Theta_C-V.Dnx[i]/V.Fx.G[i]);
         }
 #endif
-        else f[i]-=rate*V.Gdc[i]/V.Fx.G[i];
+        else source-=rate*V.Gdc[i]/V.Fx.G[i];
+
+        if(compensate)
+        {
+            f[i]+=soft;
+            soft_energy+=V.Int_wx3[i]*soft;
+        }
     }
+    // Apply the same quadrature to the rate and to every Jacobian column.
+    if(compensate) f[iE]-=soft_energy/scale;
 }
 
 //==================================================================================================
@@ -1476,13 +1504,14 @@ void PDE_CODE_def(int neq, double z,
         // external photon sources
         add_photon_sources(z, DEF, DEF.Csrc, DEF.Dsrc);
     }
-    // The trial number temperature can change at fixed redshift and Te.
-    // Refresh once per right-hand side or Jacobian, which starts with column zero.
-    else if(iV.emission_mode==5 && z>2.0e+3 && col<=0)
+#ifdef COSMOTHERM_HAS_DCPACK
+    // A change in T_N alone affects the DC coefficient, leaving BR unchanged.
+    else if(iV.emission_mode==5 && z>2.0e+3 && DEF.DCpack_TN_Tg!=1.0+DEF.Theta_N)
     {
-        DEF.update_Gaunt_factors();
+        update_DCpack_emissivity(DEF, 1.0+DEF.Theta_N);
         if(iV.DCpack_equivalent()) def_thermalization_matter_emission(z, DEF, DEF.Cem, DEF.Dem);
     }
+#endif
 
     //==============================================================================================
     // reset everything all the time just to be safe

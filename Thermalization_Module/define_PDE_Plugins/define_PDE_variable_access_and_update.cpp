@@ -149,6 +149,19 @@ static void DCpack_H_grid(const vars_PDE_def &V, double r, vector<double> &H)
     DC_mixing_matrix::setup_coefficients(H, V.Th_g*r, rates);
     for(int i=nl; i<nu; i++) H[i]=r5*rates[i].H_DC;
 }
+
+// On a fixed grid the DCpack fit depends only on the reference temperature
+// and T_N/Tg. Reuse it across the residual, Jacobian and changes in Te.
+static void update_DCpack_emissivity(vars_PDE_def &V, double TN_Tg)
+{
+    if(V.DCpack_Th_g==V.Th_g && V.DCpack_TN_Tg==TN_Tg) return;
+
+    const double kappa=const_kappa_dc*V.Th_g*V.Th_g*I4_Int_pl;
+    DCpack_H_grid(V, TN_Tg, V.Gdc);
+    for(int i=V.runflags.buf; i<V.nx-V.runflags.buf; i++) V.Gdc[i]*=kappa;
+    V.DCpack_Th_g=V.Th_g;
+    V.DCpack_TN_Tg=TN_Tg;
+}
 #endif
 
 //==================================================================================================
@@ -159,7 +172,12 @@ void vars_PDE_def::update_Gaunt_factors()
     int emission_mode=inputs.initial.emission_mode;
     int nl=runflags.buf, nu=nx-runflags.buf;
 
-    for(int i=0; i<nx; i++) Gdc[i]=Gbr[i]=0.0;
+    fill(Gbr.begin(), Gbr.end(), 0.0);
+    if(emission_mode!=5 || z<=2.0e+3)
+    {
+        fill(Gdc.begin(), Gdc.end(), 0.0);
+        DCpack_Th_g=-1.0;
+    }
 
     if(emission_mode==0 || emission_mode==2 || emission_mode==5)
         for(int i=nl; i<nu; i++) Gbr[i]=Gaunt_fac_BR(x[i], Tg, Te, Np, NHeII, NHeIII);
@@ -173,17 +191,7 @@ void vars_PDE_def::update_Gaunt_factors()
         for(int i=nl; i<nu; i++) Gdc[i]=fc*Gaunt_fac_DC(x[i], Tg, Te, Np, NHeII, NHeIII);
     }
 #ifdef COSMOTHERM_HAS_DCPACK
-    else if(z>2.0e+3 && emission_mode==5)
-    {
-        // During the implicit solve the number constraint supplies T_N/Tg.
-        const double TN_Tg=1.0+Theta_N;
-
-        // DCpack's Tz argument is the grid reference, i.e. Tg here. H_DC_Tz includes
-        // (TN/Tg)^5 and evaluates H_DC at y=x*Tg/TN and theta_N. Use I4_Int_pl once.
-        const double kappa=const_kappa_dc*Th_g*Th_g*I4_Int_pl;
-        DCpack_H_grid(*this, TN_Tg, Gdc);
-        for(int i=nl; i<nu; i++) Gdc[i]*=kappa;
-    }
+    else if(z>2.0e+3 && emission_mode==5) update_DCpack_emissivity(*this, 1.0+Theta_N);
 #endif
 
     // In mode 5 Gdc is a physical emissivity. Convert it to a Gaunt factor

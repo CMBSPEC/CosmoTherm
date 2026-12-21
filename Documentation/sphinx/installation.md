@@ -61,8 +61,10 @@ DC emission coefficient. Detailed balance uses the electron temperature.
 DC emission takes energy from the electrons and DC absorption returns it.
 
 Choose `"emissivity_only"` for Compton-temperature balance without DC
-electron heating. The solver recognizes `emissivity_Y`, `gould` and `full`
-as pending treatments.
+electron heating. With `"emissivity_Y"`, a compensating Y distortion
+supplies the soft photons' net energy from the radiation while preserving
+the soft source's photon production rate. Solver support for `gould` and
+`full` is pending.
 
 Run `make CSpack-version DCpack-version` to compare the recorded revisions
 with any local checkouts. To change a version, run `make update-CSpack` or

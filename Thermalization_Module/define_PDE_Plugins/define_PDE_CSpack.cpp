@@ -619,7 +619,7 @@ void fcn_jac_electron_scattering_CSpack_full(double z,
         // The full kernel supplies the energy exchange instead of the Kompaneets integral.
         if(z>=SD.znonrel)
         {
-            const bool use_TC=DEF.inputs.initial.DCpack_emissivity_only();
+            const bool use_TC=DEF.inputs.initial.DCpack_uses_TC();
             double dTC=0.0;
             for(int i=0; i<npx; i++)
             {

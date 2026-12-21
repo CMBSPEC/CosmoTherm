@@ -193,15 +193,15 @@ match to built-in DC.** DCpack replaces only the DC emission coefficient.
 Detailed balance uses the electron temperature $T_e$. The electrons supply
 the energy for DC emission and regain energy through DC absorption.
 
-The DCpack treatment does not change the bremsstrahlung setting. Both
-available treatments omit redistribution of the hard photons. The names
-are case-sensitive.
+The DCpack treatment leaves bremsstrahlung unchanged. The names are
+case-sensitive. Only `emissivity_Y` currently redistributes energy among
+photons, using a Y distortion to approximate the response of the hard photons.
 
 | DCpack treatment | Double Compton physics | CosmoTherm solver |
 |---|---|---|
 | `DC-equivalent` | Balance at $T_e$ with DC heating and cooling of the electrons | Available (default) |
 | `emissivity_only` | Balance at $T_C$ without DC heating or cooling of the electrons | Available |
-| `emissivity_Y` | Diagonal source with a compensating Y distortion | Pending |
+| `emissivity_Y` | Same soft source as `emissivity_only` with a compensating Y distortion and zero net DC energy transfer | Available |
 | `gould` | Cold photon redistribution with no electron energy exchange | Pending |
 | `full` | Thermal photon redistribution and electron energy exchange | Pending |
 
@@ -266,9 +266,9 @@ contains the spectral suppression. A Planck spectrum at $T_e$ gives zero
 net emission. The electron equation uses the same energy integral as in
 mode 0, including the DC term with the opposite energy change.
 
-#### Soft photon balance in `emissivity_only`
+#### Soft photon balance in `emissivity_only` and `emissivity_Y`
 
-For `emissivity_only`, $T_N$ sets the blackbody emissivity. The soft photons
+For both treatments, $T_N$ sets the blackbody emissivity. The soft photons
 approach the **Compton equilibrium temperature** $T_C$ of the radiation.
 The solver uses the stored distortion $\Delta n(x)=n-n_{\rm Pl}(x)$ on the
 reference grid, with $G(x)=x n_{\rm Pl}(x)[1+n_{\rm Pl}(x)]$.
@@ -287,15 +287,53 @@ $$
 
 These equations are linear in the imbalance. A pure temperature shift
 $\Delta n_i=G_i\Theta_C$ cancels. This approximation uses the soft limit
-for the effect of the hard photons. It omits their redistribution and
-the direct DC contribution to electron heating. Bremsstrahlung still
-uses $T_e$ and contributes to the electron equation.
+for the effect of the hard photons. Neither treatment directly heats or
+cools the electrons through DC. Bremsstrahlung still uses $T_e$ and
+contributes to the electron equation.
+
+#### Compensating Y source in `emissivity_Y`
+
+`emissivity_only` leaves the net energy of the soft source uncompensated.
+To supply that energy from the radiation, use
+
+```ini
+emission/absorption mode = 5
+DCpack: treatment = emissivity_Y
+```
+
+Let $S_i$ be the net soft rate above, including absorption, and let $w_i$
+be the quadrature weight for $dx$ on the active grid. The solver adds a
+negative Y distortion for net emission and reverses the sign for net
+absorption.
+
+$$
+E_{\rm soft}=\sum_j w_j x_j^3 S_j,\qquad
+\left.\frac{\partial n_i}{\partial\tau}\right|_{\rm DC}
+=S_i-E_{\rm soft}\,P_i .
+$$
+
+The solver uses the same reference grid as the linearized imbalance.
+It subtracts the residual photon number of the sampled Y shape along $G$
+and normalizes the remaining shape to unit energy.
+
+$$
+Y_i=G_i[x_i\coth(x_i/2)-4],\qquad
+b=\frac{\sum_j w_j x_j^2Y_j}{\sum_j w_j x_j^2G_j},\qquad
+P_i=\frac{Y_i-bG_i}{\sum_j w_j x_j^3(Y_j-bG_j)} .
+$$
+
+Thus the DC term conserves total photon energy and changes photon number
+by exactly the amount from the soft source. The frequency grid should
+cover both lobes of the Y distortion. This treatment omits the full
+two-photon redistribution kernel.
 
 #### Coupling to the spectrum
 
-Both treatments use an algebraic constraint for $T_N/T_{\rm ref}-1$.
-Only `emissivity_only` needs a second constraint for $\Theta_C$, whose
-moment is accumulated in the Compton heating loop. These constraints keep
+All three treatments use an algebraic constraint for $T_N/T_{\rm ref}-1$.
+Both emissivity treatments also use $\Theta_C$ from the Compton heating
+loop. For `emissivity_Y` a third scalar constraint tracks $E_{\rm soft}$
+in units of the DC prefactor. Its derivatives include the local photon
+imbalance and both temperature moments. These constraints keep
 the DC part of the photon block diagonal while retaining the response
 of every frequency to a change in any photon bin. The Jacobian includes
 the variation of $r^5 H_{\rm DC}(x/r,r\theta_{\rm ref})$ in the photon
