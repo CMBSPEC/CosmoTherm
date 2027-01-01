@@ -779,7 +779,10 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
             double theta0   = state[index_theta   ];
             double ddelta_b = - 3.0*pv.dphi - kv*state[index_v_b];
 
-            Q1_vec[1] = -heater->eval_pert(bg, delta_dm, delta_b, pv.psi)/bg.deta_dz/4.0;
+            // (a v_dm)'=a k Psi, so that the clock of the dark matter is ahead by a v_dm/k (here in sec)
+            double dt_dm = state[index_v_dm]*bg.a/(kv*const_cl);
+
+            Q1_vec[1] = -heater->eval_pert(bg, delta_dm, delta_b, pv.psi, dt_dm)/bg.deta_dz/4.0;
             
             dS1_dz=source->eval_pert(bg, theta0, delta_b, pv.psi, ddelta_b);
             for (int i=0; i<(int)dS1_dz.size(); i++)
@@ -930,14 +933,16 @@ void yn_T_aniso_system::SD_vector_update(double z, double* state, int col)
         // The column checks give the direct derivatives as 0 or 1.
         const bool theta_column=col==index_theta;
         const bool dark_matter_column=col==index_delta_dm;
+        const bool dark_matter_velocity_column=col==index_v_dm;
         const bool baryon_density_column=col==index_delta_b;
         const bool baryon_velocity_column=col==index_v_b;
         
-        if(theta_column || dark_matter_column || baryon_density_column ||
+        if(theta_column || dark_matter_column || dark_matter_velocity_column || baryon_density_column ||
            baryon_velocity_column || pv.dpsi!=0.0 || pv.ddphi!=0.0)
         {
             const double baryon_rate_derivative=-3.0*pv.ddphi-(baryon_velocity_column ? kv : 0.0);
-            dQ1_dz = heater->eval_pert(bg, dark_matter_column, baryon_density_column, pv.dpsi);
+            dQ1_dz = heater->eval_pert(bg, dark_matter_column, baryon_density_column, pv.dpsi,
+                                       dark_matter_velocity_column ? bg.a/(kv*const_cl) : 0.0);
             dS1_dz = source->eval_pert(bg, theta_column, baryon_density_column,
                                        pv.dpsi, baryon_rate_derivative, 1);
         }

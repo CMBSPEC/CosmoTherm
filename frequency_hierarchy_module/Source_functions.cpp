@@ -24,7 +24,8 @@ double Gaussian_heating::eval(const bg_quantities& bg) const
 double Gaussian_heating::eval_pert(const bg_quantities& bg,
                                    double delta_cdm,
                                    double delta_b,
-                                   double psi) const
+                                   double psi,
+                                   double dt_cdm) const
 {
     // include change in timing only
     return eval(bg) * psi;
@@ -54,10 +55,12 @@ double Decay_heating::eval(const bg_quantities& bg) const
 double Decay_heating::eval_pert(const bg_quantities& bg,
                                 double delta_cdm,
                                 double delta_b,
-                                double psi) const
+                                double psi,
+                                double dt_cdm) const
 {
-    // Multiply all coefficients by delta_cdm (no extra /4.0 needed)
-    return eval(bg) * (delta_cdm + psi);
+    // The particles have the density and the velocity of the cold dark matter, but they decay with
+    // their own proper time: N_X ~ exp(-Gamma_X t), so delta_X = delta_cdm - Gamma_X dt_cdm.
+    return eval(bg) * (delta_cdm - Gamma_X * dt_cdm + psi);
 }
 
 double Decay_heating::suggested_Dzabs(const bg_quantities& bg) const

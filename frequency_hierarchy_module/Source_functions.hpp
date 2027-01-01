@@ -43,11 +43,13 @@ public:
     // Return the heating term which goes into the Y component only
     virtual double eval(const bg_quantities& bg) const = 0;
     
-    // Evaluate perturbed heating
+    // Evaluate perturbed heating. dt_cdm is the perturbation of the proper time [sec] of the cold
+    // dark matter at fixed conformal time: a source that decays follows this clock.
     virtual double eval_pert(const bg_quantities& bg,
                              double delta_cdm,
                              double delta_b,
-                             double psi) const = 0;
+                             double psi,
+                             double dt_cdm) const = 0;
 
     // to communicate stepsize suggestions
     virtual double suggested_Dzabs(const bg_quantities& bg) const = 0;
@@ -66,7 +68,8 @@ public:
     double eval_pert(const bg_quantities& bg,
                      double delta_cdm,
                      double delta_b,
-                     double psi) const override
+                     double psi,
+                     double dt_cdm) const override
     { return 0.0; } // no pert heating
 
     double suggested_Dzabs(const bg_quantities& bg) const override
@@ -91,7 +94,8 @@ public:
     double eval_pert(const bg_quantities& bg,
                      double delta_cdm,
                      double delta_b,
-                     double psi) const override;
+                     double psi,
+                     double dt_cdm) const override;
 
     double suggested_Dzabs(const bg_quantities& bg) const override;
 };
@@ -114,7 +118,8 @@ public:
     double eval_pert(const bg_quantities& bg,
                      double delta_cdm,
                      double delta_b,
-                     double psi) const override;
+                     double psi,
+                     double dt_cdm) const override;
 
     double suggested_Dzabs(const bg_quantities& bg) const override;
 };
