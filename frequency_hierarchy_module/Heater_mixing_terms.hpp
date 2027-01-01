@@ -68,6 +68,7 @@ private:
     
     vector<double> k_arr, lk_arr, z_arr;
     vector<vector<vector<double> > > Theta_arr;
+    vector<vector<double> > ThetaP_arr; // Theta^P_0 + Theta^P_2
     
     vector<double> lka_S, lza_S;
     vector<vector<vector<double> > > S_arr;
@@ -85,6 +86,8 @@ public:
     double Theta2_tc(int iz, double k);
     double Theta_tc(int iz, double k, int ell);
     double Theta(int iz, double k, int ell);
+    double ThetaP(int iz, double k);                      // Theta^P_0 + Theta^P_2
+    double Quadrupole_heating(int iz, double k1, double k2);
     
     double Mhat(int iz, double k1, double k2, int ell);
     double Mhat(int iz, double k , double k1, double k2, int ell);

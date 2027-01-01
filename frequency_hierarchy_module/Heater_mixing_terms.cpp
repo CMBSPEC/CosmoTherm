@@ -117,9 +117,12 @@ void Heater_mixing::init()
     
     Theta_arr.resize(1+lmax);
     
-    for(int ell=0; ell<=lmax; ell++)
+    // ell=lmax+1 stands for the file with Theta^P_0 + Theta^P_2
+    for(int ell=0; ell<=lmax+1; ell++)
     {
-        ifile.open((path+"Theta_"+int_to_string(ell)+".dat").c_str(), ios::in | std::ios::binary);
+        const bool pol=(ell==lmax+1);
+        ifile.open((path+"Theta_"+(pol ? "P0P2" : int_to_string(ell))+".dat").c_str(), ios::in | std::ios::binary);
+        if(!ifile && pol) throw_error("Heater_mixing::init","Theta_P0P2.dat not found: create the database again", 5);
         if(!ifile) throw_error("Heater_mixing::init","file not found", 5);
  
         // get kvalues
@@ -133,10 +136,11 @@ void Heater_mixing::init()
         for(int iz=0; iz<numz; iz++) ifile >> z_arr[numz-1-iz];
 
         // read data block
-        Theta_arr[ell].resize(numz, vector<double>(numk));
+        vector<vector<double> > &data=(pol ? ThetaP_arr : Theta_arr[ell]);
+        data.resize(numz, vector<double>(numk));
         
         for(int iz=0; iz<numz; iz++)
-            for(int ik=0; ik<numk; ik++) ifile >> Theta_arr[ell][numz-1-iz][ik];
+            for(int ik=0; ik<numk; ik++) ifile >> data[numz-1-iz][ik];
         
         ifile.close();
     }
@@ -320,6 +324,36 @@ double Heater_mixing::Theta(int iz, double k, int ell)
 }
 
 //==================================================================================================
+// Theta^P_0 + Theta^P_2; in tight coupling Theta^P_0 = 5/4 Theta_2 and Theta^P_2 = 1/4 Theta_2
+//==================================================================================================
+double Heater_mixing::ThetaP(int iz, double k)
+{
+    if(!with_polarization) return 0.0;
+
+    if(use_TC_approx || k>k_arr.back() || z_arr[iz]>z_TC) return 1.5*Theta(iz, k, 2);
+
+    if(!check_xrange(log(k), lk_arr, 0, "Heater_mixing::ThetaP")) return 0.0;
+
+    double y, dy;
+    int istart=0;
+    polint_JC(&lk_arr[0], &ThetaP_arr[iz][0], Get_nk(), log(k), istart, npol, &y, &dy);
+
+    return y;
+}
+
+//==================================================================================================
+// Heating by the quadrupole, 9/2 Theta_2^2 - 1/2 Theta_2 (Theta^P_0 + Theta^P_2) [arXiv:1202.0057],
+// for two modes. In tight coupling this is 15/4 Theta_2^2, as needed for the damping scale with
+// polarization: 15/4 (8/15)^2 = 16/15.
+//==================================================================================================
+double Heater_mixing::Quadrupole_heating(int iz, double k1, double k2)
+{
+    double T1=Theta(iz, k1, 2), T2=Theta(iz, k2, 2);
+
+    return 9.0/2.0*T1*T2 - (T1*ThetaP(iz, k2) + T2*ThetaP(iz, k1))/4.0;
+}
+
+//==================================================================================================
 // heating matrix elements
 //==================================================================================================
 double Heater_mixing::Mhat(int iz, double k1, double k2, int ell)
@@ -328,7 +362,7 @@ double Heater_mixing::Mhat(int iz, double k1, double k2, int ell)
 
     double Mell=0.0;
 
-    if(ell==0) Mell=  9.0/ 2.0*Theta(iz, k1, 2)*Theta(iz, k2, 2)
+    if(ell==0) Mell=  Quadrupole_heating(iz, k1, k2)
                          + 3.0*Theta(iz, k1, 1)*Theta(iz, k2, 1)
                          + 7.0*Theta(iz, k1, 3)*Theta(iz, k2, 3)
                          + 9.0*Theta(iz, k1, 4)*Theta(iz, k2, 4)
@@ -363,7 +397,7 @@ double Heater_mixing::Mhat(int iz, double k, double k1, double k2, int ell)
         vector<double> Pell=generate_Legendre_P(mu12, lmax);
         
         // quadrupole and dipole terms always
-        Mell = 9.0/2.0*Theta(iz, k1, 2)*Theta(iz, k2, 2) * Pell[2]
+        Mell = Quadrupole_heating(iz, k1, k2) * Pell[2]
                  + 3.0*Theta(iz, k1, 1)*Theta(iz, k2, 1) * Pell[1];
         
         for(int l=3; l<=lmax; l++)
@@ -425,7 +459,7 @@ double Heater_mixing::Mhat_av(int iz, double k, double k1, int ell)
     if(ell==0)
     {
         // quadrupole and dipole terms always
-        Mell = 9.0/2.0*pow(Theta(iz, k1, 2), 2) + 3.0*pow(Theta(iz, k1, 1), 2);
+        Mell = Quadrupole_heating(iz, k1, k1) + 3.0*pow(Theta(iz, k1, 1), 2);
         
         for(int l=3; l<=lmax; l++)
             Mell += (2.0*l+1)*pow(Theta(iz, k1, l), 2);

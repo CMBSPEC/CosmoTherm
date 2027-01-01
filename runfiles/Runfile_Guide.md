@@ -79,8 +79,8 @@ Its primordial integration uses `A0`, `k0`, `nS`, `nrun`, not the alternative
 | `Freq_hierarchy_final_state` | Runs 256 calculations with heating redshifts from 1e7 down to 2e3, keeping the final state of each. |
 | `Freq_hierarchy_power_spectrum` | Computes angular power spectra from a wavenumber grid. This mode overrides `FH: kmin`, `FH: kmax`, `FH: zstart` and `FH: zend` with 1e-5, 0.5, 1e7 and 1e-2, respectively. |
 | `Freq_hierarchy_spectral_templates` | Writes the spectral basis shapes as a function of frequency; it does not evolve a system. |
-| `Freq_hierarchy_HR-Database` | Builds a transfer database in `Transfer_Database/`. Refuses to start if the target database directory already exists. |
-| `Freq_hierarchy_HR` | Computes heating-rate tables from an existing transfer database, using `FH: tag of TransferDB` and `FH: damping_lmax`. |
+| `Freq_hierarchy_HR-Database` | Builds a transfer database in `Transfer_Database/`, with the multipoles `Theta_<ell>.dat` and the polarization `Theta_P0P2.dat` (the sum of its monopole and quadrupole). Refuses to start if the target database directory already exists. |
+| `Freq_hierarchy_HR` | Computes heating-rate tables from an existing transfer database (including `Theta_P0P2.dat`), using `FH: tag of TransferDB` and `FH: damping_lmax`. |
 
 The underscore in `Freq_hierarchy_batch` is significant: it names a wavenumber
 sweep. The hyphenated `-batch` suffix below instead sweeps the parameter named

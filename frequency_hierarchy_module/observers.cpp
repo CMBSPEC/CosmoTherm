@@ -275,6 +275,10 @@ vector<double> FH_transfer_dump::extract_data(const vector<double>& state)
     vector<double> rval{ state[0] };
     for (int n=0; is_in("theta_"s + to_string(n), index_map) && n<=ell_max; ++n)
         rval.push_back( state[index_map["theta_"s + to_string(n)] + z_offset] );
+
+    // Theta^P_0 + Theta^P_2, which the quadrupole scatters into
+    const bool has_pol=is_in("thetaP_0"s, index_map) && is_in("thetaP_2"s, index_map);
+    rval.push_back(has_pol ? state[index_map["thetaP_0"] + z_offset] + state[index_map["thetaP_2"] + z_offset] : 0.0);
     return rval;
 }
 
@@ -316,10 +320,13 @@ void FH_transfer_dump::write_files()
         kvector.push_back(k_vals[i]);
 
     // Loop through variables
-    for (size_t var=1; var<example_data[0].size()-1; ++var)
+    // Comment: the last column is Theta^P_0 + Theta^P_2; the one before it, the highest Theta, is not written
+    const size_t var_pol=example_data[0].size()-1;
+    for (size_t var=1; var<=var_pol; ++var)
     {
+        if(var==var_pol-1) continue;
         ofstream ofile;
-        string fn=fname + "Theta_"s + to_string(var-1) + ".dat";
+        string fn=fname + "Theta_"s + (var==var_pol ? "P0P2"s : to_string(var-1)) + ".dat";
         ofile.open(fn.c_str(), ios::out | std::ios::binary);
         if(!ofile) throw_error("FH_transfer_dump::FH_transfer_dump"s, "Unable to open output file "s + fn, 1);
  
