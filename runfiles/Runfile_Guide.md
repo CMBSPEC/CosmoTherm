@@ -791,7 +791,7 @@ remain unexposed. Python returns result objects with the available arrays. `stat
 |---|---|
 | `no_heating` | No additional heating at background or perturbation level; standard adiabatic cooling. |
 | `Gaussian_heating` | Gaussian in redshift, normalized to `FH: Drho_rho`, with width `FH: relative_width_heat * FH: z_heat`. Its perturbed contribution is the background rate multiplied by the metric potential `psi` (a timing correction). |
-| `Decay_heating` | Exponential decay in cosmic time of a dark-matter-like component. `FH: fdm` is the decaying dark-matter fraction and `FH: Gamma_X` is the inverse lifetime. Its perturbed contribution is the background rate multiplied by `delta_cdm + psi`, combining the CDM overdensity and timing correction. |
+| `Decay_heating` | Exponential decay in cosmic time of a dark-matter-like component. `FH: fdm` is the decaying dark-matter fraction and `FH: Gamma_X` is the inverse lifetime. Its perturbed contribution is the background rate multiplied by `delta_cdm - Gamma_X*dt + psi`, combining the CDM overdensity, the decays that follow the perturbed proper time `dt = a*v_cdm/k` (in s) of the CDM, and the timing correction. |
 
 `Approx_acoustic_heating` is not accepted by the native heating factory.
 

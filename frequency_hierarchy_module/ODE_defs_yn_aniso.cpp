@@ -512,7 +512,10 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
             double theta0   = state[index_theta   ];
             double ddelta_b = -kv*vt_b - 3.0*(((bg.kappa*(pv.del_rho_m0+4.0*pv.del_rho_r0)-kv*kv*Phi)/(3.0*bg.Hc)) + bg.Hc*pv.psi);
 
-            Q1_vec[1] = -heater->eval_pert(bg, delta_dm, delta_b, pv.psi)/bg.deta_dz/4.0;
+            // (a v_dm)'=a k Psi, so that the clock of the dark matter is ahead by a v_dm/k (here in sec)
+            double dt_dm = state[index_v_dm]*bg.a/(kv*const_cl);
+
+            Q1_vec[1] = -heater->eval_pert(bg, delta_dm, delta_b, pv.psi, dt_dm)/bg.deta_dz/4.0;
             
             dS1_dz=source->eval_pert(bg, theta0, delta_b, pv.psi, ddelta_b);
             for (int i=0; i<(int)dS1_dz.size(); i++)
@@ -560,11 +563,15 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
 
         if(col==index_delta_dm)
         {
-            dQ1_dz = heater->eval_pert(bg, 1.0, 0, 0);
+            dQ1_dz = heater->eval_pert(bg, 1.0, 0, 0, 0);
+        }
+        else if(col==index_v_dm)
+        {
+            dQ1_dz = heater->eval_pert(bg, 0, 0, 0, bg.a/(kv*const_cl));
         }
         else if(col==index_delta_b)
         {
-            dQ1_dz = heater->eval_pert(bg, 0, 1.0, 0);
+            dQ1_dz = heater->eval_pert(bg, 0, 1.0, 0, 0);
             dS1_dz = source->eval_pert(bg, 0, 1.0, 0, 0, 1);
         }
         else if (col==index_v_b)
@@ -576,7 +583,7 @@ void yn_aniso_system::SD_vector_update(double z, double* state, int col)
         }
         else if(pv.dpsi!=0.0)
         {
-            dQ1_dz = heater->eval_pert(bg, 0, 0, pv.dpsi);
+            dQ1_dz = heater->eval_pert(bg, 0, 0, pv.dpsi, 0);
             dS1_dz = source->eval_pert(bg, 0, 0, pv.dpsi, -3.0*bg.Hc*pv.dpsi, 1);
         }
         
